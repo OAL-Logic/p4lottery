@@ -48,8 +48,8 @@ Informed Strategic Gamblers—players who understand the true odds and risk-rewa
   - **success:** Simulated 4/6 hot-streak and 100-draw budget replay trigger the Streak Cool-Down and fun-budget meter with zero win-percentage hype, achieving ≥ 80% "helpful and respectful" rating in pilot testing (protocol in `validation-protocol.md`).
 
 - **CAP-8**
-  - **intent:** User can execute cited peer-reviewed scientific-paper recipes with explicit Null Hypotheses ($H_0$), test external or custom real-world time-series CSVs (e.g., lunar, geomagnetic, weather, seismic) for lag-correlation and permutation significance against historical draws, export PII-free syndicate comparison cards, and author custom game-agnostic hypothesis plugins.
-  - **success:** A user-supplied external CSV runs a permutation significance test against historical draws, a PII-free Markdown Experiment Card exports cleanly, and a custom plugin implementing the universal scorer contract executes across ≥ 3 distinct game archetypes.
+  - **intent:** User can execute cited peer-reviewed scientific-paper recipes with explicit Null Hypotheses ($H_0$), test external or custom real-world time-series CSVs (bundled offline samples or opt-in fetcher plugins for lunar, geomagnetic, weather, seismic data) for lag-correlation and permutation significance against historical draws, export PII-free syndicate comparison cards (Markdown, PNG, and TUI ANSI), and author custom game-agnostic hypothesis plugins.
+  - **success:** A bundled offline CSV and an opt-in fetcher plugin both run permutation significance tests against historical draws, PII-free Experiment Cards export cleanly to Markdown, PNG, and TUI ANSI formats, and a custom plugin implementing the universal scorer contract executes across ≥ 3 distinct game archetypes.
 
 ## Constraints
 
@@ -79,6 +79,4 @@ Across the 6-participant stratified Strategic Gambler pilot (`validation-protoco
 
 ## Open Questions
 
-- Should external correlation datasets (e.g., lunar phases, geomagnetic Kp, weather) ship only as bundled offline sample CSVs, or also support an opt-in fetcher plugin?
-- Should *Lens Paper League* state persist in a local SQLite database alongside draw history, or as lightweight JSON/TOML session files?
-- Which *Friendly Science-Fair Syndicate* export formats are required in Wave 1 (Markdown only, or also PNG / TUI ANSI cards)?
+- **Storage Spike (`CAP-6`):** Evaluate both local SQLite (alongside draw history) and lightweight JSON/TOML session files for *Lens Paper League* persistence during thin-slice/architecture evaluation before locking the final backend.
