@@ -277,32 +277,32 @@ Every filter in the 5-tier catalog (109 total filters) can be inspected in the t
 
 ---
 
-## 📦 Download & Instalação Rápida (Sem Código Fonte)
+## 📦 Download & Quick Install (No Source Code Required)
 
-Para usar a aplicação diretamente **sem precisar clonar o repositório ou instalar Python**:
+To run the application directly **without cloning the repository or installing Python**:
 
-### 1. Aplicativo Desktop (Standalone GUI)
-Baixe o executável pronto para o seu sistema operacional na página oficial de **[GitHub Releases](https://github.com/OAL-Logic/prediction-engine-lottery/releases)**:
+### 1. Desktop App (Standalone GUI)
+Download the pre-built executable for your operating system from the official **[GitHub Releases](https://github.com/OAL-Logic/prediction-engine-lottery/releases)** page:
 
-| Sistema Operacional | Pacote de Download | Como Usar |
+| Operating System | Download Package | How to Use |
 |---|---|---|
-| **Windows** | `p4lottery-windows.zip` | Descompacte e clique duas vezes em `p4lottery.exe` |
-| **Linux** | `p4lottery-linux.zip` | Descompacte e execute `./p4lottery` no terminal |
-| **macOS** | `p4lottery-macos.zip` | Descompacte e abra o `p4lottery.app` |
+| **Windows** | `p4lottery-windows.zip` | Extract and double-click `p4lottery.exe` |
+| **Linux** | `p4lottery-linux.zip` | Extract and run `./p4lottery` in your terminal |
+| **macOS** | `p4lottery-macos.zip` | Extract and open `p4lottery.app` |
 
-*Os binários incluem todos os módulos do motor preditivo, banco de dados DuckDB local e interface gráfica PySide6 integrados.*
+*The standalone binaries bundle all prediction engine modules, the local DuckDB analytical database, and the PySide6 desktop GUI.*
 
-### 2. Pacote CLI Python (`p4lottery`)
-Se preferir usar o terminal sem puxar o código fonte, instale diretamente via pipx/pip:
+### 2. Python CLI Package (`p4lottery`)
+If you prefer the terminal without pulling the source repository, install directly via `pipx` or `pip`:
 ```bash
-# Via pipx (ambiente isolado recomendado):
+# Via pipx (recommended isolated environment):
 pipx install https://github.com/OAL-Logic/prediction-engine-lottery/releases/latest/download/lottery_engine-0.0.1-py3-none-any.whl
 
-# Ou via pip padrão:
+# Or via standard pip:
 pip install lottery-engine
 ```
 
-> 📖 Para detalhes sobre a arquitetura do pipeline e passos para gerar novas versões, consulte o [**Release & Distribution Guide**](docs/reference/release-and-distribution.md).
+> 📖 For pipeline architecture details and release steps, see the [**Release & Distribution Guide**](docs/reference/release-and-distribution.md).
 
 ---
 

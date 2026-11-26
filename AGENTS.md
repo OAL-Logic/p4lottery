@@ -58,5 +58,12 @@ Single-context — one `CONTEXT.md` + `docs/adr/` at the repo root. See `docs/ag
 2. **Human-in-the-Loop Architecture (Assisted, Never Autonomous)**: The script runs interactively with a visible browser (`headless=False`) and persistent session (`.browser_session/`). It pauses for the user to authenticate (CPF/password) and confirm payment. It does NOT bypass credentials, solve CAPTCHAs, or execute financial transactions autonomously; it merely automates mechanical number-filling on the bet slip.
 3. **Jurisdiction Scoping**: `scripts/playwright_caixa_universal.py` is specifically built for Caixa Econômica Federal (Brazil). Do not attempt to use it for non-Brazilian jurisdictions (`us/*`, `eu/*`); other lotteries must rely on manual mark sheets or jurisdiction-specific dispatchers if available. See `docs/agents/browser-dispatch.md` and `.agents/rules/browser-dispatch.md`.
 
+### Documentation Language Policy (English Primary)
+
+**STRICT RULE — ENGLISH PRIMARY FOR `README.md` & CORE DOCS**:
+1. **Primary English Standard**: `README.md`, `AGENTS.md`, `CONTEXT.md`, ADRs (`docs/adr/`), reference manuals (`docs/reference/`), guides, and agent rules must be written primarily in **English** (preserving official regional lottery names like *Lotofácil*, *Mega-Sena*, *Teimosinha* as proper nouns). Never mix non-English sections into `README.md` or core English docs.
+2. **Permitted Exceptions**: Reports under `reports/<country_code>/` may use a different/regional language when appropriate, and generated outputs/reports may use another language whenever explicitly requested via a language parameter or user preference. Historical session transcripts (`docs/sessions/`, `docs/gemini-session/`) are exempt from retroactive translation. See `docs/agents/documentation-language.md` and `.agents/rules/documentation-language.md`.
+
+
 
 
