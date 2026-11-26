@@ -1,47 +1,47 @@
 # 🚀 Release & Distribution Guide (`p4lottery`)
 
-> Guia oficial de engenharia para empacotamento, compilação de binários nativos e distribuição automatizada do **p4lottery** via GitHub Releases.
+> Official engineering guide for packaging, compiling native binaries, and automating **p4lottery** distribution via GitHub Releases.
 
 ---
 
-## 🧭 Visão Geral
+## 🧭 Overview
 
-O projeto **p4lottery** disponibiliza duas frentes de uso para que usuários finais e operadores executem a aplicação **sem necessidade de clonar o código fonte ou configurar ambientes de desenvolvimento**:
+The **p4lottery** project provides two distribution channels so end users and operators can run the application **without cloning the source repository or configuring a Python development environment**:
 
-1. **Executáveis Standalone (Desktop GUI / PySide6)**:
-   - Empacotados com **PyInstaller** (`packaging/lottery-desktop.spec`).
-   - Contêm interpretador Python embutido, interface gráfica Qt6, banco analítico DuckDB e todas as dependências pré-instaladas.
-   - Binários nativos para **Windows** (`p4lottery.exe`), **Linux** e **macOS**.
+1. **Standalone Executables (Desktop GUI / PySide6)**:
+   - Packaged with **PyInstaller** (`packaging/lottery-desktop.spec`).
+   - Bundle an embedded Python interpreter, the Qt6 graphical interface, the local DuckDB analytical engine, and all required dependencies.
+   - Native binaries for **Windows** (`p4lottery.exe`), **Linux**, and **macOS**.
 
-2. **Pacotes Universais Python (CLI / Terminal)**:
-   - Wheel (`.whl`) e Source Distribution (`.tar.gz`).
-   - Permitem instalar globalmente o comando de terminal `p4lottery` via `pipx` ou `pip install`.
+2. **Universal Python Packages (CLI / Terminal)**:
+   - Wheel (`.whl`) and Source Distribution (`.tar.gz`).
+   - Allow installing the `p4lottery` CLI command globally via `pipx` or `pip install`.
 
 ---
 
-## 🏗️ Arquitetura do Pipeline de CI/CD
+## 🏗️ CI/CD Pipeline Architecture
 
-O fluxo de compilação e publicação é orquestrado pelo GitHub Actions em [`.github/workflows/build-desktop.yml`](../../.github/workflows/build-desktop.yml):
+The build and publishing workflow is orchestrated by GitHub Actions in [`.github/workflows/build-desktop.yml`](../../.github/workflows/build-desktop.yml):
 
 ```mermaid
 flowchart TD
-    trigger["Gatilho: Push de Tag (v*) ou Execução Manual (workflow_dispatch)"]
+    trigger["Trigger: Tag Push (v*) or Manual Run (workflow_dispatch)"]
 
-    subgraph matrix_build["Job 1: Matriz de Compilação Paralela (build)"]
+    subgraph matrix_build["Job 1: Parallel Build Matrix (build)"]
         win["Windows Latest<br/>PyInstaller → dist/p4lottery.exe<br/>7z → p4lottery-windows.zip"]
         lin["Ubuntu Latest<br/>PyInstaller → dist/p4lottery<br/>zip → p4lottery-linux.zip"]
         mac["macOS Latest<br/>PyInstaller → p4lottery.app<br/>zip → p4lottery-macos.zip"]
     end
 
-    subgraph smoke_test["Testes de Fumaça Automatizados"]
+    subgraph smoke_test["Automated Smoke Tests"]
         test_lin["Headless Qt Offscreen Smoke Test (Linux)"]
         test_mac["Headless Qt Offscreen Smoke Test (macOS)"]
     end
 
-    subgraph publish_release["Job 2: Publicação Atômica (release)"]
+    subgraph publish_release["Job 2: Atomic Publish (release)"]
         build_wheel["Build Python Wheel & sdist (.whl, .tar.gz)"]
-        gather_artifacts["Download de todos os zips compilados"]
-        gh_release["gh release create / upload<br/>Geração automática de Release Notes"]
+        gather_artifacts["Download all compiled zips"]
+        gh_release["gh release create / upload<br/>Auto-generated Release Notes"]
     end
 
     trigger --> win
@@ -62,10 +62,10 @@ flowchart TD
 
 ---
 
-## 📋 Como Publicar uma Nova Versão (Passo a Passo)
+## 📋 How to Publish a New Release (Step by Step)
 
-### 1. Atualizar a Versão nos Arquivos do Projeto
-Antes de criar a tag, garanta que a versão está alinhada nos seguintes arquivos:
+### 1. Update the Version in Project Files
+Before creating a tag, ensure the version number is aligned in the following files:
 - `pyproject.toml`:
   ```toml
   [project]
@@ -76,63 +76,63 @@ Antes de criar a tag, garanta que a versão está alinhada nos seguintes arquivo
   __version__ = "0.0.1"
   ```
 
-### 2. Validar o Guardrail de PII (Obrigatório)
-Execute a verificação de segurança estrita para garantir que nenhum dado pessoal está sendo versionado:
+### 2. Run the PII Guardrail Check (Mandatory)
+Run the strict security check to ensure no personal data is being committed:
 ```bash
 python3 scripts/check_no_pii.py
 ```
 
-### 3. Commitar e Enviar para o Branch `main`
+### 3. Commit and Push to `main`
 ```bash
 git add pyproject.toml engine/__init__.py packaging/lottery-desktop.spec .github/workflows/build-desktop.yml README.md docs/
 git commit -m "chore(release): prepare release v0.0.1"
 git push origin main
 ```
 
-### 4. Criar e Publicar a Tag Git
+### 4. Create and Push the Git Tag
 ```bash
-# Criação da tag anotada ou simples
+# Create an annotated or lightweight tag
 git tag v0.0.1
 
-# Envio da tag ao repositório remoto
+# Push the tag to the remote repository
 git push origin v0.0.1
 ```
 
-> **Gatilho Automático**: O GitHub detectará a tag `v0.0.1`, acionará os 3 runners (Windows, Linux e macOS), fará o teste de fumaça headless, e anexará todos os arquivos `.zip` e `.whl` na Release oficial.
+> **Automatic Trigger**: GitHub detects the `v0.0.1` tag, runs all 3 runners (Windows, Linux, and macOS), executes the headless smoke tests, and attaches all `.zip` and `.whl` artifacts to the official Release.
 
 ---
 
-## 🎛️ Disparo Manual via Interface Web (Sem Tag Local)
+## 🎛️ Manual Trigger via Web UI (Without a Local Tag)
 
-Caso deseje compilar ou testar a release diretamente pela interface do GitHub:
-1. Acesse o repositório no GitHub.
-2. Navegue até a aba **Actions**.
-3. Na lateral esquerda, clique em **Build and Release Desktop App**.
-4. Clique no botão **Run workflow**:
-   - Se informar uma tag (ex: `v0.0.1`), a Release será criada e os arquivos publicados.
-   - Se deixar em branco, os binários serão gerados apenas como artefatos temporários de teste para download interno.
+To build or test a release directly from the GitHub interface:
+1. Open the repository on GitHub.
+2. Navigate to the **Actions** tab.
+3. In the left sidebar, select **Build and Release Desktop App**.
+4. Click **Run workflow**:
+   - If you provide a tag (e.g., `v0.0.1`), the Release will be created and all artifacts published.
+   - If left blank, the binaries are generated only as temporary test artifacts for internal download.
 
 ---
 
-## 📦 Artefatos Gerados e Instruções para o Usuário Final
+## 📦 Generated Artifacts & End-User Instructions
 
-Cada release pública gera os seguintes arquivos na página de [GitHub Releases](https://github.com/OAL-Logic/prediction-engine-lottery/releases):
+Each public release publishes the following files on the [GitHub Releases](https://github.com/OAL-Logic/prediction-engine-lottery/releases) page:
 
-| Arquivo | Descrição | Instrução de Uso para o Usuário |
+| File | Description | End-User Instructions |
 |---|---|---|
-| `p4lottery-windows.zip` | Binário Windows Standalone | Extrair o arquivo zip e clicar duas vezes em `p4lottery.exe`. |
-| `p4lottery-linux.zip` | Binário Linux Standalone | Extrair e executar `./p4lottery` via terminal ou lançador gráfico. |
-| `p4lottery-macos.zip` | Pacote macOS App Bundle | Extrair e abrir o `p4lottery.app`. |
-| `lottery_engine-*-py3-none-any.whl` | Pacote Universal Python | Instalar com `pipx install <url-do-whl>` ou `pip install <url-do-whl>`. |
+| `p4lottery-windows.zip` | Standalone Windows Binary | Extract the zip archive and double-click `p4lottery.exe`. |
+| `p4lottery-linux.zip` | Standalone Linux Binary | Extract and run `./p4lottery` from a terminal or app launcher. |
+| `p4lottery-macos.zip` | macOS App Bundle | Extract and open `p4lottery.app`. |
+| `lottery_engine-*-py3-none-any.whl` | Universal Python Package | Install with `pipx install <whl-url>` or `pip install <whl-url>`. |
 
 ---
 
-## 🔧 Manutenção da Especificação PyInstaller
+## 🔧 Maintaining the PyInstaller Spec
 
-O arquivo de configuração do PyInstaller está localizado em:
+The PyInstaller configuration file is located at:
 [`packaging/lottery-desktop.spec`](../../packaging/lottery-desktop.spec)
 
-Pontos críticos mantidos:
-- **`datas`**: Carrega o diretório `data/` com os catálogos `registry.yaml`, bancos SQLite/DuckDB e tabelas astronômicas `astropy`.
-- **`hiddenimports`**: Coleta dinamicamente todos os submódulos de `engine` e `desktop` para que comandos de CLI, estratégias e filtros não sofram exclusão acidental.
-- **`console=False`**: Evita que janelas de terminal vazias fiquem abertas no Windows/macOS ao usar a interface gráfica.
+Key maintained settings:
+- **`datas`**: Bundles the `data/` directory with `registry.yaml` catalogs, SQLite/DuckDB databases, and `astropy` astronomical tables.
+- **`hiddenimports`**: Dynamically collects all `engine` and `desktop` submodules so CLI commands, strategies, and filters are not accidentally excluded.
+- **`console=False`**: Prevents empty terminal windows from staying open on Windows/macOS when launching the desktop GUI.
