@@ -41,7 +41,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-DATA_DIR = Path(__file__).parent.parent.parent / "data"
+from engine._paths import DATA_DIR
+
 ROSTER_PATH = DATA_DIR / "strategy_roster.json"
 CALIBRATION_CACHE_PATH = DATA_DIR / "calibration_cache.json"
 

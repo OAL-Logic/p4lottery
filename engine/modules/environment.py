@@ -114,7 +114,9 @@ def calculate_aspects(body_lons: Dict[str, float]) -> List[Dict[str, Any]]:
 # Initialize FastMCP server
 mcp = FastMCP("Astro-Expert") if FastMCP else None
 
-CACHE_FILE = Path(__file__).parent.parent.parent / "data" / "cache" / "env_jitter.json"
+from engine._paths import DATA_DIR
+
+CACHE_FILE = DATA_DIR / "cache" / "env_jitter.json"
 
 
 class EnvironmentalService:

@@ -200,6 +200,15 @@ ALIAS_MAP: Dict[str, str] = {
     "trevo_resonance": "custom_trevo_resonance",
 }
 
+_BUILTIN_TIER_MODULES = (
+    "engine.modules.filters.tier1_structural",
+    "engine.modules.filters.tier2_positional",
+    "engine.modules.filters.tier3_algebraic",
+    "engine.modules.filters.tier4_historical",
+    "engine.modules.filters.tier5_custom",
+)
+
+
 class VectorRegistry:
     def __init__(self):
         self._instances: Dict[str, VectorizedFilter] = {}
@@ -209,19 +218,30 @@ class VectorRegistry:
     def _discover(self):
         if self._discovered: return
         base_dir = Path(__file__).parent
-        for p in base_dir.glob("tier*.py"):
-            # Load the module temporarily to find filter classes
-            spec = importlib.util.spec_from_file_location(f"engine.modules.filters.{p.stem}", p)
-            if spec and spec.loader:
-                mod = importlib.util.module_from_spec(spec)
-                spec.loader.exec_module(mod)
-                for attr_name in dir(mod):
-                    cls = getattr(mod, attr_name)
-                    if (isinstance(cls, type) and issubclass(cls, VectorizedFilter) 
-                        and cls != VectorizedFilter):
-                        uid = getattr(cls, 'unique_id', None)
-                        if uid:
-                            self._module_map[uid] = f"engine.modules.filters.{p.stem}"
+        module_names: list[str] = []
+        if base_dir.exists():
+            module_names.extend(
+                f"engine.modules.filters.{p.stem}"
+                for p in sorted(base_dir.glob("tier*.py"))
+            )
+        # In PyInstaller frozen builds, .py files are inside PYZ rather than on disk,
+        # so base_dir.glob("tier*.py") is empty; always include canonical tier modules.
+        for mod_name in _BUILTIN_TIER_MODULES:
+            if mod_name not in module_names:
+                module_names.append(mod_name)
+
+        for mod_name in module_names:
+            try:
+                mod = importlib.import_module(mod_name)
+            except ImportError:
+                continue
+            for attr_name in dir(mod):
+                cls = getattr(mod, attr_name)
+                if (isinstance(cls, type) and issubclass(cls, VectorizedFilter)
+                    and cls != VectorizedFilter):
+                    uid = getattr(cls, 'unique_id', None)
+                    if uid:
+                        self._module_map[uid] = mod_name
         self._discovered = True
 
     def register(self, filter_obj: VectorizedFilter):
