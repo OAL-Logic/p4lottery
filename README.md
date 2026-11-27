@@ -277,30 +277,77 @@ Every filter in the 5-tier catalog (109 total filters) can be inspected in the t
 
 ---
 
-## 📦 Download & Quick Install (No Source Code Required)
+## 📦 Quick Install (No Source Code Required)
 
-To run the application directly **without cloning the repository or installing Python**:
+Install the standalone `p4lottery` CLI directly **without cloning the repository or installing Python**:
 
-### 1. Desktop App (Standalone GUI)
-Download the pre-built executable for your operating system from the official **[GitHub Releases](https://github.com/OAL-Logic/prediction-engine-lottery/releases)** page:
+### 1. Linux / macOS (One-Liner)
 
-| Operating System | Download Package | How to Use |
-|---|---|---|
-| **Windows** | `p4lottery-windows.zip` | Extract and double-click `p4lottery.exe` |
-| **Linux** | `p4lottery-linux.zip` | Extract and run `./p4lottery` in your terminal |
-| **macOS** | `p4lottery-macos.zip` | Extract and open `p4lottery.app` |
-
-*The standalone binaries bundle all prediction engine modules, the local DuckDB analytical database, and the PySide6 desktop GUI.*
-
-### 2. Python CLI Package (`p4lottery`)
-If you prefer the terminal without pulling the source repository, install directly via `pipx` or `pip`:
 ```bash
-# Via pipx (recommended isolated environment):
-pipx install https://github.com/OAL-Logic/prediction-engine-lottery/releases/latest/download/lottery_engine-0.0.1-py3-none-any.whl
-
-# Or via standard pip:
-pip install lottery-engine
+curl -fsSL https://raw.githubusercontent.com/OAL-Logic/p4lottery/main/packaging/install.sh | bash
 ```
+
+*Verifies SHA-256 against `SHA256SUMS.txt`, installs into `~/.local/share/p4lottery`, and links `p4lottery` into `~/.local/bin`. Override version via `P4LOTTERY_VERSION=vX.Y.Z` or remove via `--uninstall`.*
+
+### 2. Windows PowerShell (One-Liner)
+
+```powershell
+irm https://raw.githubusercontent.com/OAL-Logic/p4lottery/main/packaging/install.ps1 | iex
+```
+
+*Verifies SHA-256 against `SHA256SUMS.txt`, installs into `%LOCALAPPDATA%\p4lottery`, and updates the user `PATH` idempotently.*
+
+### 3. Python Package (`uv` / `pipx` / `pip`)
+
+If you already have Python 3.11+ installed:
+
+```bash
+# Via uv (recommended isolated CLI tool):
+uv tool install https://github.com/OAL-Logic/p4lottery/releases/latest/download/lottery_engine-11.13.0-py3-none-any.whl
+
+# Via pipx:
+pipx install https://github.com/OAL-Logic/p4lottery/releases/latest/download/lottery_engine-11.13.0-py3-none-any.whl
+
+# Or via pip from a local clone:
+pip install -e "."
+```
+
+### 4. Direct Binary Download (GitHub Releases)
+
+Download pre-built standalone archives from the official **[GitHub Releases](https://github.com/OAL-Logic/p4lottery/releases)** page (checksums in `SHA256SUMS.txt`):
+
+| Target | Operating System / Arch | Release Asset | How to Run |
+|---|---|---|---|
+| **Standalone CLI** | Linux (`x86_64`) | `p4lottery-linux-x86_64.tar.gz` | Extract and run `./p4lottery/p4lottery --help` |
+| **Standalone CLI** | macOS (`arm64`) | `p4lottery-macos-arm64.tar.gz` | Extract and run `./p4lottery/p4lottery --help` |
+| **Standalone CLI** | Windows (`x86_64`) | `p4lottery-windows-x86_64.zip` | Extract and run `.\p4lottery\p4lottery.exe --help` |
+| **Desktop App (GUI)** | Windows / Linux / macOS | `p4lottery-{windows,linux,macos}.zip` | Extract and launch `p4lottery.exe`, `./p4lottery`, or `p4lottery.app` |
+
+### 5. Portable Mode (CLI & Desktop)
+
+Both the standalone CLI and the Desktop app support portable, self-contained data storage with deterministic path precedence:
+
+1. **`P4LOTTERY_DATA_DIR`** environment variable — explicit user-configured data directory.
+2. **Portable mode** (`--portable` CLI flag, `P4LOTTERY_PORTABLE=1`, or an empty `portable.flag` file placed next to the executable) — stores databases and caches in `<executable_dir>/data` (for frozen builds) or `<cwd>/data`, ideal for USB drives or self-contained folders.
+3. **Default** — stores data in the current working directory (`./data`).
+
+```bash
+# Use portable data directory next to the binary:
+p4lottery --portable games
+
+# Or point both CLI and Desktop to a custom folder:
+P4LOTTERY_DATA_DIR=/path/to/my-data p4lottery games
+```
+
+### 6. Cutting a Release (Maintainers)
+
+Push a semantic version tag to build, smoke-test, checksum, and publish cross-platform CLI & Desktop releases automatically:
+
+```bash
+git tag vX.Y.Z && git push origin vX.Y.Z
+```
+
+Alternatively, trigger **Build and Release Standalone CLI** (`.github/workflows/release-cli.yml`) manually via GitHub Actions **`workflow_dispatch`** (supply `tag_name` to publish a GitHub Release, or leave it blank to build and verify workflow artifacts only).
 
 > 📖 For pipeline architecture details and release steps, see the [**Release & Distribution Guide**](docs/reference/release-and-distribution.md).
 

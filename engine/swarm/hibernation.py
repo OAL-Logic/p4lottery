@@ -17,11 +17,11 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable, Deque, Dict, Iterable, List, Optional, Set
 
-from engine._paths import PROJECT_ROOT
+from engine._paths import DATA_DIR
 
 WINDOW = 50
 DEFAULT_THRESHOLD = 0.0
-DEFAULT_LEDGER_PATH = PROJECT_ROOT / "data" / "forensic_ledger.jsonl"
+DEFAULT_LEDGER_PATH = DATA_DIR / "forensic_ledger.jsonl"
 
 
 def _valid_lift(lift: Any) -> Optional[float]:

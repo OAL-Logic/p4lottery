@@ -12,9 +12,9 @@ from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional
 
 from engine.adapters import DrawRules
-from engine._paths import PROJECT_ROOT
+from engine._paths import BUNDLED_DATA_DIR, get_bundled_data_file
 
-DATA_DIR = PROJECT_ROOT / "data"
+DATA_DIR = BUNDLED_DATA_DIR
 
 @dataclass
 class GameDefinition:
@@ -61,7 +61,7 @@ class LotteryRegistry:
         return cls._instance
 
     def _load(self):
-        yaml_path = DATA_DIR / "registry.yaml"
+        yaml_path = get_bundled_data_file("registry.yaml")
         if not yaml_path.exists():
             return
 

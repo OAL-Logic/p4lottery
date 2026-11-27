@@ -171,6 +171,7 @@ class GenericLotteryAdapter(LotteryAdapter):
         self.rules = game_def.to_rules()
 
     def fetch(self, limit: int | None = None) -> pd.DataFrame:
+        from engine._paths import PROJECT_ROOT
         from engine.modules.storage import storage
         from pathlib import Path
         import pandas as pd
@@ -178,6 +179,8 @@ class GenericLotteryAdapter(LotteryAdapter):
         df = storage.load_draws(self.game_def.id, limit=limit)
         if df.empty and getattr(self.game_def, "draw_file", None):
             draw_path = Path(self.game_def.draw_file)
+            if not draw_path.is_absolute() and not draw_path.exists():
+                draw_path = PROJECT_ROOT / draw_path
             if draw_path.exists():
                 from engine.cli.commands.import_drawings import parse_studio_file
                 draws = parse_studio_file(draw_path, self.game_def.pick_count, self.game_def.bonus_count)

@@ -23,6 +23,7 @@ from rich.prompt import IntPrompt
 if TYPE_CHECKING:
     import numpy as np
 
+from engine._paths import DATA_DIR
 from engine.adapters.registry import registry
 
 _PERSONAL_CONFIG_KEYS = ("full_name", "birth_date")
@@ -64,7 +65,6 @@ def load_local_config() -> dict[str, Any]:
     return config
 
 console = Console()
-DATA_DIR = Path(__file__).parent.parent.parent / "data"
 
 # Adapter short-name (registry.yaml's `adapter:` field) -> fully-qualified class path.
 # Module-level (rather than local to get_adapter()) so it can be cross-checked against
