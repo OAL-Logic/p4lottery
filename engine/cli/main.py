@@ -2298,12 +2298,17 @@ def news(
 def main_callback(
     ctx: typer.Context,
     storage_engine: Annotated[str, typer.Option("--storage", help="Storage backend: duckdb | json")] = "duckdb",
+    portable: Annotated[bool, typer.Option("--portable", help="Store runtime data next to the executable (or ./data in source mode)")] = False,
     log_level: Annotated[str, typer.Option("--log-level", help="Logging level: DEBUG | INFO | WARNING | ERROR")] = "WARNING",
     quiet: Annotated[bool, typer.Option("--quiet", "-q", help="Suppress all non-error output")] = False,
     verbose: Annotated[bool, typer.Option("--verbose", "-v", help="Show detailed diagnostic logs")] = False,
     detailed_help: Annotated[bool, typer.Option("--detailed-help", help="Show complete manual with all parameters and examples for each command")] = False,
 ):
     """Global configuration for the Lottery Engine."""
+    if portable:
+        from engine._paths import set_portable_mode
+        set_portable_mode(True)
+        os.environ["P4LOTTERY_PORTABLE"] = "1"
     # Arm the 30-minute runaway-command guard here (once per actual command
     # dispatch), not at module import time: this module gets imported by
     # tests, engine/cli/commands/profile.py, and potentially other long-lived

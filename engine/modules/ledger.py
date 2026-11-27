@@ -21,9 +21,9 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence
 
-from engine._paths import PROJECT_ROOT
+from engine._paths import DATA_DIR
 
-DEFAULT_LEDGER_DB = PROJECT_ROOT / "data" / "forensic_ledger.duckdb"
+DEFAULT_LEDGER_DB = DATA_DIR / "forensic_ledger.duckdb"
 GENESIS_HASH = "0" * 64
 
 _COLUMNS = (

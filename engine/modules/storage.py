@@ -18,7 +18,7 @@ from pathlib import Path
 from typing import Any, List, Optional, Dict, Tuple
 import pandas as pd
 
-from engine._paths import PROJECT_ROOT
+from engine._paths import PROJECT_ROOT, get_data_dir
 
 try:
     import duckdb
@@ -30,7 +30,7 @@ logger = logging.getLogger(__name__)
 
 # --- Paths ---
 BASE_DIR = PROJECT_ROOT
-DATA_DIR = BASE_DIR / "data"
+DATA_DIR = get_data_dir()
 DB_PATH = DATA_DIR / "lottery.db"
 INSPECTION_DIR = DATA_DIR / "inspections"
 WHEEL_CACHE_JSON = DATA_DIR / "wheel_cache.json"
@@ -50,8 +50,8 @@ class PrecomputedWheel:
 
 
 class LotteryStorage:
-    def __init__(self, db_path: Path = DB_PATH):
-        self.db_path = db_path
+    def __init__(self, db_path: Optional[Path] = None):
+        self.db_path = db_path if db_path is not None else (get_data_dir() / "lottery.db")
         self._lock = threading.Lock()
         # Policy: 'cache' (JSON is truth, DB is speed) or 'primary' (DB is truth)
         self.policy = os.environ.get("LOTTERY_STORAGE_POLICY", "cache").lower()
