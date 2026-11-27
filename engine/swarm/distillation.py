@@ -17,9 +17,9 @@ from typing import Any, Dict, Optional
 
 import numpy as np
 
-from engine._paths import PROJECT_ROOT
+from engine._paths import DATA_DIR
 
-DEFAULT_CACHE_DIR = PROJECT_ROOT / "data" / "model_cache"
+DEFAULT_CACHE_DIR = DATA_DIR / "model_cache"
 FIDELITY_THRESHOLD = 0.90
 LATENCY_P99_LIMIT_MS = 500.0
 SUM_TOLERANCE = 1e-2

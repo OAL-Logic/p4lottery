@@ -12,12 +12,15 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 import yaml
 
+from engine._paths import PROJECT_ROOT
+
 DEFAULT_LOCALE = "en"
 SUPPORTED_LOCALES = ("en", "pt_br")
 
 _current_locale: str = DEFAULT_LOCALE
 _catalogs: Dict[str, Dict[str, Any]] = {}
-_LOCALES_DIR = Path(__file__).parent / "locales"
+_BUNDLED_LOCALES_DIR = PROJECT_ROOT / "engine" / "i18n" / "locales"
+_LOCALES_DIR = _BUNDLED_LOCALES_DIR if _BUNDLED_LOCALES_DIR.exists() else Path(__file__).parent / "locales"
 
 
 def normalize_locale(locale: Optional[str]) -> str:

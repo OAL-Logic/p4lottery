@@ -12,9 +12,9 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 import yaml
 
-from engine._paths import PROJECT_ROOT
+from engine._paths import get_bundled_data_file
 
-PRICING_FILE = PROJECT_ROOT / "data" / "pricing_and_multiple_bets.yaml"
+PRICING_FILE = get_bundled_data_file("pricing_and_multiple_bets.yaml")
 
 _PRICING_CACHE: Optional[Dict[str, Any]] = None
 

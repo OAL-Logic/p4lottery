@@ -15,17 +15,18 @@ from pathlib import Path
 import typer
 from rich.console import Console
 
+from engine._paths import get_bundled_data_file, get_data_dir
 from engine.cli.utils import ui_header, ui_table, Theme
 
 console = Console()
 
-DATA_DIR = Path(__file__).parent.parent.parent.parent / "data"
 OPTIONAL_PACKAGES = ["duckdb", "sklearn", "xgboost", "lightgbm", "catboost", "torch", "fastapi", "PySide6"]
 
 
 def check_environment() -> dict:
     """Pure, side-effect-free environment probe — easy to unit test."""
-    registry_path = DATA_DIR / "registry.yaml"
+    data_dir = get_data_dir()
+    registry_path = get_bundled_data_file("registry.yaml")
 
     game_count = 0
     registry_ok = False
@@ -42,8 +43,9 @@ def check_environment() -> dict:
     packages = {name: importlib.util.find_spec(name) is not None for name in OPTIONAL_PACKAGES}
 
     return {
-        "data_dir_exists": DATA_DIR.exists(),
-        "data_dir_writable": os.access(DATA_DIR, os.W_OK) if DATA_DIR.exists() else False,
+        "data_dir": str(data_dir),
+        "data_dir_exists": data_dir.exists(),
+        "data_dir_writable": os.access(data_dir, os.W_OK) if data_dir.exists() else False,
         "registry_ok": registry_ok,
         "game_count": game_count,
         "local_configs": local_configs,
@@ -63,7 +65,7 @@ def config_check() -> None:
         mark = f"[{Theme.SUCCESS}]✓[/{Theme.SUCCESS}]" if ok else f"[{Theme.DANGER}]✗[/{Theme.DANGER}]"
         core_table.add_row(label, mark, detail)
 
-    _row("data/ directory", result["data_dir_exists"], str(DATA_DIR))
+    _row("data/ directory", result["data_dir_exists"], result["data_dir"])
     _row("data/ writable", result["data_dir_writable"])
     _row("registry.yaml loads", result["registry_ok"], f"{result['game_count']} games registered")
     console.print(core_table)
