@@ -1,4 +1,4 @@
-# p4lottery (Prediction Engine v11.2 — Singularity) 🚀🌌
+# p4lottery (Prediction Engine v0.1.0 — Singularity) 🚀🌌
 
 > A high-performance **Mathematical & Cross-Disciplinary Lottery Prediction Engine** featuring 100+ CLI commands, 80+ prediction strategies, 69 structural filters, 2,360 combinatorial covering designs, a 30-document frontier architecture series spanning 90 scientific faculties, an interactive browser-based simulation laboratory, and zero-PII security guardrails.
 
@@ -287,7 +287,7 @@ Install the standalone `p4lottery` CLI directly **without cloning the repository
 curl -fsSL https://raw.githubusercontent.com/OAL-Logic/p4lottery/main/packaging/install.sh | bash
 ```
 
-*Verifies SHA-256 against `SHA256SUMS.txt`, installs into `~/.local/share/p4lottery`, and links `p4lottery` into `~/.local/bin`. Override version via `P4LOTTERY_VERSION=vX.Y.Z` or remove via `--uninstall`.*
+*Verifies SHA-256 against `SHA256SUMS.txt`, installs into `~/.local/share/p4lottery`, and links `p4lottery` into `~/.local/bin`. Override version via `P4LOTTERY_VERSION=v0.1.0` or remove via `--uninstall`.*
 
 ### 2. Windows PowerShell (One-Liner)
 
@@ -303,10 +303,10 @@ If you already have Python 3.11+ installed:
 
 ```bash
 # Via uv (recommended isolated CLI tool):
-uv tool install https://github.com/OAL-Logic/p4lottery/releases/latest/download/lottery_engine-11.13.0-py3-none-any.whl
+uv tool install https://github.com/OAL-Logic/p4lottery/releases/latest/download/lottery_engine-0.1.0-py3-none-any.whl
 
 # Via pipx:
-pipx install https://github.com/OAL-Logic/p4lottery/releases/latest/download/lottery_engine-11.13.0-py3-none-any.whl
+pipx install https://github.com/OAL-Logic/p4lottery/releases/latest/download/lottery_engine-0.1.0-py3-none-any.whl
 
 # Or via pip from a local clone:
 pip install -e "."
@@ -344,7 +344,7 @@ P4LOTTERY_DATA_DIR=/path/to/my-data p4lottery games
 Push a semantic version tag to build, smoke-test, checksum, and publish cross-platform CLI & Desktop releases automatically:
 
 ```bash
-git tag vX.Y.Z && git push origin vX.Y.Z
+git tag v0.1.0 && git push origin v0.1.0
 ```
 
 Alternatively, trigger **Build and Release Standalone CLI** (`.github/workflows/release-cli.yml`) manually via GitHub Actions **`workflow_dispatch`** (supply `tag_name` to publish a GitHub Release, or leave it blank to build and verify workflow artifacts only).
