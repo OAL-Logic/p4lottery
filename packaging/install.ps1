@@ -15,7 +15,7 @@
     Specific GitHub release tag to install (defaults to $env:P4LOTTERY_VERSION or "latest").
 
 .EXAMPLE
-    irm https://raw.githubusercontent.com/OAL-Logic/prediction-engine-lottery/main/packaging/install.ps1 | iex
+    irm https://raw.githubusercontent.com/OAL-Logic/p4lottery/main/packaging/install.ps1 | iex
 
 .EXAMPLE
     .\install.ps1 -Uninstall
@@ -36,7 +36,7 @@ try {
     # Ignore on newer .NET runtimes where TLS is managed by the OS
 }
 
-$DefaultRepo = 'OAL-Logic/prediction-engine-lottery'
+$DefaultRepo = 'OAL-Logic/p4lottery'
 $Repo = if ($env:P4LOTTERY_REPO) { $env:P4LOTTERY_REPO } else { $DefaultRepo }
 $TargetVersion = if ($Version) {
     $Version

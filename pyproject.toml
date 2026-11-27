@@ -66,10 +66,10 @@ dependencies = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/OAL-Logic/prediction-engine-lottery"
-Repository = "https://github.com/OAL-Logic/prediction-engine-lottery"
-Issues = "https://github.com/OAL-Logic/prediction-engine-lottery/issues"
-Changelog = "https://github.com/OAL-Logic/prediction-engine-lottery/blob/main/CHANGELOG.md"
+Homepage = "https://github.com/OAL-Logic/p4lottery"
+Repository = "https://github.com/OAL-Logic/p4lottery"
+Issues = "https://github.com/OAL-Logic/p4lottery/issues"
+Changelog = "https://github.com/OAL-Logic/p4lottery/blob/main/CHANGELOG.md"
 
 [project.optional-dependencies]
 dev = [
