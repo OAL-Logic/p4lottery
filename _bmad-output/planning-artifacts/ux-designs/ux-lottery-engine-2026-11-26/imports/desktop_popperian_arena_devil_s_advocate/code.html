@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:ital,wght@0,300..800;1,300..800&amp;family=JetBrains+Mono:ital,wght@0,100..800;1,100..800&amp;family=Space+Grotesk:wght@300..700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { "colors": { "inverse-primary": "#c3c0ff", "secondary-fixed-dim": "#ffb59c", "on-tertiary-container": "#69beb5", "on-primary-fixed-variant": "#3b35a7", "surface-container": "#f7e9ff", "background": "#fff7ff", "tertiary-container": "#004c46", "surface-dim": "#e2d5eb", "primary": "#1f108e", "primary-container": "#3730a3", "surface-container-low": "#fbf0ff", "on-error-container": "#93000a", "tertiary-fixed": "#9cf2e8", "on-primary-container": "#a9a7ff", "surface-bright": "#fff7ff", "surface-container-high": "#f1e3f9", "on-secondary-container": "#611b00", "surface-container-highest": "#ebdef3", "inverse-surface": "#352d3d", "secondary-fixed": "#ffdbcf", "surface-container-lowest": "#ffffff", "on-primary-fixed": "#0f0069", "on-secondary": "#ffffff", "primary-fixed": "#e2dfff", "surface": "#fff7ff", "on-secondary-fixed-variant": "#822700", "surface-tint": "#544fc0", "on-secondary-fixed": "#390c00", "on-primary": "#ffffff", "primary-fixed-dim": "#c3c0ff", "on-tertiary-fixed": "#00201d", "on-surface-variant": "#464553", "error-container": "#ffdad6", "on-tertiary-fixed-variant": "#00504a", "on-tertiary": "#ffffff", "secondary": "#ab3600", "inverse-on-surface": "#f9edff", "on-error": "#ffffff", "tertiary": "#00332f", "tertiary-fixed-dim": "#80d5cb", "secondary-container": "#ff6e38", "surface-variant": "#ebdef3", "error": "#ba1a1a", "outline-variant": "#c8c4d5", "outline": "#777584", "on-background": "#201928", "on-surface": "#201928" }, "borderRadius": { "DEFAULT": "0.125rem", "lg": "0.25rem", "xl": "0.5rem", "full": "0.75rem" }, "spacing": { "space-sm": "0.5rem", "gutter": "1.25rem", "gutter-mobile": "0.75rem", "margin": "2.5rem", "space-xs": "0.25rem", "space-md": "1rem", "margin-mobile": "1rem", "space-lg": "1.5rem", "space-xl": "2.25rem" }, "fontFamily": { "body-sm": [ "Hanken Grotesk" ], "headline-lg": [ "Space Grotesk" ], "mono-md": [ "JetBrains Mono" ], "label-caps": [ "Space Grotesk" ], "body-lg": [ "Hanken Grotesk" ], "headline-lg-mobile": [ "Space Grotesk" ], "mono-lg": [ "JetBrains Mono" ], "mono-sm": [ "JetBrains Mono" ], "display": [ "Space Grotesk" ], "headline-sm": [ "Space Grotesk" ], "headline-md": [ "Space Grotesk" ], "body-md": [ "Hanken Grotesk" ], "display-mobile": [ "Space Grotesk" ] }, "fontSize": { "body-sm": [ "13px", { "lineHeight": "18px", "fontWeight": "400" } ], "headline-lg": [ "32px", { "lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "600" } ], "mono-md": [ "14px", { "lineHeight": "20px", "fontWeight": "500" } ], "label-caps": [ "11px", { "lineHeight": "14px", "letterSpacing": "0.08em", "fontWeight": "700" } ], "body-lg": [ "18px", { "lineHeight": "28px", "fontWeight": "400" } ], "headline-lg-mobile": [ "26px", { "lineHeight": "32px", "letterSpacing": "-0.02em", "fontWeight": "600" } ], "mono-lg": [ "20px", { "lineHeight": "26px", "letterSpacing": "-0.02em", "fontWeight": "600" } ], "mono-sm": [ "12px", { "lineHeight": "16px", "fontWeight": "500" } ], "display": [ "44px", { "lineHeight": "52px", "letterSpacing": "-0.03em", "fontWeight": "700" } ], "headline-sm": [ "18px", { "lineHeight": "24px", "fontWeight": "600" } ], "headline-md": [ "24px", { "lineHeight": "30px", "letterSpacing": "-0.01em", "fontWeight": "600" } ], "body-md": [ "15px", { "lineHeight": "22px", "fontWeight": "400" } ], "display-mobile": [ "32px", { "lineHeight": "38px", "letterSpacing": "-0.02em", "fontWeight": "700" } ] } } } };</script></head><body class="bg-surface font-body-md text-on-surface antialiased"><aside class="fixed left-0 top-0 h-full w-64 bg-surface-container-low z-50 flex flex-col justify-between py-space-md"><div class="flex flex-col gap-space-md"><div class="px-space-md flex items-center justify-between"><div class="flex items-center gap-space-xs"><span class="material-symbols-outlined text-primary text-[18px]">radar</span><span class="font-label-caps text-label-caps uppercase tracking-wider text-primary">Astrolabe v4.2</span></div><span class="font-mono-sm text-mono-sm text-tertiary bg-tertiary-fixed px-space-xs py-0.5 rounded">RNG SYNC</span></div><div class="px-space-md"><div class="bg-surface-container-lowest p-space-sm rounded-lg shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="font-label-caps text-label-caps text-on-surface-variant uppercase">Active Orbit</div><div class="font-headline-sm text-headline-sm text-primary truncate mt-0.5">Brazil Caixa</div><div class="font-mono-sm text-mono-sm text-secondary truncate">Mega-Sena #2738</div></div></div><nav class="px-space-sm flex flex-col gap-1" data-active-classes="bg-primary-container text-on-primary-container font-semibold rounded-lg"><a aria-current="page" class="flex items-center gap-space-sm px-space-sm py-2 transition-colors bg-primary-container text-on-primary-container font-semibold rounded-lg" data-path="matrix-analyzer" href="#"><span class="material-symbols-outlined text-[18px]">grid_view</span><span class="font-headline-sm text-headline-sm">Matrix Ledger</span></a><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="distribution-observatory" href="#"><span class="material-symbols-outlined text-[18px]">ssid_chart</span><span class="font-headline-sm text-headline-sm">Distributions</span></a><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="combinatorial-lab" href="#"><span class="material-symbols-outlined text-[18px]">science</span><span class="font-headline-sm text-headline-sm">Specimen Lab</span></a><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="historical-archives" href="#"><span class="material-symbols-outlined text-[18px]">auto_stories</span><span class="font-headline-sm text-headline-sm">Draw Archive</span></a><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="transparency-ledger" href="#"><span class="material-symbols-outlined text-[18px]">verified</span><span class="font-headline-sm text-headline-sm">Odds Hygeine</span></a></nav></div><div class="px-space-md flex flex-col gap-space-sm"><div class="bg-surface-container-highest p-space-sm rounded-lg"><div class="flex items-center justify-between mb-1"><span class="font-label-caps text-label-caps text-on-surface-variant uppercase">Rational EV</span><span class="font-mono-sm text-mono-sm text-secondary font-bold">-$1.24 / ticket</span></div><div class="w-full bg-surface-dim h-1.5 rounded-full overflow-hidden"><div class="bg-secondary h-full w-[24%]"></div></div><div class="font-mono-sm text-mono-sm text-on-surface-variant mt-1.5 text-right">Loss Risk: 98.2%</div></div><div class="flex items-center justify-between text-on-surface-variant font-mono-sm text-mono-sm px-1"><span>UTC 18:42:09</span><span class="flex items-center gap-1 text-tertiary font-bold"><span class="w-1.5 h-1.5 rounded-full bg-tertiary-container animate-pulse"></span>Online</span></div></div></aside><div class="pl-64 flex flex-col min-h-screen"><header class="fixed top-0 left-64 right-0 h-16 bg-surface/80 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] z-40"><div class="h-16 w-full px-space-md flex items-center justify-between gap-space-md"><div class="flex items-center gap-space-md"><img alt="p4lottery Logo" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/ALJJyrCLXNL-Vg2HORjQ389F3xpSVup6C1uwuOTTaVOjlB0MYs6iWFwU9BSdZGh9Nwp6C5c7yTNJiDIEPpoOwhXlfUTDPpk1zEPRMbRKfbFXIfk6O-jTOwbUDtt4_S-hPFeL0kMo7SI6oWZekfGFcqi4BdrWAnf9H4ZqLtf7AQNhkMmC1M_KkDNYIKORiA_szh2G-FUsZ3z3jkLPqIJ4piiXgv4vSxX-zL-gXoUUy3GecMKf"/><div class="flex flex-col"><span class="font-headline-sm text-headline-sm text-primary tracking-tight">p4lottery</span><span class="font-label-caps text-label-caps text-on-surface-variant uppercase">Celestial Research Lab</span></div><div class="hidden lg:flex items-center bg-surface-container-high rounded-lg p-0.5"><button class="px-space-sm py-1 font-mono-sm text-mono-sm text-on-surface-variant hover:text-on-surface rounded transition-colors" type="button">1 · Ritual</button><button class="px-space-sm py-1 font-mono-sm text-mono-sm bg-primary text-on-primary rounded font-semibold transition-colors" type="button">2 · Explorer [Active]</button><button class="px-space-sm py-1 font-mono-sm text-mono-sm text-on-surface-variant hover:text-on-surface rounded transition-colors" type="button">3 · Lab</button></div></div><div class="flex items-center gap-space-sm"><div class="relative flex items-center bg-surface-container-lowest px-space-sm py-1.5 rounded-lg shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><span class="material-symbols-outlined text-[18px] text-on-surface-variant mr-1.5">public</span><select class="bg-transparent font-mono-sm text-mono-sm text-on-surface font-semibold focus:outline-none cursor-pointer pr-4"><option>Brazil Caixa · Mega-Sena</option><option>US · Powerball</option><option>EU · EuroMillions</option></select></div><button aria-label="Toggle Light Dark Mode" class="w-8 h-8 rounded-lg bg-surface-container flex items-center justify-center text-on-surface-variant hover:text-on-surface transition-colors" type="button"><span class="material-symbols-outlined text-[18px]">routine</span></button><div class="flex items-center gap-space-xs bg-surface-container-lowest px-space-sm py-1 rounded-lg shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div><div class="hidden xl:flex flex-col"><span class="font-headline-sm text-headline-sm text-on-surface leading-none">Jimmy</span><span class="font-mono-sm text-mono-sm text-tertiary leading-none mt-0.5">Pilot · 100% Unbiased</span></div></div></div></div></header><main class="w-full pt-16 bg-surface flex-1"><div class="flex flex-col w-full">
+<div class="w-full max-w-7xl mx-auto px-margin-mobile md:px-margin py-space-lg flex flex-col gap-space-lg">
+<!-- Arena Header & Philosophy Manifesto Banner -->
+<div class="relative overflow-hidden bg-surface-container-lowest rounded-xl p-space-lg shadow-sm">
+<div class="absolute -right-16 -top-16 w-80 h-80 rounded-full bg-primary/5 pointer-events-none"></div>
+<div class="absolute -right-6 bottom-0 opacity-10 pointer-events-none select-none">
+<span class="material-symbols-outlined text-[180px] text-primary">biotech</span>
+</div>
+<div class="flex flex-col md:flex-row md:items-end justify-between gap-space-md relative z-10">
+<div class="flex flex-col max-w-3xl">
+<div class="flex items-center gap-space-sm mb-space-xs">
+<span class="bg-tertiary-fixed text-on-tertiary-fixed font-mono-sm text-mono-sm px-space-xs py-0.5 rounded font-bold uppercase tracking-wider flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">psychology_alt</span> Falsification Protocol
+            </span>
+<span class="font-mono-sm text-mono-sm text-secondary font-semibold bg-secondary-fixed/50 px-space-xs py-0.5 rounded">
+              P-Value Threshold: α = 0.05
+            </span>
+<span class="font-mono-sm text-mono-sm text-on-surface-variant">Epoch #88 · Caixa Mega-Sena Sandbox</span>
+</div>
+<h1 class="font-display text-display text-primary tracking-tight">
+            The Popperian Arena: Devil’s Advocate
+          </h1>
+<p class="font-body-lg text-body-lg text-on-surface-variant mt-space-xs">
+            Where statistical intuitions are stress-tested against merciless entropy. Zero monetary liability, 100% intellectual rigor.
+          </p>
+</div>
+<div class="flex flex-col sm:flex-row items-start sm:items-center gap-space-sm bg-surface-container-low p-space-sm rounded-lg self-start md:self-auto">
+<div class="w-10 h-10 rounded-lg bg-primary-container text-on-primary-container flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[22px]">balance</span>
+</div>
+<div class="flex flex-col">
+<span class="font-label-caps text-label-caps uppercase text-on-surface-variant">Null Hypothesis</span>
+<span class="font-headline-sm text-headline-sm text-on-surface">H₀: Lens Alpha ≡ Hardware Entropy</span>
+</div>
+</div>
+</div>
+<!-- Active Trial Micro-Ribbon -->
+<div class="mt-space-md pt-space-sm flex flex-wrap items-center justify-between gap-space-sm bg-surface-container p-space-sm rounded-lg">
+<div class="flex items-center gap-space-sm">
+<span class="relative flex h-2.5 w-2.5">
+<span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-secondary-container opacity-75"></span>
+<span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-secondary"></span>
+</span>
+<span class="font-headline-sm text-headline-sm text-on-surface">Active Experiment: Blind Taste Test #88</span>
+<span class="text-on-surface-variant font-body-sm text-body-sm hidden sm:inline">— Can Jimmy distinguish his Markovian lattice from pure thermal resistor noise?</span>
+</div>
+<div class="flex items-center gap-space-xs font-mono-sm text-mono-sm text-on-surface-variant">
+<span>Target Draw: #2738</span>
+<span>•</span>
+<span class="text-tertiary font-bold">100 Simulated Runs Synced</span>
+</div>
+</div>
+</div>
+<!-- Main Grid: 8 Col Ledger + 4 Col Interactive Arena -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-space-lg items-start">
+<!-- Left / Center Column (8 cols): Leaderboard & Scientific Verdict -->
+<div class="lg:col-span-8 flex flex-col gap-space-lg">
+<!-- Zero-Money League Leaderboard Table -->
+<div class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm flex flex-col gap-space-md">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-space-xs">
+<div>
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-primary text-[20px]">science</span>
+<span class="font-headline-md text-headline-md text-primary">Paper League Ledger</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">
+                Simulated outcomes across last 100 historical Mega-Sena windows (6/60 combinatorics).
+              </p>
+</div>
+<div class="flex items-center gap-1 bg-surface-container p-1 rounded-lg">
+<span class="font-mono-sm text-mono-sm px-space-xs py-0.5 rounded bg-surface-container-lowest text-primary font-bold shadow-sm">100-Draw Bench</span>
+<span class="font-mono-sm text-mono-sm px-space-xs py-0.5 text-on-surface-variant">Monte Carlo 10k</span>
+</div>
+</div>
+<!-- Comparative Table -->
+<div class="w-full overflow-x-auto">
+<table class="w-full text-left font-body-md text-body-md">
+<thead>
+<tr class="bg-surface-container-low text-on-surface-variant font-label-caps text-label-caps uppercase">
+<th class="py-space-sm px-space-sm rounded-l-lg">Rank &amp; Hypothesis Specimen</th>
+<th class="py-space-sm px-space-sm text-right">Hit Rate (4+)</th>
+<th class="py-space-sm px-space-sm text-right">EV Variance (Δ)</th>
+<th class="py-space-sm px-space-sm text-right">Autocorrelation</th>
+<th class="py-space-sm px-space-sm text-center rounded-r-lg">Scientific Status</th>
+</tr>
+</thead>
+<tbody class="divide-y-0">
+<!-- Control -->
+<tr class="hover:bg-surface-container-low/60 transition-colors">
+<td class="py-space-sm px-space-sm">
+<div class="flex items-center gap-space-sm">
+<span class="font-mono-md text-mono-md text-on-surface-variant font-bold">01</span>
+<div class="flex flex-col">
+<span class="font-headline-sm text-headline-sm text-on-surface flex items-center gap-1.5">
+                          Pure Hardware RNG
+                          <span class="font-label-caps text-label-caps px-1 py-0.5 bg-surface-container-highest text-on-surface-variant rounded">CONTROL BENCHMARK</span>
+</span>
+<span class="font-mono-sm text-mono-sm text-on-surface-variant">Thermal Atmospheric Diode (Baseline)</span>
+</div>
+</div>
+</td>
+<td class="py-space-sm px-space-sm text-right font-mono-md text-mono-md font-semibold text-on-surface">1.98%</td>
+<td class="py-space-sm px-space-sm text-right font-mono-md text-mono-md text-on-surface-variant">±0.00%</td>
+<td class="py-space-sm px-space-sm text-right font-mono-md text-mono-md text-on-surface-variant">0.01 (White Noise)</td>
+<td class="py-space-sm px-space-sm text-center">
+<span class="bg-tertiary-fixed text-on-tertiary-fixed font-mono-sm text-mono-sm px-space-xs py-0.5 rounded font-bold">Unbiased Truth</span>
+</td>
+</tr>
+<!-- Jimmy Blend -->
+<tr class="bg-primary/5 hover:bg-primary/10 transition-colors">
+<td class="py-space-sm px-space-sm">
+<div class="flex items-center gap-space-sm">
+<span class="font-mono-md text-mono-md text-primary font-bold">02</span>
+<div class="flex flex-col">
+<span class="font-headline-sm text-headline-sm text-primary flex items-center gap-1.5">
+                          Jimmy’s Coalesced Observatory Blend
+                          <span class="font-label-caps text-label-caps px-1 py-0.5 bg-primary text-on-primary rounded font-bold">YOU</span>
+</span>
+<span class="font-mono-sm text-mono-sm text-primary/80">35% Poisson + 25% Markov + 40% Uniform</span>
+</div>
+</div>
+</td>
+<td class="py-space-sm px-space-sm text-right font-mono-md text-mono-md font-bold text-primary">2.01%</td>
+<td class="py-space-sm px-space-sm text-right font-mono-md text-mono-md text-tertiary font-bold">+0.03%</td>
+<td class="py-space-sm px-space-sm text-right font-mono-md text-mono-md text-on-surface-variant">0.03 (Negligible)</td>
+<td class="py-space-sm px-space-sm text-center">
+<span class="bg-surface-container-high text-on-surface-variant font-mono-sm text-mono-sm px-space-xs py-0.5 rounded font-bold">Noise (p=0.48)</span>
+</td>
+</tr>
+<!-- Lunar/Geo Hypothesis -->
+<tr class="hover:bg-surface-container-low/60 transition-colors">
+<td class="py-space-sm px-space-sm">
+<div class="flex items-center gap-space-sm">
+<span class="font-mono-md text-mono-md text-on-surface-variant font-bold">03</span>
+<div class="flex flex-col">
+<span class="font-headline-sm text-headline-sm text-on-surface">50% Lunar Orbital Hypothesis</span>
+<span class="font-mono-sm text-mono-sm text-on-surface-variant">Ephemeris-Weighted Epicycles</span>
+</div>
+</div>
+</td>
+<td class="py-space-sm px-space-sm text-right font-mono-md text-mono-md font-semibold text-on-surface">1.94%</td>
+<td class="py-space-sm px-space-sm text-right font-mono-md text-mono-md text-secondary font-bold">-0.04%</td>
+<td class="py-space-sm px-space-sm text-right font-mono-md text-mono-md text-on-surface-variant">0.05 (Insignificant)</td>
+<td class="py-space-sm px-space-sm text-center">
+<span class="bg-surface-container-high text-on-surface-variant font-mono-sm text-mono-sm px-space-xs py-0.5 rounded font-semibold">Falsified</span>
+</td>
+</tr>
+<!-- Hot/Cold Casino Myth -->
+<tr class="hover:bg-surface-container-low/60 transition-colors">
+<td class="py-space-sm px-space-sm">
+<div class="flex items-center gap-space-sm">
+<span class="font-mono-md text-mono-md text-on-surface-variant font-bold">04</span>
+<div class="flex flex-col">
+<span class="font-headline-sm text-headline-sm text-on-surface">Hot/Cold Chaser (Folklore Myth)</span>
+<span class="font-mono-sm text-mono-sm text-secondary">Recency Bias Gambler's Fallacy Heuristic</span>
+</div>
+</div>
+</td>
+<td class="py-space-sm px-space-sm text-right font-mono-md text-mono-md font-semibold text-secondary">1.81%</td>
+<td class="py-space-sm px-space-sm text-right font-mono-md text-mono-md text-secondary font-bold">-0.17%</td>
+<td class="py-space-sm px-space-sm text-right font-mono-md text-mono-md text-secondary">0.12 (Self-Clustering)</td>
+<td class="py-space-sm px-space-sm text-center">
+<span class="bg-error-container text-on-error-container font-mono-sm text-mono-sm px-space-xs py-0.5 rounded font-bold">Negative Drag</span>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- Micro Distribution Chart SVG -->
+<div class="bg-surface-container-low rounded-lg p-space-md flex flex-col gap-space-xs">
+<div class="flex items-center justify-between">
+<span class="font-label-caps text-label-caps uppercase text-on-surface-variant">100-Draw Density Kernel Estimation (Lens vs. True Poisson RNG)</span>
+<span class="font-mono-sm text-mono-sm text-primary font-bold">Kolmogorov-Smirnov Test: D = 0.042 (p &gt; 0.40)</span>
+</div>
+<div class="w-full h-24 relative flex items-end">
+<svg class="w-full h-full overflow-visible" preserveaspectratio="none" viewbox="0 0 700 80">
+<!-- Ideal Poisson Curve (Control) -->
+<path class="text-outline-variant" d="M 0,75 Q 120,72 220,50 T 350,15 T 480,50 T 600,72 T 700,78" fill="none" stroke="currentColor" stroke-dasharray="4 4" stroke-width="2"></path>
+<!-- Jimmy Lens Distribution -->
+<path class="text-primary" d="M 0,76 Q 110,70 210,48 T 352,14 T 490,52 T 610,74 T 700,78" fill="none" stroke="currentColor" stroke-width="2.5"></path>
+<!-- Shaded confidence interval -->
+<path class="fill-primary/10" d="M 210,48 Q 280,30 352,14 Q 420,30 490,52 L 490,65 Q 420,40 350,25 Q 280,40 210,60 Z"></path>
+<!-- Marker at median -->
+<circle class="fill-primary" cx="352" cy="14" r="4"></circle>
+<text class="font-mono-sm text-[10px] fill-primary font-bold" x="360" y="18">Jimmy: 2.01%</text>
+<circle class="fill-outline" cx="350" cy="18" r="3"></circle>
+<text class="font-mono-sm text-[10px] fill-on-surface-variant" x="360" y="32">Control: 1.98%</text>
+</svg>
+</div>
+<div class="flex items-center justify-between text-on-surface-variant font-mono-sm text-mono-sm pt-1">
+<span>Low Hit Densities (0-1 Balls)</span>
+<span>Theoretical Parity Center (Match 2-3)</span>
+<span>Ultra-Tail (Match 5-6)</span>
+</div>
+</div>
+</div>
+<!-- The Popperian Scientific Verdict Banner -->
+<div class="bg-surface-container-high rounded-xl p-space-md flex flex-col sm:flex-row items-start gap-space-md shadow-sm">
+<div class="w-12 h-12 rounded-lg bg-tertiary text-on-tertiary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[28px]">verified</span>
+</div>
+<div class="flex flex-col gap-1">
+<div class="flex flex-wrap items-center gap-space-xs">
+<span class="font-label-caps text-label-caps uppercase bg-tertiary-container text-on-tertiary-container px-space-xs py-0.5 rounded font-bold">Karl Popper Empirical Audit</span>
+<span class="font-mono-sm text-mono-sm text-on-surface-variant font-bold">Null Hypothesis Retained</span>
+</div>
+<h2 class="font-headline-sm text-headline-sm text-primary">Verdict: Zero Statistically Significant Predictive Alpha (p = 0.48)</h2>
+<p class="font-body-md text-body-md text-on-surface-variant">
+              Jimmy, your coalesced lenses perform with pristine mathematical elegance, but they do <span class="font-semibold text-on-surface">not</span> outperform blind atmospheric static. This is good news: your research setup is free of cognitive delusions. The lens provides geometric beauty and ticket hygiene, not prophecy.
+            </p>
+<div class="flex items-center gap-space-md mt-space-xs font-mono-sm text-mono-sm">
+<span class="text-tertiary font-bold flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px]">check_circle</span>
+                Intellectual Hygiene: 100%
+              </span>
+<span class="text-secondary font-bold flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px]">do_not_disturb_on</span>
+                Gambler's Fallacy: Disproved
+              </span>
+</div>
+</div>
+</div>
+<!-- Archival Specimen Log Note -->
+<div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm flex flex-col md:flex-row items-center justify-between gap-space-md">
+<div class="flex items-center gap-space-sm">
+<img class="w-16 h-16 rounded-lg object-cover shadow-sm shrink-0" data-alt="Close-up macro of an archival star atlas with hand-stamped scientific annotations in deep indigo and orange ink on creamy parchment paper" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAzg4Q5l2QJAk7cqXVKUjfReKKWp20zqtFJf8XArVJLKb4w2lTdQlQZJWaGmJN8zdPEZf1kDE_3CBZOfOZafqSFDRVuXbxFyabBKsFw0l-YJlGHUaUQf1t0o8W-5Px3E6iopDAVFaLn5dZFrl64SKtKLEXH4M6ngNGYfPzhTvFpPqGXGjhHy3BO0zBPu0iDNeu_2dA9ZhJoXcUM5Cj-Tjchhs-9fCnoXLtYlZqW4Ys"/>
+<div class="flex flex-col">
+<span class="font-headline-sm text-headline-sm text-on-surface">Scientific Self-Correction Principle</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">"A theory that cannot be refuted by any conceivable event is non-scientific." — The Logic of Scientific Discovery (1934)</span>
+</div>
+</div>
+<button class="w-full md:w-auto px-space-md py-2 bg-surface-container hover:bg-surface-container-high font-mono-sm text-mono-sm text-primary rounded-lg font-bold transition-colors text-center whitespace-nowrap" type="button">
+            Export Audit TeX Paper
+          </button>
+</div>
+</div>
+<!-- Right Column (4 cols): Blind Taste Test Mini-Game & Fun Budget Lock -->
+<div class="lg:col-span-4 flex flex-col gap-space-lg">
+<!-- Interactive Blind Taste Test Card -->
+<div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm flex flex-col gap-space-md">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-secondary text-[20px]">quiz</span>
+<span class="font-headline-sm text-headline-sm text-on-surface">Blind Taste Test #88</span>
+</div>
+<span class="font-mono-sm text-mono-sm text-secondary font-bold bg-secondary-fixed/40 px-2 py-0.5 rounded">
+              Jimmy vs. Entropy
+            </span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+            One of these 6-number sets was forged by your complex <span class="font-semibold text-primary">Markov Chain Observatory Blend</span>; the other was harvested from <span class="font-semibold text-on-surface">Quantum White Noise</span>. Can you tell them apart?
+          </p>
+<form class="flex flex-col gap-space-md" id="taste-test-form">
+<!-- Sequence Option A -->
+<label class="cursor-pointer group">
+<input class="peer sr-only" name="taste_choice" type="radio" value="A"/>
+<div class="p-space-sm rounded-lg bg-surface-container-low peer-checked:bg-primary-container peer-checked:text-on-primary-container transition-all flex flex-col gap-space-xs">
+<div class="flex items-center justify-between">
+<span class="font-label-caps text-label-caps uppercase peer-checked:text-on-primary-container text-on-surface-variant">Specimen Sequence Alpha</span>
+<span class="font-mono-sm text-mono-sm font-semibold opacity-75">Dispersion: σ² = 142.1</span>
+</div>
+<!-- Number spheres -->
+<div class="flex items-center justify-between gap-1 py-1">
+<div class="w-8 h-8 rounded-full bg-surface-container-lowest peer-checked:bg-surface-container peer-checked:text-on-surface text-on-surface font-mono-md text-mono-md font-bold flex items-center justify-center shadow-sm">07</div>
+<div class="w-8 h-8 rounded-full bg-surface-container-lowest peer-checked:bg-surface-container peer-checked:text-on-surface text-on-surface font-mono-md text-mono-md font-bold flex items-center justify-center shadow-sm">18</div>
+<div class="w-8 h-8 rounded-full bg-surface-container-lowest peer-checked:bg-surface-container peer-checked:text-on-surface text-on-surface font-mono-md text-mono-md font-bold flex items-center justify-center shadow-sm">29</div>
+<div class="w-8 h-8 rounded-full bg-surface-container-lowest peer-checked:bg-surface-container peer-checked:text-on-surface text-on-surface font-mono-md text-mono-md font-bold flex items-center justify-center shadow-sm">34</div>
+<div class="w-8 h-8 rounded-full bg-surface-container-lowest peer-checked:bg-surface-container peer-checked:text-on-surface text-on-surface font-mono-md text-mono-md font-bold flex items-center justify-center shadow-sm">41</div>
+<div class="w-8 h-8 rounded-full bg-surface-container-lowest peer-checked:bg-surface-container peer-checked:text-on-surface text-on-surface font-mono-md text-mono-md font-bold flex items-center justify-center shadow-sm">56</div>
+</div>
+<div class="flex items-center justify-between font-mono-sm text-mono-sm opacity-80 pt-1">
+<span>Even/Odd: 3:3</span>
+<span>Sum: 185</span>
+<span>Decade Span: 5</span>
+</div>
+</div>
+</label>
+<!-- Sequence Option B -->
+<label class="cursor-pointer group">
+<input class="peer sr-only" name="taste_choice" type="radio" value="B"/>
+<div class="p-space-sm rounded-lg bg-surface-container-low peer-checked:bg-primary-container peer-checked:text-on-primary-container transition-all flex flex-col gap-space-xs">
+<div class="flex items-center justify-between">
+<span class="font-label-caps text-label-caps uppercase peer-checked:text-on-primary-container text-on-surface-variant">Specimen Sequence Beta</span>
+<span class="font-mono-sm text-mono-sm font-semibold opacity-75">Dispersion: σ² = 139.8</span>
+</div>
+<!-- Number spheres -->
+<div class="flex items-center justify-between gap-1 py-1">
+<div class="w-8 h-8 rounded-full bg-surface-container-lowest peer-checked:bg-surface-container peer-checked:text-on-surface text-on-surface font-mono-md text-mono-md font-bold flex items-center justify-center shadow-sm">04</div>
+<div class="w-8 h-8 rounded-full bg-surface-container-lowest peer-checked:bg-surface-container peer-checked:text-on-surface text-on-surface font-mono-md text-mono-md font-bold flex items-center justify-center shadow-sm">13</div>
+<div class="w-8 h-8 rounded-full bg-surface-container-lowest peer-checked:bg-surface-container peer-checked:text-on-surface text-on-surface font-mono-md text-mono-md font-bold flex items-center justify-center shadow-sm">22</div>
+<div class="w-8 h-8 rounded-full bg-surface-container-lowest peer-checked:bg-surface-container peer-checked:text-on-surface text-on-surface font-mono-md text-mono-md font-bold flex items-center justify-center shadow-sm">39</div>
+<div class="w-8 h-8 rounded-full bg-surface-container-lowest peer-checked:bg-surface-container peer-checked:text-on-surface text-on-surface font-mono-md text-mono-md font-bold flex items-center justify-center shadow-sm">48</div>
+<div class="w-8 h-8 rounded-full bg-surface-container-lowest peer-checked:bg-surface-container peer-checked:text-on-surface text-on-surface font-mono-md text-mono-md font-bold flex items-center justify-center shadow-sm">51</div>
+</div>
+<div class="flex items-center justify-between font-mono-sm text-mono-sm opacity-80 pt-1">
+<span>Even/Odd: 3:3</span>
+<span>Sum: 177</span>
+<span>Decade Span: 5</span>
+</div>
+</div>
+</label>
+<!-- Reveal Button -->
+<button class="w-full py-2.5 bg-primary text-on-primary font-mono-md text-mono-md font-bold rounded-lg shadow-sm hover:shadow transition-all flex items-center justify-center gap-space-xs" id="reveal-btn" type="button">
+<span class="material-symbols-outlined text-[18px]">visibility</span>
+              Reveal Reality
+            </button>
+</form>
+<!-- Hidden Result Box -->
+<div class="hidden bg-surface-container p-space-sm rounded-lg flex-col gap-space-xs transition-all" id="reveal-result">
+<div class="flex items-center gap-1.5 text-secondary font-headline-sm text-headline-sm">
+<span class="material-symbols-outlined text-[20px]">science</span>
+              Result: Indistinguishable
+            </div>
+<p class="font-body-sm text-body-sm text-on-surface">
+<strong class="text-primary">Sequence A was your Coalesced Lens!</strong> Sequence B was thermal diode static from Canberra. Both pass every classical randomness battery with zero discernable edge.
+            </p>
+<span class="font-mono-sm text-mono-sm text-on-surface-variant font-semibold">Turing test score for mathematical lenses: 50.2% (Pure chance guess rate).</span>
+</div>
+</div>
+<!-- Streak Cool-Down & Fun Budget Lock Card -->
+<div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm flex flex-col gap-space-md">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-tertiary text-[20px]">nightlight</span>
+<span class="font-headline-sm text-headline-sm text-on-surface">Dome Shutter &amp; Cool-Down</span>
+</div>
+<span class="font-mono-sm text-mono-sm bg-tertiary-fixed text-on-tertiary-fixed px-space-xs py-0.5 rounded font-bold">
+              Protected Orbit
+            </span>
+</div>
+<!-- Playful Visual Illustration of telescope capped for the night -->
+<div class="relative w-full h-40 bg-surface-container-low rounded-lg overflow-hidden flex items-center justify-center">
+<img class="absolute inset-0 w-full h-full object-cover opacity-85" data-alt="Playful whimsical risograph illustration of a vintage brass telescope fitted with a cozy nightcap under a twilight sky with twinkling stars, warm indigo and terracotta tones with soft grain texture" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBCQ21q6lP5kMdqHcLFGf3uCnSJNDykrS9rrqwtvvV1n7woGuaAWicKLnpgVa_2DcXHIRFOHcaNDu2nHuYSUR0LMeJHSC5LybqHgX8O8I65U5v0gz92JMg0YltZmkBC7XshiiId_ev8GevWE8VW2Yb6xWhlHMaeAyU3LVI9on7lyjF_iyOV2xerAgWIFmY20vOys-DQPYPaSDQidi6UwS_4vJ64xiwIgnY6OKjKuZ4"/>
+<div class="absolute inset-0 bg-gradient-to-t from-surface-container-highest/90 via-surface-container-highest/30 to-transparent"></div>
+<div class="relative z-10 flex flex-col items-center text-center px-space-sm">
+<div class="w-9 h-9 rounded-full bg-primary text-on-primary flex items-center justify-center shadow-sm mb-1">
+<span class="material-symbols-outlined text-[20px]">lock_clock</span>
+</div>
+<span class="font-headline-sm text-headline-sm text-on-surface">Observation Deck Capped</span>
+<span class="font-mono-sm text-mono-sm text-secondary font-semibold">Locked until 19:30 BRT</span>
+</div>
+</div>
+<!-- Budget Progress Meter -->
+<div class="flex flex-col gap-1.5">
+<div class="flex items-center justify-between font-mono-sm text-mono-sm">
+<span class="text-on-surface-variant">Jimmy’s Rational Fun Budget</span>
+<span class="font-bold text-primary">2 of 6 tickets logged (33%)</span>
+</div>
+<div class="w-full h-2 rounded-full bg-surface-container-high overflow-hidden">
+<div class="h-full bg-primary rounded-full transition-all duration-500" style="width: 33.3%;"></div>
+</div>
+<div class="flex items-center justify-between text-on-surface-variant font-mono-sm text-mono-sm">
+<span>R$ 10.00 spent</span>
+<span class="text-tertiary font-semibold">Remaining: R$ 20.00</span>
+</div>
+</div>
+<!-- Warm non-preachy copy -->
+<div class="p-space-sm bg-surface-container-low rounded-lg flex flex-col gap-1">
+<span class="font-headline-sm text-headline-sm text-on-surface">Take a Breather, Astronomer.</span>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+              You’ve evaluated 3 deep simulations today. The laws of thermodynamics don’t change after sunset. Step away, brew a fresh espresso, and let the cosmos roll its fair dice in peace.
+            </p>
+</div>
+<div class="flex items-center justify-between pt-1 font-mono-sm text-mono-sm text-on-surface-variant">
+<span class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[15px] text-tertiary">check</span>
+              Session Time: 28m / 45m cap
+            </span>
+<button class="text-secondary hover:underline font-semibold" type="button">
+              Voluntary Lockout
+            </button>
+</div>
+</div>
+</div>
+</div>
+</div>
+<script>
+    (function initPopperianArena() {
+      const revealBtn = document.getElementById('reveal-btn');
+      const revealResult = document.getElementById('reveal-result');
+
+      if (revealBtn && revealResult) {
+        revealBtn.addEventListener('click', function(e) {
+          e.preventDefault();
+          revealResult.classList.remove('hidden');
+          revealResult.classList.add('flex');
+          revealBtn.disabled = true;
+          revealBtn.classList.add('opacity-50', 'cursor-not-allowed');
+          revealBtn.innerText = 'Reality Exposed';
+        });
+      }
+    })();
+  </script>
+</div></main><footer class="w-full bg-surface-container-low py-space-sm px-space-md shadow-[0_1px_8px_rgba(0,0,0,0.04)] z-30"><div class="w-full flex flex-col md:flex-row items-center justify-between gap-space-xs"><div class="flex items-center gap-space-sm"><span class="flex items-center gap-1 font-mono-sm text-mono-sm text-tertiary bg-tertiary-fixed px-space-xs py-0.5 rounded font-bold"><span class="material-symbols-outlined text-[14px]">shield</span>Responsible Play Archival Protocol</span><span class="font-body-sm text-body-sm text-on-surface-variant">Lottery draws are uniform-random stochastic events. Mathematics guarantees negative statistical expectation.</span></div><div class="flex items-center gap-space-md font-mono-sm text-mono-sm text-on-surface-variant"><span class="hover:text-on-surface cursor-pointer">Session: 24m</span><span class="hover:text-on-surface cursor-pointer">Deposit Ceiling: Active</span><span class="text-secondary font-semibold">Gambling Helpline 24/7: 1-800-522-4700</span></div></div></footer></div></body></html>
