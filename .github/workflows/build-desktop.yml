@@ -132,22 +132,32 @@ jobs:
       - name: Publish GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
+          GITHUB_EVENT_NAME: ${{ github.event_name }}
+          GITHUB_REF_NAME: ${{ github.ref_name }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          INPUT_TAG_NAME: ${{ github.event.inputs.tag_name }}
         shell: bash
         run: |
-          TAG="${{ github.ref_name }}"
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ -n "${{ github.event.inputs.tag_name }}" ]; then
-            TAG="${{ github.event.inputs.tag_name }}"
+          set -euo pipefail
+          TAG="$GITHUB_REF_NAME"
+          if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ] && [ -n "$INPUT_TAG_NAME" ]; then
+            TAG="$INPUT_TAG_NAME"
           fi
 
-          echo "Publishing release for tag: $TAG"
+          echo "Publishing desktop release for tag: $TAG"
 
-          if gh release view "$TAG" --repo "${{ github.repository }}" >/dev/null 2>&1; then
-            echo "Release $TAG exists. Uploading assets..."
-            gh release upload "$TAG" final-assets/* --repo "${{ github.repository }}" --clobber
+          # Coordinate safely with release-cli.yml when both trigger on the same v* tag.
+          if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Release $TAG exists. Uploading desktop assets..."
+            gh release upload "$TAG" final-assets/* --repo "$GITHUB_REPOSITORY" --clobber
           else
             echo "Creating release $TAG..."
-            gh release create "$TAG" final-assets/* \
-              --repo "${{ github.repository }}" \
+            if ! gh release create "$TAG" final-assets/* \
+              --repo "$GITHUB_REPOSITORY" \
               --title "Release $TAG" \
-              --generate-notes
+              --generate-notes; then
+              echo "Release creation raced with another workflow; verifying release and uploading desktop assets..."
+              gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1
+              gh release upload "$TAG" final-assets/* --repo "$GITHUB_REPOSITORY" --clobber
+            fi
           fi
