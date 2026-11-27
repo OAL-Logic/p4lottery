@@ -303,10 +303,10 @@ If you already have Python 3.11+ installed:
 
 ```bash
 # Via uv (recommended isolated CLI tool):
-uv tool install https://github.com/OAL-Logic/prediction-engine-lottery/releases/latest/download/lottery_engine-0.0.1-py3-none-any.whl
+uv tool install https://github.com/OAL-Logic/prediction-engine-lottery/releases/latest/download/lottery_engine-11.13.0-py3-none-any.whl
 
 # Via pipx:
-pipx install https://github.com/OAL-Logic/prediction-engine-lottery/releases/latest/download/lottery_engine-0.0.1-py3-none-any.whl
+pipx install https://github.com/OAL-Logic/prediction-engine-lottery/releases/latest/download/lottery_engine-11.13.0-py3-none-any.whl
 
 # Or via pip from a local clone:
 pip install -e "."
