@@ -55,7 +55,9 @@ jobs:
     steps:
       - name: Enable Git longpaths on Windows
         if: runner.os == 'Windows'
-        run: git config --global core.longpaths true
+        run: |
+          git config --system core.longpaths true
+          git config --global core.longpaths true
 
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -164,7 +166,9 @@ jobs:
     steps:
       - name: Enable Git longpaths on Windows
         if: runner.os == 'Windows'
-        run: git config --global core.longpaths true
+        run: |
+          git config --system core.longpaths true
+          git config --global core.longpaths true
 
       - name: Checkout repository
         uses: actions/checkout@v4
