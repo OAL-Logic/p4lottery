@@ -23,6 +23,7 @@ from PySide6.QtCore import Qt, Signal, Slot
 from PySide6.QtGui import QFont, QColor, QTextDocument
 from PySide6.QtPrintSupport import QPrinter, QPrintDialog
 
+from engine import __version__
 from engine.cli.utils import get_adapter
 from engine.adapters.registry import registry
 
@@ -56,7 +57,7 @@ logger = logging.getLogger(__name__)
 
 class ProphetDashboard(QMainWindow):
     """
-    Prophet Dashboard v11.1 - The Analytical Asset Cockpit.
+    Prophet Dashboard - The Analytical Asset Cockpit.
     Coordinates database syncing, mathematical statistics, 5-tier filtering,
     greed abbreviated wheeling, ticket verification, and predictions under
     a single high-contrast neon environment.
@@ -69,7 +70,7 @@ class ProphetDashboard(QMainWindow):
         self.telemetry_client = TelemetryClient()
         self.active_lottery = "br/lotofacil"
         
-        self.setWindowTitle("Prophet Dashboard v11.1 - The Asset Class Factory")
+        self.setWindowTitle(f"Prophet Dashboard v{__version__} - The Asset Class Factory")
         self.resize(1300, 850)
         # Floor beneath which the two-rail workspace (Pool Builder + Ticket Store)
         # and the Harmony Gate dock start clipping their controls.
@@ -129,7 +130,7 @@ class ProphetDashboard(QMainWindow):
             tab.apply_theme(self.theme_manager.get_colors())
 
         # Welcome sequence logs
-        self.telemetry_tab.append_log("Prophet Dashboard v11.1 initialised.", "INFO")
+        self.telemetry_tab.append_log(f"Prophet Dashboard v{__version__} initialised.", "INFO")
         self.telemetry_tab.append_log("Active Game Context set to Lotofácil (br/lotofacil)", "INFO")
         self.telemetry_tab.append_log("Post-Quantum Tunnel: ACTIVE (X25519MLKEM768)", "INFO")
 

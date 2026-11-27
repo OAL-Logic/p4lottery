@@ -14,6 +14,7 @@ from engine.api.models import (
     WheelRequest, WheelResponse,
     TicketGradeRequest, HealthResponse
 )
+from engine import __version__
 from engine.adapters.registry import registry as game_registry
 from engine.cli.utils import get_adapter
 from engine.modules.frequency import analyze as analyze_frequency
@@ -29,7 +30,7 @@ from starlette.responses import JSONResponse
 app = FastAPI(
     title="Prediction Engine Sidecar",
     description="REST API for lottery analysis and ticket suggestion.",
-    version="11.4.0"
+    version=__version__
 )
 
 _APP_START_TIME = time.time()
@@ -394,7 +395,7 @@ async def health_check():
 
     return HealthResponse(
         status="healthy",
-        version="11.4.0",
+        version=__version__,
         uptime_seconds=round(time.time() - _APP_START_TIME, 2),
         registered_games=len(reg.list_games()),
         registered_strategies=strategy_count
