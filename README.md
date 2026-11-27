@@ -284,7 +284,7 @@ Install the standalone `p4lottery` CLI directly **without cloning the repository
 ### 1. Linux / macOS (One-Liner)
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/OAL-Logic/prediction-engine-lottery/main/packaging/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/OAL-Logic/p4lottery/main/packaging/install.sh | bash
 ```
 
 *Verifies SHA-256 against `SHA256SUMS.txt`, installs into `~/.local/share/p4lottery`, and links `p4lottery` into `~/.local/bin`. Override version via `P4LOTTERY_VERSION=vX.Y.Z` or remove via `--uninstall`.*
@@ -292,7 +292,7 @@ curl -fsSL https://raw.githubusercontent.com/OAL-Logic/prediction-engine-lottery
 ### 2. Windows PowerShell (One-Liner)
 
 ```powershell
-irm https://raw.githubusercontent.com/OAL-Logic/prediction-engine-lottery/main/packaging/install.ps1 | iex
+irm https://raw.githubusercontent.com/OAL-Logic/p4lottery/main/packaging/install.ps1 | iex
 ```
 
 *Verifies SHA-256 against `SHA256SUMS.txt`, installs into `%LOCALAPPDATA%\p4lottery`, and updates the user `PATH` idempotently.*
@@ -303,10 +303,10 @@ If you already have Python 3.11+ installed:
 
 ```bash
 # Via uv (recommended isolated CLI tool):
-uv tool install https://github.com/OAL-Logic/prediction-engine-lottery/releases/latest/download/lottery_engine-11.13.0-py3-none-any.whl
+uv tool install https://github.com/OAL-Logic/p4lottery/releases/latest/download/lottery_engine-11.13.0-py3-none-any.whl
 
 # Via pipx:
-pipx install https://github.com/OAL-Logic/prediction-engine-lottery/releases/latest/download/lottery_engine-11.13.0-py3-none-any.whl
+pipx install https://github.com/OAL-Logic/p4lottery/releases/latest/download/lottery_engine-11.13.0-py3-none-any.whl
 
 # Or via pip from a local clone:
 pip install -e "."
@@ -314,7 +314,7 @@ pip install -e "."
 
 ### 4. Direct Binary Download (GitHub Releases)
 
-Download pre-built standalone archives from the official **[GitHub Releases](https://github.com/OAL-Logic/prediction-engine-lottery/releases)** page (checksums in `SHA256SUMS.txt`):
+Download pre-built standalone archives from the official **[GitHub Releases](https://github.com/OAL-Logic/p4lottery/releases)** page (checksums in `SHA256SUMS.txt`):
 
 | Target | Operating System / Arch | Release Asset | How to Run |
 |---|---|---|---|
