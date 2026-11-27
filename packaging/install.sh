@@ -2,10 +2,10 @@
 # Cross-platform installer for the standalone p4lottery CLI (Linux & macOS).
 #
 # Usage:
-#   curl -fsSL https://raw.githubusercontent.com/OAL-Logic/prediction-engine-lottery/main/packaging/install.sh | bash
+#   curl -fsSL https://raw.githubusercontent.com/OAL-Logic/p4lottery/main/packaging/install.sh | bash
 #
 # Environment overrides:
-#   P4LOTTERY_REPO         GitHub owner/repo (default: OAL-Logic/prediction-engine-lottery)
+#   P4LOTTERY_REPO         GitHub owner/repo (default: OAL-Logic/p4lottery)
 #   P4LOTTERY_VERSION      Release tag or "latest" (default: latest)
 #   P4LOTTERY_INSTALL_DIR  Install directory (default: $HOME/.local/share/p4lottery)
 #   P4LOTTERY_BIN_DIR      Symlink bin directory (default: $HOME/.local/bin)
@@ -18,7 +18,7 @@
 
 set -euo pipefail
 
-DEFAULT_REPO="OAL-Logic/prediction-engine-lottery"
+DEFAULT_REPO="OAL-Logic/p4lottery"
 REPO="${P4LOTTERY_REPO:-$DEFAULT_REPO}"
 VERSION="${P4LOTTERY_VERSION:-latest}"
 INSTALL_DIR="${P4LOTTERY_INSTALL_DIR:-${HOME}/.local/share/p4lottery}"
@@ -65,7 +65,7 @@ Options:
   -h, --help          Show this help message
 
 Environment variables:
-  P4LOTTERY_REPO         GitHub owner/repo (default: OAL-Logic/prediction-engine-lottery)
+  P4LOTTERY_REPO         GitHub owner/repo (default: OAL-Logic/p4lottery)
   P4LOTTERY_VERSION      Release tag or "latest" (default: latest)
   P4LOTTERY_INSTALL_DIR  Installation directory (default: $HOME/.local/share/p4lottery)
   P4LOTTERY_BIN_DIR      Symlink directory (default: $HOME/.local/bin)

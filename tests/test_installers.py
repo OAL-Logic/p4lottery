@@ -260,7 +260,7 @@ def test_install_ps1_structure_and_contract_tokens() -> None:
 
     required_tokens = [
         "$ErrorActionPreference = 'Stop'",
-        "OAL-Logic/prediction-engine-lottery",
+        "OAL-Logic/p4lottery",
         "P4LOTTERY_REPO",
         "P4LOTTERY_VERSION",
         "P4LOTTERY_INSTALL_DIR",
