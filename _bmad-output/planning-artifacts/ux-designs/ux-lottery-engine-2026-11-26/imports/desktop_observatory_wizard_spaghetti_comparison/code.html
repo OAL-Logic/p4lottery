@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:ital,wght@0,300..800;1,300..800&amp;family=JetBrains+Mono:ital,wght@0,100..800;1,100..800&amp;family=Space+Grotesk:wght@300..700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { "colors": { "inverse-primary": "#c3c0ff", "secondary-fixed-dim": "#ffb59c", "on-tertiary-container": "#69beb5", "on-primary-fixed-variant": "#3b35a7", "surface-container": "#f7e9ff", "background": "#fff7ff", "tertiary-container": "#004c46", "surface-dim": "#e2d5eb", "primary": "#1f108e", "primary-container": "#3730a3", "surface-container-low": "#fbf0ff", "on-error-container": "#93000a", "tertiary-fixed": "#9cf2e8", "on-primary-container": "#a9a7ff", "surface-bright": "#fff7ff", "surface-container-high": "#f1e3f9", "on-secondary-container": "#611b00", "surface-container-highest": "#ebdef3", "inverse-surface": "#352d3d", "secondary-fixed": "#ffdbcf", "surface-container-lowest": "#ffffff", "on-primary-fixed": "#0f0069", "on-secondary": "#ffffff", "primary-fixed": "#e2dfff", "surface": "#fff7ff", "on-secondary-fixed-variant": "#822700", "surface-tint": "#544fc0", "on-secondary-fixed": "#390c00", "on-primary": "#ffffff", "primary-fixed-dim": "#c3c0ff", "on-tertiary-fixed": "#00201d", "on-surface-variant": "#464553", "error-container": "#ffdad6", "on-tertiary-fixed-variant": "#00504a", "on-tertiary": "#ffffff", "secondary": "#ab3600", "inverse-on-surface": "#f9edff", "on-error": "#ffffff", "tertiary": "#00332f", "tertiary-fixed-dim": "#80d5cb", "secondary-container": "#ff6e38", "surface-variant": "#ebdef3", "error": "#ba1a1a", "outline-variant": "#c8c4d5", "outline": "#777584", "on-background": "#201928", "on-surface": "#201928" }, "borderRadius": { "DEFAULT": "0.125rem", "lg": "0.25rem", "xl": "0.5rem", "full": "0.75rem" }, "spacing": { "space-sm": "0.5rem", "gutter": "1.25rem", "gutter-mobile": "0.75rem", "margin": "2.5rem", "space-xs": "0.25rem", "space-md": "1rem", "margin-mobile": "1rem", "space-lg": "1.5rem", "space-xl": "2.25rem" }, "fontFamily": { "body-sm": [ "Hanken Grotesk" ], "headline-lg": [ "Space Grotesk" ], "mono-md": [ "JetBrains Mono" ], "label-caps": [ "Space Grotesk" ], "body-lg": [ "Hanken Grotesk" ], "headline-lg-mobile": [ "Space Grotesk" ], "mono-lg": [ "JetBrains Mono" ], "mono-sm": [ "JetBrains Mono" ], "display": [ "Space Grotesk" ], "headline-sm": [ "Space Grotesk" ], "headline-md": [ "Space Grotesk" ], "body-md": [ "Hanken Grotesk" ], "display-mobile": [ "Space Grotesk" ] }, "fontSize": { "body-sm": [ "13px", { "lineHeight": "18px", "fontWeight": "400" } ], "headline-lg": [ "32px", { "lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "600" } ], "mono-md": [ "14px", { "lineHeight": "20px", "fontWeight": "500" } ], "label-caps": [ "11px", { "lineHeight": "14px", "letterSpacing": "0.08em", "fontWeight": "700" } ], "body-lg": [ "18px", { "lineHeight": "28px", "fontWeight": "400" } ], "headline-lg-mobile": [ "26px", { "lineHeight": "32px", "letterSpacing": "-0.02em", "fontWeight": "600" } ], "mono-lg": [ "20px", { "lineHeight": "26px", "letterSpacing": "-0.02em", "fontWeight": "600" } ], "mono-sm": [ "12px", { "lineHeight": "16px", "fontWeight": "500" } ], "display": [ "44px", { "lineHeight": "52px", "letterSpacing": "-0.03em", "fontWeight": "700" } ], "headline-sm": [ "18px", { "lineHeight": "24px", "fontWeight": "600" } ], "headline-md": [ "24px", { "lineHeight": "30px", "letterSpacing": "-0.01em", "fontWeight": "600" } ], "body-md": [ "15px", { "lineHeight": "22px", "fontWeight": "400" } ], "display-mobile": [ "32px", { "lineHeight": "38px", "letterSpacing": "-0.02em", "fontWeight": "700" } ] } } } };</script></head><body class="bg-surface font-body-md text-on-surface antialiased"><aside class="fixed left-0 top-0 h-full w-64 bg-surface-container-low z-50 flex flex-col justify-between py-space-md"><div class="flex flex-col gap-space-md"><div class="px-space-md flex items-center justify-between"><div class="flex items-center gap-space-xs"><span class="material-symbols-outlined text-primary text-[18px]">radar</span><span class="font-label-caps text-label-caps uppercase tracking-wider text-primary">Astrolabe v4.2</span></div><span class="font-mono-sm text-mono-sm text-tertiary bg-tertiary-fixed px-space-xs py-0.5 rounded">RNG SYNC</span></div><div class="px-space-md"><div class="bg-surface-container-lowest p-space-sm rounded-lg shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="font-label-caps text-label-caps text-on-surface-variant uppercase">Active Orbit</div><div class="font-headline-sm text-headline-sm text-primary truncate mt-0.5">Brazil Caixa</div><div class="font-mono-sm text-mono-sm text-secondary truncate">Mega-Sena #2738</div></div></div><nav class="px-space-sm flex flex-col gap-1" data-active-classes="bg-primary-container text-on-primary-container font-semibold rounded-lg"><a aria-current="page" class="flex items-center gap-space-sm px-space-sm py-2 transition-colors bg-primary-container text-on-primary-container font-semibold rounded-lg" data-path="matrix-analyzer" href="#"><span class="material-symbols-outlined text-[18px]">grid_view</span><span class="font-headline-sm text-headline-sm">Matrix Ledger</span></a><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="distribution-observatory" href="#"><span class="material-symbols-outlined text-[18px]">ssid_chart</span><span class="font-headline-sm text-headline-sm">Distributions</span></a><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="combinatorial-lab" href="#"><span class="material-symbols-outlined text-[18px]">science</span><span class="font-headline-sm text-headline-sm">Specimen Lab</span></a><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="historical-archives" href="#"><span class="material-symbols-outlined text-[18px]">auto_stories</span><span class="font-headline-sm text-headline-sm">Draw Archive</span></a><a class="flex items-center gap-space-sm px-space-sm py-2 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="transparency-ledger" href="#"><span class="material-symbols-outlined text-[18px]">verified</span><span class="font-headline-sm text-headline-sm">Odds Hygeine</span></a></nav></div><div class="px-space-md flex flex-col gap-space-sm"><div class="bg-surface-container-highest p-space-sm rounded-lg"><div class="flex items-center justify-between mb-1"><span class="font-label-caps text-label-caps text-on-surface-variant uppercase">Rational EV</span><span class="font-mono-sm text-mono-sm text-secondary font-bold">-$1.24 / ticket</span></div><div class="w-full bg-surface-dim h-1.5 rounded-full overflow-hidden"><div class="bg-secondary h-full w-[24%]"></div></div><div class="font-mono-sm text-mono-sm text-on-surface-variant mt-1.5 text-right">Loss Risk: 98.2%</div></div><div class="flex items-center justify-between text-on-surface-variant font-mono-sm text-mono-sm px-1"><span>UTC 18:42:09</span><span class="flex items-center gap-1 text-tertiary font-bold"><span class="w-1.5 h-1.5 rounded-full bg-tertiary-container animate-pulse"></span>Online</span></div></div></aside><div class="pl-64 flex flex-col min-h-screen"><header class="fixed top-0 left-64 right-0 h-16 bg-surface/80 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] z-40"><div class="h-16 w-full px-space-md flex items-center justify-between gap-space-md"><div class="flex items-center gap-space-md"><img alt="p4lottery Logo" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/ALJJyrCLXNL-Vg2HORjQ389F3xpSVup6C1uwuOTTaVOjlB0MYs6iWFwU9BSdZGh9Nwp6C5c7yTNJiDIEPpoOwhXlfUTDPpk1zEPRMbRKfbFXIfk6O-jTOwbUDtt4_S-hPFeL0kMo7SI6oWZekfGFcqi4BdrWAnf9H4ZqLtf7AQNhkMmC1M_KkDNYIKORiA_szh2G-FUsZ3z3jkLPqIJ4piiXgv4vSxX-zL-gXoUUy3GecMKf"/><div class="flex flex-col"><span class="font-headline-sm text-headline-sm text-primary tracking-tight">p4lottery</span><span class="font-label-caps text-label-caps text-on-surface-variant uppercase">Celestial Research Lab</span></div><div class="hidden lg:flex items-center bg-surface-container-high rounded-lg p-0.5"><button class="px-space-sm py-1 font-mono-sm text-mono-sm text-on-surface-variant hover:text-on-surface rounded transition-colors" type="button">1 · Ritual</button><button class="px-space-sm py-1 font-mono-sm text-mono-sm bg-primary text-on-primary rounded font-semibold transition-colors" type="button">2 · Explorer [Active]</button><button class="px-space-sm py-1 font-mono-sm text-mono-sm text-on-surface-variant hover:text-on-surface rounded transition-colors" type="button">3 · Lab</button></div></div><div class="flex items-center gap-space-sm"><div class="relative flex items-center bg-surface-container-lowest px-space-sm py-1.5 rounded-lg shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><span class="material-symbols-outlined text-[18px] text-on-surface-variant mr-1.5">public</span><select class="bg-transparent font-mono-sm text-mono-sm text-on-surface font-semibold focus:outline-none cursor-pointer pr-4"><option>Brazil Caixa · Mega-Sena</option><option>US · Powerball</option><option>EU · EuroMillions</option></select></div><button aria-label="Toggle Light Dark Mode" class="w-8 h-8 rounded-lg bg-surface-container flex items-center justify-center text-on-surface-variant hover:text-on-surface transition-colors" type="button"><span class="material-symbols-outlined text-[18px]">routine</span></button><div class="flex items-center gap-space-xs bg-surface-container-lowest px-space-sm py-1 rounded-lg shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div><div class="hidden xl:flex flex-col"><span class="font-headline-sm text-headline-sm text-on-surface leading-none">Jimmy</span><span class="font-mono-sm text-mono-sm text-tertiary leading-none mt-0.5">Pilot · 100% Unbiased</span></div></div></div></div></header><main class="w-full pt-16 bg-surface flex-1"><div class="flex flex-col w-full">
+<!-- Subtle Risograph Noise / Ambient Texture Canvas -->
+<div class="relative w-full px-space-md lg:px-margin py-space-md flex flex-col gap-space-lg">
+<!-- Screen Sub-Header & Telemetry Ribbon -->
+<section class="w-full flex flex-col xl:flex-row xl:items-end justify-between gap-space-md pb-space-xs">
+<div class="flex flex-col gap-space-xs min-w-0">
+<div class="flex items-center gap-space-xs">
+<span class="font-mono-sm text-mono-sm bg-surface-container-high text-primary px-space-xs py-0.5 rounded uppercase tracking-wider font-semibold">Altitude 02 // Exploratory Synthesis</span>
+<span class="text-outline-variant font-mono-sm">•</span>
+<span class="font-mono-sm text-mono-sm text-tertiary flex items-center gap-1 font-semibold">
+<span class="material-symbols-outlined text-[15px]">verified_user</span>
+            Zero-Delusion Protocol Active
+          </span>
+</div>
+<div class="flex items-baseline gap-space-sm flex-wrap">
+<h1 class="font-headline-lg text-headline-lg text-on-surface tracking-tight">Observatory Wizard &amp; Spaghetti Matrix</h1>
+<span class="font-mono-md text-mono-md text-on-surface-variant font-medium">Caixa Mega-Sena #2790</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant max-w-2xl">
+          Multi-lens stochastic projection apparatus. Blends discrete Markovian chains, geographic celestial baselines, and certified hardware entropy without supernatural claims.
+        </p>
+</div>
+<!-- Live Entropy Vector Ribbon -->
+<div class="flex items-center gap-space-sm bg-surface-container-lowest p-space-xs rounded-xl shadow-sm self-start xl:self-auto">
+<div class="bg-surface-container-high px-space-sm py-1.5 rounded-lg flex flex-col">
+<span class="font-label-caps text-label-caps text-on-surface-variant uppercase">Quantum Entropy Pool</span>
+<span class="font-mono-sm text-mono-sm text-primary font-bold tracking-tight">AN-TRNG: 0x9E7F4C82</span>
+</div>
+<div class="bg-surface-container-high px-space-sm py-1.5 rounded-lg flex flex-col">
+<span class="font-label-caps text-label-caps text-on-surface-variant uppercase">Matrix Space</span>
+<span class="font-mono-sm text-mono-sm text-secondary font-bold">C(60, 6) = 50,063,860</span>
+</div>
+<div class="bg-tertiary-fixed text-on-tertiary-fixed px-space-sm py-1.5 rounded-lg flex flex-col">
+<span class="font-label-caps text-label-caps uppercase opacity-80">RNG Calibration</span>
+<span class="font-mono-sm text-mono-sm font-bold flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-tertiary animate-pulse"></span>
+            99.98% Isotropic
+          </span>
+</div>
+</div>
+</section>
+<!-- Top Bento: Left Sub-Selector / Ledger + Main Lens Patchbay -->
+<div class="w-full grid grid-cols-1 lg:grid-cols-12 gap-space-md">
+<!-- Column 1-4: Bookmarked Games Ledger & Parameters Sheet -->
+<aside class="lg:col-span-4 flex flex-col gap-space-sm">
+<div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm flex flex-col gap-space-sm">
+<div class="flex items-center justify-between pb-space-xs">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-secondary text-[20px]">stars</span>
+<span class="font-headline-sm text-headline-sm text-on-surface">Bookmarked Arenas</span>
+</div>
+<span class="font-mono-sm text-mono-sm text-on-surface-variant bg-surface-container px-space-xs py-0.5 rounded font-medium">3 Global</span>
+</div>
+<!-- Section: Brazil Caixa -->
+<div class="flex flex-col gap-1.5">
+<span class="font-label-caps text-label-caps text-on-surface-variant uppercase tracking-widest pt-1">Brazil / Caixa Federal</span>
+<!-- Active Game Card -->
+<div class="bg-primary-container text-on-primary-container p-space-sm rounded-lg flex flex-col gap-1 shadow-sm transition-all">
+<div class="flex items-center justify-between">
+<span class="font-headline-sm text-headline-sm text-on-primary font-bold">Mega-Sena #2790</span>
+<span class="font-mono-sm text-mono-sm bg-primary text-on-primary px-space-xs py-0.5 rounded font-semibold uppercase">Active Orbit</span>
+</div>
+<div class="grid grid-cols-2 gap-1 text-on-primary-container pt-1">
+<div class="font-mono-sm text-mono-sm">Matrix: <span class="text-on-primary font-semibold">6 / 60</span></div>
+<div class="font-mono-sm text-mono-sm text-right">Draw: <span class="text-on-primary font-semibold">Wed 20:00 BRT</span></div>
+</div>
+<div class="flex items-center justify-between pt-1 mt-0.5 bg-black/10 px-space-xs py-1 rounded">
+<span class="font-mono-sm text-mono-sm truncate">Audit SHA: 4f88c...b31e</span>
+<span class="material-symbols-outlined text-[14px] text-tertiary-fixed">verified</span>
+</div>
+</div>
+<!-- Inactive Caixa Game 1 -->
+<div class="bg-surface-container hover:bg-surface-container-high transition-colors p-space-sm rounded-lg flex items-center justify-between cursor-pointer group">
+<div class="flex flex-col">
+<span class="font-headline-sm text-headline-sm text-on-surface group-hover:text-primary transition-colors">Lotofácil #3120</span>
+<span class="font-mono-sm text-mono-sm text-on-surface-variant">15 of 25 • Nightly Schedule</span>
+</div>
+<span class="font-mono-sm text-mono-sm text-secondary font-semibold bg-secondary-fixed px-space-xs py-0.5 rounded">R$ 3.00</span>
+</div>
+<!-- Inactive Caixa Game 2 -->
+<div class="bg-surface-container hover:bg-surface-container-high transition-colors p-space-sm rounded-lg flex items-center justify-between cursor-pointer group">
+<div class="flex flex-col">
+<span class="font-headline-sm text-headline-sm text-on-surface group-hover:text-primary transition-colors">Quina #6450</span>
+<span class="font-mono-sm text-mono-sm text-on-surface-variant">5 of 80 • High Geometric Skew</span>
+</div>
+<span class="font-mono-sm text-mono-sm text-on-surface-variant bg-surface-container-highest px-space-xs py-0.5 rounded">R$ 2.50</span>
+</div>
+</div>
+<!-- Section: Transnational -->
+<div class="flex flex-col gap-1.5 pt-space-xs">
+<span class="font-label-caps text-label-caps text-on-surface-variant uppercase tracking-widest">US &amp; European Orbits</span>
+<div class="grid grid-cols-2 gap-1.5">
+<div class="bg-surface-container p-space-xs rounded-lg flex flex-col hover:bg-surface-container-high cursor-pointer transition-colors">
+<span class="font-headline-sm text-headline-sm text-on-surface">Powerball</span>
+<span class="font-mono-sm text-mono-sm text-on-surface-variant">5/69 + 1/26</span>
+<span class="font-mono-sm text-mono-sm text-secondary font-bold mt-1">1:292.2M</span>
+</div>
+<div class="bg-surface-container p-space-xs rounded-lg flex flex-col hover:bg-surface-container-high cursor-pointer transition-colors">
+<span class="font-headline-sm text-headline-sm text-on-surface">EuroMillions</span>
+<span class="font-mono-sm text-mono-sm text-on-surface-variant">5/50 + 2/12</span>
+<span class="font-mono-sm text-mono-sm text-secondary font-bold mt-1">1:139.8M</span>
+</div>
+</div>
+</div>
+<!-- Parameter Integrity Seal -->
+<div class="mt-space-xs bg-tertiary-fixed text-on-tertiary-fixed p-space-sm rounded-lg flex items-start gap-space-xs">
+<span class="material-symbols-outlined text-[18px] text-tertiary mt-0.5">verified</span>
+<div class="flex flex-col">
+<span class="font-label-caps text-label-caps uppercase font-bold tracking-wider">Independent RNG Hygiene</span>
+<p class="font-body-sm text-body-sm text-on-tertiary-fixed-variant leading-snug">
+                Verified zero state bias. Caixa balls weighed under NIST physical protocols (53.0 ± 0.5g).
+              </p>
+</div>
+</div>
+</div>
+<!-- Archival Print Artifact Card -->
+<div class="bg-surface-container-high rounded-xl p-space-md shadow-sm flex flex-col justify-between gap-space-sm relative overflow-hidden">
+<div class="absolute -right-4 -bottom-4 opacity-10 pointer-events-none">
+<span class="material-symbols-outlined text-[140px] text-primary">scatter_plot</span>
+</div>
+<div class="flex flex-col gap-1 relative z-10">
+<span class="font-label-caps text-label-caps text-primary font-bold uppercase">Archival Print Ephemera</span>
+<h3 class="font-headline-sm text-headline-sm text-on-surface">Astrolabe Observation Plate #88</h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+              Every combination has an identical 0.000001997% likelihood of being extracted. The lenses below filter perceptual disorder, not cosmic luck.
+            </p>
+</div>
+<div class="flex items-center justify-between font-mono-sm text-mono-sm text-primary font-semibold relative z-10 pt-1">
+<span>Uniform Random Reality</span>
+<span class="material-symbols-outlined text-[18px]">balance</span>
+</div>
+</div>
+</aside>
+<!-- Column 5-12: Section A Modular Lens Patchbay -->
+<main class="lg:col-span-8 flex flex-col gap-space-md">
+<!-- Modular Lens Patchbay Container -->
+<div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm flex flex-col gap-space-md">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-space-xs pb-space-xs">
+<div class="flex flex-col">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-primary text-[20px]">tune</span>
+<h2 class="font-headline-md text-headline-md text-primary">Modular Lens Patchbay</h2>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Mix entropy weight distribution vectors across analytical filters</span>
+</div>
+<div class="flex items-center gap-space-xs">
+<button class="bg-surface-container hover:bg-surface-container-high text-on-surface-variant font-mono-sm text-mono-sm px-space-sm py-1.5 rounded-lg transition-colors flex items-center gap-1" id="resetWeightsBtn" type="button">
+<span class="material-symbols-outlined text-[16px]">restart_alt</span>
+                Reset Defaults
+              </button>
+<button class="bg-primary text-on-primary hover:bg-primary-container font-mono-sm text-mono-sm px-space-sm py-1.5 rounded-lg transition-all flex items-center gap-1 shadow-sm hover:-translate-y-0.5" type="button">
+<span class="material-symbols-outlined text-[16px]">play_arrow</span>
+                Recalculate Mesh
+              </button>
+</div>
+</div>
+<!-- Interactive Weight Chips Matrix -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-space-sm">
+<!-- Weight Chip 1: Markov Transition Paper -->
+<div class="bg-surface-container p-space-sm rounded-lg flex flex-col gap-space-xs transition-all hover:bg-surface-container-high cursor-pointer relative" id="chip-markov">
+<div class="flex items-center justify-between">
+<span class="font-label-caps text-label-caps text-primary uppercase font-bold">Spectral Lens Alpha</span>
+<span class="font-mono-lg text-mono-lg font-bold text-primary" id="weight-markov-val">50%</span>
+</div>
+<div class="font-headline-sm text-headline-sm text-on-surface">Markov Transition Paper</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant leading-snug">
+                Empirical decade-skip transition probability extracted from 2,789 historical Mega-Sena cycles.
+              </p>
+<div class="w-full bg-surface-dim h-2 rounded-full overflow-hidden mt-1">
+<div class="bg-primary h-full rounded-full transition-all" style="width: 50%;"></div>
+</div>
+<div class="flex items-center justify-between font-mono-sm text-mono-sm text-on-surface-variant pt-0.5">
+<span>Lag order: k=2</span>
+<span class="text-primary font-bold">Active Primary</span>
+</div>
+</div>
+<!-- Weight Chip 2: Lunar / Geo Baseline -->
+<div class="bg-surface-container p-space-sm rounded-lg flex flex-col gap-space-xs transition-all hover:bg-surface-container-high cursor-pointer relative" id="chip-lunar">
+<div class="flex items-center justify-between">
+<span class="font-label-caps text-label-caps text-secondary uppercase font-bold">Geo-Solar Vector</span>
+<span class="font-mono-lg text-mono-lg font-bold text-secondary" id="weight-lunar-val">30%</span>
+</div>
+<div class="font-headline-sm text-headline-sm text-on-surface">Lunar / Geo CSV Baseline</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant leading-snug">
+                Ephemeris epoch alignment &amp; Brasília geomagnetic station drift records (research baseline).
+              </p>
+<div class="w-full bg-surface-dim h-2 rounded-full overflow-hidden mt-1">
+<div class="bg-secondary-container h-full rounded-full transition-all" style="width: 30%;"></div>
+</div>
+<div class="flex items-center justify-between font-mono-sm text-mono-sm text-on-surface-variant pt-0.5">
+<span>Ephemeris: Ep.4</span>
+<span class="text-secondary font-bold">Harmonic</span>
+</div>
+</div>
+<!-- Weight Chip 3: Hardware Quantum RNG -->
+<div class="bg-surface-container p-space-sm rounded-lg flex flex-col gap-space-xs transition-all hover:bg-surface-container-high cursor-pointer relative" id="chip-qrng">
+<div class="flex items-center justify-between">
+<span class="font-label-caps text-label-caps text-tertiary uppercase font-bold">Physical Stream</span>
+<span class="font-mono-lg text-mono-lg font-bold text-tertiary" id="weight-qrng-val">20%</span>
+</div>
+<div class="font-headline-sm text-headline-sm text-on-surface">Hardware Quantum RNG</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant leading-snug">
+                Sub-Poissonian laser phase noise stream sourced from university quantum optics tap.
+              </p>
+<div class="w-full bg-surface-dim h-2 rounded-full overflow-hidden mt-1">
+<div class="bg-tertiary-container h-full rounded-full transition-all" style="width: 20%;"></div>
+</div>
+<div class="flex items-center justify-between font-mono-sm text-mono-sm text-on-surface-variant pt-0.5">
+<span>Phase Noise: 1064nm</span>
+<span class="text-tertiary font-bold">True Entropy</span>
+</div>
+</div>
+</div>
+<!-- Orthodox Combinatorial Hygiene Controls (Slider & Dynamic Tags) -->
+<div class="bg-surface-container-low rounded-xl p-space-md flex flex-col gap-space-sm shadow-[inset_0_1px_4px_rgba(0,0,0,0.03)]">
+<div class="flex flex-col md:flex-row md:items-center justify-between gap-space-xs">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-primary text-[20px]">filter_alt</span>
+<div class="flex flex-col">
+<span class="font-headline-sm text-headline-sm text-on-surface">Orthodox Combinatorial Hygiene</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Discards arithmetic freaks (e.g. 01-02-03-04-05-06) that exhaust tickets on pathological distributions.</span>
+</div>
+</div>
+<!-- Segmented Slider Selector -->
+<div class="flex items-center bg-surface-container-highest p-1 rounded-lg self-start md:self-auto shadow-inner">
+<button class="hygiene-tab px-space-sm py-1 font-mono-sm text-mono-sm rounded text-on-surface-variant transition-colors" data-mode="off" type="button">
+                  Off
+                </button>
+<button class="hygiene-tab px-space-sm py-1 font-mono-sm text-mono-sm rounded bg-primary text-on-primary font-bold shadow-sm transition-all" data-mode="balanced" type="button">
+                  ● Balanced [Selected]
+                </button>
+<button class="hygiene-tab px-space-sm py-1 font-mono-sm text-mono-sm rounded text-on-surface-variant transition-colors" data-mode="strict" type="button">
+                  Strict
+                </button>
+</div>
+</div>
+<!-- Filter Indicators Grid (Dynamic Feedback) -->
+<div class="grid grid-cols-1 sm:grid-cols-3 gap-space-xs pt-space-xs" id="hygiene-tags-container">
+<div class="bg-surface-container-lowest p-space-xs px-space-sm rounded-lg flex items-center justify-between">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-primary text-[18px]">check_circle</span>
+<span class="font-mono-sm text-mono-sm font-semibold text-on-surface">Consecutive Cap</span>
+</div>
+<span class="font-mono-sm text-mono-sm bg-primary-fixed text-on-primary-fixed font-bold px-1.5 py-0.5 rounded">≤ 2 in line</span>
+</div>
+<div class="bg-surface-container-lowest p-space-xs px-space-sm rounded-lg flex items-center justify-between">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-primary text-[18px]">check_circle</span>
+<span class="font-mono-sm text-mono-sm font-semibold text-on-surface">Decade Balance</span>
+</div>
+<span class="font-mono-sm text-mono-sm bg-primary-fixed text-on-primary-fixed font-bold px-1.5 py-0.5 rounded">4 of 6 bins</span>
+</div>
+<div class="bg-surface-container-lowest p-space-xs px-space-sm rounded-lg flex items-center justify-between">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-primary text-[18px]">check_circle</span>
+<span class="font-mono-sm text-mono-sm font-semibold text-on-surface">Low/High Split</span>
+</div>
+<span class="font-mono-sm text-mono-sm bg-primary-fixed text-on-primary-fixed font-bold px-1.5 py-0.5 rounded">3 Low / 3 High</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Section B: Coalesced Signal Climax Card -->
+<section class="bg-surface-container-lowest rounded-xl p-space-md lg:p-space-lg shadow-md flex flex-col gap-space-md relative overflow-hidden">
+<!-- Risograph Decorative Halftone Graphic (Inline SVG) -->
+<svg class="absolute right-0 top-0 w-64 h-64 opacity-5 pointer-events-none" fill="currentColor" viewbox="0 0 100 100">
+<pattern height="10" id="dotPattern" patternunits="userSpaceOnUse" width="10">
+<circle cx="5" cy="5" fill="currentColor" r="2.5"></circle>
+</pattern>
+<rect fill="url(#dotPattern)" height="100" width="100"></rect>
+</svg>
+<!-- Header & Synthesis Timestamp -->
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-space-xs pb-space-xs">
+<div class="flex items-center gap-space-xs">
+<span class="w-3 h-3 rounded-full bg-secondary-container animate-ping"></span>
+<span class="font-label-caps text-label-caps uppercase tracking-wider text-secondary font-bold">Synthesized Solution Vector</span>
+</div>
+<div class="font-mono-sm text-mono-sm text-on-surface-variant flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px]">schedule</span>
+              Calculated: 18:42:09 UTC (Seed: #09F2B-MS2790)
+            </div>
+</div>
+<!-- Specimen Balls Row: Tactile Risograph Print aesthetic -->
+<div class="flex flex-col items-center justify-center py-space-sm bg-surface-container-low rounded-xl px-space-md">
+<span class="font-label-caps text-label-caps text-on-surface-variant uppercase tracking-widest mb-space-sm">Caixa Mega-Sena • Recommended Combinatorial Candidate</span>
+<div class="flex flex-wrap items-center justify-center gap-space-sm sm:gap-space-md" id="specimen-container">
+<!-- Ball 07 -->
+<div class="group relative flex flex-col items-center">
+<div class="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-surface-container-lowest flex items-center justify-center shadow-md transform hover:-translate-y-1 transition-transform cursor-pointer">
+<span class="font-mono-lg text-mono-lg font-bold text-primary tracking-tight">07</span>
+</div>
+<span class="font-mono-sm text-mono-sm text-on-surface-variant mt-1.5 opacity-80 group-hover:opacity-100">D1: 01-10</span>
+</div>
+<!-- Ball 14 -->
+<div class="group relative flex flex-col items-center">
+<div class="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-surface-container-lowest flex items-center justify-center shadow-md transform hover:-translate-y-1 transition-transform cursor-pointer">
+<span class="font-mono-lg text-mono-lg font-bold text-primary tracking-tight">14</span>
+</div>
+<span class="font-mono-sm text-mono-sm text-on-surface-variant mt-1.5 opacity-80 group-hover:opacity-100">D2: 11-20</span>
+</div>
+<!-- Ball 23 -->
+<div class="group relative flex flex-col items-center">
+<div class="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-surface-container-lowest flex items-center justify-center shadow-md transform hover:-translate-y-1 transition-transform cursor-pointer">
+<span class="font-mono-lg text-mono-lg font-bold text-primary tracking-tight">23</span>
+</div>
+<span class="font-mono-sm text-mono-sm text-on-surface-variant mt-1.5 opacity-80 group-hover:opacity-100">D3: 21-30</span>
+</div>
+<!-- Ball 34 -->
+<div class="group relative flex flex-col items-center">
+<div class="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-surface-container-lowest flex items-center justify-center shadow-md transform hover:-translate-y-1 transition-transform cursor-pointer">
+<span class="font-mono-lg text-mono-lg font-bold text-primary tracking-tight">34</span>
+</div>
+<span class="font-mono-sm text-mono-sm text-on-surface-variant mt-1.5 opacity-80 group-hover:opacity-100">D4: 31-40</span>
+</div>
+<!-- Ball 41 -->
+<div class="group relative flex flex-col items-center">
+<div class="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-surface-container-lowest flex items-center justify-center shadow-md transform hover:-translate-y-1 transition-transform cursor-pointer">
+<span class="font-mono-lg text-mono-lg font-bold text-primary tracking-tight">41</span>
+</div>
+<span class="font-mono-sm text-mono-sm text-on-surface-variant mt-1.5 opacity-80 group-hover:opacity-100">D5: 41-50</span>
+</div>
+<!-- Ball 58 (Vermilion Accent) -->
+<div class="group relative flex flex-col items-center">
+<div class="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-secondary-fixed flex items-center justify-center shadow-md transform hover:-translate-y-1 transition-transform cursor-pointer">
+<span class="font-mono-lg text-mono-lg font-bold text-secondary tracking-tight">58</span>
+</div>
+<span class="font-mono-sm text-mono-sm text-secondary font-bold mt-1.5">D6: 51-60</span>
+</div>
+</div>
+<!-- Quick Macro Readout Inline Pill -->
+<div class="flex items-center gap-space-md mt-space-md pt-space-xs text-on-surface-variant font-mono-sm text-mono-sm flex-wrap justify-center">
+<span>Sum Σ: <strong class="text-on-surface">177</strong></span>
+<span>•</span>
+<span>Parity: <strong class="text-on-surface">3O / 3E</strong></span>
+<span>•</span>
+<span>Decades: <strong class="text-on-surface">5 Covered</strong></span>
+<span>•</span>
+<span>Delta Mean: <strong class="text-on-surface">10.2</strong></span>
+</div>
+</div>
+<!-- Honest Engine Narrative Callout -->
+<div class="bg-surface-container p-space-md rounded-xl flex items-start gap-space-sm">
+<span class="material-symbols-outlined text-primary text-[22px] mt-0.5">query_stats</span>
+<div class="flex flex-col gap-1">
+<span class="font-headline-sm text-headline-sm text-primary">Engine Convergence Report</span>
+<p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+                Filtered <strong>50,063,860</strong> potential states down to <strong>1 candidate</strong> after 12,400 Monte Carlo iterations. Extreme arithmetic outliers pruned via Orthodox Hygiene. This combination possesses zero predictive advantage over any other valid set; it solely mirrors the classical historical distribution profile.
+              </p>
+</div>
+</div>
+</section>
+</main>
+</div>
+<!-- Section C: Spaghetti Comparison Table (Blend vs Random vs Ising Spin) -->
+<section class="w-full bg-surface-container-lowest rounded-xl p-space-md lg:p-space-lg shadow-sm flex flex-col gap-space-md">
+<div class="flex flex-col md:flex-row md:items-end justify-between gap-space-xs pb-space-xs">
+<div class="flex flex-col gap-1">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-secondary text-[22px]">compare_arrows</span>
+<h2 class="font-headline-md text-headline-md text-on-surface">Spaghetti Comparison Matrix</h2>
+</div>
+<p class="font-body-md text-body-md text-on-surface-variant">
+            Cross-evaluate the synthesized blend against classical baseline engines. Inspect arithmetic topology and structural skew.
+          </p>
+</div>
+<div class="flex items-center gap-space-xs font-mono-sm text-mono-sm text-on-surface-variant">
+<span class="w-2 h-2 rounded-full bg-primary"></span> Observational Baseline
+          <span class="w-2 h-2 rounded-full bg-secondary ml-2"></span> Bell Curve Center
+        </div>
+</div>
+<!-- Comparative Table Container -->
+<div class="w-full overflow-x-auto">
+<table class="w-full text-left font-body-md text-body-md">
+<thead>
+<tr class="bg-surface-container-low text-on-surface-variant">
+<th class="py-space-sm px-space-md font-label-caps text-label-caps uppercase tracking-wider rounded-l-lg">Metric / Dimension</th>
+<th class="py-space-sm px-space-md font-label-caps text-label-caps uppercase tracking-wider bg-primary-fixed/40 text-primary">
+<div class="flex items-center gap-1 font-bold">
+<span class="material-symbols-outlined text-[16px]">auto_awesome</span>
+                  Synthesized Lens Blend (Active)
+                </div>
+</th>
+<th class="py-space-sm px-space-md font-label-caps text-label-caps uppercase tracking-wider">
+<div class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px]">shuffle</span>
+                  Pure Random (OS Entropy)
+                </div>
+</th>
+<th class="py-space-sm px-space-md font-label-caps text-label-caps uppercase tracking-wider rounded-r-lg">
+<div class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px]">hub</span>
+                  Ising Spin (Fun Tier)
+                </div>
+</th>
+</tr>
+</thead>
+<tbody class="divide-y-0">
+<!-- Row 1: Specimen Balls -->
+<tr class="hover:bg-surface-container transition-colors">
+<td class="py-space-sm px-space-md font-headline-sm text-headline-sm text-on-surface">Balls Generated</td>
+<td class="py-space-sm px-space-md font-mono-md text-mono-md font-bold text-primary bg-primary-fixed/20">
+<span class="inline-flex gap-1.5 flex-wrap">
+<span class="bg-surface-container-lowest px-1.5 py-0.5 rounded shadow-sm">07</span>
+<span class="bg-surface-container-lowest px-1.5 py-0.5 rounded shadow-sm">14</span>
+<span class="bg-surface-container-lowest px-1.5 py-0.5 rounded shadow-sm">23</span>
+<span class="bg-surface-container-lowest px-1.5 py-0.5 rounded shadow-sm">34</span>
+<span class="bg-surface-container-lowest px-1.5 py-0.5 rounded shadow-sm">41</span>
+<span class="bg-secondary-fixed text-secondary px-1.5 py-0.5 rounded shadow-sm">58</span>
+</span>
+</td>
+<td class="py-space-sm px-space-md font-mono-md text-mono-md text-on-surface-variant">
+<span class="inline-flex gap-1.5 flex-wrap">
+<span class="bg-surface-container-high px-1.5 py-0.5 rounded">02</span>
+<span class="bg-surface-container-high px-1.5 py-0.5 rounded">09</span>
+<span class="bg-surface-container-high px-1.5 py-0.5 rounded">11</span>
+<span class="bg-surface-container-high px-1.5 py-0.5 rounded">28</span>
+<span class="bg-surface-container-high px-1.5 py-0.5 rounded">31</span>
+<span class="bg-surface-container-high px-1.5 py-0.5 rounded">44</span>
+</span>
+</td>
+<td class="py-space-sm px-space-md font-mono-md text-mono-md text-on-surface-variant">
+<span class="inline-flex gap-1.5 flex-wrap">
+<span class="bg-surface-container-high px-1.5 py-0.5 rounded">12</span>
+<span class="bg-surface-container-high px-1.5 py-0.5 rounded">19</span>
+<span class="bg-surface-container-high px-1.5 py-0.5 rounded">25</span>
+<span class="bg-surface-container-high px-1.5 py-0.5 rounded">39</span>
+<span class="bg-surface-container-high px-1.5 py-0.5 rounded">50</span>
+<span class="bg-surface-container-high px-1.5 py-0.5 rounded">57</span>
+</span>
+</td>
+</tr>
+<!-- Row 2: Sum Total -->
+<tr class="hover:bg-surface-container transition-colors">
+<td class="py-space-sm px-space-md">
+<div class="flex flex-col">
+<span class="font-headline-sm text-headline-sm text-on-surface">Sum Total (Σ)</span>
+<span class="font-mono-sm text-mono-sm text-on-surface-variant">Mean theoretical sum = 183.0</span>
+</div>
+</td>
+<td class="py-space-sm px-space-md bg-primary-fixed/20">
+<div class="flex items-center gap-space-xs">
+<span class="font-mono-lg text-mono-lg font-bold text-primary">177</span>
+<span class="font-mono-sm text-mono-sm bg-tertiary-fixed text-on-tertiary-fixed px-space-xs py-0.5 rounded font-semibold">Optimal Zone (155-195)</span>
+</div>
+</td>
+<td class="py-space-sm px-space-md">
+<div class="flex items-center gap-space-xs">
+<span class="font-mono-lg text-mono-lg font-bold text-on-surface-variant">125</span>
+<span class="font-mono-sm text-mono-sm bg-surface-container text-secondary px-space-xs py-0.5 rounded">Cold Left Skew</span>
+</div>
+</td>
+<td class="py-space-sm px-space-md">
+<div class="flex items-center gap-space-xs">
+<span class="font-mono-lg text-mono-lg font-bold text-on-surface-variant">202</span>
+<span class="font-mono-sm text-mono-sm bg-surface-container text-secondary px-space-xs py-0.5 rounded">Warm High Skew</span>
+</div>
+</td>
+</tr>
+<!-- Row 3: Odd / Even Split -->
+<tr class="hover:bg-surface-container transition-colors">
+<td class="py-space-sm px-space-md">
+<div class="flex flex-col">
+<span class="font-headline-sm text-headline-sm text-on-surface">Odd / Even Split</span>
+<span class="font-mono-sm text-mono-sm text-on-surface-variant">Symmetric parity partition</span>
+</div>
+</td>
+<td class="py-space-sm px-space-md bg-primary-fixed/20">
+<div class="flex flex-col">
+<span class="font-mono-md text-mono-md font-bold text-primary">3 Odd / 3 Even</span>
+<span class="font-mono-sm text-mono-sm text-on-surface-variant">48.2% bell curve center</span>
+</div>
+</td>
+<td class="py-space-sm px-space-md">
+<div class="flex flex-col">
+<span class="font-mono-md text-mono-md font-semibold text-on-surface-variant">5 Odd / 1 Even</span>
+<span class="font-mono-sm text-mono-sm text-secondary">10.8% rare tail event</span>
+</div>
+</td>
+<td class="py-space-sm px-space-md">
+<div class="flex flex-col">
+<span class="font-mono-md text-mono-md font-semibold text-on-surface-variant">2 Odd / 4 Even</span>
+<span class="font-mono-sm text-mono-sm text-on-surface-variant">23.6% acceptable tail</span>
+</div>
+</td>
+</tr>
+<!-- Row 4: AC Score -->
+<tr class="hover:bg-surface-container transition-colors">
+<td class="py-space-sm px-space-md">
+<div class="flex flex-col">
+<span class="font-headline-sm text-headline-sm text-on-surface">Arithmetic Complexity</span>
+<span class="font-mono-sm text-mono-sm text-on-surface-variant">AC Score (Disorder metric)</span>
+</div>
+</td>
+<td class="py-space-sm px-space-md bg-primary-fixed/20">
+<div class="flex items-center gap-space-xs">
+<span class="font-mono-md text-mono-md font-bold text-primary">8 / 9</span>
+<span class="font-mono-sm text-mono-sm text-tertiary font-bold">Standard Entropy</span>
+</div>
+</td>
+<td class="py-space-sm px-space-md">
+<div class="flex items-center gap-space-xs">
+<span class="font-mono-md text-mono-md font-semibold text-on-surface-variant">7 / 9</span>
+<span class="font-mono-sm text-mono-sm text-on-surface-variant">Slight clustering</span>
+</div>
+</td>
+<td class="py-space-sm px-space-md">
+<div class="flex items-center gap-space-xs">
+<span class="font-mono-md text-mono-md font-semibold text-on-surface-variant">9 / 9</span>
+<span class="font-mono-sm text-mono-sm text-on-surface-variant">Max dispersion</span>
+</div>
+</td>
+</tr>
+<!-- Row 5: Historical Baseline Delta -->
+<tr class="hover:bg-surface-container transition-colors">
+<td class="py-space-sm px-space-md">
+<div class="flex flex-col">
+<span class="font-headline-sm text-headline-sm text-on-surface">Historical Baseline Δ</span>
+<span class="font-mono-sm text-mono-sm text-on-surface-variant">Standard deviation from draw log</span>
+</div>
+</td>
+<td class="py-space-sm px-space-md bg-primary-fixed/20">
+<span class="font-mono-md text-mono-md font-bold text-tertiary bg-tertiary-fixed px-space-xs py-0.5 rounded">-0.12σ (Natural Fit)</span>
+</td>
+<td class="py-space-sm px-space-md">
+<span class="font-mono-md text-mono-md font-semibold text-secondary bg-secondary-fixed px-space-xs py-0.5 rounded">+1.84σ (High Skew)</span>
+</td>
+<td class="py-space-sm px-space-md">
+<span class="font-mono-md text-mono-md font-semibold text-on-surface-variant bg-surface-container px-space-xs py-0.5 rounded">+0.65σ (Mild High)</span>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</section>
+<!-- Section D: Honest Responsible-Play Protocol & Actions Footer -->
+<section class="w-full bg-surface-container-high rounded-xl p-space-md lg:p-space-lg shadow-sm flex flex-col gap-space-md">
+<!-- Top Row: Hard Truth Cards -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-space-md">
+<!-- Reality 1: Exact Odds Display -->
+<div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex flex-col justify-between gap-space-sm">
+<div class="flex items-center justify-between">
+<span class="font-label-caps text-label-caps text-secondary uppercase font-bold">Cold Mathematical Fact</span>
+<span class="material-symbols-outlined text-secondary text-[20px]">science</span>
+</div>
+<div class="flex flex-col">
+<span class="font-headline-md text-headline-md text-on-surface font-bold">1 in 50,063,860</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant mt-1">Single ticket win probability for Mega-Sena 6-number jackpot.</span>
+</div>
+<div class="w-full bg-surface-container-highest h-2 rounded-full overflow-hidden">
+<div class="bg-secondary h-full" style="width: 0.0001%;"></div>
+</div>
+<div class="font-mono-sm text-mono-sm text-on-surface-variant text-right">0.000001997% Chance</div>
+</div>
+<!-- Reality 2: Jimmy's Weekly Fun Budget -->
+<div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex flex-col justify-between gap-space-sm">
+<div class="flex items-center justify-between">
+<span class="font-label-caps text-label-caps text-primary uppercase font-bold">Fun Budget Monitor</span>
+<span class="font-mono-sm text-mono-sm text-primary font-bold bg-primary-fixed px-space-xs py-0.5 rounded">Pilot: Jimmy</span>
+</div>
+<div class="flex flex-col">
+<div class="flex items-baseline justify-between">
+<span class="font-headline-md text-headline-md text-on-surface font-bold">2 / 6 Tickets</span>
+<span class="font-mono-md text-mono-md text-secondary font-bold">$9.00 / $27.00 Max</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant mt-1">Responsible-play ceiling enforced. 4 tickets remaining before auto-lock.</span>
+</div>
+<div class="w-full bg-surface-dim h-2 rounded-full overflow-hidden">
+<div class="bg-primary h-full rounded-full" style="width: 33.3%;"></div>
+</div>
+<div class="flex items-center justify-between font-mono-sm text-mono-sm text-on-surface-variant">
+<span>Weekly Cycle: Resets Monday</span>
+<span class="text-tertiary font-bold">33% Consumed</span>
+</div>
+</div>
+<!-- Reality 3: Expected Value Reality -->
+<div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex flex-col justify-between gap-space-sm">
+<div class="flex items-center justify-between">
+<span class="font-label-caps text-label-caps text-tertiary uppercase font-bold">Statistically Guaranteed Drain</span>
+<span class="material-symbols-outlined text-tertiary text-[20px]">trending_down</span>
+</div>
+<div class="flex flex-col">
+<span class="font-headline-md text-headline-md text-on-surface font-bold">EV: -$2.81 / play</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant mt-1">Caixa retains ~56% of ticket revenue for administrative and social pools.</span>
+</div>
+<div class="bg-surface-container p-space-xs rounded-lg flex items-center justify-between">
+<span class="font-mono-sm text-mono-sm text-on-surface-variant">Expected Net Return:</span>
+<span class="font-mono-sm text-mono-sm font-bold text-secondary">-$0.56 on every $1.00</span>
+</div>
+<div class="font-mono-sm text-mono-sm text-on-surface-variant">Treat tickets as entertainment, not financial strategy.</div>
+</div>
+</div>
+<!-- Action Row: Devil's Advocate Test & Mobile Export -->
+<div class="flex flex-col sm:flex-row items-center justify-between gap-space-md pt-space-xs">
+<div class="flex items-center gap-space-sm w-full sm:w-auto">
+<!-- Devil's Advocate Button -->
+<button class="w-full sm:w-auto bg-surface-container-lowest hover:bg-surface-container text-on-surface hover:text-secondary font-headline-sm text-headline-sm px-space-md py-2.5 rounded-lg shadow-sm transition-all flex items-center justify-center gap-space-xs" id="devilsAdvocateBtn" type="button">
+<span class="material-symbols-outlined text-[20px] text-secondary">psychology_alt</span>
+<span>Run Devil's Advocate Test</span>
+</button>
+<!-- Modal Output / Feedback Chip (Hidden by default, toggled via JS) -->
+<div class="hidden items-center gap-1.5 bg-surface-container-lowest text-secondary px-space-sm py-2 rounded-lg font-mono-sm text-mono-sm shadow-sm animate-pulse" id="devilsFeedback">
+<span class="material-symbols-outlined text-[16px]">info</span>
+<span>Simulated 1,000,000 parallel draws: Zero Jackpots hit. Pure random distribution upheld.</span>
+</div>
+</div>
+<div class="flex items-center gap-space-sm w-full sm:w-auto justify-end">
+<!-- Verification QR Trigger -->
+<button class="bg-surface-container-lowest hover:bg-surface-container text-on-surface-variant p-2.5 rounded-lg shadow-sm transition-colors" title="View Cryptographic QR Hash" type="button">
+<span class="material-symbols-outlined text-[20px]">qr_code_2</span>
+</button>
+<!-- Primary Push Action -->
+<button class="w-full sm:w-auto bg-primary hover:bg-primary-container text-on-primary font-headline-sm text-headline-sm px-space-lg py-2.5 rounded-lg shadow-md transition-all flex items-center justify-center gap-space-xs hover:-translate-y-0.5" id="pushCompanionBtn" type="button">
+<span class="material-symbols-outlined text-[20px]">send_to_mobile</span>
+<span>Send to Mobile Companion</span>
+</button>
+</div>
+</div>
+</section>
+</div>
+<!-- Interactive Logic for Explorer Screen 1 -->
+<script>
+    // Tab switching for Orthodox Hygiene
+    const hygieneTabs = document.querySelectorAll('.hygiene-tab');
+    const tagsContainer = document.getElementById('hygiene-tags-container');
+
+    const hygieneConfigs = {
+      off: [
+        { label: 'Consecutive Cap', val: 'Unfiltered (any)', active: false },
+        { label: 'Decade Balance', val: 'Unrestricted', active: false },
+        { label: 'Low/High Split', val: 'Raw Poisson', active: false }
+      ],
+      balanced: [
+        { label: 'Consecutive Cap', val: '≤ 2 in line', active: true },
+        { label: 'Decade Balance', val: '4 of 6 bins', active: true },
+        { label: 'Low/High Split', val: '3 Low / 3 High', active: true }
+      ],
+      strict: [
+        { label: 'Consecutive Cap', val: 'Strictly 0 consecutive', active: true },
+        { label: 'Decade Balance', val: '5 of 6 bins exact', active: true },
+        { label: 'Low/High Split', val: 'Exact 3/3 Gaussian center', active: true }
+      ]
+    };
+
+    hygieneTabs.forEach(tab => {
+      tab.addEventListener('click', () => {
+        hygieneTabs.forEach(t => {
+          t.classList.remove('bg-primary', 'text-on-primary', 'font-bold', 'shadow-sm');
+          t.classList.add('text-on-surface-variant');
+        });
+        tab.classList.add('bg-primary', 'text-on-primary', 'font-bold', 'shadow-sm');
+        tab.classList.remove('text-on-surface-variant');
+
+        const mode = tab.dataset.mode;
+        renderHygieneTags(mode);
+      });
+    });
+
+    function renderHygieneTags(mode) {
+      const items = hygieneConfigs[mode];
+      tagsContainer.innerHTML = items.map(item => `
+        <div class="bg-surface-container-lowest p-space-xs px-space-sm rounded-lg flex items-center justify-between transition-all">
+          <div class="flex items-center gap-1.5">
+            <span class="material-symbols-outlined ${item.active ? 'text-primary' : 'text-outline'} text-[18px]">
+              ${item.active ? 'check_circle' : 'radio_button_unchecked'}
+            </span>
+            <span class="font-mono-sm text-mono-sm font-semibold text-on-surface">${item.label}</span>
+          </div>
+          <span class="font-mono-sm text-mono-sm ${item.active ? 'bg-primary-fixed text-on-primary-fixed font-bold' : 'bg-surface-container text-on-surface-variant'} px-1.5 py-0.5 rounded">
+            ${item.val}
+          </span>
+        </div>
+      `).join('');
+    }
+
+    // Devil's Advocate Simulation Click Micro-interaction
+    const devilsBtn = document.getElementById('devilsAdvocateBtn');
+    const devilsFeedback = document.getElementById('devilsFeedback');
+
+    devilsBtn.addEventListener('click', () => {
+      devilsBtn.disabled = true;
+      devilsBtn.innerHTML = `
+        <span class="material-symbols-outlined text-[20px] animate-spin">refresh</span>
+        <span>Simulating 1,000,000 cycles...</span>
+      `;
+
+      setTimeout(() => {
+        devilsBtn.disabled = false;
+        devilsBtn.innerHTML = `
+          <span class="material-symbols-outlined text-[20px] text-secondary">psychology_alt</span>
+          <span>Re-Run Devil's Test</span>
+        `;
+        devilsFeedback.classList.remove('hidden');
+        devilsFeedback.classList.add('flex');
+      }, 700);
+    });
+
+    // Send to mobile companion toast simulation
+    const pushBtn = document.getElementById('pushCompanionBtn');
+    pushBtn.addEventListener('click', () => {
+      const originalText = pushBtn.innerHTML;
+      pushBtn.innerHTML = `
+        <span class="material-symbols-outlined text-[20px] text-tertiary-fixed">cloud_done</span>
+        <span>Dispatched to Jimmy's Phone</span>
+      `;
+      pushBtn.classList.remove('bg-primary');
+      pushBtn.classList.add('bg-tertiary-container');
+
+      setTimeout(() => {
+        pushBtn.innerHTML = originalText;
+        pushBtn.classList.add('bg-primary');
+        pushBtn.classList.remove('bg-tertiary-container');
+      }, 2500);
+    });
+
+    // Reset weight chips interaction
+    const resetBtn = document.getElementById('resetWeightsBtn');
+    resetBtn.addEventListener('click', () => {
+      document.getElementById('weight-markov-val').innerText = '50%';
+      document.getElementById('weight-lunar-val').innerText = '30%';
+      document.getElementById('weight-qrng-val').innerText = '20%';
+    });
+  </script>
+</div></main><footer class="w-full bg-surface-container-low py-space-sm px-space-md shadow-[0_1px_8px_rgba(0,0,0,0.04)] z-30"><div class="w-full flex flex-col md:flex-row items-center justify-between gap-space-xs"><div class="flex items-center gap-space-sm"><span class="flex items-center gap-1 font-mono-sm text-mono-sm text-tertiary bg-tertiary-fixed px-space-xs py-0.5 rounded font-bold"><span class="material-symbols-outlined text-[14px]">shield</span>Responsible Play Archival Protocol</span><span class="font-body-sm text-body-sm text-on-surface-variant">Lottery draws are uniform-random stochastic events. Mathematics guarantees negative statistical expectation.</span></div><div class="flex items-center gap-space-md font-mono-sm text-mono-sm text-on-surface-variant"><span class="hover:text-on-surface cursor-pointer">Session: 24m</span><span class="hover:text-on-surface cursor-pointer">Deposit Ceiling: Active</span><span class="text-secondary font-semibold">Gambling Helpline 24/7: 1-800-522-4700</span></div></div></footer></div></body></html>

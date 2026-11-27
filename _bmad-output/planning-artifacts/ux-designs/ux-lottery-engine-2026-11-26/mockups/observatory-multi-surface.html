@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>p4lottery — Warm Observatory × Cosmic Risograph (Multi-Surface Direction)</title>
+<style>
+  /* ==========================================================================
+     FUSED REGISTER: Warm Observatory × Cosmic Risograph (Adaptive Light + Dark)
+     Light:
+       --bg: #FAF4EA (warm cream paper)
+       --surface: #FFFDF9 (bright archival card)
+       --surface-alt: #F3EAD9 (warm tinted panel)
+       --text: #1E1726 (deep espresso-ink)
+       --muted: #655972 (warm plum-slate)
+       --primary: #3730A3 (royal observatory indigo)
+       --on-primary: #FFFDF9
+       --accent: #D9531E (warm risograph vermilion-amber)
+       --on-accent: #FFFDF9
+       --pass: #0F766E (calm botanical teal)
+       --border: #E5D9C5 (warm linen hairline)
+     Dark:
+       --bg: #15121F (warm starlight plum-navy)
+       --surface: #1E1A2C (elevated observatory deck)
+       --surface-alt: #272138 (panel recess)
+       --text: #FAF5EE (warm chalk)
+       --muted: #B2A6C4 (soft lavender-gray)
+       --primary: #93A5FD (luminous periwinkle-indigo)
+       --on-primary: #141026
+       --accent: #FF8254 (warm coral-marigold)
+       --on-accent: #260B02
+       --pass: #4AD6C5 (clear mint-teal)
+       --border: #332B47 (subtle starlight edge)
+  ========================================================================== */
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+    background: #EAE2D6;
+    color: #1E1726;
+    padding: 28px 20px 64px;
+    line-height: 1.45;
+  }
+  .intro {
+    max-width: 1240px;
+    margin: 0 auto 28px;
+    border-bottom: 1px solid #D5C8B3;
+    padding-bottom: 16px;
+  }
+  .intro h1 { font-size: 1.65rem; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 6px; }
+  .intro p { color: #5B4F66; max-width: 820px; font-size: 0.96rem; }
+
+  .mode-section {
+    max-width: 1240px;
+    margin: 0 auto 36px;
+  }
+  .mode-heading {
+    font-size: 0.8rem;
+    font-weight: 800;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: #5B4F66;
+    margin-bottom: 10px;
+  }
+
+  .theme-light {
+    --bg: #FAF4EA; --surface: #FFFDF9; --surface-alt: #F3EAD9;
+    --text: #1E1726; --muted: #655972;
+    --primary: #3730A3; --on-primary: #FFFDF9;
+    --accent: #D9531E; --on-accent: #FFFDF9;
+    --pass: #0F766E; --border: #E5D9C5;
+  }
+  .theme-dark {
+    --bg: #15121F; --surface: #1E1A2C; --surface-alt: #272138;
+    --text: #FAF5EE; --muted: #B2A6C4;
+    --primary: #93A5FD; --on-primary: #141026;
+    --accent: #FF8254; --on-accent: #260B02;
+    --pass: #4AD6C5; --border: #332B47;
+  }
+
+  .canvas {
+    background: var(--bg);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 20px;
+    display: grid;
+    grid-template-columns: 1fr 310px;
+    gap: 20px;
+    box-shadow: 0 8px 28px rgba(24, 16, 36, 0.08);
+  }
+  @media (max-width: 980px) { .canvas { grid-template-columns: 1fr; } }
+
+  /* Desktop / Web Frame */
+  .desktop-frame {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .topbar {
+    background: var(--surface-alt);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .brand { font-weight: 800; font-size: 0.98rem; letter-spacing: -0.01em; display: flex; align-items: center; gap: 8px; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); display: inline-block; }
+  .altitudes { display: flex; gap: 4px; background: var(--bg); padding: 3px; border-radius: 999px; border: 1px solid var(--border); }
+  .alt { font-size: 0.72rem; font-weight: 700; padding: 4px 10px; border-radius: 999px; color: var(--muted); }
+  .alt.active { background: var(--primary); color: var(--on-primary); }
+
+  .workspace {
+    display: grid;
+    grid-template-columns: 215px 1fr;
+    min-height: 360px;
+  }
+  @media (max-width: 720px) { .workspace { grid-template-columns: 1fr; } }
+
+  .sidebar {
+    background: var(--bg);
+    border-right: 1px solid var(--border);
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .side-title { font-size: 0.68rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+  .group-item {
+    font-size: 0.82rem;
+    padding: 7px 10px;
+    border-radius: 8px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: var(--text);
+  }
+  .group-item.selected { background: var(--surface); border: 1px solid var(--border); font-weight: 700; color: var(--primary); }
+  .badge { font-size: 0.68rem; padding: 1px 6px; border-radius: 999px; background: var(--surface-alt); color: var(--muted); }
+
+  .main-pane {
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .pane-head { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px; }
+  .pane-head h2 { font-size: 1.08rem; font-weight: 800; }
+  .pane-head span { font-size: 0.76rem; color: var(--muted); }
+
+  /* Lens Patchbay Pills */
+  .patchbay {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .lens-pill {
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 5px 10px;
+    border-radius: 8px;
+    background: var(--surface-alt);
+    border: 1px solid var(--border);
+    color: var(--text);
+  }
+  .lens-pill strong { color: var(--primary); }
+  .lens-pill.hygiene strong { color: var(--pass); }
+
+  /* Coalesced Climax Banner */
+  .climax-box {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--accent);
+    border-radius: 10px;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .climax-label { font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent); }
+  .balls { display: flex; gap: 8px; flex-wrap: wrap; }
+  .ball {
+    width: 38px; height: 38px; border-radius: 50%;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-weight: 800; font-size: 0.92rem;
+    background: var(--primary); color: var(--on-primary);
+  }
+  .ball.hot { background: var(--accent); color: var(--on-accent); }
+  .climax-copy { font-size: 0.84rem; color: var(--text); }
+
+  /* Spaghetti Comparison Mini Table */
+  .compare-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.78rem;
+  }
+  .compare-table th {
+    text-align: left;
+    font-size: 0.68rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    padding: 6px 8px;
+    border-bottom: 1px solid var(--border);
+  }
+  .compare-table td {
+    padding: 7px 8px;
+    border-bottom: 1px solid var(--border);
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  .pass-txt { color: var(--pass); font-weight: 700; }
+
+  .honest-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-size: 0.76rem;
+    color: var(--muted);
+    padding-top: 4px;
+  }
+  .actions { display: flex; gap: 8px; }
+  .btn-p { background: var(--primary); color: var(--on-primary); border-radius: 8px; padding: 6px 12px; font-weight: 700; font-size: 0.76rem; }
+  .btn-s { background: transparent; color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px; font-weight: 700; font-size: 0.76rem; }
+
+  /* Mobile Handoff Frame */
+  .mobile-frame {
+    background: var(--surface);
+    border: 2px solid var(--border);
+    border-radius: 26px;
+    padding: 16px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .phone-notch {
+    width: 64px; height: 5px; border-radius: 99px;
+    background: var(--border); margin: 0 auto 4px;
+  }
+  .phone-kicker { font-size: 0.68rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); }
+  .phone-title { font-size: 0.98rem; font-weight: 800; }
+  .phone-card {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .phone-balls { display: flex; gap: 5px; justify-content: space-between; }
+  .pball {
+    width: 34px; height: 34px; border-radius: 50%;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-weight: 800; font-size: 0.82rem;
+    background: var(--primary); color: var(--on-primary);
+  }
+  .pball.hot { background: var(--accent); color: var(--on-accent); }
+  .phone-meta { font-size: 0.75rem; color: var(--muted); display: flex; justify-content: space-between; }
+  .phone-odds {
+    font-size: 0.72rem;
+    background: var(--surface-alt);
+    border-radius: 8px;
+    padding: 7px 9px;
+    color: var(--text);
+  }
+  .phone-cta {
+    text-align: center;
+    background: var(--primary);
+    color: var(--on-primary);
+    border-radius: 10px;
+    padding: 9px;
+    font-size: 0.8rem;
+    font-weight: 700;
+  }
+  .tui-strip {
+    grid-column: 1 / -1;
+    background: #171321;
+    color: #FAF5EE;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.76rem;
+    overflow-x: auto;
+    white-space: pre;
+  }
+  .tui-accent { color: #FF8254; font-weight: 700; }
+  .tui-primary { color: #93A5FD; font-weight: 700; }
+  .tui-pass { color: #4AD6C5; font-weight: 700; }
+</style>
+</head>
+<body>
+  <header class="intro">
+    <h1>Warm Observatory × Cosmic Risograph — Multi-Surface Hero Direction</h1>
+    <p>Fuses your two picks into one warm, playful, honest visual language across <strong>Desktop/Web</strong>, <strong>Mobile Handoff</strong>, and <strong>CLI/TUI</strong>—shown in both <strong>Light</strong> and <strong>Dark</strong> modes with Jimmy's Bookmarked Collections, Wizard Lens Patchbay, and Coalesced Signal climax.</p>
+  </header>
+
+  <!-- LIGHT MODE -->
+  <section class="mode-section">
+    <div class="mode-heading">Adaptive Light Mode — Warm Cream Paper · Royal Indigo · Vermilion-Amber</div>
+    <div class="canvas theme-light">
+      <div class="desktop-frame">
+        <div class="topbar">
+          <div class="brand"><span class="dot"></span>p4lottery Observatory</div>
+          <div class="altitudes">
+            <span class="alt">1 · Ritual</span>
+            <span class="alt active">2 · Explorer</span>
+            <span class="alt">3 · Lab</span>
+          </div>
+        </div>
+        <div class="workspace">
+          <aside class="sidebar">
+            <div class="side-title">Jimmy's Bookmarks</div>
+            <div class="group-item selected"><span>★ Brazil / Caixa</span><span class="badge">3</span></div>
+            <div class="group-item"><span>US · Multi-State</span><span class="badge">2</span></div>
+            <div class="group-item"><span>EU · EuroMillions</span><span class="badge">1</span></div>
+            <div class="side-title" style="margin-top:8px;">Active Wizard</div>
+            <div class="group-item"><span>Mega-Sena (6/60)</span><span class="badge">Draw</span></div>
+            <div class="group-item"><span>Lotofácil (15/25)</span><span class="badge">Queued</span></div>
+          </aside>
+          <div class="main-pane">
+            <div class="pane-head">
+              <h2>Wizard · Coalesced Forecast &amp; Spaghetti Comparison</h2>
+              <span>Brazil / Caixa · Mega-Sena (6/60)</span>
+            </div>
+            <div class="patchbay">
+              <span class="lens-pill"><strong>50%</strong> Markov Paper (H₀)</span>
+              <span class="lens-pill"><strong>30%</strong> Lunar / Geo CSV</span>
+              <span class="lens-pill"><strong>20%</strong> Hardware RNG</span>
+              <span class="lens-pill hygiene">Hygiene: <strong>Balanced ✓</strong></span>
+            </div>
+            <div class="climax-box">
+              <div class="climax-label">✦ Coalesced Signal · 3 Indicators Converged</div>
+              <div class="balls">
+                <span class="ball">07</span><span class="ball">14</span><span class="ball">23</span>
+                <span class="ball">34</span><span class="ball">41</span><span class="ball hot">58</span>
+              </div>
+              <div class="climax-copy">Not an arbitrary blind pick: historical transition weights + cycle alignment + Balanced Hygiene (pruned 18 extreme combos) converged on this balanced 3:3 / AC-8 ticket.</div>
+            </div>
+            <table class="compare-table">
+              <thead><tr><th>Lens</th><th>Candidate Ticket</th><th>Sum / AC</th><th>Baseline Δ</th></tr></thead>
+              <tbody>
+                <tr><td><strong>Coalesced Blend</strong></td><td>07 14 23 34 41 58</td><td class="pass-txt">177 · AC 8 ✓</td><td>+0.4σ (hist.)</td></tr>
+                <tr><td>Pure Random (OS)</td><td>03 19 22 31 44 55</td><td class="pass-txt">174 · AC 7 ✓</td><td>0.0σ (ref)</td></tr>
+                <tr><td>Ising Spin (Tier fun)</td><td>09 16 27 38 49 52</td><td class="pass-txt">191 · AC 8 ✓</td><td>-0.1σ (hist.)</td></tr>
+              </tbody>
+            </table>
+            <div class="honest-bar">
+              <span>Honest odds: 1 in 50,063,860 · Fun budget: 2 / 6 tickets</span>
+              <div class="actions">
+                <span class="btn-s">Devil's Advocate</span>
+                <span class="btn-p">Send to Mobile →</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <aside class="mobile-frame">
+        <div class="phone-notch"></div>
+        <div class="phone-kicker">Mobile Handoff · Draw Day</div>
+        <div class="phone-title">Jimmy's Ticket X-Ray</div>
+        <div class="phone-card">
+          <div class="phone-meta"><span>Mega-Sena · Caixa</span><span class="pass-txt">Balanced ✓</span></div>
+          <div class="phone-balls">
+            <span class="pball">07</span><span class="pball">14</span><span class="pball">23</span>
+            <span class="pball">34</span><span class="pball">41</span><span class="pball hot">58</span>
+          </div>
+          <div class="phone-meta"><span>50% Markov · 30% Lunar · 20% RNG</span></div>
+          <div class="phone-odds"><strong>Reality Check:</strong> 1 in 50,063,860. Play for fun—budget locked at 2/6.</div>
+        </div>
+        <div class="phone-cta">Mark as Played / Blind Reveal</div>
+      </aside>
+
+      <div class="tui-strip"><span class="tui-primary">p4lottery</span> <span class="tui-accent">✦</span> <span class="tui-primary">[br/mega-sena | Explorer]</span>  Blend: 50% Markov + 30% Lunar + 20% RNG  |  Tickets: 07 14 23 34 41 <span class="tui-accent">58</span>  |  <span class="tui-pass">Sum 177 · AC 8 ✓</span>  |  Odds 1:50M · [m] Mobile Handoff  [d] Devil's Advocate</div>
+    </div>
+  </section>
+
+  <!-- DARK MODE -->
+  <section class="mode-section">
+    <div class="mode-heading">Adaptive Dark Mode — Warm Starlight Plum-Navy · Luminous Indigo · Coral-Marigold</div>
+    <div class="canvas theme-dark">
+      <div class="desktop-frame">
+        <div class="topbar">
+          <div class="brand"><span class="dot"></span>p4lottery Observatory</div>
+          <div class="altitudes">
+            <span class="alt">1 · Ritual</span>
+            <span class="alt active">2 · Explorer</span>
+            <span class="alt">3 · Lab</span>
+          </div>
+        </div>
+        <div class="workspace">
+          <aside class="sidebar">
+            <div class="side-title">Jimmy's Bookmarks</div>
+            <div class="group-item selected"><span>★ Brazil / Caixa</span><span class="badge">3</span></div>
+            <div class="group-item"><span>US · Multi-State</span><span class="badge">2</span></div>
+            <div class="group-item"><span>EU · EuroMillions</span><span class="badge">1</span></div>
+            <div class="side-title" style="margin-top:8px;">Active Wizard</div>
+            <div class="group-item"><span>Mega-Sena (6/60)</span><span class="badge">Draw</span></div>
+            <div class="group-item"><span>Lotofácil (15/25)</span><span class="badge">Queued</span></div>
+          </aside>
+          <div class="main-pane">
+            <div class="pane-head">
+              <h2>Wizard · Coalesced Forecast &amp; Spaghetti Comparison</h2>
+              <span>Brazil / Caixa · Mega-Sena (6/60)</span>
+            </div>
+            <div class="patchbay">
+              <span class="lens-pill"><strong>50%</strong> Markov Paper (H₀)</span>
+              <span class="lens-pill"><strong>30%</strong> Lunar / Geo CSV</span>
+              <span class="lens-pill"><strong>20%</strong> Hardware RNG</span>
+              <span class="lens-pill hygiene">Hygiene: <strong>Balanced ✓</strong></span>
+            </div>
+            <div class="climax-box">
+              <div class="climax-label">✦ Coalesced Signal · 3 Indicators Converged</div>
+              <div class="balls">
+                <span class="ball">07</span><span class="ball">14</span><span class="ball">23</span>
+                <span class="ball">34</span><span class="ball">41</span><span class="ball hot">58</span>
+              </div>
+              <div class="climax-copy">Not an arbitrary blind pick: historical transition weights + cycle alignment + Balanced Hygiene (pruned 18 extreme combos) converged on this balanced 3:3 / AC-8 ticket.</div>
+            </div>
+            <table class="compare-table">
+              <thead><tr><th>Lens</th><th>Candidate Ticket</th><th>Sum / AC</th><th>Baseline Δ</th></tr></thead>
+              <tbody>
+                <tr><td><strong>Coalesced Blend</strong></td><td>07 14 23 34 41 58</td><td class="pass-txt">177 · AC 8 ✓</td><td>+0.4σ (hist.)</td></tr>
+                <tr><td>Pure Random (OS)</td><td>03 19 22 31 44 55</td><td class="pass-txt">174 · AC 7 ✓</td><td>0.0σ (ref)</td></tr>
+                <tr><td>Ising Spin (Tier fun)</td><td>09 16 27 38 49 52</td><td class="pass-txt">191 · AC 8 ✓</td><td>-0.1σ (hist.)</td></tr>
+              </tbody>
+            </table>
+            <div class="honest-bar">
+              <span>Honest odds: 1 in 50,063,860 · Fun budget: 2 / 6 tickets</span>
+              <div class="actions">
+                <span class="btn-s">Devil's Advocate</span>
+                <span class="btn-p">Send to Mobile →</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <aside class="mobile-frame">
+        <div class="phone-notch"></div>
+        <div class="phone-kicker">Mobile Handoff · Draw Day</div>
+        <div class="phone-title">Jimmy's Ticket X-Ray</div>
+        <div class="phone-card">
+          <div class="phone-meta"><span>Mega-Sena · Caixa</span><span class="pass-txt">Balanced ✓</span></div>
+          <div class="phone-balls">
+            <span class="pball">07</span><span class="pball">14</span><span class="pball">23</span>
+            <span class="pball">34</span><span class="pball">41</span><span class="pball hot">58</span>
+          </div>
+          <div class="phone-meta"><span>50% Markov · 30% Lunar · 20% RNG</span></div>
+          <div class="phone-odds"><strong>Reality Check:</strong> 1 in 50,063,860. Play for fun—budget locked at 2/6.</div>
+        </div>
+        <div class="phone-cta">Mark as Played / Blind Reveal</div>
+      </aside>
+
+      <div class="tui-strip"><span class="tui-primary">p4lottery</span> <span class="tui-accent">✦</span> <span class="tui-primary">[br/mega-sena | Explorer]</span>  Blend: 50% Markov + 30% Lunar + 20% RNG  |  Tickets: 07 14 23 34 41 <span class="tui-accent">58</span>  |  <span class="tui-pass">Sum 177 · AC 8 ✓</span>  |  Odds 1:50M · [m] Mobile Handoff  [d] Devil's Advocate</div>
+    </div>
+  </section>
+</body>
+</html>
