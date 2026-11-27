@@ -4,12 +4,50 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "lottery-engine"
-version = "0.0.1"
-description = "High-performance lottery prediction engine — 100+ CLI commands, 80+ strategies, FastAPI sidecar, Go gateway"
+version = "11.13.0"
+description = "Universal cross-jurisdiction statistical and combinatorial lottery analysis engine & p4lottery CLI — 80+ strategies, covering designs, wheeling, DuckDB analytics, MCP server, and desktop studio"
 readme = "README.md"
 requires-python = ">=3.11"
 license = { text = "MIT" }
-keywords = ["lottery", "statistics", "analysis", "mega-sena", "powerball"]
+authors = [
+    { name = "OAL-Logic" },
+]
+maintainers = [
+    { name = "OAL-Logic" },
+]
+keywords = [
+    "p4lottery",
+    "lottery",
+    "lottery-engine",
+    "statistics",
+    "combinatorics",
+    "covering-designs",
+    "wheeling",
+    "monte-carlo",
+    "duckdb",
+    "mcp",
+    "cli",
+    "mega-sena",
+    "lotofacil",
+    "quina",
+    "powerball",
+    "euromillions",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Science/Research",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Scientific/Engineering :: Information Analysis",
+    "Topic :: Scientific/Engineering :: Mathematics",
+    "Topic :: Utilities",
+]
 
 dependencies = [
     "pandas>=2.2",
@@ -26,6 +64,12 @@ dependencies = [
     "fastmcp",              # High-level MCP server framework
     "astropy>=6.0",         # High-precision astronomical calculations
 ]
+
+[project.urls]
+Homepage = "https://github.com/OAL-Logic/prediction-engine-lottery"
+Repository = "https://github.com/OAL-Logic/prediction-engine-lottery"
+Issues = "https://github.com/OAL-Logic/prediction-engine-lottery/issues"
+Changelog = "https://github.com/OAL-Logic/prediction-engine-lottery/blob/main/CHANGELOG.md"
 
 [project.optional-dependencies]
 dev = [
@@ -75,7 +119,7 @@ desktop = [
     "websockets>=12.0",
 ]
 packaging = [
-    "pyinstaller>=6.0",  # standalone builds — see packaging/lottery-desktop.spec
+    "pyinstaller>=6.0",  # standalone builds — see packaging/p4lottery-cli.spec & packaging/lottery-desktop.spec
 ]
 
 [project.scripts]
@@ -83,9 +127,26 @@ p4lottery = "engine.cli.main:app"
 lottery = "engine.cli.main:app"
 lottery-desktop = "desktop.src.main:main"
 
+[tool.setuptools]
+include-package-data = true
+
 [tool.setuptools.packages.find]
 where = ["."]
 include = ["engine*", "desktop*"]
+
+[tool.setuptools.package-data]
+engine = [
+    "i18n/locales/*.yaml",
+    "registry/*.yaml",
+    "registry/**/*.yaml",
+    "*.yaml",
+    "*.json",
+]
+desktop = [
+    "*.qss",
+    "*.css",
+    "assets/*",
+]
 
 [tool.ruff]
 line-length = 100
