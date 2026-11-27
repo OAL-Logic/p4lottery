@@ -235,6 +235,8 @@ jobs:
           irm https://raw.githubusercontent.com/__REPO__/main/packaging/install.ps1 | iex
           ```
 
+          **Portable Mode (CLI & Desktop):** Data defaults to `./data` in the current working directory; override with `P4LOTTERY_DATA_DIR`, or keep data next to the executable using `--portable`, `P4LOTTERY_PORTABLE=1`, or a `portable.flag` file beside the binary.
+
           All standalone archives, installer scripts, and Python packages are verified by `SHA256SUMS.txt`.
           EOF
           sed "s|__REPO__|${GITHUB_REPOSITORY}|g" release-notes.md.tmpl > release-notes.md

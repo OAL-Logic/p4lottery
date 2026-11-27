@@ -323,7 +323,23 @@ Download pre-built standalone archives from the official **[GitHub Releases](htt
 | **Standalone CLI** | Windows (`x86_64`) | `p4lottery-windows-x86_64.zip` | Extract and run `.\p4lottery\p4lottery.exe --help` |
 | **Desktop App (GUI)** | Windows / Linux / macOS | `p4lottery-{windows,linux,macos}.zip` | Extract and launch `p4lottery.exe`, `./p4lottery`, or `p4lottery.app` |
 
-### 5. Cutting a Release (Maintainers)
+### 5. Portable Mode (CLI & Desktop)
+
+Both the standalone CLI and the Desktop app support portable, self-contained data storage with deterministic path precedence:
+
+1. **`P4LOTTERY_DATA_DIR`** environment variable — explicit user-configured data directory.
+2. **Portable mode** (`--portable` CLI flag, `P4LOTTERY_PORTABLE=1`, or an empty `portable.flag` file placed next to the executable) — stores databases and caches in `<executable_dir>/data` (for frozen builds) or `<cwd>/data`, ideal for USB drives or self-contained folders.
+3. **Default** — stores data in the current working directory (`./data`).
+
+```bash
+# Use portable data directory next to the binary:
+p4lottery --portable games
+
+# Or point both CLI and Desktop to a custom folder:
+P4LOTTERY_DATA_DIR=/path/to/my-data p4lottery games
+```
+
+### 6. Cutting a Release (Maintainers)
 
 Push a semantic version tag to build, smoke-test, checksum, and publish cross-platform CLI & Desktop releases automatically:
 
