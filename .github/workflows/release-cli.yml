@@ -16,7 +16,7 @@ on:
   workflow_dispatch:
     inputs:
       tag_name:
-        description: "Release tag (e.g. v11.13.0). Leave blank to build and upload workflow artifacts without creating a GitHub Release."
+        description: "Release tag (e.g. v0.1.0). Leave blank to build and upload workflow artifacts without creating a GitHub Release."
         required: false
         default: ""
         type: string
@@ -53,6 +53,10 @@ jobs:
     runs-on: ${{ matrix.os }}
 
     steps:
+      - name: Enable Git longpaths on Windows
+        if: runner.os == 'Windows'
+        run: git config --global core.longpaths true
+
       - name: Checkout repository
         uses: actions/checkout@v4
 
@@ -158,6 +162,10 @@ jobs:
       contents: write
 
     steps:
+      - name: Enable Git longpaths on Windows
+        if: runner.os == 'Windows'
+        run: git config --global core.longpaths true
+
       - name: Checkout repository
         uses: actions/checkout@v4
 

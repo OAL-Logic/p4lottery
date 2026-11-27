@@ -13,7 +13,7 @@ on:
   workflow_dispatch:
     inputs:
       tag_name:
-        description: 'Tag name for release (e.g. v11.13.0). Leave blank to only generate build artifacts without creating a release.'
+        description: 'Tag name for release (e.g. v0.1.0). Leave blank to only generate build artifacts without creating a release.'
         required: false
         default: ''
   push:
@@ -39,6 +39,10 @@ jobs:
     runs-on: ${{ matrix.os }}
 
     steps:
+      - name: Enable Git longpaths on Windows
+        if: runner.os == 'Windows'
+        run: git config --global core.longpaths true
+
       - uses: actions/checkout@v4
 
       - uses: actions/setup-python@v5
@@ -49,13 +53,13 @@ jobs:
         if: matrix.os == 'ubuntu-latest'
         run: |
           sudo apt-get update
-          sudo apt-get install -y libegl1 libopengl0 libxkbcommon0 libxcb-cursor0
+          sudo apt-get install -y libegl1 libgl1 libopengl0 libxkbcommon0 libxcb-cursor0 libfontconfig1
 
       - name: Install project (all strategy tiers + desktop)
         run: |
           python -m pip install --upgrade pip
           pip install -e ".[all]"
-          pip install pyinstaller
+          pip install pyinstaller pyqtgraph
 
       - name: Build with PyInstaller
         run: pyinstaller packaging/lottery-desktop.spec --distpath dist --workpath build --noconfirm
@@ -64,21 +68,41 @@ jobs:
         if: matrix.os != 'windows-latest'
         env:
           QT_QPA_PLATFORM: offscreen
+          PYTHONUTF8: "1"
+          PYTHONIOENCODING: "utf-8"
         shell: bash
         run: |
-          if [ "${{ matrix.os }}" = "macos-latest" ]; then
-            ./dist/p4lottery/p4lottery.app/Contents/MacOS/p4lottery &
-          else
-            ./dist/p4lottery/p4lottery &
+          set -euo pipefail
+          BIN_PATH="$PWD/dist/p4lottery/p4lottery"
+          if [ ! -x "$BIN_PATH" ]; then
+            echo "Expected desktop binary not found or not executable at $BIN_PATH"
+            ls -la dist/ || true
+            ls -la dist/p4lottery/ || true
+            exit 1
           fi
+          SMOKE_DIR="$(mktemp -d)"
+          LOG_FILE="$SMOKE_DIR/smoke.log"
+          trap 'rm -rf "$SMOKE_DIR"' EXIT
+          (
+            cd "$SMOKE_DIR"
+            "$BIN_PATH" > "$LOG_FILE" 2>&1
+          ) &
           PID=$!
           sleep 8
-          if ! kill -0 $PID 2>/dev/null; then
-            echo "App exited early — treating as a build/runtime failure."
-            wait $PID
-            exit $?
+          if ! kill -0 "$PID" 2>/dev/null; then
+            set +e
+            wait "$PID"
+            RC=$?
+            set -e
+            echo "App exited early with code $RC — treating as a build/runtime failure."
+            echo "--- Desktop App Output ---"
+            cat "$LOG_FILE" || true
+            echo "--------------------------"
+            if [ "$RC" -eq 0 ]; then exit 1; else exit "$RC"; fi
           fi
-          kill $PID
+          kill "$PID" 2>/dev/null || true
+          wait "$PID" 2>/dev/null || true
+          echo "Desktop headless smoke test passed on $(uname -s)/$(uname -m)"
 
       - name: Package artifact
         shell: bash

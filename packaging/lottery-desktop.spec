@@ -33,7 +33,16 @@ REPO_ROOT = Path(SPECPATH).resolve().parent
 hiddenimports = (
     collect_submodules("engine")
     + collect_submodules("desktop")
-    + ["duckdb", "PySide6.QtPrintSupport", "PySide6.QtSvg"]
+    + [
+        "duckdb",
+        "pyqtgraph",
+        "PySide6.QtPrintSupport",
+        "PySide6.QtSvg",
+        "PySide6.QtOpenGL",
+        "PySide6.QtOpenGLWidgets",
+        "matplotlib.backends.backend_qtagg",
+        "certifi",
+    ]
 )
 
 # data/ ships as real data (registry.yaml, lottery.db, cached weather/seismic/solar
@@ -41,7 +50,14 @@ hiddenimports = (
 # always lands at sys._MEIPASS/data at runtime regardless of onedir/onefile mode,
 # which is exactly what engine._paths.PROJECT_ROOT reads when sys.frozen is set.
 datas = [(str(REPO_ROOT / "data"), "data")]
+locales_dir = REPO_ROOT / "engine" / "i18n" / "locales"
+if locales_dir.is_dir():
+    datas.append((str(locales_dir), "engine/i18n/locales"))
 datas += collect_data_files("astropy")  # IERS/leap-second tables etc.
+try:
+    datas += collect_data_files("certifi")  # CA bundle for httpx TLS requests
+except Exception:
+    pass
 
 a = Analysis(
     [str(REPO_ROOT / "desktop" / "src" / "main.py")],
