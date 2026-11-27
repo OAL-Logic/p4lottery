@@ -6,6 +6,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ---
 
+## [0.1.0] - 2026-11-27
+
+### Added
+- **First Public Cross-Platform Release (`v0.1.0`)** — resets the public semantic version cleanly to `0.1.0` for the inaugural public distribution of the `p4lottery` standalone CLI (Linux, macOS, Windows), Python wheel (`lottery_engine-0.1.0-py3-none-any.whl`), and Desktop Studio bundles, with one-line installers (`packaging/install.sh`, `packaging/install.ps1`), SHA-256 verification, and portable data-directory support.
+
+### Fixed
+- Added missing `pyqtgraph>=0.13` dependency to the `desktop` and `all` optional dependency extras in `pyproject.toml`.
+
+---
+
 ## [11.13.0] - 2026-09-16
 
 ### Added
