@@ -3,8 +3,8 @@ id: SPEC-lottery-observatory
 companions:
   - observatory-concepts.md
   - validation-protocol.md
-  - ../../planning-artifacts/ux-designs/ux-lottery-engine-2026-11-26/DESIGN.md
-  - ../../planning-artifacts/ux-designs/ux-lottery-engine-2026-11-26/EXPERIENCE.md
+  - ../../../DESIGN.md
+  - ../../../EXPERIENCE.md
   - ../../../docs/adr/0004-global-lottery-game-compatibility-and-feature-isolation.md
   - ../../../docs/adr/0005-fringe-crazy-theories-and-popperian-falsification.md
 sources:
