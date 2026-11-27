@@ -12,6 +12,9 @@ version: '11.1'
 
 # UX Design Specification v11.1: Prophet Dashboard
 
+> [!WARNING]
+> **SUPERSEDED (2026-11-27):** The legacy "Forensic Neon" / "Prophet Dashboard" UX has been retired and replaced by the canonical two-file living UX contract at the repository root: [DESIGN.md](../../DESIGN.md) and [EXPERIENCE.md](../../EXPERIENCE.md). Do not build new UI from this archived document.
+
 _This document defines the interface for the Desktop Prophet Client, synthesizing the high-density analytical patterns of LottoProphet with our v11.0 Quantum-Astro foundation._
 
 ---
