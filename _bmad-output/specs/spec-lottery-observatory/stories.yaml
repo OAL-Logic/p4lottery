@@ -1,0 +1,153 @@
+- id: "1"
+  title: "Thin-Slice Pilot Prototype: End-to-End Observatory CLI/TUI Flow"
+  description: >-
+    Deliver a low-fi interactive ./p4lottery CLI/TUI prototype exercising 3-Altitude Patchbay (CAP-2, CAP-3), 3-Second Ticket X-Ray (CAP-5), Spaghetti Comparison, Blind Taste Test (CAP-6), Streak Cool-Down A/B variants (CAP-7), and stubbed External CSV correlation (CAP-8) across br/mega-sena, br/lotofacil, and us/powerball (CAP-1).
+    Validate the 6-participant Strategic Gambler pilot protocol in validation-protocol.md before committing to Wave 1 production polish.
+  spec_checkpoint: true
+  done_checkpoint: true
+  invoke_dev_with: >-
+    Follow Single Canonical CLI (./p4lottery inside engine/, zero parallel entrypoints), DESIGN.md (CLI/TUI ANSI parity with NO_COLOR/--plain fallback, tabular numbers, Warm Observatory palette), and EXPERIENCE.md (keyboard shortcuts 1/2/3, g a/w/p/l, d, b, e, Esc; warm science-museum tone; zero win-hype).
+    Acceptance criteria: (1) Single-step Ritual flow generates rule-valid tickets with zero Lab clutter; (2) Explorer/Lab flows render Ticket X-Ray, Spaghetti Comparison vs. Pure Random, Blind Taste Test reveal, Streak Cool-Down Variant A vs. Variant B, and stubbed offline CSV test; (3) Universal Game Agnosticism verified via DrawRules across br/mega-sena (6/60), br/lotofacil (15/25), and us/powerball (5/69+1/26); (4) Offline-first with zero external API keys; (5) python3 scripts/check_no_pii.py passes.
+
+- id: "2"
+  title: "Wave 1: 3-Altitude Progressive Disclosure & Bookmarked Game Collections"
+  description: >-
+    Implement non-destructive 3-Altitude mode switching (Ritual, Explorer, Lab) for CAP-2 and Bookmarked Atlas collections grouped by Individual, Country, or Vendor/Party for CAP-1 across CLI/TUI, Desktop, and Web surfaces.
+    Ensure Altitude 1 (Ritual) generates rule-valid tickets in one step with zero statistical clutter while preserving active game, blend, and fun budget across altitude switches.
+  spec_checkpoint: true
+  done_checkpoint: false
+  invoke_dev_with: >-
+    Integrate into engine/ exposed via ./p4lottery (Single Canonical CLI) with Desktop/Web parity per DESIGN.md (Light #FAF4EA / Dark #15121F tokens, Space Grotesk/Hanken Grotesk/JetBrains Mono, 2px focus rings, WCAG 2.2 AA) and EXPERIENCE.md (1/2/3 altitude switching, Bookmarked Collections Tree, Empty Bookmarks first-run state, Cold Load skeleton/spinner).
+    Acceptance criteria: (1) Instant non-destructive switching across Ritual/Explorer/Lab preserves game, lens weights, and budget; (2) Bookmarked collections toggle between Individual, Country, and Vendor/Party and launch single- or multi-game wizards; (3) Verified across br/mega-sena, br/lotofacil, and us/powerball via DrawRules/GameDefinition with zero hardcoded pool assumptions; (4) python3 scripts/check_no_pii.py passes.
+
+- id: "3"
+  title: "Wave 1: Modular Lens Patchbay & Selectable Entropy Flavors"
+  description: >-
+    Build the game-agnostic Modular Lens Patchbay (CAP-3) enabling users to select, weight, auto-normalize, and blend Pure Random (OS hardware, Lorenz chaos, local quantum sim, fractal noise), Weighted, Analytical, Algorithmic, Heuristic, Statistical, Scientific-Paper, and Esoteric lenses.
+    Enforce ADR-0005 Popperian tier isolation so speculative and esoteric lenses never leak into production auto-ensembles and all simulations run offline by default.
+  spec_checkpoint: true
+  done_checkpoint: false
+  invoke_dev_with: >-
+    Implement inside engine/ exposed through ./p4lottery (Single Canonical CLI) following ADR-0004 (DrawRules/GameDefinition contracts), ADR-0005 (Popperian tier isolation), DESIGN.md (Modular Lens Patchbay chips, tabular JetBrains Mono weights), and EXPERIENCE.md (auto-normalizing unlocked weights to 100%, keyboard Tab/arrows).
+    Acceptance criteria: (1) All 8 lens categories including >=4 selectable Pure Random entropy flavors execute offline and produce normalized weight vectors; (2) Rebalancing any lens weight auto-normalizes unlocked weights to 100% deterministically; (3) Speculative/esoteric lenses remain isolated from auto-ensembles per ADR-0005; (4) Validated across br/mega-sena, br/lotofacil, and us/powerball; (5) python3 scripts/check_no_pii.py passes with generic mock fixtures only.
+
+- id: "4"
+  title: "Wave 1: Dual-Layer Orthodox Combinatorial Hygiene & Contrarian Filtering"
+  description: >-
+    Implement the post-scoring Orthodox Combinatorial Hygiene guardrail (Off, Balanced, Strict) and optional anti-crowding contrarian filter (CAP-4) without mutating underlying scorer weight vectors.
+    Report exact pruned candidate counts, top prune reasons, and a one-click recovery prompt whenever Strict Hygiene prunes all candidates.
+  spec_checkpoint: false
+  done_checkpoint: false
+  invoke_dev_with: >-
+    Implement inside engine/ exposed through ./p4lottery (Single Canonical CLI) adhering to DESIGN.md (Hygiene Slider & Botanical Teal badge #0F766E/#4AD6C5 paired with checkmarks) and EXPERIENCE.md (All Candidates Pruned recovery state offering Relax to Balanced or Resample, never a blank screen).
+    Acceptance criteria: (1) Toggling Off/Balanced/Strict measurably prunes tickets violating sum, parity, AC complexity, or crowding rules computed dynamically from DrawRules; (2) Underlying scorer weight vector remains byte-for-byte unchanged; (3) Output reports exact prune count and primary prune reason; (4) Validated across br/mega-sena, br/lotofacil, and us/powerball (including bonus-ball handling); (5) python3 scripts/check_no_pii.py passes.
+
+- id: "5"
+  title: "Wave 1: Spaghetti Comparison Matrix & Multi-Lens Budget Wheel Builder"
+  description: >-
+    Build the side-by-side Spaghetti Comparison Matrix pinning Pure Random (OS Hardware) as a mandatory peer row against the user's Coalesced Blend and secondary lenses on the same target draw (CAP-3).
+    Pair comparison output with a fun-budget-bounded Multi-Lens Covering Wheel Builder allocating tickets across selected lenses without exceeding the user's cap.
+  spec_checkpoint: false
+  done_checkpoint: false
+  invoke_dev_with: >-
+    Integrate into engine/ and ./p4lottery (Single Canonical CLI) following DESIGN.md (hairline-ruled Spaghetti Comparison Matrix, right-aligned JetBrains Mono metrics, explicit Baseline Ref label) and EXPERIENCE.md (no win-percentage hype, clicking/selecting a row expands Ticket X-Ray, paginated/windowed ledgers with zero infinite scroll).
+    Acceptance criteria: (1) Renders reproducible side-by-side comparison of >=2 distinct lens categories with Pure Random (OS Hardware) pinned as peer reference; (2) Multi-lens budget wheel respects ticket cost and fun-budget cap dynamically from GameDefinition/LotteryAdapter; (3) Validated across br/mega-sena, br/lotofacil, and us/powerball; (4) python3 scripts/check_no_pii.py passes.
+
+- id: "6"
+  title: "Wave 1: 3-Second Ticket X-Ray & Mobile Draw-Day Handoff Relay"
+  description: >-
+    Implement the 3-Second Ticket X-Ray nutrition-label summary across CLI/TUI, Desktop, Web, and Mobile surfaces (CAP-5) displaying Specimen Balls, Lens Blend, Hygiene checks, Contrarian score, and exact hypergeometric odds.
+    Add PII-free local payload/QR Mobile Draw-Day Handoff (Send to Mobile) so draw-night tickets transfer cleanly from terminal or desktop to the mobile companion.
+  spec_checkpoint: true
+  done_checkpoint: false
+  invoke_dev_with: >-
+    Follow DESIGN.md (3-Second Ticket X-Ray 4px accent rail, Specimen Balls with colorblind-safe ODD/EVN sub-labels and bonus-ball accent wash, tabular JetBrains Mono odds, CLI/TUI box-drawing parity + NO_COLOR/--plain) and EXPERIENCE.md (above-the-fold Mobile X-Ray, shortcut m Send to Mobile, Relay OK timestamp, aria-live polite announcements).
+    Acceptance criteria: (1) Every generated ticket across CLI/TUI and App renders Game/Vendor, Specimen Balls, Lens Blend, Hygiene strip, Contrarian score, and exact rational odds matching observatory-concepts.md layout; (2) Local handoff payload/QR encodes X-Ray metadata and Blind lock state with zero PII; (3) Validated across br/mega-sena, br/lotofacil, and us/powerball (bonus ball styled distinctly); (4) python3 scripts/check_no_pii.py passes.
+
+- id: "7"
+  title: "Wave 1: Friendly Science-Fair Syndicate PII-Free Export Cards"
+  description: >-
+    Implement shareable Experiment Card and comparison exports in Markdown, PNG, and TUI ANSI formats from ./p4lottery and App surfaces (CAP-8, CAP-5).
+    Enforce automatic No-PII redaction on every write and preserve reports taxonomy conventions from AGENTS.md.
+  spec_checkpoint: false
+  done_checkpoint: true
+  invoke_dev_with: >-
+    Expose via ./p4lottery (shortcut e for md/png/ansi) inside engine/ (Single Canonical CLI). Follow DESIGN.md (Warm Observatory palette in PNG/ANSI exports, NO_COLOR/--plain ASCII fallback) and AGENTS.md (Zero-PII redaction producing [REDACTED PII], reports/<country_code>/<game_slug>/ taxonomy when saving reports).
+    Acceptance criteria: (1) Exports valid Markdown, PNG, and TUI ANSI Experiment Cards containing Ticket X-Ray, Lens Blend, Hygiene status, and exact odds; (2) Automatic PII redaction strips any runtime personal numerology inputs before disk write; (3) Validated across br/mega-sena, br/lotofacil, and us/powerball; (4) python3 scripts/check_no_pii.py passes on all generated test fixtures and sample exports.
+
+- id: "8"
+  title: "Wave 2: Devil's Advocate Monte Carlo Falsifier & Pattern-in-Randomness Visualizer"
+  description: >-
+    Build the offline Devil's Advocate Monte Carlo baseline falsifier (CAP-6) stress-testing any lens or blend against Pure Random with Bonferroni-corrected H0 p-values per ADR-0005.
+    Add the Pattern-in-Randomness visualizer demonstrating emergent clusters, streaks, and apparent coincidences inside pure hardware randomness.
+  spec_checkpoint: true
+  done_checkpoint: false
+  invoke_dev_with: >-
+    Implement inside engine/ exposed through ./p4lottery (shortcut d, Single Canonical CLI) per ADR-0005 (p < 0.01 Bonferroni-corrected falsification threshold, offline default), DESIGN.md (tabular JetBrains Mono p-values/metrics, WCAG 2.2 AA), and EXPERIENCE.md (warm, curious Popperian Arena voice — never scolding "hypothesis failed" copy).
+    Acceptance criteria: (1) Devil's Advocate executes reproducible offline Monte Carlo trials comparing any strategy against Pure Random and reports Bonferroni-corrected p-values and verdict; (2) Pattern-in-Randomness visualizer renders cluster/streak distributions from pure OS randomness in CLI/TUI and App; (3) Validated across br/mega-sena, br/lotofacil, and us/powerball; (4) python3 scripts/check_no_pii.py passes.
+
+- id: "9"
+  title: "Wave 2: Blind Taste Test & Zero-Money Lens Paper League"
+  description: >-
+    Implement the Blind Taste Test masking lens origins as SPECIMEN ALPHA and SPECIMEN BETA until post-draw or manual reveal alongside the multi-draw zero-money Lens Paper League standings ledger (CAP-6).
+    Resolve the CAP-6 storage spike comparing local SQLite against lightweight JSON/TOML session files before locking the persistence backend.
+  spec_checkpoint: true
+  done_checkpoint: false
+  invoke_dev_with: >-
+    Implement inside engine/ exposed through ./p4lottery (shortcut b, Single Canonical CLI). Before coding persistence, complete or adopt the architecture decision on SQLite vs. JSON/TOML for Paper League state. Follow DESIGN.md and EXPERIENCE.md (Blind Taste Test pre/post-reveal state, reduced-motion instant swap, paginated Paper League ledger, zero real-money wagers).
+    Acceptance criteria: (1) Blind Taste Test generates hygiene-matched unlabeled ALPHA/BETA tickets, persists lock state across CLI/Mobile handoff, and reveals true lens origins cleanly; (2) Lens Paper League tracks multi-draw virtual standings across >=2 lenses plus Pure Random baseline using the chosen offline storage backend; (3) Validated across br/mega-sena, br/lotofacil, and us/powerball; (4) python3 scripts/check_no_pii.py passes.
+
+- id: "10"
+  title: "Wave 2: Honest Odds Transparency, Fun-Budget Meter, Time-Machine Regret Shield & Streak Cool-Down"
+  description: >-
+    Embed non-preachy responsible-play guardrails (CAP-7) including exact hypergeometric odds transparency, voluntary fun-budget tracking, 100-draw historical variance replay (Time-Machine Regret Shield), and the Dome Shutter Streak Cool-Down mirror during lucky hits.
+    Lock real-ticket generation once the voluntary fun-budget cap is reached while keeping zero-money Paper League exploration open.
+  spec_checkpoint: true
+  done_checkpoint: true
+  invoke_dev_with: >-
+    Integrate into engine/ and ./p4lottery (Single Canonical CLI) plus Desktop/Web/Mobile per DESIGN.md (Odds Reality & Fun-Budget Card, calm Dome Shutter Cool-Down card — never alarming red sirens or casino confetti) and EXPERIENCE.md (warm astronomer voice, zero predatory HOT! badges or bet-again nudges, exact rational odds computed from DrawRules).
+    Acceptance criteria: (1) Exact hypergeometric odds and fun-budget meter display consistently without win-percentage hype; (2) Time-Machine Regret Shield replays 100 historical draws showing realistic budget variance; (3) Simulated 4/6 hot-streak triggers Dome Shutter Streak Cool-Down and budget-cap lock keeps Paper League accessible; (4) Validated across br/mega-sena, br/lotofacil, and us/powerball; (5) python3 scripts/check_no_pii.py passes.
+
+- id: "11"
+  title: "Wave 3: Global Lottery Atlas, Universal Lens Teleport & Draw-Fairness Observatory"
+  description: >-
+    Deliver the full Global Lottery Atlas displaying worldwide game rules, exact odds, and Draw-Fairness/Anomaly Observatory diagnostics alongside one-click Universal Lens Teleport (CAP-1, CAP-8).
+    Ensure any saved lens recipe teleports and generates rule-valid tickets across jurisdictions with zero manual reconfiguration or hardcoded pool assumptions.
+  spec_checkpoint: false
+  done_checkpoint: false
+  invoke_dev_with: >-
+    Integrate into engine/ and ./p4lottery (shortcut g a, Single Canonical CLI) strictly adhering to ADR-0004 (jurisdiction isolation under engine/adapters/<country_code>/, pluggable feature hooks, DrawRules/GameDefinition/LotteryAdapter contracts), DESIGN.md (Warm Observatory tokens, tabular odds/entropy profiles), and EXPERIENCE.md (one-click Lens Teleport, offline local archive indicator).
+    Acceptance criteria: (1) Global Atlas renders rules, exact hypergeometric odds, and draw-fairness/entropy anomaly diagnostics for registered global games; (2) A single saved lens recipe teleports cleanly across br/mega-sena (6/60), br/lotofacil (15/25), and us/powerball (5/69+1/26) producing rule-valid tickets; (3) Assisted Caixa browser dispatch remains strictly scoped to br/* per AGENTS.md; (4) python3 scripts/check_no_pii.py passes.
+
+- id: "12"
+  title: "Wave 3: Paper-to-Strategy Recipe Book with Explicit Null Hypotheses"
+  description: >-
+    Implement Altitude 3 (Lab) Paper Cards packaging cited peer-reviewed scientific-paper recipes with explicit Null Hypotheses (H0) and Bonferroni-corrected statistical baselines (CAP-8).
+    Allow users to inspect citations, launch recipes directly into the Lens Patchbay, and falsify them inside the Popperian Arena.
+  spec_checkpoint: false
+  done_checkpoint: false
+  invoke_dev_with: >-
+    Integrate into engine/ and ./p4lottery (shortcut g l, Single Canonical CLI) per ADR-0005 (explicit H0 and Popperian tier isolation), DESIGN.md (Hanken Grotesk analytical summaries, JetBrains Mono p-values/H0 tags, kept strictly in Altitude 3 Lab and hidden in Ritual), and EXPERIENCE.md (offline-first execution).
+    Acceptance criteria: (1) Paper Cards render citation, explicit H0 statement, methodology summary, and Bonferroni significance threshold in Altitude 3 (Lab); (2) Each paper recipe executes offline against DrawRules and integrates with Patchbay and Devil's Advocate; (3) Validated across br/mega-sena, br/lotofacil, and us/powerball; (4) python3 scripts/check_no_pii.py passes.
+
+- id: "13"
+  title: "Wave 3: External World-Correlation Sandbox with Bundled Offline CSVs & Opt-In Fetcher Plugins"
+  description: >-
+    Build the External World-Correlation Sandbox (CAP-8) running lag-correlation and permutation significance tests of real-world time-series CSVs (lunar, geomagnetic, weather, seismic) against historical lottery draws.
+    Ship bundled offline sample CSVs as the zero-network default while supporting isolated opt-in fetcher plugins and plain-English CSV schema validation.
+  spec_checkpoint: true
+  done_checkpoint: false
+  invoke_dev_with: >-
+    Implement inside engine/ exposed through ./p4lottery (Single Canonical CLI) preserving offline-by-default core execution (zero mandatory API keys) and ADR-0005 Popperian isolation. Follow DESIGN.md and EXPERIENCE.md (Offline Mode status pill, Invalid External CSV inline plain-English validation offering bundled lunar_sample.csv fallback).
+    Acceptance criteria: (1) Bundled offline CSVs (e.g., lunar/geomagnetic samples) and an opt-in fetcher plugin both execute lag-correlation and permutation significance tests against historical draws; (2) Invalid CSV inputs return actionable column errors with one-click fallback to bundled samples; (3) Validated across br/mega-sena, br/lotofacil, and us/powerball; (4) python3 scripts/check_no_pii.py passes.
+
+- id: "14"
+  title: "Wave 3: 30-Line Game-Agnostic Hypothesis Plugin SDK"
+  description: >-
+    Deliver the universal 30-Line Hypothesis Plugin SDK (CAP-8, CAP-1) exposing a clean DrawRules-to-weight-vector contract so players can author and run custom hypotheses inside ./p4lottery without touching core engine code.
+    Enforce Popperian tier isolation (ADR-0005), offline-default safety, and automatic cross-archetype verification.
+  spec_checkpoint: true
+  done_checkpoint: true
+  invoke_dev_with: >-
+    Implement inside engine/ exposed through ./p4lottery (Single Canonical CLI, zero standalone runner) adhering to ADR-0004 (DrawRules -> normalized weight vector contract, bonus-pool support), ADR-0005 (custom plugins isolated from production auto-ensembles unless falsified at p < 0.01 Bonferroni-corrected), DESIGN.md, and EXPERIENCE.md (Altitude 3 Lab Plugin SDK runner).
+    Acceptance criteria: (1) A <=30-line sample custom hypothesis plugin implementing the universal scorer contract loads cleanly via ./p4lottery and executes across br/mega-sena, br/lotofacil, and us/powerball; (2) Plugin outputs integrate seamlessly with Hygiene filtering, Ticket X-Ray, and Devil's Advocate falsification; (3) Invalid or non-conforming plugins fail with clear diagnostics without crashing the observatory; (4) python3 scripts/check_no_pii.py passes.
