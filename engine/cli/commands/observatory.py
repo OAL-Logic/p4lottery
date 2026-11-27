@@ -254,7 +254,7 @@ def _render_spaghetti_comparison(result: ObservatoryResult, console: Console, pl
                 row_style = PALETTE["ink"]
 
         lens_label = (
-            f"{row.label} [{row.category}]"
+            "Pure Random [Baseline]"
             if row.is_baseline
             else row.label
         )

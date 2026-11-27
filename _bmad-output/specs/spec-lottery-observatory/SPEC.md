@@ -5,6 +5,7 @@ companions:
   - validation-protocol.md
   - ../../../DESIGN.md
   - ../../../EXPERIENCE.md
+  - ../../planning-artifacts/architecture/arch-lottery-observatory-2026-11-27/ARCHITECTURE-SPINE.md
   - ../../../docs/adr/0004-global-lottery-game-compatibility-and-feature-isolation.md
   - ../../../docs/adr/0005-fringe-crazy-theories-and-popperian-falsification.md
 sources:

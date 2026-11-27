@@ -339,7 +339,7 @@ def compute_hygiene_thresholds(rules: DrawRules, level: HygieneLevel) -> Hygiene
         require_contrarian = True
     else:  # BALANCED
         z_sum = 1.5
-        odd_margin = max(1, int(math.ceil(1.5 * odd_std)))
+        odd_margin = max(1, int(round(1.25 * odd_std)))
         ac_ratio = 0.60
         if density < 0.25:
             max_consec = 3
