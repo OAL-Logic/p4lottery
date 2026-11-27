@@ -126,7 +126,7 @@ def _get_help_panel() -> Panel:
     header = _get_header()
     
     segments = [
-        make_cat_section(PANEL_PRIMARY, ["menu", "wizard", "wizard-pro", "fetch", "suggest", "analyze", "backtest", "backtest-viz", "strategies", "tui", "docs"]),
+        make_cat_section(PANEL_PRIMARY, ["menu", "observatory", "wizard", "wizard-pro", "fetch", "suggest", "analyze", "backtest", "backtest-viz", "strategies", "tui", "docs"]),
         make_cat_section(PANEL_ANALYTICS, [
             "dashboard", "trend", "board", "scan", "cluster", "signal", "detect-patterns", "entropy-scan", 
             "variance-report", "synergy-map", "ticket-dna", "draw-fingerprint", "markov-table", "outlier-draws",
@@ -186,6 +186,45 @@ def menu_cmd() -> None:
     """🧭 Interactive CLI Command Center for navigating the Prediction Engine."""
     from engine.cli.commands.menu import menu as impl
     return impl()
+
+@app.command(name="observatory", rich_help_panel=PANEL_PRIMARY)
+def observatory_cmd(
+    lottery: Annotated[str, typer.Argument(help="Lottery slug or alias (e.g. br/mega-sena, br/lotofacil, us/powerball)")],
+    altitude: Annotated[str, typer.Option("--altitude", "-a", help="Progressive disclosure altitude: ritual | explorer | lab")] = "explorer",
+    lenses: Annotated[str, typer.Option("--lenses", "-l", help="Weighted Modular Lens Patchbay blend (e.g. 'markov:50,weighted:30,random:20')")] = "markov:50,weighted:30,random:20",
+    hygiene: Annotated[str, typer.Option("--hygiene", "-H", help="Orthodox Combinatorial Hygiene level: off | balanced | strict")] = "balanced",
+    temperature: Annotated[float, typer.Option("--temp", "-t", help="Sampling temperature (>0)")] = 0.85,
+    limit: Annotated[Optional[int], typer.Option("--limit", "-L", help="Use only the N most recent cached draws")] = 250,
+    budget_used: Annotated[int, typer.Option("--budget-used", help="Current fun-budget ticket counter")] = 1,
+    budget_cap: Annotated[int, typer.Option("--budget-cap", help="Voluntary fun-budget ticket cap")] = 6,
+    plain: Annotated[bool, typer.Option("--plain", help="Disable ANSI colors (plain fallback; also honors NO_COLOR)")] = False,
+    seed: Annotated[Optional[int], typer.Option("--seed", help="Optional deterministic seed (default uses OS hardware secrets)")] = None,
+) -> None:
+    """🔭 Exploratory Global Lottery Observatory — 3-Altitude Lens Patchbay, Ticket X-Ray & Spaghetti Comparison."""
+    from engine.cli.commands.observatory import observatory as impl
+    from engine.modules.observatory import Altitude, HygieneLevel
+    try:
+        alt_enum = Altitude(altitude.lower().strip())
+    except ValueError:
+        Console().print(f"[red]Invalid --altitude '{altitude}'. Choose from: ritual, explorer, lab.[/red]")
+        raise typer.Exit(2)
+    try:
+        hyg_enum = HygieneLevel(hygiene.lower().strip())
+    except ValueError:
+        Console().print(f"[red]Invalid --hygiene '{hygiene}'. Choose from: off, balanced, strict.[/red]")
+        raise typer.Exit(2)
+    return impl(
+        lottery=lottery,
+        altitude=alt_enum,
+        lenses=lenses,
+        hygiene=hyg_enum,
+        temperature=temperature,
+        limit=limit,
+        budget_used=budget_used,
+        budget_cap=budget_cap,
+        plain=plain,
+        seed=seed,
+    )
 
 @app.command(rich_help_panel=PANEL_PRIMARY)
 def fetch(
