@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Forge Report — Pattern Flow Dashboard &amp; Hypothesis Chat Workbench</title>
+<style>
+  :root {
+    --bg: #FAF4EA;
+    --card: #FFFDF9;
+    --panel: #F3EAD9;
+    --ink: #1E1726;
+    --muted: #655972;
+    --primary: #3730A3;
+    --accent: #D9531E;
+    --pass: #0F766E;
+    --border: #E5D9C5;
+    --kill: #9F1239;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    padding: 2.5rem 1.25rem 4rem;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.55;
+  }
+  .wrap { max-width: 920px; margin: 0 auto; }
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-left: 5px solid var(--primary);
+    border-radius: 10px;
+    padding: 1.75rem 2rem;
+    box-shadow: 3px 4px 0 rgba(30,23,38,0.08);
+    margin-bottom: 1.75rem;
+  }
+  .meta { font-size: 0.85rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; font-weight: 600; }
+  h1 { margin: 0.35rem 0 0.5rem; font-size: 1.65rem; line-height: 1.2; }
+  .subtitle { margin: 0; color: var(--muted); font-size: 0.96rem; max-width: 580px; }
+  section {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.5rem 1.75rem;
+    margin-bottom: 1.25rem;
+    box-shadow: 2px 3px 0 rgba(30,23,38,0.05);
+  }
+  h2 {
+    margin: 0 0 1rem;
+    font-size: 1.05rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--primary);
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 0.5rem;
+  }
+  ul { margin: 0; padding-left: 1.25rem; }
+  li { margin-bottom: 0.65rem; }
+  li strong { color: var(--ink); }
+  .tag {
+    display: inline-block;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 0.78rem;
+    padding: 0.12rem 0.45rem;
+    border-radius: 4px;
+    background: var(--panel);
+    color: var(--primary);
+    border: 1px solid var(--border);
+    vertical-align: middle;
+  }
+  .tag.kill { color: var(--kill); background: #FFF1F2; border-color: #FECDD3; }
+  .tag.warn { color: #9A3412; background: #FFF7ED; border-color: #FED7AA; }
+  .tag.pass { color: var(--pass); background: #F0FDFA; border-color: #99F6E4; }
+  .personas {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 0.85rem;
+  }
+  .persona {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.85rem 1rem;
+    font-size: 0.88rem;
+  }
+  .persona .p-head { font-weight: 700; margin-bottom: 0.25rem; }
+  .persona .p-role { color: var(--muted); font-size: 0.8rem; margin-bottom: 0.35rem; }
+  footer {
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.82rem;
+    margin-top: 2rem;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <div class="meta">BMad Forge Idea &middot; Attack Mode &middot; 2026-11-28</div>
+      <h1>Pattern Flow Dashboard &amp; Hypothesis Chat Workbench</h1>
+      <p class="subtitle">Extending <code>p4lottery Observatory</code> with a universal Cycle &amp; Row-Segmented Flow Matrix, FDR-gated pair analysis, and a dual-host interactive Hypothesis Chat (PWA Local Tool Cards + <code>./p4lottery mcp</code> MCP UI Apps).</p>
+    </div>
+    <svg width="136" height="136" viewBox="0 0 136 136" role="img" aria-label="Outcome stamp: HARDENED">
+      <defs>
+        <filter id="sealShadow" x="-10%" y="-10%" width="120%" height="120%">
+          <feDropShadow dx="1" dy="2" stdDeviation="1.5" flood-color="#1E1726" flood-opacity="0.22"/>
+        </filter>
+      </defs>
+      <g filter="url(#sealShadow)" transform="rotate(-8 68 68)">
+        <circle cx="68" cy="68" r="60" fill="#0F766E" stroke="#134E4A" stroke-width="3"/>
+        <circle cx="68" cy="68" r="51" fill="none" stroke="#99F6E4" stroke-width="1.5" stroke-dasharray="4 3"/>
+        <circle cx="68" cy="68" r="44" fill="none" stroke="#CCFBF1" stroke-width="1"/>
+        <text x="68" y="54" text-anchor="middle" fill="#CCFBF1" font-family="ui-monospace, monospace" font-size="9" font-weight="700" letter-spacing="2">FORGE OUTCOME</text>
+        <text x="68" y="76" text-anchor="middle" fill="#FFFFFF" font-family="system-ui, sans-serif" font-size="18" font-weight="800" letter-spacing="1.5">HARDENED</text>
+        <text x="68" y="93" text-anchor="middle" fill="#99F6E4" font-family="ui-monospace, monospace" font-size="8.5" letter-spacing="1">2026-11-28</text>
+      </g>
+    </svg>
+  </header>
+
+  <section>
+    <h2>Locked Decisions</h2>
+    <ul>
+      <li><span class="tag pass">LOCK</span> <strong>Epistemic + Play-Style Posture (A + B):</strong> Both the PWA chat and <code>./p4lottery mcp</code> are hard-coded to <strong>never claim higher single-ticket win odds</strong>. Optimization is strictly scoped to <strong>anti-crowd parimutuel EV</strong>, <strong>play-style hygiene</strong>, and <strong>covering-wheel coverage</strong>, with mandatory Benjamini-Hochberg FDR <em>q</em>-values attached to every pair/flow finding.</li>
+      <li><span class="tag pass">LOCK</span> <strong>Zero-Duplication Placement:</strong> Fold net-new structural slices (Primes, Fibonacci, Multiples of 3, Grid Frame/Center when <code>DrawRules</code> defines a 2D grid, and conditional pair <em>P(j | i)</em> + FDR) into existing <strong>Story 7.2 / 7.3 Dashboard</strong>. Add one new PWA route (<code>/&lt;locale&gt;/&lt;game&gt;/flow</code>) for the <strong>Longitudinal Cycle &amp; Row-Segmented Flow Matrix</strong> + <strong>Interactive Hypothesis Chat Workbench</strong>.</li>
+      <li><span class="tag pass">LOCK</span> <strong>Universal Scaling &amp; Archival Visuals:</strong> Derive bands automatically from <code>DrawRules</code> (2D grid rows if defined, else 10-ball decades; bonus pool in a separate collapsible tray). Default fixed draw window (<code>10 / 20 / 30</code> draws + capped/paginated Active Cycle toggle). Mobile (<code>&lt; 768px</code>) collapses bands into summary sparkbars expanding on tap. Strictly uses <code>DESIGN.md</code> 3-step archival ramp + colorblind-safe markers (<code>●</code> hit, <code>◎</code> <em>t</em>-1 repeat, <code>○</code> cycle-missing).</li>
+      <li><span class="tag pass">LOCK</span> <strong>Single-Contract Dual-Host Architecture (Phased):</strong> One canonical JSON tool schema (<code>flow_tools.v1.json</code>) shared between the <code>web/</code> Worker and Python <code>./p4lottery mcp</code> (parity-tested like <code>DrawRulesV1</code>). Interactive SVG widgets are compiled once in <code>web/</code> — rendered inline in PWA chat and bundled as static HTML resources for MCP UI Apps. <strong>BYOK</strong> (CORS-safe providers, session-memory key default) drives full tool-calling; <strong>Chrome Built-in AI</strong> is degraded to read-only plain-text Q&amp;A over pre-computed summary JSON. <strong>Phase 1:</strong> PWA <code>/flow</code>; <strong>Phase 2:</strong> <code>./p4lottery mcp</code>.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Rejected Options &amp; Why</h2>
+    <ul>
+      <li><span class="tag kill">KILLED</span> <strong>Predictive Anomaly Hunting (C) &amp; "Higher Win Odds" Claims:</strong> Single-ticket win probability (1/C(N,k)) is invariant on fair drums; unadjusted pair correlations (300 pairs in Lotofácil, 1,770 in Mega-Sena) manufacture apophenia and violate <code>EXPERIENCE.md</code>.</li>
+      <li><span class="tag kill">KILLED</span> <strong>Standalone "Video Features" Dashboard:</strong> Would duplicate Story 7.2–7.4 and Epic 8 (frequency, delay Z, 2D heatmap, co-occurrence, covering wheels) into a second competing UI.</li>
+      <li><span class="tag kill">KILLED</span> <strong>Unbounded Full-Pool Cycle Grid &amp; Rainbow Color Tables:</strong> Scales to 2,400–4,800+ cells on Mega-Sena/Lotomania/Powerball, breaks mobile viewports, and violates <code>DESIGN.md</code> non-rainbow/colorblind standards.</li>
+      <li><span class="tag kill">KILLED</span> <strong>Remote MCP Server in Static PWA &amp; Chrome Nano Tool-Calling:</strong> Static GitHub Pages PWA has no backend server; Chrome Built-in AI (Gemini Nano) is desktop-Chrome-only with tiny context and brittle multi-step tool calling.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Surviving Weak Points &amp; Risks to Watch</h2>
+    <ul>
+      <li><span class="tag warn">WATCH</span> <strong>Uninspected Video Frames (<code>3wjtwTAc2P0</code>):</strong> Only title, keywords, full description, and channel methodology were accessible (no captions/video frames). Confirm before spec writing if any niche column from that specific video is missing.</li>
+      <li><span class="tag warn">WATCH</span> <strong>BYOK Browser Ergonomics &amp; Key Safety:</strong> Keeping keys in session memory protects against persistent XSS and Safari 7-day ITP surprises, but requires crisp UX for CORS-compatible provider selection and clear re-entry expectations.</li>
+      <li><span class="tag warn">WATCH</span> <strong>Phase 1 → Phase 2 Parity Discipline:</strong> Maintaining shared JSON schemas (<code>flow_tools.v1.json</code>) and compiled widget bundles across TypeScript (<code>web/</code>) and Python (<code>engine/</code>) requires automated golden-master parity CI from day one.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>Personas That Pressure-Tested This Idea</h2>
+    <div class="personas">
+      <div class="persona"><div class="p-head">📏 Level</div><div class="p-role">Claim Checker (Pool)</div>Exposed the contradiction between Jota Silva's predictive framing and <code>EXPERIENCE.md</code>'s equal-probability commitment.</div>
+      <div class="persona"><div class="p-head">⚖️ Dr. Marcos Ferreira</div><div class="p-role">Statistical Auditor (Outside)</div>Warned that an unguarded LLM over a colorful flow graph becomes a gambler's-fallacy generator.</div>
+      <div class="persona"><div class="p-head">🔬 Dr. Quinn</div><div class="p-role">Master Problem Solver (Pool)</div>Refused the A+B+C compromise and forced a single governing rule for pair clicks.</div>
+      <div class="persona"><div class="p-head">📐 Prof. Clara Mendes</div><div class="p-role">Combinatorial Statistician (Outside)</div>Quantified multiple-testing noise across 300 Lotofácil and 1,770 Mega-Sena pairs.</div>
+      <div class="persona"><div class="p-head">🏗️ Winston</div><div class="p-role">System Architect (Pool)</div>Called out MCP client-server mismatch inside a zero-backend static GitHub Pages PWA.</div>
+      <div class="persona"><div class="p-head">🛡️ Nadia Okafor</div><div class="p-role">Browser Security Engineer (Outside)</div>Flagged Chrome Nano's desktop-only/context limits and BYOK XSS, CORS, and Safari ITP hazards.</div>
+      <div class="persona"><div class="p-head">🎯 Yui</div><div class="p-role">The Craftsman (Pool)</div>Audited <code>epics.md</code> Stories 7.2–7.4 and stripped out duplicate dashboard metrics.</div>
+      <div class="persona"><div class="p-head">📱 Renata Alves</div><div class="p-role">Mobile Data-Grid Designer (Outside)</div>Exposed how a 25-ball Excel sheet breaks on 60–100 ball games and mobile viewports.</div>
+      <div class="persona"><div class="p-head">💻 Amelia</div><div class="p-role">Senior Software Engineer (Pool)</div>Forced a single shared tool schema and widget bundle to prevent TS/Python drift.</div>
+      <div class="persona"><div class="p-head">🔌 Viktor Kovač</div><div class="p-role">Protocol &amp; Frontend Engineer (Outside)</div>Separated BYOK tool-calling from Chrome Built-in AI read-only Q&amp;A.</div>
+      <div class="persona"><div class="p-head">🎨 Sally</div><div class="p-role">UX Designer (Pool)</div>Enforced <code>AGENTS.md</code> cross-archetype scaling and <code>DESIGN.md</code> colorblind-safe encoding.</div>
+      <div class="persona"><div class="p-head">📊 Dr. Kenji Takahashi</div><div class="p-role">InfoVis Researcher (Outside)</div>Drove the banded small-multiples + fixed draw window + mobile sparkbar collapse design.</div>
+    </div>
+  </section>
+
+  <footer>Generated by BMad Forge Idea &middot; Workspace: <code>_bmad-output/forge/pattern-flow-dashboard-and-chat/</code></footer>
+</div>
+</body>
+</html>
