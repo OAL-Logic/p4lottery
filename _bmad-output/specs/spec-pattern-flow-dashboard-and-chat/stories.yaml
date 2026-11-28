@@ -1,0 +1,42 @@
+- id: "1"
+  title: Fold structural slices and FDR conditional pairs into Dashboard
+  description: >-
+    Extend the existing /<locale>/<game>/ Dashboard and Worker analytics with
+    Primes, Fibonacci, Multiples of 3, conditional 2D Grid Frame/Center, and
+    same-draw conditional pair P(j|i) with Benjamini-Hochberg FDR q-values per
+    CAP-1 and CAP-4. Verify outputs against Python golden-master fixtures across
+    Mega-Sena, Lotofácil, and Powerball without creating a duplicate dashboard.
+- id: "2"
+  title: Define flow_tools.v1.json contract and Web Worker flow tools
+  description: >-
+    Author the canonical flow_tools.v1.json schema with mandatory FDR q-values,
+    invariant-odds notes, and restricted anti-crowd/hygiene/wheel optimization
+    scope per CAP-2, CAP-3, CAP-4, and CAP-5. Implement the typed client-side
+    TypeScript Worker tool handlers with cooperative cancellation and
+    golden-master parity fixtures.
+- id: "3"
+  title: Build Universal Longitudinal Cycle & Flow Matrix on /flow route
+  description: >-
+    Add the build-time SSG pre-rendered 5-locale /<locale>/<game>/flow route
+    rendering DrawRules-derived bands, a collapsible bonus tray, 10/20/30 fixed
+    windows, and an adaptive-cap paginated Active Cycle toggle (30 for N>40, 60
+    for N<=40) per CAP-2. Collapse bands to tap-to-expand sparkbars below 768px
+    and encode hit, repeat, and missing states using only DESIGN.md's 3-step
+    archival ramp and colorblind-safe markers.
+- id: "4"
+  title: Build Hypothesis Chat Workbench and compiled inline SVG widgets
+  description: >-
+    Compile reusable interactive SVG widgets in web/ and mount the Hypothesis
+    Chat Workbench on /<locale>/<game>/flow per CAP-3 and CAP-4. Support
+    allowlisted CORS-safe BYOK providers (OpenRouter, OpenAI, Anthropic direct
+    CORS, Google Gemini) with strictly session-memory-only keys for full
+    tool-calling, degrade Chrome Built-in AI to read-only plain-text Q&A over
+    summary JSON, and hard-code epistemic win-odds guardrails.
+- id: "5"
+  title: Implement local ./p4lottery mcp server and MCP UI App host
+  description: >-
+    Add the Phase 2 ./p4lottery mcp subcommand inside engine/ implementing
+    flow_tools.v1.json with Python-vs-TypeScript golden-master parity CI per
+    CAP-4 and CAP-5. Serve the pre-compiled web/ interactive SVG widgets as
+    static HTML MCP UI App resources while enforcing identical epistemic, FDR,
+    and Zero-PII guardrails.
