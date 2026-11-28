@@ -68,6 +68,30 @@ Two-file living UX contract at the repo root — `DESIGN.md` (visual identity, a
 1. **Primary English Standard**: `README.md`, `AGENTS.md`, `CONTEXT.md`, ADRs (`docs/adr/`), reference manuals (`docs/reference/`), guides, and agent rules must be written primarily in **English** (preserving official regional lottery names like *Lotofácil*, *Mega-Sena*, *Teimosinha* as proper nouns). Never mix non-English sections into `README.md` or core English docs.
 2. **Permitted Exceptions**: Reports under `reports/<country_code>/` may use a different/regional language when appropriate, and generated outputs/reports may use another language whenever explicitly requested via a language parameter or user preference. Historical session transcripts (`docs/sessions/`, `docs/gemini-session/`) are exempt from retroactive translation. See `docs/agents/documentation-language.md` and `.agents/rules/documentation-language.md`.
 
+### Documentation Style Policy (ASD-STE100 + Scientific Rigor)
+
+**STRICT RULE — ASD-STE100 PROSE WITH SCIENTIFIC ACCURACY**:
+
+1. **ASD-STE100 Prose**: Write core English documentation in **ASD-STE100 Simplified Technical English**:
+   - Use active voice and simple tenses.
+   - Limit procedural sentences to 20 words (one instruction per sentence).
+   - Limit descriptive sentences to 25 words.
+   - Use one word for one meaning.
+   - Use vertical lists for 3 or more items.
+2. **Technical Names Exemption (TN/TV)**: Keep exact mathematical, statistical, combinatorial, software, and lottery terms as approved Technical Names (TN) and Technical Verbs (TV). Apply ASD-STE100 to the surrounding prose. Update `.vale/styles/config/vocabularies/TechnicalNames/accept.txt` when you add new approved terms.
+3. **Scientific Rigor**:
+   - State sample sizes ($N$), assumptions, confidence levels, and known limits.
+   - Separate mathematical properties, empirical results, and heuristic methods.
+   - Keep formulas, units, notation, and citations exact.
+   - Distinguish correlation from causation.
+   - Never claim a statistical edge without significant out-of-sample evidence.
+4. **Scope and Exceptions**: Apply this rule to all core English documentation, agent rules, CLI help, and docstrings. These sources are exempt:
+   - Localized or narrative reports in `reports/<country_code>/`
+   - Archived transcripts and raw clippings in `docs/sessions/`, `docs/gemini-session/`, and `docs/raw/`
+   - Verbatim external quotes
+
+See `docs/agents/documentation-style.md` and `.agents/rules/documentation-style.md` for full rules and Technical Names.
+
 
 
 

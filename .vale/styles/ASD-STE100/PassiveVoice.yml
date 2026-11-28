@@ -1,0 +1,8 @@
+# Flags common passive-voice constructions in technical prose.
+# ASD-STE100 prefers active voice with an explicit actor.
+extends: existence
+message: "Prefer active voice instead of '%s' (ASD-STE100)."
+level: suggestion
+ignorecase: true
+tokens:
+  - '\b(is|are|was|were|be|been|being)\s+(calculated|computed|generated|created|executed|processed|evaluated|analyzed|stored|loaded|written|read|updated|deleted|removed|filtered|validated|checked|tested|run|performed|used|applied|defined|configured|installed|invoked|called|returned|passed|handled)\b'

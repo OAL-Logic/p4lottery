@@ -493,6 +493,31 @@ Features virtualized high-density grids (`QTableView`), real-time PyQtGraph hist
 2. **Automated Guardrail Enforcement**: The repository strictly enforces this policy via `python3 scripts/check_no_pii.py` (integrated into pre-commit hooks and test suites).
 3. **Chi² Predictive Gate**: Every prediction surface returns `is_predictive` flags and out-of-sample validation metrics. The engine explicitly flags when empirical data cannot beat random expectations.
 
+### 📝 Documentation Style (ASD-STE100 & Vale)
+
+Core English documentation follows **ASD-STE100 Simplified Technical English** and **Scientific Rigor**:
+
+- Write in active voice with simple tenses and short sentences (max 20 words procedural, 25 words descriptive).
+- Keep exact mathematical, statistical, and domain Technical Names via `.vale/styles/config/vocabularies/TechnicalNames/accept.txt`.
+- Separate mathematical properties, empirical backtest results, and heuristic methods without unsubstantiated claims.
+
+Localized reports under `reports/<country_code>/` and archived transcripts remain exempt.
+
+**Quick Vale Install and Lint:**
+
+```bash
+# macOS: brew install vale | Windows: winget install errata-ai.Vale
+# Linux: download release tarball into ~/.local/bin/vale (https://vale.sh/docs/install/)
+vale docs/agents/documentation-style.md
+vale README.md
+```
+
+`.git/hooks/pre-commit` (non-blocking when `vale` is absent) and `.github/workflows/docs-style.yml` enforce the bundled offline rules automatically.
+
+- **Full Style and Vale Guide**: [`docs/agents/documentation-style.md`](docs/agents/documentation-style.md)
+- **Agent Rule Contract**: [`.agents/rules/documentation-style.md`](.agents/rules/documentation-style.md)
+- **Vale Configuration**: [`.vale.ini`](.vale.ini)
+
 ---
 
 ## ⚠️ Disclaimer

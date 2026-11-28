@@ -1,0 +1,8 @@
+# ASD-STE100 sentence length limit: max 25 words for descriptive sentences
+# (and max 20 words for procedural sentences).
+extends: occurrence
+message: "Sentence exceeds 25 words (ASD-STE100 limit: max 25 descriptive / 20 procedural)."
+level: warning
+scope: sentence
+max: 25
+token: \b[\w'-]+\b
