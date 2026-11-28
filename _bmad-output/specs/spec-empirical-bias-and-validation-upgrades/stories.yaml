@@ -1,0 +1,44 @@
+- id: "1"
+  title: Add payout_structure metadata across DrawRules and all adapters
+  description: >-
+    Add payout_structure (parimutuel, hybrid, or fixed) and optional
+    parimutuel_tiers to DrawRules across all registered BR, US, and EU
+    adapters per CAP-1. Enforce fixed-odds EV warnings and hybrid top-tier
+    scoping in downstream consumers.
+  spec_checkpoint: false
+  done_checkpoint: false
+
+- id: "2"
+  title: Repair per-ball popularity/lag-1 weights and isolate opt-in regional priors
+  description: >-
+    Repair crowd_avoidance.py with adaptive calendar bias, normalized row
+    decay, individual lag-1 boost, and multi-week hot-hand penalty while
+    removing trailing-0 and core lucky-number biases, and delegate
+    nash_equilibrium.py directly to it per CAP-2. Isolate unverified
+    cultural priors inside opt-in jurisdiction adapter hooks with provenance
+    labels per CAP-3.
+  spec_checkpoint: false
+  done_checkpoint: false
+
+- id: "3"
+  title: Build ticket-level anti-crowd post-scorer and wire into CLI
+  description: >-
+    Implement a dedicated ticket-level post-scorer and filter evaluating
+    multiplicative unpopularity, grid-aware diagonal/vertical/full-row
+    geometry, and exact historical winner penalties per CAP-4. Wire the
+    scorer and --regional-priors opt-in flag into ./p4lottery suggest,
+    combo-rank, wheel, and observatory per CAP-3 and CAP-4.
+  spec_checkpoint: false
+  done_checkpoint: true
+
+- id: "4"
+  title: Upgrade uniformity chi-squared/ACF diagnostics and backtest significance/FDR
+  description: >-
+    Upgrade frequency.py with Joe (1993) (N-1)/(N-k) chi-squared scaling,
+    finite-population z-scores, exact chi2.sf p-value, Wilson-Hilferty
+    cross-game Z-score with pure-Python fallback, and lag-1 ACF plus
+    Ljung-Box Q per CAP-5. Extend backtest.py with exact hypergeometric hit
+    z/p, automatic BH-FDR q-values when multiple strategies run, and
+    optional chronological holdout splitting per CAP-6.
+  spec_checkpoint: false
+  done_checkpoint: true
