@@ -8,19 +8,19 @@ Accepted
 
 ## Context
 
-Standard Lottery Studio is an aging 32-bit Delphi/Win32 application with an iconic, straightforward layout (Drawings Table, Number Grid, Filter Sliders, Wheel Generator, Ticket Verifier), but burdened by artificial commercial restrictions (candidate pool capped at $\le 10$ numbers, locked abbreviated wheels, paywalled filters) and an obsolete 1990s Windows 98 aesthetic.
+Standard Lottery Studio is an aging 32-bit Delphi/Win32 desktop application. Its layout includes a Drawings Table, Number Grid, Filter Sliders, Wheel Generator, and Ticket Verifier. However, commercial limits restrict candidate pools to $\le 10$ numbers, lock abbreviated wheels, and paywall filters. It also relies on an obsolete 1990s Windows 98 aesthetic.
 
-The modern `lottery-engine` project has reverse-engineered every core formula (integer floor averages, consecutive run distance, digital root sums, decades) and distilled every feature into high-performance Python, DuckDB, NumPy, and CLI commands. 
+The modern `lottery-engine` project reverse-engineered every core formula, including integer floor averages, consecutive run distance, digital root sums, and decades. It implements these features with Python, DuckDB, NumPy, and CLI commands.
 
 However, users need:
 1. **Familiarity & Simplicity**: A user experience that preserves the frictionless, instant workflow of Lottery Studio for casual play ("Simple Mode").
-2. **Modern Visual Aesthetics**: A departure from both harsh 90s gray and high-contrast, eye-straining radioactive green, moving towards a modern, refined dark-slate design system with elegant typography, soft rounded cards, and high-readability data tables.
+2. **Modern Visual Aesthetics**: Replace harsh 90s gray and eye-straining neon green with a dark-slate design system. Use clear typography, rounded cards, and high-readability data tables.
 3. **Advanced Forensic Power**: Unrestricted deep analysis tools (105+ filters, covering wheels, combinatorial ticket optimizer, and multi-model machine learning ensembles).
-4. **Transparent Engine Visualization**: Live visual diagrams and charts illustrating exactly what happens inside the multi-stage prediction engine (data ingestion, regime classification, ensemble weight arbitration, filter funnel elimination, and candidate justification).
+4. **Transparent Engine Visualization**: Provide live diagrams and charts showing each stage of the prediction engine. Visualize data ingestion, regime classification, ensemble weight arbitration, filter funnel elimination, and candidate justification.
 
 ## Decision
 
-We adopt **PySide6 / Qt 6** as the primary desktop client platform ("Prophet Desktop Cockpit") and implement a dual-tier UX layout backed by the `"Modern Studio"` theme design system and a dedicated `PredictionPipelineDiagramWidget`.
+We adopt **PySide6 / Qt 6** as the primary desktop client platform ("Prophet Desktop Cockpit"). The client implements a dual-tier UX layout using the `"Modern Studio"` design system and a dedicated `PredictionPipelineDiagramWidget`.
 
 ### 1. Platform Choice: PySide6 / Qt 6
 - **Native Direct Engine Bridge**: Zero serialization overhead between the Python data science stack (`DuckDB`, `NumPy`, `SciPy`, `PyTorch`, `CatBoost`, `Astropy`) and the GUI.
@@ -35,7 +35,7 @@ We adopt **PySide6 / Qt 6** as the primary desktop client platform ("Prophet Des
   - 1-Click Action Bar: "Generate Smart Pick", "Run Overlap Reducer", and "Quick Check Against Last Draw".
   - Clean Results Drawer: Instant ticket output with copy/export actions.
 - **Tier 2: Advanced Forensic Cockpit (Supercharged Parity)**
-  - Multi-Tab Navigation: Database (DuckDB CRUD), Analysis (PyQtGraph histograms & skips), Harmony Gate (105+ filters with $N$-of-$M$ fault tolerance), Wheeling (unrestricted covering designs), Prediction Center, Verification Leaderboard, and Telemetry Console.
+  - Multi-Tab Navigation: Database (DuckDB CRUD), Analysis (PyQtGraph histograms and skips), and Harmony Gate (105+ filters with $N$-of-$M$ fault tolerance). Additional tabs include Wheeling (unrestricted covering designs), Prediction Center, Verification Leaderboard, and Telemetry Console.
 
 ### 3. Visual Design System ("Modern Studio" Palette)
 We introduce a refined modern theme token set:

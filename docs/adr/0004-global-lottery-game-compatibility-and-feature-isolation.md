@@ -4,24 +4,24 @@
 **ACCEPTED** (2026-10-25)
 
 ## Context & Problem Statement
-The Lottery Prediction Engine's initial implementations were heavily shaped by Brazilian Caixa Econômica Federal lotteries (`Mega-Sena`, `Lotofácil`, `Quina`). While Caixa lotteries provide robust real-world complexity, building features around single-game or single-jurisdiction assumptions risks creating architectural debt and preventing straightforward expansion to global lotteries (e.g. US Powerball/Mega Millions, EuroMillions, EuroJackpot, UK National Lottery, Japanese Loto 6/7, Australian Oz Lotto).
+Brazilian Caixa Econômica Federal lotteries (`Mega-Sena`, `Lotofácil`, `Quina`) shaped the engine's initial implementations. Although Caixa lotteries offer real-world complexity, single-game or single-jurisdiction assumptions create architectural debt. Those assumptions also block expansion to global lotteries. Target global games include US Powerball, Mega Millions, EuroMillions, EuroJackpot, UK National Lottery, Japanese Loto 6/7, and Australian Oz Lotto.
 
 Furthermore, even within Caixa Loterias, mechanics vary considerably:
 - `Lotomania`: 50 numbers selected from a 100-number pool with zero-based indexing (`00-99`), 20 winning numbers drawn per contest, and mirror betting mechanics.
-- `Lotofácil`: 15 numbers picked from 25 ($60\%$ pool occupancy), where traditional low-density combinatorial filters (e.g., maximum consecutive numbers or skip intervals) produce false rejections if configured with 6/60 expectations.
+- `Lotofácil`: 15 numbers picked from 25 ($60\%$ pool occupancy). Traditional low-density combinatorial filters (such as maximum consecutive numbers or skip intervals) cause false rejections when configured for 6/60 games.
 - `Dupla Sena`: Two distinct winning draws conducted per contest using the same ticket selection.
 - `Dia de Sorte`: 7 numbers from 31 combined with an independent categorical variable ("Mês da Sorte", 1–12).
 - `+Milionária`: 6 numbers from 50 plus 2 clover/bonus numbers from a separate pool of 6.
 
-Without a strict architectural rule, new features (filters, strategies, wheeling algorithms, backtesters, CLI commands, and UI views) could hardcode Brazilian Caixa constants, making the engine brittle and difficult to extend to other world lotteries.
+Without a strict architectural rule, new features could hardcode Brazilian Caixa constants. This risk affects filters, strategies, wheeling algorithms, backtesters, CLI commands, and UI views. Hardcoded constants make the engine brittle and difficult to extend to other world lotteries.
 
 ---
 
 ## Decision Drivers
 1. **Universal Core Architecture**: Mathematical, statistical, and combinatorial algorithms must operate against abstract rules (`DrawRules` and `GameDefinition`) rather than concrete game assumptions.
-2. **Pluggable Game & Jurisdiction Rule Overrides**: When a specific game requires unique handling, workarounds, or custom parameter profiles, these must be structured into pluggable extension points rather than monolithic conditional branches in core modules.
+2. **Pluggable Game & Jurisdiction Rule Overrides**: Place game-specific handling, workarounds, and custom parameter profiles in pluggable extension points. Do not add monolithic conditional branches to core modules.
 3. **Open/Closed Principle**: The engine must be open to new lottery games across the world without requiring modifications to core analytical pipelines.
-4. **Resilient Defaults (Graceful Fallback)**: If a newly introduced world lottery does not define specialized feature rules, the core engine must compute valid operational boundaries using analytical hypergeometric and probabilistic foundations.
+4. **Resilient Defaults (Graceful Fallback)**: A new world lottery might not define specialized feature rules. In that case, the core engine must compute valid operational boundaries from analytical hypergeometric and probabilistic foundations.
 
 ---
 
@@ -63,7 +63,7 @@ flowchart TD
 ### 1. Zero-Hardcoding Mandate
 - Core logic must derive pool minimum, pool maximum, and pick size strictly from `rules.number_range` and `rules.pick_count`.
 - No assumptions of 1-based indexing; `rules.number_range_min` (0 or 1) must be respected across all arrays, ticket validations, and string formatters.
-- Bonus pools must be decoupled: main balls and bonus balls are processed via independent rule scopes.
+- Decouple bonus pools: the engine must process main balls and bonus balls through independent rule scopes.
 
 ### 2. Jurisdiction & Adapter Isolation
 - All jurisdiction-specific network scraping, API schemas, syndicate/bolão rules, and official draw schedules must reside in `engine/adapters/<country_code>/`.
@@ -82,8 +82,8 @@ When a feature requires specialized behavior for a game family:
 ## Consequences & Compliance
 
 ### Positive
-- **Instant World Game Onboarding**: Any global lottery can be added by registering its matrix in `data/registry.yaml` and providing historical draws, instantly inheriting all 105+ filters, wheels, and prediction strategies.
-- **Robustness Against Intra-Jurisdiction Divergence**: Caixa games with non-standard rules (Lotomania, Lotofácil, Dupla Sena, Dia de Sorte) work seamlessly without compromising code clarity.
+- **Instant World Game Onboarding**: Register a global lottery matrix in `data/registry.yaml` and supply historical draws. The new game immediately inherits all 105+ filters, wheels, and prediction strategies.
+- **Robustness Against Intra-Jurisdiction Divergence**: Caixa games with non-standard rules (Lotomania, Lotofácil, Dupla Sena, Dia de Sorte) run cleanly without compromising code clarity.
 - **Maintainability**: Clear separation between mathematical theory (core) and commercial lottery regulations (adapters).
 
 ### Verification & Testing Bar

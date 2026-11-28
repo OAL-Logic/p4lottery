@@ -1,6 +1,6 @@
 # Global Game Compatibility & Architecture Isolation Guide
 
-This document defines the engineering standards and patterns required to keep the Lottery Prediction Engine globally compatible across international lotteries while isolating jurisdiction- and game-specific rules (such as Brazilian Caixa Loterias, US MUSL, European multi-jurisdiction lotteries, etc.).
+This document defines engineering standards for global lottery compatibility. It shows how to isolate jurisdiction- and game-specific rules, such as Brazilian Caixa Loterias, US MUSL, and European multi-jurisdiction lotteries.
 
 ---
 
@@ -57,8 +57,8 @@ When a specific lottery needs a custom implementation or workaround for a featur
        # 2. Universal mathematical default
        return default_universal_evaluation(ticket, rules)
    ```
-2. **Encapsulate game overrides in adapter/game modules**:
-   Store game-specific overrides alongside the game's adapter or within a modular feature plugin, never as scattered `if rules.name == "Lotofácil"` blocks throughout the core engine.
+2. **Encapsulate game overrides in adapter or game modules.**
+   Store overrides alongside the game adapter or in a modular feature plugin. Never scatter `if rules.name == "Lotofácil"` blocks across the core engine.
 
 ### Pattern 3: Decoupled Multi-Pool & Bonus Ball Handling
 Composite tickets consisting of primary numbers and bonus/extra balls must be cleanly separated:

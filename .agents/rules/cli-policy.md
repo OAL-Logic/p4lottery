@@ -8,10 +8,12 @@
    - Never create standalone CLI entrypoints at the repository root (such as `cli.py` or custom bash wrappers like `lottery-omni-generator`).
    - Never create shadow top-level packages (`core/`, `combinatorics/`, `db/`) that duplicate `engine/modules/`, `engine/strategies/`, `engine/wheels/`, or `engine/adapters/`.
 2. **Embed CLI Engine Features into `p4lottery`**:
-   - New strategies belong in `engine/strategies/` (registered in `STRATEGY_REGISTRY`).
-   - New wheel algorithms and budget reduction modes (`reduce-coverage`, `reduce-pool`) belong in `engine/wheels/` and are exposed via `./p4lottery wheel`.
-   - New data ingestion formats (`.csv`, `.json`, `.txt`) belong in `engine/modules/storage.py` and are exposed via `./p4lottery import-drawings` or `./p4lottery fetch`.
+   - Register new strategies in `engine/strategies/` via `STRATEGY_REGISTRY`.
+   - Place new wheel algorithms and budget reduction modes (`reduce-coverage`, `reduce-pool`) in `engine/wheels/`, and expose them via `./p4lottery wheel`.
+   - Place new data ingestion formats (`.csv`, `.json`, `.txt`) in `engine/modules/storage.py`, and expose them via `./p4lottery import-drawings` or `./p4lottery fetch`.
 3. **Isolated Evaluation Scripts (`scripts/`)**:
-   - When evaluating or automating a narrow, standalone task that is not part of the `p4lottery` CLI engine (e.g., PII checks, Playwright automation, one-off mathematical verifications), place it under `scripts/` (or `.scratch/` if ephemeral).
+   - Place standalone evaluation or automation scripts outside the `p4lottery` CLI engine under `scripts/` (or `.scratch/` if ephemeral).
+   - Examples include PII checks, Playwright automation, and one-off mathematical verifications.
 4. **Agent Skills Interact with `p4lottery` (`.agents/skills/`)**:
-   - High-level workflows (such as `lottery-omni-generator`, `lottery-suggest`, `lottery-wheel`, `lottery-backtest`, `lottery-analyze`, `lottery-scan`) must live as skills under `.agents/skills/<skill-name>/SKILL.md` that orchestrate `./p4lottery` commands rather than spawning separate CLI binaries.
+   - Implement high-level workflows (`lottery-omni-generator`, `lottery-suggest`, `lottery-wheel`, `lottery-backtest`, `lottery-analyze`, `lottery-scan`) as skills under `.agents/skills/<skill-name>/SKILL.md`.
+   - These skills must orchestrate `./p4lottery` commands instead of spawning separate CLI binaries.

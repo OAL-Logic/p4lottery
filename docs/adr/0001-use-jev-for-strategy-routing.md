@@ -8,7 +8,7 @@ Accepted
 
 ## Context
 
-The lottery prediction engine currently has dozens of statistical, machine learning, and esoteric prediction strategies. To optimize performance, we need a way to dynamically route or combine these strategies into an ensemble depending on the current conditions (e.g., statistical stability, clustering, esoteric anomalies like solar activity or seismic resonance).
+The lottery prediction engine currently has dozens of statistical, machine learning, and esoteric prediction strategies. To optimize performance, the engine must route or combine these strategies into an ensemble based on current conditions. Relevant conditions include statistical stability, clustering, and esoteric anomalies such as solar activity or seismic resonance.
 
 Traditional LLMs are capable of this reasoning but suffer from hallucinations (type errors), latency (seconds of delay), and require expensive string generation (prompting). Since the strategy options are static, we need a solution that maps the game's diagnostic metrics to a strict probability distribution of prediction strategies.
 

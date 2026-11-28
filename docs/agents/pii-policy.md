@@ -4,7 +4,7 @@ How agents and contributors must handle Personal Identifiable Information (PII) 
 
 ## 1. Scope of Prohibited PII
 
-Because this project includes numerological, kabbalistic, biorhythm, and esoteric strategies that accept personal parameters (`birth_date`, `full_name`, geographic coordinates), agents must **never** persist real user PII into any tracked or exported file.
+This project includes numerological, kabbalistic, biorhythm, and esoteric strategies that accept personal parameters (`birth_date`, `full_name`, and geographic coordinates). Agents must **never** persist real user PII in any tracked or exported file.
 
 Prohibited PII includes:
 - **Real Birth Dates**: Any real person's date of birth (e.g., `YYYY-MM-DD` or `YYYYMMDD` integer seeds derived from it) supplied during a prompt or interactive session.

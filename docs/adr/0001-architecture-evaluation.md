@@ -82,14 +82,14 @@ class BayesianStrategy(BaseStrategy):
     def score(self, df, rules) -> dict[int, float]: ...
 ```
 
-`BaseStrategy` provides a rich `suggest()` implementation for free — temperature-based sampling, K-of-N filter application, pool constraints, key number injection, seeded RNG, and even the cosmic-ray muon bit-flip easter egg. Subclasses only override `score()`.
+`BaseStrategy` provides a full `suggest()` implementation so subclasses only override `score()`. It includes temperature-based sampling, K-of-N filter checks, pool constraints, and key number injection. It also supports seeded RNG and the cosmic-ray muon bit-flip easter egg.
 
 **Trigger registration** happens via bare imports in `api/main.py`:
 ```python
 import engine.strategies.statistical  # side-effect: fills _REGISTRY
 import engine.strategies.fun
 ```
-This is a common Python pattern and works, but it is fragile — if a new tier (e.g., `deep/`) is added without a matching import here, those strategies silently disappear from the API while remaining available in the CLI.
+This common Python pattern works, but it is fragile. Adding a new tier (for example, `deep/`) without a matching import hides those strategies from the API. They remain available only in the CLI.
 
 **Assumptions:**
 - The CLI imports `_REGISTRY` indirectly through `get_strategy()` calls, so it sees all registered strategies at runtime without needing explicit trigger imports.
@@ -124,7 +124,7 @@ The cache merge logic deduplicates by draw ID using a dict keyed by concurso, wh
 
 **Assumption:** The alias lookup is registered at load time by slicing `id.split("/")[-1]`. Collision risk if two lotteries from different countries share the same short name (e.g., a hypothetical `eu/mega-sena`). Currently not a problem but worth noting as the registry expands.
 
-`data_available: false` entries (`us/mega-millions`, `eu/euro-millions`) are placeholders for Sprint 2.4. The adapter field is absent, so any attempt to `get_adapter("mega-millions")` will fail with a `KeyError` — not a graceful 404.
+`data_available: false` entries (`us/mega-millions`, `eu/euro-millions`) are placeholders for Sprint 2.4. Because the adapter field is absent, calling `get_adapter("mega-millions")` raises a `KeyError` instead of returning a graceful 404.
 
 ---
 
@@ -194,7 +194,7 @@ The gateway is a well-structured chi-based reverse proxy with three middlewares:
 **Issues:**
 - The in-memory cache does not survive restarts, won't work behind multiple gateway replicas, and could grow unbounded without an eviction policy. For a solo-deployed product this is fine now, but it should be swapped for Redis-backed caching before any load testing.
 - A single static `API_KEY` environment variable authenticates all requests. There's no per-user token, no JWT, no expiry. Fine for a private beta but not for a public SaaS.
-- The `AuthMiddleware` correctly returns 401 on missing/wrong key, but the response format is not checked — it may return plain text while the sidecar returns JSON, creating inconsistent error shapes to clients.
+- `AuthMiddleware` returns 401 for missing or invalid keys, but nothing validates its response format. It can return plain text while the sidecar returns JSON, producing inconsistent error payloads for clients.
 
 ---
 
@@ -249,7 +249,7 @@ This is the right call for a solo developer at early prototype stage. The absenc
 A user who passes `strategy=markov,bayesian` via the API gets only `markov` results with no indication the second strategy was ignored. Either implement the ensemble in the API or return a 400 with a clear error message until it is supported.
 
 **R3: No user model — single API key for all.**  
-The current auth model can't distinguish between users, can't rate-limit per user, and can't support paid tiers. The key needs to be rotated or replaced with per-user JWT tokens before any monetization attempt. Supabase Auth (already planned in the design doc) would handle this.
+The current auth model cannot distinguish users, rate-limit per user, or support paid tiers. Rotate the key or replace it with per-user JWT tokens before monetization. Supabase Auth (already planned in the design doc) handles this requirement.
 
 ### 🟡 Medium — Fix Before Beta
 
@@ -271,7 +271,7 @@ Two simultaneous calls to `fetch_data` will both write the JSON cache file. Add 
 The implementation tests three window sizes but never actually computes precision — it just sets `best_limit = len(df)` for every iteration, defaulting to full history always. Either implement the evaluation or remove the sweep.
 
 **R9: `_last_muon_strike` instance mutation is a bad pattern.**  
-The muon bit-flip easter egg sets `self._last_muon_strike = True` on the strategy instance. Strategy instances are freshly instantiated per API call today, so it's not a real bug, but if strategies were ever cached as singletons it would cause request cross-contamination. Use the `metadata` dict on `SuggestionResult` to pass this flag instead.
+The muon bit-flip easter egg sets `self._last_muon_strike = True` on the strategy instance. Today the API creates a fresh strategy instance per request, so this does not fail yet. However, caching strategies as singletons would cause request cross-contamination. Pass this flag in the `metadata` dict on `SuggestionResult` instead.
 
 **R10: Registry alias collision risk.**  
 Adding `eu/mega-sena` would shadow the alias `mega-sena` for `br/mega-sena`. The alias registration in `LotteryRegistry._load()` uses a first-write-wins policy silently. Add a warning log if an alias collision is detected.

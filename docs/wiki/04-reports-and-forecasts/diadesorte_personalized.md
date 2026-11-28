@@ -6,7 +6,7 @@ lottery: "br/dia-de-sorte"
 date: 2026-05-18 16:27:13
 source-strategy: "multiple"
 confidence-rating: 0.46
-tags: [prediction-engine, suggestion, #lottery/analysis]
+tags: [prediction-engine, suggestion, "#lottery/analysis"]
 data-payload: [{"strategy": "stacking_ai", "confidence": 0.4554584674873375, "tickets": [[8, 9, 14, 21, 24, 30, 31]]}, {"strategy": "gematria", "confidence": 0.39298880842659645, "tickets": [[1, 2, 17, 19, 20, 28, 30]]}, {"strategy": "moon_phase", "confidence": 0.5177419354838712, "tickets": [[7, 8, 14, 15, 22, 26, 28]]}]
 ---
 
