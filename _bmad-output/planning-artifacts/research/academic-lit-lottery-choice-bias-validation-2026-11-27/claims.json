@@ -1,0 +1,67 @@
+[
+  {
+    "claim": "[1] Ziemba et al. (1986) / Moffitt & Ziemba (2018) identified ~19 unpopular numbers in Canadia",
+    "class": "seminal-empirical",
+    "pub_date": "1986-06"
+  },
+  {
+    "claim": "[3] Chernoff (1980 MIT TR-23; 1981 Math. Intelligencer) analyzed the first 851 plays (1976-197",
+    "class": "seminal-empirical",
+    "pub_date": "1981-12"
+  },
+  {
+    "claim": "[4] Polin, Ben Isaac & Aharon (2021, JDM 16(4):1039-1059) analyzed >800M manual choices in 118",
+    "class": "empirical-sota",
+    "pub_date": "2021-07"
+  },
+  {
+    "claim": "[5] Brazilian Mega-Sena exhibits 1-31 date bias and lucky-number clustering (e.g., 7, 13) incr",
+    "class": "empirical-regional",
+    "pub_date": "2026-11"
+  },
+  {
+    "claim": "[6] Clotfelter & Cook (1993, Management Science 39(12):1521-1525) documented a sharp immediate",
+    "class": "seminal-empirical",
+    "pub_date": "1993-12"
+  },
+  {
+    "claim": "[7] Terrell (1994, J. Risk & Uncertainty 8(3):309-317) confirmed gambler's fallacy persists in",
+    "class": "seminal-empirical",
+    "pub_date": "1994-05"
+  },
+  {
+    "claim": "[8] Suetens, Galbo-Jorgensen & Tyran (2016, JEEA 14(3):584-607) showed in Danish Lotto (7/36) ",
+    "class": "empirical-sota",
+    "pub_date": "2016-06"
+  },
+  {
+    "claim": "[9] Polin & Benisaac (2023, JDM) showed across 118 semiweekly draws that gambler's fallacy app",
+    "class": "empirical-sota",
+    "pub_date": "2023-01"
+  },
+  {
+    "claim": "[11] Tashman (2000, IJF) and Bergmeir & Benitez (2012, Info. Sci.) establish rolling/expanding-",
+    "class": "methodology",
+    "pub_date": "2000-10"
+  },
+  {
+    "claim": "[14] Hypergeometric hit variance is Var(X) = n*p*(1-p)*(N-n)/(N-1) (Johnson et al. 2005; Henze ",
+    "class": "methodology",
+    "pub_date": "2005-01"
+  },
+  {
+    "claim": "[16] Wilson & Hilferty (1931, PNAS 17(12):684-688) proved (X/nu)^(1/3) ~ N(1 - 2/(9*nu), 2/(9*n",
+    "class": "methodology",
+    "pub_date": "1931-12"
+  },
+  {
+    "claim": "[19] Bartlett (1946) proved Var(r_k) ~ 1/N under white noise (95% band +-1.96/sqrt(N)); Ljung &",
+    "class": "methodology",
+    "pub_date": "1946-01"
+  },
+  {
+    "claim": "[21] Cox (1975, Biometrika 62(2):441-444) proved data-splitting restores valid post-selection T",
+    "class": "methodology",
+    "pub_date": "1975-08"
+  }
+]
