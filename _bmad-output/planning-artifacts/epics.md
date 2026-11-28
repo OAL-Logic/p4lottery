@@ -480,57 +480,57 @@ class LogEmitter(QObject):
 
 ### Functional Requirements (Web PWA)
 
-- **FR25 (Universal 6-Archetype Game Selection & `DrawRulesV1`):** Select any of `p4lottery`'s 10 launch adapters across all 6 global archetypes (sparse single-pool, high-density single-pool, zero-indexed `00–99`, multi-pool/bonus ball, multi-draw, categorical attributes) with `BigInt`/multi-word `Uint32Array` bitmasks ($N > 64$).
-- **FR26 (Resilient Draw Ingestion & First-Class CSV/JSON Import):** Load pre-synced static draw snapshots with visible `Last Synced: Draw #N (YYYY-MM-DD)` freshness badges, monotonic contest-ID guard rejecting stale regressions, and client-side manual CSV/JSON draw import.
-- **FR27 (Exact Statistical Diagnostics & Spatial Heatmap):** Compute exact upper-tail $\chi^2$ uniformity p-values (Lanczos `lnGamma` + incomplete gamma), delay/gap Z-scores, p10–p90 bands, 5-bucket cycle-stage tracking, co-occurrence tables (pairs/triples/quads, depth-capped on high-density games), and 2D spatial board heatmaps.
+- **FR25 (Universal 6-Archetype Game Selection & `DrawRulesV1`):** Select any of `p4lottery`'s 10 launch adapters across all 6 global archetypes (sparse single-pool, high-density single-pool, zero-indexed `00–99`, multi-pool/bonus ball, multi-draw, categorical attributes) using `<cc>/<game>` canonical internal keys (mapped to `<cc>-<game>` URLs/filenames via `toUrlSlug()`/`fromUrlSlug()`), canonical `contestId` records (`draws: DrawOutcome[]`, ordered `pools: number[][]` + optional `attributes`), and 0-based `BigInt`/multi-word `Uint32Array` bitmasks (`value - pool.minNumber`, $N > 64$).
+- **FR26 (Resilient Draw Ingestion & First-Class CSV/JSON Import):** Load pre-synced static draw snapshots (CI-ingested from the single-commit force-pushed orphan `data` branch into `web/public/data/`, never browser-fetched from GitHub Releases) with visible `Last Synced: Draw #N (YYYY-MM-DD)` freshness badges, cadence-derived stale-feed alerts, `workflow_dispatch` manual sync triggers, monotonic `contestId` guard rejecting stale regressions, and client-side manual CSV/JSON draw import.
+- **FR27 (Exact Statistical Diagnostics & Spatial Heatmap):** Compute exact upper-tail $\chi^2$ uniformity p-values (Lanczos `lnGamma` + incomplete gamma), delay/gap Z-scores, p10–p90 bands, 5-bucket cycle-stage tracking, co-occurrence tables (pairs/triples/quads, depth-capped on high-density games), and 2D spatial board heatmaps (defaulting to `eraScope: 'active'`).
 - **FR28 (Regional Analytical Slices):** Support US matrix-era date filtering, EU day-of-week splits (e.g., Tue vs. Fri) & rolling windows (`20/50/100/All`), and Asia combinatorial metrics (AC value, span, digit/root sums).
 - **FR29 (3-State Pick Grid & Dual-Pool Anchors):** Cycle numbers across main and bonus pools through `Variable → Fixed → Excluded` (plus categorical chips for Dia de Sorte and mirror-ticket hook for Lotomania `00–99`).
 - **FR30 (Histogram-Overlaid Filter Sliders & 4-Pillar Adherence Scorer):** Adjust dual-thumb combinatorial filter bounds overlaid on empirical historical histograms with a 1-click `"Recommended"` p10–p90 snap, and rank/score candidates via the transparent 4-pillar scorer (`cycle 30%`, `repetition 25%`, `delay 20%`, `structure 25%`) emitting per-ticket `reasons[]`/`warnings[]`.
-- **FR31 (Verified $C(v,k,t,m)$ Covering Wheels & Budget/Key Modes):** Construct mathematically verified covering wheels (`full`, `abbreviated`, `key`, `budget`) from build-compiled MIT `WynandVStaden/covering-design-records` tables, displaying exact ticket counts and cost savings vs. full wheels.
+- **FR31 (Verified $C(v,k,t,m)$ Covering Wheels & Budget/Key Modes):** Construct mathematically verified covering wheels (`full`, `abbreviated`, `key`, `budget`) from build-compiled MIT `WynandVStaden/covering-design-records` `CoveringDesignV1` tables storing 0-based indices (`0..v-1`), explicit secondary/categorical attachment (`fixed`/`round-robin`/`cartesian`), recoverable `WHEEL_DESIGN_UNAVAILABLE` errors, and exact ticket counts/cost savings vs. full wheels.
 - **FR32 (3-Step Live Wheel Walkthrough & Guarantee Simulator):** Execute `Pick → Generate → Check` with a `"Draw another simulated result"` button proving the conditional $t$-if-$m$ guarantee live on highlighted wheel tickets.
-- **FR33 (*"Have My Numbers Ever Won?"* Full-History Checker):** Scan any single or multi-pick ticket (including bonus pools and multi-draw sub-draws) against every draw since Draw #1 (scoped to active matrix era), reporting exact tier-by-tier hit counts and draw dates.
-- **FR34 (Historical Strategy Backtesting & Monte Carlo EV Simulation):** Run historical backtests and up to 100,000-trial desktop / 25,000-trial mobile Monte Carlo EV convergence simulations off-main-thread with streaming `PROGRESS` and cooperative `CANCEL`.
-- **FR35 (Interactive Hypergeometric Odds/Cost Table & Tax Calculator):** Render multi-pick (`k` to `maxPick`) exact hypergeometric odds and localized costs with expandable *"How it's calculated"* formula explainers, plus a Cash-vs-Annuity + Federal/State tax calculator.
-- **FR36 (Paper-Trading Ledger & Syndicate Split Sheet):** Store virtual paper-traded ticket packs (auto-evaluated when new draws load) and multi-member syndicate share/prize split sheets using non-identifying slot aliases (zero PII).
-- **FR37 (Plain-Paper A4 Cut-Out Printable Slips):** Generate ink-efficient `@media print` A4 cut-out bet slips with exact grid marks, tabular numerals, and game/contest metadata.
-- **FR38 (5-Locale SSG Routes, `Intl` Formatting & RTL Plumbing):** Serve pre-rendered `/<locale>/<game>/` routes across 5 launch locales (`en-US`, `pt-BR`, `es`, `fr`, `de`) with `Intl.NumberFormat`/`Intl.DateTimeFormat`, localized prize tiers/disclaimers, and full `<html dir="rtl|ltr">` logical-layout plumbing.
-- **FR39 (Offline PWA & Portable Vault Backup):** Operate cached games and tools 100% offline via Service Worker + Dexie 4 (6 stores + `Map` fallback), and export/import `VaultExportV1` JSON and PII-free compressed URL-hash ticket packs (`UrlPackPayloadV1`).
+- **FR33 (*"Have My Numbers Ever Won?"* Full-History Checker):** Scan any single or multi-pick ticket (including bonus pools, categorical attributes, and multi-draw sub-draws) against every draw since Draw #1 using per-draw `matrixEra` ruleset lookup, reporting exact tier-by-tier hit counts and draw dates.
+- **FR34 (Historical Strategy Backtesting & Monte Carlo EV Simulation):** Run multi-era historical backtests (per-draw `matrixEra` lookup) and `O(1)` streaming 100,000-trial Monte Carlo EV convergence simulations safely on desktop and mobile (capping above-100k stress runs on constrained devices with an inline notice) off-main-thread with streaming `PROGRESS`, macrotask `~40 ms` cooperative `CANCEL`, and `SplitMix64` stochastic parity.
+- **FR35 (Interactive Hypergeometric Odds/Cost Table & Tax Calculator):** Render multi-pick (`minPick` to `maxPick`) exact `BigInt`/log-gamma hypergeometric odds and localized costs with expandable *"How it's calculated"* formula explainers, plus a Cash-vs-Annuity + Federal/State tax calculator.
+- **FR36 (Paper-Trading Ledger & Syndicate Split Sheet):** Store virtual paper-traded ticket packs (auto-evaluated when new draws load) and multi-member syndicate share/prize split sheets using short non-PII seat aliases (e.g., `Seat 1`, `Member A`) with strict PII allowlist enforcement.
+- **FR37 (Plain-Paper A4 Cut-Out Printable Slips):** Generate ink-efficient isolated `@media print` A4/Letter cut-out bet slips with exact grid marks, tabular numerals, and game/contest metadata.
+- **FR38 (5-Locale SSG Routes, `?view=` Query Routing, `Intl` & RTL Plumbing):** Serve 56 pre-rendered Vite 8 SSR + `react-dom/server` routes (`/`, 5 `/<locale>/` hubs, 50 `/<locale>/<game>/` routes) across 5 launch locales (`en-US`, `pt-BR`, `es`, `fr`, `de`) with `import.meta.env.BASE_URL` resolution, `?view=<tool>` query routing (`dashboard`, `xray`, `wheels`, `ever-won`, `odds`, `vault`, `settings`) reserving `window.location.hash` exclusively for `#v1=` `UrlPackPayloadV1`, deterministic `dashboard` hydration, `Intl.NumberFormat`/`Intl.DateTimeFormat`, localized prize tiers/disclaimers, and `<html dir="rtl|ltr">` logical-layout plumbing.
+- **FR39 (Offline PWA & Portable Vault Backup):** Operate cached games and tools 100% offline via tiered `vite-plugin-pwa@2.0.0` caching (`Precache` shell/fonts/rules, `NetworkFirst` draws, `CacheFirst` wheels) + Dexie 4 (6 stores + `Map` fallback + `navigator.storage?.persist?.()`), and export/import merge-default `VaultExportV1` JSON (with `BroadcastChannel` multi-tab sync) and PII-free compressed `#v1=` URL-hash ticket packs (`UrlPackPayloadV1`, `<= 4 KB` cap).
 
 ### Non-Functional Requirements (Web PWA)
 
-- **NFR8 (Static Hosting Envelope):** Published site strictly `< 1 GB` and fits GitHub Pages' `100 GB/month` soft bandwidth envelope; zero backend servers, zero custom HTTP headers (`SharedArrayBuffer`/`coi-serviceworker` not required for default bundle).
-- **NFR9 (UI Responsiveness & Cooperative Cancellation):** All heavy compute runs in pure-TS Web Workers (with chunked main-thread fallback), yielding cooperatively every `~40 ms` for immediate `CANCEL` and discarding stale `gameSlug` responses.
-- **NFR10 (Python-vs-TS Numerical Parity):** Deterministic math ($\chi^2$ p-values, delay Z-scores, filter counts, hypergeometric odds) matches `p4lottery` Python golden-master fixtures within `<= 1e-9` tolerance across at least `br/mega-sena`, `br/lotofacil`, `us/powerball`, and `br/lotomania`.
-- **NFR11 (Mobile Memory / iOS Jetsam Safety):** Worker strips raw draw arrays via `trimAnalysis()` before `postMessage` and enforces adaptive mobile batch caps (`25,000` Monte Carlo trials on constrained devices) to prevent silent iOS Safari Jetsam tab kills.
-- **NFR12 (Safari/iOS 7-Day ITP Eviction Resilience):** Non-installed Safari/WebKit sessions with saved Vault data surface a non-blocking portability banner offering 1-click Vault JSON export, URL-hash copy, and "Add to Home Screen" PWA guidance.
-- **NFR13 (SEO-Safe Pre-Rendering):** Every `/<locale>/<game>/` route (50+ routes) returns HTTP `200` with localized `<title>`, `<meta>`, and `hreflang` tags—zero `404.html` SPA redirect hacks or `HashRouter` URLs.
-- **NFR14 (Accessibility Floor):** Both adaptive Light and Dark themes meet WCAG 2.2 AA+ (`>= 4.5:1` body, `>= 3:1` UI boundaries), keyboard/roving-`tabindex` pick grids, `aria-live="polite"` job status, inline SVG `<title>`/`<desc>` + `View Data Table` toggle, and `prefers-reduced-motion` support.
-- **NFR15 (Radical Math Honesty & Regulatory Compliance):** Inline equal-probability notice inside generator/filter/wheel controls, localized Brazil (Law 14,790/2023 SPA/MF) & UKGC/ASA disclaimers, strictly zero ads, zero affiliate/operator links, and zero odds-improvement claims.
-- **NFR16 (Zero PII & Single Canonical CLI):** Zero real PII in tracked files, Vault JSON, or URL hashes (`python3 scripts/check_no_pii.py` passes in CI); `web/` never creates a competing CLI or embeds desktop Playwright dispatch.
+- **NFR8 (Static Hosting Envelope):** Published site strictly `< 1 GB` (`< 50 MB` initial artifact budget) and fits GitHub Pages' `100 GB/month` soft bandwidth envelope; zero backend servers, zero custom HTTP headers (`SharedArrayBuffer`/`coi-serviceworker` not required for default bundle; `AD-9`).
+- **NFR9 (UI Responsiveness & Cooperative Cancellation):** All heavy compute (`INIT`, `ANALYZE`, `GENERATE`, `RANK`, `EVER_WON`, `BACKTEST`, `MONTE_CARLO`, `WHEEL`, `CANCEL`) runs in pure-TS Web Workers (with lazy dynamic `import()` chunked main-thread fallback; UI never imports `web/src/engine/` directly), fencing every request/response with `(jobId, gameSlug, datasetRevision)`, loading draws solely via `web/src/storage/` (`INIT` once per revision), yielding to the macrotask queue (`setTimeout(resolve, 0)` / `MessageChannel`) every `~40 ms` for prompt `CANCEL`, and using latest-wins superseding on `RANK`/`GENERATE` (`AD-2`).
+- **NFR10 (Python-vs-TS Numerical Parity):** Deterministic math (`ANALYZE`, `RANK`, `EVER_WON`, deterministic `BACKTEST`, and `BigInt`/log-gamma hypergeometric odds) matches `p4lottery` Python golden-master fixtures within `<= 1e-9` tolerance across `br/mega-sena`, `br/lotofacil`, `us/powerball`, and `br/lotomania`; stochastic pipelines (`GENERATE`, `MONTE_CARLO`) validate parity via shared `SplitMix64` PRNG or bounded statistical convergence tolerances (`AD-3`).
+- **NFR11 (Mobile Memory / iOS Jetsam Safety):** Worker strips raw draw arrays via `trimAnalysis()` before `postMessage` and executes Monte Carlo with bounded streaming chunk sizes and `O(1)` running accumulators so `100,000` trials complete safely within mobile iOS Safari Jetsam limits (capping above-100k stress runs on constrained devices with an inline stability notice; `AD-7`).
+- **NFR12 (Safari/iOS 7-Day ITP Eviction Resilience):** `web/src/storage/` invokes `navigator.storage?.persist?.()` on initialization, and non-installed Safari/WebKit sessions with saved Vault data surface a non-blocking portability banner offering 1-click Vault JSON export, `#v1=` URL-hash copy (`<= 4 KB`), and "Add to Home Screen" PWA guidance (`AD-7`).
+- **NFR13 (SEO-Safe Pre-Rendering):** Vite 8 SSR + `react-dom/server` pre-renders all 56 static routes (`/`, 5 `/<locale>/` hubs, 50 `/<locale>/<game>/index.html` routes) returning HTTP `200` with `import.meta.env.BASE_URL` resolution, localized `<title>`, `<meta>`, and `hreflang` tags, `?view=<tool>` query routing, and deterministic `dashboard` hydration—zero `404.html` SPA redirect hacks or `HashRouter` URLs (`AD-5`).
+- **NFR14 (Accessibility Floor):** Both adaptive Light and Dark themes meet WCAG 2.2 AA+ (`>= 4.5:1` body, `>= 3:1` UI boundaries), keyboard/roving-`tabindex` pick grids, `aria-live="polite"` job status, zero-dependency inline `<svg>` charts (`AD-11`) with `<title>`/`<desc>` + shared-`Intl` `View Data Table` toggle, and `prefers-reduced-motion` support.
+- **NFR15 (Radical Math Honesty & Regulatory Compliance):** Non-dismissible inline equal-probability notice inside generator/filter/wheel controls, responsible-play disclaimers resolved by `(game.jurisdiction, active locale)` with universal baseline (including Brazil Law 14,790/2023 SPA/MF & UKGC/ASA), strictly zero ads, zero affiliate/operator links, zero wager/payment facilitation, zero external telemetry/font CDNs, zero user accounts, and zero odds-improvement claims (`AD-8`, `AD-10`).
+- **NFR16 (Zero PII & Single Canonical CLI):** Strict schema allowlist rejecting/stripping PII fields (`fullName`, `email`, `phone`, `birthDate`, government IDs) in `VaultExportV1` and `UrlPackPayloadV1`, short non-PII syndicate seat aliases only, `python3 scripts/check_no_pii.py` passes in CI, and `web/` never creates a competing CLI or embeds desktop Playwright dispatch (`AD-1`, `AD-8`).
 
 ### Additional Requirements (Web PWA Architecture)
 
-- **Starter Template (Epic 6 Story 6.1):** Initialize monorepo `web/` with Vite `8.4.0` + React `19.3.1` + TypeScript + `react-i18next@18.0.3` + `i18next@27.2.10` + `dexie@4.4.7` + `vite-plugin-pwa@2.0.0` (zero `comlink`, zero Pyodide in default bundle; Phase 2 opt-in Pyodide `314.0.8` ML Lab deferred).
-- **Pre-Lock Live GitHub Actions Feed-Availability Probe:** Build and run a probe script generating `FeedProbeReportV1` across candidate global lottery endpoints to verify which official feeds are non-WAF-blocked from Actions runners before locking automated sync workflows.
-- **Contract Export & Parity Pipeline (`web/scripts/`):** Export `DrawRulesV1` JSON and `parity-fixture.v1.json` from Python `engine/adapters/`, and run Python-vs-TS golden-master parity tests in CI.
-- **MIT Covering-Design Build Compiler:** Compile compact verified `CoveringDesignV1` (`index.json` + `<id>.json`) tables from MIT-licensed `WynandVStaden/covering-design-records` (~960 KB source).
-- **Zero-Dependency Typed `postMessage` Worker RPC:** Implement discriminated unions (`WorkerRequest`, `WorkerResponse`, `WorkerProgress`) with `jobId` + `gameSlug` context guard and `MainThreadChunkedExecutor` fallback in `web/src/worker/client.ts`.
-- **Single Storage Repository Facade (`web/src/storage/`):** Encapsulate Dexie 4 (6 stores: `games`, `presets`, `analyses`, `settings`, `cache`, `metadata`) + in-memory `Map` fallback, separating `VaultExportV1` user-authored scope (`presets` + `settings`) from synced/derived caches.
-- **Zero-Bloat GitHub Pages CI/CD:** Deploy via `actions/configure-pages` → `actions/upload-pages-artifact` (`retention-days: 1`) → `actions/deploy-pages` with incremental snapshots on an orphan `data` branch or Release asset.
+- **Starter Template (Epic 6 Story 6.1):** Initialize monorepo `web/` with `node >= 22.12.0` (`npm`), `vite@8.4.0`, `react`/`react-dom@19.3.1`, `typescript@5.x` (strict mode), `vitest@4.x`, `react-i18next@18.0.3`, `i18next@27.2.10`, `dexie@4.4.7`, `vite-plugin-pwa@2.0.0`, CSS Modules (`*.module.css`) + `DESIGN.md` tokens, and self-hosted `.woff2` Observatory fonts (zero external font CDNs, zero `comlink`, zero Pyodide in default bundle; Phase 2 opt-in `pyodide@314.0.8` ML Lab deferred per `AD-9`).
+- **Pre-Lock Live GitHub Actions Feed-Availability Probe:** Build and run a probe script generating `FeedProbeReportV1` across candidate global lottery endpoints to verify which official feeds are non-WAF-blocked from Actions runners before locking automated sync workflows (`AD-6`).
+- **Contract Export & Parity Pipeline (`web/scripts/`):** Export `DrawRulesV1` JSON and `parity-fixture.v1.json` from Python `engine/adapters/`, enforce `<cc>/<game>` canonical internal keys vs. `<cc>-<game>` URL/filename slugs via `toUrlSlug()`/`fromUrlSlug()`, and run Python-vs-TS golden-master parity tests in CI (`AD-3`).
+- **MIT Covering-Design Build Compiler:** Compile compact verified `CoveringDesignV1` (`index.json` + `<id>.json`) tables storing 0-based block indices (`0..v-1`) from MIT-licensed `WynandVStaden/covering-design-records` (~960 KB source), supporting explicit secondary/categorical attachment (`fixed`/`round-robin`/`cartesian`) and recoverable `WHEEL_DESIGN_UNAVAILABLE` errors (`AD-4`).
+- **Zero-Dependency Typed `postMessage` Worker RPC:** Implement discriminated unions (`INIT`, `ANALYZE`, `GENERATE`, `RANK`, `EVER_WON`, `BACKTEST`, `MONTE_CARLO`, `WHEEL`, `CANCEL` → `PROGRESS`, `RESULT`, `ERROR`, `CANCELLED`) fenced by `(jobId, gameSlug, datasetRevision)`, `web/src/storage/` as sole draw loader (`INIT` once per revision), macrotask `~40 ms` yields (`setTimeout(resolve, 0)` / `MessageChannel`), latest-wins `RANK`/`GENERATE`, and lazy dynamic `import()` `MainThreadChunkedExecutor` fallback in `web/src/worker/client.ts` (`AD-2`).
+- **Single Storage Repository Facade (`web/src/storage/`):** Encapsulate Dexie 4 (6 stores: `games`, `presets`, `analyses` keyed by `(gameSlug, datasetRevision)`, `settings`, `cache`, `metadata`) + in-memory `Map` fallback, `navigator.storage?.persist?.()`, `localStorage['p4_theme']` pre-paint mirror, merge-default `VaultExportV1` (`presets` + `settings`) + `BroadcastChannel` multi-tab sync, and `#v1=` `UrlPackPayloadV1` (`<= 4 KB` cap) (`AD-7`).
+- **Zero-Bloat GitHub Pages CI/CD:** Deploy via `actions/configure-pages` → `actions/upload-pages-artifact` (`retention-days: 1`) → `actions/deploy-pages` with incremental snapshots persisted exclusively on a **single-commit force-pushed orphan `data` branch** ingested into `web/public/data/` at CI build time (never browser-fetched from GitHub Releases), `workflow_dispatch` manual sync trigger, cadence-derived stale-feed alerts, and tiered `vite-plugin-pwa@2.0.0` caching (`Precache` shell/fonts/rules, `NetworkFirst` draws, `CacheFirst` wheels) (`AD-6`).
 
 ### UX Design Requirements (Web PWA)
 
-- **UX-DR8 (Observatory Adaptive Tokens & Typography):** Implement `DESIGN.md` CSS custom properties for Light (`#FAF4EA`) and Dark (`#15121F`), `Space Grotesk` / `Hanken Grotesk` / `JetBrains Mono` (`tabular-nums`), printmaker offset shadows, and CSS Logical Properties (`margin-inline-start`, `border-inline-start`) for RTL mirroring.
-- **UX-DR9 (Responsive PWA Shell):** Build `{components.pwa-topbar}` (Game Switcher, Locale/RTL Switcher, `{components.freshness-pill}`, Theme toggle), collapsible Desktop/Tablet sidebar (`220px`), and Mobile `{components.pwa-bottom-nav}` (`Dashboard | X-Ray | Wheels | Vault`).
+- **UX-DR8 (Observatory Adaptive Tokens & Typography):** Implement `DESIGN.md` CSS custom properties for Light (`#FAF4EA`) and Dark (`#15121F`) via CSS Modules (`*.module.css`), self-hosted `.woff2` `Space Grotesk` / `Hanken Grotesk` / `JetBrains Mono` (`tabular-nums`, zero external font CDNs), printmaker offset shadows, `localStorage['p4_theme']` pre-paint FOUC prevention, and CSS Logical Properties (`margin-inline-start`, `border-inline-start`) for RTL mirroring (`AD-7`, `AD-10`).
+- **UX-DR9 (Responsive PWA Shell):** Build `{components.pwa-topbar}` (Game Switcher, Locale/RTL Switcher, `{components.freshness-pill}`, Theme toggle), collapsible Desktop/Tablet sidebar (`220px`), and Mobile `{components.pwa-bottom-nav}` (`Dashboard | X-Ray | Wheels | Vault`) navigating via `?view=<tool>` (`AD-5`).
 - **UX-DR10 (Specimen Balls & 3-Second Ticket X-Ray Card):** Implement `{components.specimen-ball}` (primary indigo) and `{components.specimen-ball-bonus}` (vermilion wash) with colorblind-safe `ODD`/`EVN` micro-labels and `{components.ticket-xray-card}` (`4px` inline-start rail, 3-tile Hygiene strip, Honest Odds footer).
 - **UX-DR11 (Interactive 3-State Bet-Slip X-Ray Pick Grid):** Tap/`Space`/`Enter` + roving-`tabindex` grid cycling `{components.pick-cell-variable}` → `{components.pick-cell-fixed}` → `{components.pick-cell-excluded}` (`VAR`/`FIX`/`EXC` badges), dual-pool `{components.pick-cell-bonus}`, `00–99` Lotomania scaling, and live ball/slip X-Ray inspection.
 - **UX-DR12 (Histogram-Overlaid Filter Sliders):** Dual-thumb `{components.filter-histogram-slider}` layered over empirical SVG histograms with `{colors.chart-band-p10-p90}` 1-click **`Recommended`** (`r` shortcut) snap.
-- **UX-DR13 (Inline Equal-Probability Honesty Badge & Observatory Voice):** Render non-dismissible `{components.honesty-badge}` inside generator/filter/wheel controls using warm Observatory microcopy (zero casino hype, zero scolding).
-- **UX-DR14 (3-Step Wheel Lab & Live Guarantee Highlight):** Guided `Pick → Generate → Check` UI with cost-savings callout and Botanical Teal (`{colors.pass}`) live ticket highlight on `"Draw another simulated result"`.
-- **UX-DR15 (*"Ever Won?"*, Odds/Tax & Reality Cards):** Tier-by-tier history hit view and multi-pick odds/tax calculator wrapped in `{components.odds-reality-card}` with expandable formula explainer.
-- **UX-DR16 (Offline, Stale-Feed, Worker Progress & Safari-ITP States):** Implement `{components.status-banner-offline}`, `{components.status-banner-stale}` (linking to CSV/JSON import), `{components.worker-progress-bar}` (with `Esc`/Cancel & mobile 25k cap notice), and the Safari 7-Day ITP Vault Portability Banner.
-- **UX-DR17 (Zero-Dependency Inline SVG Charts + Data Tables):** Accessible SVG charts (`role="img"`, `<title>`/`<desc>`) for frequency, delay heatmap (`heatmap-low/mid/high`), sum histogram, cycle bars, and Monte Carlo convergence, each with a keyboard-accessible **`View Data Table`** toggle.
-- **UX-DR18 (Plain-Paper A4 `@media print` Bet Slips):** Ink-efficient hairline-bordered A4 cut-out sheet (`Ctrl/Cmd + P`) from `/wheels` and `/vault` with zero PII.
+- **UX-DR13 (Inline Equal-Probability Honesty Badge & Observatory Voice):** Render non-dismissible `{components.honesty-badge}` inside generator/filter/wheel controls using warm Observatory microcopy (zero casino hype, zero scolding; `AD-8`).
+- **UX-DR14 (3-Step Wheel Lab & Live Guarantee Highlight):** Guided `Pick → Generate → Check` UI with explicit secondary/categorical attachment controls (`fixed`/`round-robin`/`cartesian`), cost-savings callout, and Botanical Teal (`{colors.pass}`) live ticket highlight on `"Draw another simulated result"` (`AD-4`).
+- **UX-DR15 (*"Ever Won?"*, Odds/Tax & Reality Cards):** Tier-by-tier history hit view (per-draw `matrixEra` lookup) and multi-pick `BigInt`/log-gamma odds/tax calculator wrapped in `{components.odds-reality-card}` with expandable formula explainer (`AD-3`).
+- **UX-DR16 (Offline, Stale-Feed, Worker Progress & Safari-ITP States):** Implement `{components.status-banner-offline}`, `{components.status-banner-stale}` (cadence-derived alert linking to `?view=settings` CSV/JSON import), `{components.worker-progress-bar}` (with `Esc`/Cancel & above-100k constrained-device stress-run cap notice), and the Safari 7-Day ITP Vault Portability Banner (`AD-6`, `AD-7`).
+- **UX-DR17 (Zero-Dependency Inline SVG Charts + Data Tables — `AD-11`):** Accessible inline `<svg>` charts (`role="img"`, `<title>`/`<desc>`) accepting raw typed data series + locale/unit metadata so `<svg>` ticks and the keyboard-accessible **`View Data Table`** toggle share a single `Intl` formatting path for frequency, delay heatmap (`heatmap-low/mid/high`), sum histogram, cycle bars, co-occurrence matrix, and Monte Carlo convergence.
+- **UX-DR18 (Plain-Paper A4 `@media print` Bet Slips):** Ink-efficient isolated `@media print` hairline-bordered A4/Letter cut-out sheet (`Ctrl/Cmd + P`) from `?view=wheels` and `?view=vault` with zero PII (`AD-10`).
 - **UX-DR19 (Elena's E2E PWA Journey Verification):** End-to-end UX validation matching `EXPERIENCE.md` Flow 3 across Desktop/Mobile viewports, Light/Dark themes, and LTR/RTL locales.
 
 ### FR Coverage Map (v1.0.0 Web PWA — Epics 6+)
@@ -548,25 +548,25 @@ class LogEmitter(QObject):
 - **FR35:** Epic 9 — Interactive Hypergeometric Odds/Cost Table & Tax Calculator
 - **FR36:** Epic 9 — Paper-Trading Ledger & Syndicate Split Sheet
 - **FR37:** Epic 9 — Plain-Paper A4 Cut-Out Printable Slips
-- **FR38:** Epic 6 — 5-Locale SSG Routes, `Intl` Formatting & RTL Plumbing
+- **FR38:** Epic 6 — 5-Locale 56-Route SSG, `?view=` Query Routing, `Intl` Formatting & RTL Plumbing
 - **FR39:** Epic 9 — Offline PWA & Portable Vault Backup
 
 ## Epic List (v1.0.0 Web PWA — Epics 6–9)
 
 ### Epic 6: Global Lottery Observatory Shell, Multi-Language SSG & Resilient Draw Archive
-**Goal:** Users worldwide open any of 50 pre-rendered `/<locale>/<game>/` routes across 5 launch locales (`en-US`, `pt-BR`, `es`, `fr`, `de`, RTL-ready) and 10 global adapters (all 6 archetypes), switch games and Light/Dark Observatory themes, inspect live draw freshness badges, import custom CSV/JSON draw histories, and receive zero-bloat GitHub Pages updates from probe-verified feeds.
+**Goal:** Users worldwide open any of 56 pre-rendered Vite 8 SSR/SSG routes (`/`, 5 `/<locale>/` hubs, and 50 `/<locale>/<game>/` routes with `?view=<tool>` query routing) across 5 launch locales (`en-US`, `pt-BR`, `es`, `fr`, `de`, RTL-ready) and 10 global adapters (all 6 archetypes), switch games and Light/Dark Observatory themes without FOUC, inspect cadence-derived draw freshness badges, import custom CSV/JSON draw histories, and receive zero-bloat GitHub Pages updates from probe-verified feeds via a single-commit orphan `data` branch.
 **FRs covered:** FR25, FR26, FR38.
 
 ### Epic 7: Off-Main-Thread Statistical Diagnostics, Bet-Slip X-Ray & Smart Filter Studio
-**Goal:** Users run exact $\chi^2$ uniformity tests, delay Z-scores, 5-bucket cycles, co-occurrence tables, 2D spatial heatmaps, and regional slices (matrix-era, Tue/Fri splits, AC value) without UI freezes, then use the 3-state Bet-Slip X-Ray (`Variable / Fixed / Excluded`) and histogram-overlaid filter sliders (`Recommended` p10–p90 band) to generate and score tickets with transparent rationales and inline equal-probability honesty.
+**Goal:** Users run exact $\chi^2$ uniformity tests, delay Z-scores, 5-bucket cycles, co-occurrence tables, 2D spatial heatmaps, and regional slices (matrix-era, Tue/Fri splits, AC value) without UI freezes via `(jobId, gameSlug, datasetRevision)`-fenced Worker RPC and `AD-11` inline SVG charts, then use the 3-state Bet-Slip X-Ray (`Variable / Fixed / Excluded`) and histogram-overlaid filter sliders (`Recommended` p10–p90 band) on `?view=xray` to generate and score tickets with transparent rationales and inline equal-probability honesty.
 **FRs covered:** FR27, FR28, FR29, FR30.
 
 ### Epic 8: Verified Covering Wheel Lab, Full-History Checker & Monte Carlo Simulator
-**Goal:** Users construct mathematically verified $C(v,k,t,m)$ covering wheels (compiled from MIT `covering-design-records`) with exact cost-savings vs. full wheels, prove conditional win guarantees live via `"Draw another simulated result"`, run 1-click *"Have My Numbers Ever Won?"* scans since Draw #1, and execute cancellable Monte Carlo EV simulations (100k desktop / 25k mobile Jetsam-safe) and historical backtests.
+**Goal:** Users construct mathematically verified $C(v,k,t,m)$ covering wheels (compiled from MIT `covering-design-records` with 0-based indices, explicit secondary/categorical attachment, and recoverable `WHEEL_DESIGN_UNAVAILABLE` handling) with exact cost-savings vs. full wheels on `?view=wheels`, prove conditional win guarantees live via `"Draw another simulated result"`, run 1-click *"Have My Numbers Ever Won?"* scans since Draw #1 (per-draw `matrixEra` lookup) on `?view=ever-won`, and execute cancellable `O(1)` streaming 100,000-trial Monte Carlo EV simulations (Jetsam-safe on mobile) and historical backtests.
 **FRs covered:** FR31, FR32, FR33, FR34.
 
 ### Epic 9: Hypergeometric Odds/Tax Calculators, Offline Paper-Trade Vault & A4 Printable Slips
-**Goal:** Users inspect exact multi-pick hypergeometric odds/cost tables with math explainers, estimate jackpot Cash-vs-Annuity tax payouts, track zero-money paper-traded tickets and PII-free syndicate splits offline in Dexie 4, protect saved state from Safari's 7-day ITP eviction via 1-click Vault JSON / URL-hash / PWA install prompts, and print plain-paper A4 cut-out bet slips.
+**Goal:** Users inspect exact `BigInt`/log-gamma multi-pick hypergeometric odds/cost tables with math explainers on `?view=odds`, estimate jackpot Cash-vs-Annuity tax payouts, track zero-money paper-traded tickets and PII-free syndicate splits offline on `?view=vault` in Dexie 4 (`BroadcastChannel` multi-tab sync), protect saved state from Safari's 7-day ITP eviction via `navigator.storage?.persist?.()`, merge-default Vault JSON, `#v1=` URL-hash (`<= 4 KB`), and PWA install prompts, and print plain-paper A4 cut-out bet slips.
 **FRs covered:** FR35, FR36, FR37, FR39.
 
 ---
@@ -577,53 +577,53 @@ class LogEmitter(QObject):
 
 As a `p4lottery` user opening the web app,
 I want a fast, cleanly themed Observatory foundation backed by the exact same universal game rules as `./p4lottery`,
-So that every global lottery archetype loads accurately in Light or Dark mode with zero hardcoded pool limits.
+So that every global lottery archetype loads accurately in Light or Dark mode with zero hardcoded pool limits or external font dependencies.
 
 **Acceptance Criteria:**
-- **Given** the `p4lottery` monorepo root
-- **When** the `web/` workspace is initialized with Vite `8.4.0`, React `19.3.1`, TypeScript, `react-i18next@18.0.3`, `i18next@27.2.10`, `dexie@4.4.7`, and `vite-plugin-pwa@2.0.0` (zero `comlink`, zero Pyodide in default bundle)
-- **Then** `web/scripts/export-draw-rules.py` exports valid `DrawRulesV1` JSON for all 10 existing BR/US/EU adapters covering all 6 archetypes (including `br/lotomania` `00–99` $N=100$, `us/powerball` `5/69+1/26`, `br/dupla-sena` multi-draw, and `br/dia-de-sorte` categorical)
-- **And** `web/src/styles/tokens.css` implements all `DESIGN.md` Light (`#FAF4EA`) and Dark (`#15121F`) tokens, `Space Grotesk` / `Hanken Grotesk` / `JetBrains Mono` (`tabular-nums`), and CSS Logical Properties (`margin-inline-start`, `border-inline-start`)
-- **And** `web/` exposes no competing CLI utility and passes `python3 scripts/check_no_pii.py`.
+- **Given** the `p4lottery` monorepo root (`AD-1`)
+- **When** the `web/` workspace is initialized with `node >= 22.12.0` (`npm`), `vite@8.4.0`, `react@19.3.1`, `react-dom@19.3.1`, `typescript@5.x` (strict mode), `vitest@4.x`, `react-i18next@18.0.3`, `i18next@27.2.10`, `dexie@4.4.7`, and `vite-plugin-pwa@2.0.0` (zero `comlink`, zero Pyodide in default bundle per `AD-9`)
+- **Then** `web/scripts/export-draw-rules.py` exports valid `DrawRulesV1` JSON for all 10 existing BR/US/EU adapters covering all 6 archetypes (including `br/lotomania` `00–99` $N=100$, `us/powerball` `5/69+1/26`, `br/dupla-sena` multi-draw, and `br/dia-de-sorte` categorical), and `web/src/contracts/` enforces `<cc>/<game>` as the sole canonical internal key while converting to/from `<cc>-<game>` URL segments and flat filenames exclusively via `toUrlSlug()` / `fromUrlSlug()` (matched against the registered adapter list, never blind regex)
+- **And** `web/src/styles/tokens.css` and CSS Modules (`*.module.css`) implement all `DESIGN.md` Light (`#FAF4EA`) and Dark (`#15121F`) tokens, self-hosted `.woff2` `Space Grotesk` / `Hanken Grotesk` / `JetBrains Mono` fonts (`tabular-nums`, strictly zero external font CDNs per `AD-10`), and CSS Logical Properties (`margin-inline-start`, `border-inline-start`)
+- **And** `web/` exposes no competing CLI utility, never embeds desktop Playwright dispatch, and passes `python3 scripts/check_no_pii.py`.
 
 ### Story 6.2: Responsive Observatory PWA Shell, Global Game Switcher & 5-Locale `Intl`/RTL Navigation
 
 As a global lottery player on desktop, tablet, or mobile,
-I want to switch seamlessly between any supported world lottery, language, and Light/Dark theme inside a responsive shell,
-So that numbers, currencies, dates, and layouts adapt accurately to my region and device.
+I want to switch seamlessly between any supported world lottery, language, tool view, and Light/Dark theme inside a responsive shell,
+So that numbers, currencies, dates, and layouts adapt accurately to my region and device without theme flicker or broken deep links.
 
 **Acceptance Criteria:**
-- **Given** a user visits any `/<locale>/<game>/` route
+- **Given** a user visits any `/<locale>/<game>/` route (where `<game>` is the `<cc>-<game>` URL slug mapped via `fromUrlSlug()` to canonical `<cc>/<game>`)
 - **When** the Observatory shell renders across Desktop (`>= 1024px`), Tablet (`768–1023px`), and Mobile (`< 768px`)
-- **Then** `{components.pwa-topbar}` displays the Global Game Switcher (all 10 adapters grouped by country/vendor), 5-locale switcher (`en-US`, `pt-BR`, `es`, `fr`, `de` with `<html dir="ltr|rtl" lang="...">` plumbing), `{components.freshness-pill}`, and persisted Light/Dark toggle (`prefers-color-scheme` default)
-- **And** Desktop shows the `220px` sidebar, Tablet collapses it into a drawer, and Mobile shows `{components.pwa-bottom-nav}` (`Dashboard | X-Ray | Wheels | Vault`)
-- **And** all numbers, currencies, and dates format via native `Intl.NumberFormat`/`Intl.DateTimeFormat` while isolating specimen numerals in `dir="ltr"` spans, meeting WCAG 2.2 AA+ contrast and keyboard `Tab`/`Esc` focus rules.
+- **Then** `{components.pwa-topbar}` displays the Global Game Switcher (all 10 adapters grouped by country/vendor), 5-locale switcher (`en-US`, `pt-BR`, `es`, `fr`, `de` with `<html dir="ltr|rtl" lang="...">` plumbing), `{components.freshness-pill}`, and persisted Light/Dark toggle (`prefers-color-scheme` default, mirrored by `web/src/storage/` to `localStorage['p4_theme']` and read once by an inline pre-paint `<script>` in the SSG shell to prevent FOUC per `AD-7`)
+- **And** Desktop shows the `220px` sidebar, Tablet collapses it into a drawer, and Mobile shows `{components.pwa-bottom-nav}` (`Dashboard | X-Ray | Wheels | Vault`); all tool views (`dashboard` default, `xray`, `wheels`, `ever-won`, `odds`, `vault`, `settings`) route strictly via `?view=<tool>` query parameters (e.g., `/<locale>/<game>/?view=xray`), resolving all internal links and static asset fetches relative to `import.meta.env.BASE_URL` and reserving `window.location.hash` exclusively for `#v1=` `UrlPackPayloadV1` (`AD-5`)
+- **And** pre-rendered HTML hydrates deterministically on the default `dashboard` shell before activating non-default `?view=` or `#v1=` overlays inside a client-only boundary (`AD-5`), and all numbers, currencies, and dates format via native `Intl.NumberFormat`/`Intl.DateTimeFormat` while isolating specimen numerals in `dir="ltr"` spans, meeting WCAG 2.2 AA+ contrast and keyboard `Tab`/`Esc` focus rules.
 
 ### Story 6.3: Pre-Lock Live Feed Probe, Monotonic Draw Archive & First-Class CSV/JSON Import
 
 As an analytical player relying on up-to-date draw histories,
 I want transparent draw freshness indicators and first-class manual CSV/JSON draw import backed by probe-verified feeds,
-So that upstream lottery WAF blocks or stale scrapers never prevent me from analyzing my games.
+So that upstream lottery WAF blocks, 60-day Actions cron-rot, or stale scrapers never prevent me from analyzing my games.
 
 **Acceptance Criteria:**
 - **Given** candidate official draw endpoints across the 10 launch adapters
-- **When** the pre-lock GitHub Actions probe script runs (`FeedProbeReportV1`)
-- **Then** it records HTTP status, WAF/timeout failures, and freshness per jurisdiction so only non-WAF-blocked feeds are enabled for automated sync
-- **And** `web/src/storage/` encapsulates Dexie 4 (`games`, `cache`, `metadata` stores) with transparent in-memory `Map` fallback and a monotonic contest-ID guard that rejects stale regressions
-- **And** every game header displays `Last Synced: Draw #N (YYYY-MM-DD)` in `{components.freshness-pill}`, surfaces `{components.status-banner-stale}` when a feed is stale, and lets the user import a custom CSV/JSON draw file in `/settings` with clear validation feedback.
+- **When** the pre-lock GitHub Actions probe script runs (`FeedProbeReportV1`, `AD-6`)
+- **Then** it records HTTP status, WAF/timeout failures, and freshness per jurisdiction so only non-WAF-blocked feeds are enabled for automated sync, and the sync workflow persists incremental snapshots exclusively to a **single-commit force-pushed orphan `data` branch** (ingested into `web/public/data/` at Pages build time, never browser-fetched directly from GitHub Releases) with a `workflow_dispatch` manual sync trigger countering GitHub's 60-day cron auto-disable
+- **And** `web/src/storage/` is the sole loader of draw snapshots and CSV/JSON overrides, encapsulating Dexie 4 (`games`, `cache`, `metadata` stores) with transparent in-memory `Map` fallback, `navigator.storage?.persist?.()` on initialization (`AD-7`), and a monotonic `contestId` guard that rejects stale regressions unless explicitly overridden by user CSV/JSON import
+- **And** every game header displays `Last Synced: Draw #N (YYYY-MM-DD)` in `{components.freshness-pill}`, surfaces `{components.status-banner-stale}` via cadence-derived stale-feed alerts, and lets the user import a schema- and size-validated custom CSV/JSON draw file in `/<locale>/<game>/?view=settings` with clear validation feedback.
 
-### Story 6.4: Build-Time 50-Route Vite SSG Pre-Rendering & Zero-Bloat GitHub Pages CI/CD
+### Story 6.4: Build-Time 56-Route Vite 8 SSG Pre-Rendering & Zero-Bloat GitHub Pages CI/CD
 
 As a user discovering the app via search or sharing a localized game link,
-I want every localized game URL to return HTTP 200 with localized metadata and deploy cleanly to GitHub Pages,
-So that deep links work reliably, search engines index every locale, and daily data updates never bloat the repository.
+I want every localized hub and game URL to return HTTP 200 with localized metadata, tiered offline caching, and zero-bloat GitHub Pages deployment,
+So that deep links work reliably on root or `/<repo>/` paths, search engines index every locale, and daily data updates never bloat the repository.
 
 **Acceptance Criteria:**
 - **Given** the 5 launch locales (`en-US`, `pt-BR`, `es`, `fr`, `de`) and 10 launch adapters
 - **When** `npm run build` executes in `web/`
-- **Then** Vite SSG emits real pre-rendered `index.html` files for all 50 `/<locale>/<game>/` routes with localized `<title>`, `<meta name="description">`, `hreflang` alternates, and `<html lang="..." dir="...">` (zero `404.html` redirect hacks and zero `HashRouter` URLs)
-- **And** `vite-plugin-pwa@2.0.0` precaches the app shell and `DrawRulesV1` JSON for offline startup
-- **And** the GitHub Actions workflow deploys via `actions/configure-pages` → `actions/upload-pages-artifact` (`retention-days: 1`) → `actions/deploy-pages` with incremental draw snapshots stored outside `main` (orphan `data` branch or Release asset) and total published site size `< 1 GB`.
+- **Then** a zero-extra-framework Vite 8 SSR (`vite build --ssr`) + `react-dom/server` prerender script in `web/src/ssg/` emits **56** real pre-rendered `index.html` files — `/` (site root locale chooser/redirect), 5 `/<locale>/` locale hubs, and 50 `/<locale>/<game>/index.html` routes (using `<cc>-<game>` slugs via `toUrlSlug()`) — with localized `<title>`, `<meta name="description">`, `hreflang` alternates, `<html lang="..." dir="ltr|rtl">`, `import.meta.env.BASE_URL` resolution for root and `/<repo>/` project-site paths, `?view=<tool>` query routing (reserving `window.location.hash` exclusively for `#v1=`), and deterministic `dashboard` hydration before client-only `?view=`/`#v1=` activation (zero `404.html` redirect hacks and zero `HashRouter` URLs per `AD-5`)
+- **And** `vite-plugin-pwa@2.0.0` enforces tiered caching (`AD-6`): `Precache` only the shared JS/CSS app shell, self-hosted `.woff2` fonts, and `DrawRulesV1`; `NetworkFirst` (falling back to cache/Dexie) for mutable draw snapshots; `CacheFirst` for immutable versioned `CoveringDesignV1` tables; plus a non-disruptive SW update prompt
+- **And** the GitHub Actions workflow deploys via `actions/configure-pages` → `actions/upload-pages-artifact` (`retention-days: 1`) → `actions/deploy-pages`, ingesting snapshots at CI build time from the locked **single-commit force-pushed orphan `data` branch** into `web/public/data/` (never browser-fetched from GitHub Releases) with `workflow_dispatch` support, initial artifact `< 50 MB`, and total published site size `< 1 GB`.
 
 ---
 
@@ -632,15 +632,16 @@ So that deep links work reliably, search engines index every locale, and daily d
 ### Story 7.1: Zero-Dependency Typed `postMessage` Worker RPC, `MainThreadChunkedExecutor` & Universal Bitmask Engine
 
 As an analytical player switching rapidly between world lotteries,
-I want all heavy computations to run off the UI thread with live progress, instant cancellation, and automatic fallback,
-So that the interface never freezes and stale results from a previous game never overwrite the active view.
+I want all heavy computations to run off the UI thread with live progress, instant cancellation, revision fencing, and automatic fallback,
+So that the interface never freezes and stale results from a previous game or dataset revision never overwrite the active view.
 
 **Acceptance Criteria:**
-- **Given** a compute request dispatched from the UI via `web/src/worker/client.ts`
-- **When** the dedicated TypeScript Web Worker runs (`INIT`, `ANALYZE`, `GENERATE`, `RANK`, `CANCEL`)
-- **Then** it communicates via zero-dependency discriminated unions (`PROGRESS`, `RESULT`, `ERROR`, `CANCELLED`) carrying `jobId` and `gameSlug`, discarding any response whose `gameSlug` mismatches the active route
-- **And** long loops yield cooperatively every `~40 ms` so `Esc` or the `Cancel` button on `{components.worker-progress-bar}` aborts cleanly, and `trimAnalysis()` strips raw draw arrays before `postMessage`
-- **And** when `Worker` construction fails, `MainThreadChunkedExecutor` runs the same protocol transparently, and bitmask utilities (`BigInt` / multi-word `Uint32Array`) pass unit tests for $N = 25, 60, 69, 80, 100$ (including zero-indexed `00–99`).
+- **Given** a compute request dispatched from the UI via `web/src/worker/client.ts` (`AD-2`)
+- **When** the dedicated TypeScript Web Worker runs (`INIT`, `ANALYZE`, `GENERATE`, `RANK`, `EVER_WON`, `BACKTEST`, `MONTE_CARLO`, `WHEEL`, `CANCEL`)
+- **Then** it communicates via zero-dependency discriminated envelopes (`PROGRESS`, `RESULT`, `ERROR`, `CANCELLED`) carrying `(jobId, gameSlug, datasetRevision)` (`gameSlug` in canonical `<cc>/<game>` format), discarding any response whose `gameSlug` or `datasetRevision` mismatches the active dataset
+- **And** `web/src/storage/` acts as the sole draw loader, transferring draws to the Worker once per `(gameSlug, datasetRevision)` via `INIT` (compact typed arrays / Transferables) without re-sending them on subsequent compute messages
+- **And** long loops yield to the macrotask queue (`setTimeout(resolve, 0)` or `MessageChannel`) every `~40 ms` so `Esc` or the `Cancel` button on `{components.worker-progress-bar}` aborts cleanly; interactive requests (`RANK`, `GENERATE`) use latest-wins superseding per operation type while long jobs (`BACKTEST`, `MONTE_CARLO`, `WHEEL`) cancel by `jobId` or `gameSlug` change, and `trimAnalysis()` strips raw draw arrays before `postMessage` (`AD-2`, `AD-7`)
+- **And** when `Worker` construction fails, `MainThreadChunkedExecutor` loads `web/src/engine/` via lazy dynamic `import()` so heavy math never bloats the initial UI chunk (and UI components never import `web/src/engine/` directly); canonical contest records use single monotonic `contestId` with `draws: DrawOutcome[]`, ordered `pools: number[][]` + optional `attributes`, and hot-path `BigInt` / multi-word `Uint32Array` bitsets index by 0-based pool offset (`value - pool.minNumber`), passing unit tests for $N = 25, 60, 69, 80, 100$ (including zero-indexed `00–99` per `AD-3`).
 
 ### Story 7.2: Exact Statistical Diagnostics, Regional Slices & Python-vs-TS Golden-Master Parity CI
 
@@ -649,10 +650,10 @@ I want mathematically exact uniformity tests, delay Z-scores, cycle tracking, co
 So that I can trust every metric across any lottery archetype without silent numerical drift.
 
 **Acceptance Criteria:**
-- **Given** a loaded draw archive and `DrawRulesV1` for any supported game
-- **When** `ANALYZE` runs in the Worker (cached in Dexie's `analyses` store)
-- **Then** it computes exact upper-tail $\chi^2$ p-values (Lanczos `lnGamma` + regularized incomplete gamma), per-number delay/gap Z-scores, p10–p90 bands, 5-bucket cycle-stage fresh-share, depth-capped co-occurrence tables (pairs/triples/quads), and regional slices (US `matrixEras[]` cutoff, EU day-of-week splits & `20/50/100/All` rolling windows, Asia AC value/span/digit-root sums)
-- **And** `web/scripts/run-parity-ci.ts` compares TypeScript outputs against Python `parity-fixture.v1.json` across `br/mega-sena`, `br/lotofacil`, `us/powerball`, and `br/lotomania` with numerical tolerance `<= 1e-9`.
+- **Given** a loaded draw archive (`DrawOutcome[]`/`pools[][]`) and `DrawRulesV1` for any supported game
+- **When** `ANALYZE` runs in the Worker (cached in Dexie's `analyses` store keyed by `(gameSlug, datasetRevision)` and invalidated on revision bumps per `AD-7`)
+- **Then** it computes exact upper-tail $\chi^2$ p-values (Lanczos `lnGamma` + regularized incomplete gamma), per-number delay/gap Z-scores, p10–p90 bands, 5-bucket cycle-stage fresh-share, depth-capped co-occurrence tables (pairs/triples/quads), and regional slices (US `matrixEras[]` cutoff defaulting to `eraScope: 'active'`, EU day-of-week splits & `20/50/100/All` rolling windows, Asia AC value/span/digit-root sums)
+- **And** `vitest` and `web/scripts/run-parity-ci.ts` assert `<= 1e-9` golden-master parity against Python `parity-fixture.v1.json` across `br/mega-sena`, `br/lotofacil`, `us/powerball`, and `br/lotomania` for deterministic pipelines (`ANALYZE`, `RANK`, `EVER_WON`, deterministic `BACKTEST`, and `BigInt`/log-gamma hypergeometric odds), while stochastic pipelines (`GENERATE`, `MONTE_CARLO`) validate parity via a shared deterministic `SplitMix64` PRNG or bounded statistical convergence tolerances (`AD-3`).
 
 ### Story 7.3: Observatory Dashboard with Zero-Dependency Inline SVG Charts & Accessible Data Tables
 
@@ -661,10 +662,10 @@ I want crisp, theme-aware visual charts and a 2D spatial heatmap with keyboard-a
 So that I can inspect distributions at a glance on desktop or mobile without heavy charting bundles or accessibility barriers.
 
 **Acceptance Criteria:**
-- **Given** completed `ANALYZE` output on `/<locale>/<game>/`
-- **When** the Dashboard renders in Light or Dark mode
-- **Then** it displays zero-dependency inline SVG charts for frequency, 2D spatial board heatmap (`heatmap-low/mid/high`), sum histogram, cycle-stage progress, and co-occurrence matrix, plus interactive controls for Matrix-Era date cutoff, weekday split, and rolling window (`20/50/100/All`)
-- **And** every SVG includes `role="img"`, `<title>`/`<desc>`, and a keyboard-accessible **`View Data Table`** toggle, using `tabular-nums` and colorblind-safe text/icon pairings.
+- **Given** completed `ANALYZE` output on `/<locale>/<game>/` (default `?view=dashboard`)
+- **When** the Dashboard renders in Light or Dark mode (`AD-11`)
+- **Then** it displays zero-dependency inline `<svg>` charts styled exclusively with `DESIGN.md` CSS custom properties and `tabular-nums` for frequency, 2D spatial board heatmap (`heatmap-low/mid/high`), sum histogram, cycle-stage progress, and co-occurrence matrix, plus interactive controls for Matrix-Era date cutoff (`eraScope: 'active'` default), weekday split, and rolling window (`20/50/100/All`)
+- **And** chart primitives accept raw typed data series plus locale/unit metadata so `<svg>` ticks and the keyboard-accessible **`View Data Table`** toggle share a single `Intl` formatting path, with `role="img"`, `<title>`, `<desc>`, and colorblind-safe text/icon pairings.
 
 ### Story 7.4: Interactive 3-State Bet-Slip X-Ray, Histogram-Overlaid Filter Sliders & 4-Pillar Adherence Scorer
 
@@ -673,11 +674,11 @@ I want a 3-state pick grid (`Variable / Fixed / Excluded`), empirical histogram 
 So that I can explore play styles and inspect per-ticket rationales without ever being misled about winning odds.
 
 **Acceptance Criteria:**
-- **Given** a user navigates to `/<locale>/<game>/xray`
+- **Given** a user navigates to `/<locale>/<game>/?view=xray` (`AD-5`)
 - **When** they tap or press `Space`/`Enter` on balls in the roving-`tabindex` pick grid (with arrow-key navigation)
 - **Then** each ball cycles `{components.pick-cell-variable}` (`VAR`) → `{components.pick-cell-fixed}` (`FIX`) → `{components.pick-cell-excluded}` (`EXC`) across main and bonus pools (`{components.pick-cell-bonus}`), supporting `00–99` Lotomania (+ mirror-ticket hook) and Dia de Sorte categorical chips
-- **And** dual-thumb `{components.filter-histogram-slider}` controls overlay empirical SVG histograms (Sum, Odd/Even, AC Value, Consecutives, Prior-Draw Repeats) with a 1-click **`Recommended`** (`r` shortcut) button snapping to `{colors.chart-band-p10-p90}`
-- **And** generating/scoring outputs `{components.ticket-xray-card}` with `{components.specimen-ball}` (`ODD`/`EVN`), 4-pillar adherence score (`cycle 30%`, `repetition 25%`, `delay 20%`, `structure 25%`), per-ticket `reasons[]`/`warnings[]`, a calm empty-state recovery action if strict filters prune all candidates, and a non-dismissible inline `{components.honesty-badge}` stating that every combination has identical draw probability
+- **And** dual-thumb `{components.filter-histogram-slider}` controls overlay empirical `AD-11` SVG histograms (Sum, Odd/Even, AC Value, Consecutives, Prior-Draw Repeats) with a 1-click **`Recommended`** (`r` shortcut) button snapping to `{colors.chart-band-p10-p90}`
+- **And** generating/scoring (`GENERATE`/`RANK` with latest-wins superseding per `AD-2`) outputs `{components.ticket-xray-card}` with `{components.specimen-ball}` (`ODD`/`EVN`), 4-pillar adherence score (`cycle 30%`, `repetition 25%`, `delay 20%`, `structure 25%`), per-ticket `reasons[]`/`warnings[]`, a calm empty-state recovery action if strict filters prune all candidates, and a non-dismissible inline `{components.honesty-badge}` inside the interactive control surface stating that every combination has identical draw probability (`AD-8`)
 - **And** the `RANK` flow scores a candidate batch, deduplicates identical combinations, and applies Jaccard diversity / maximum-overlap pruning (aligned with `p4lottery`'s `same_number_reduction`) to return a diverse Top-N ticket set.
 
 ---
@@ -688,13 +689,13 @@ So that I can explore play styles and inspect per-ticket rationales without ever
 
 As a combinatorial player building lottery wheels,
 I want mathematically verified covering designs compiled from an open MIT repository rather than unverified random closures,
-So that every wheel's ticket count, cost savings, and $t$-if-$m$ guarantee are provably accurate.
+So that every wheel's ticket count, cost savings, secondary-pool attachments, and $t$-if-$m$ guarantee are provably accurate.
 
 **Acceptance Criteria:**
-- **Given** MIT-licensed `WynandVStaden/covering-design-records` source tables
+- **Given** MIT-licensed `WynandVStaden/covering-design-records` source tables (~960 KB source, `AD-4`)
 - **When** `web/scripts/compile-wheels.ts` runs at build time
-- **Then** it emits compact verified `CoveringDesignV1` JSON files (`web/public/data/wheels/index.json` + `<id>.json`) with verification checksums and conditional-guarantee metadata, staying well within GitHub Pages' 1 GB site limit
-- **And** the `WHEEL` worker handler supports `full`, `abbreviated` (verified $C(v,k,t,m)$ lookup), `key` (fixed anchors), and `budget`-constrained wheel modes across supported archetypes, calculating exact ticket counts and cost savings vs. a full wheel and never substituting unverified random closures for claimed guarantees.
+- **Then** it emits compact verified `CoveringDesignV1` JSON files (`web/public/data/wheels/index.json` + `<id>.json`, direct records plus recipe-derived verified constructions) storing **0-based block indices (`0..v-1`)** mapping into the sorted user selection of the primary pool, with verification checksums and conditional-guarantee metadata, staying well within GitHub Pages' 1 GB site limit
+- **And** the `WHEEL` worker handler supports `full`, `abbreviated` (verified $C(v,k,t,m)$ lookup), `key` (fixed anchors), and `budget`-constrained wheel modes across supported archetypes, attaching secondary/categorical picks for multi-pool or categorical games via an explicit user-selected strategy (`fixed`, `round-robin`, or `cartesian`), calculating exact ticket counts and cost savings vs. a full wheel, and returning a recoverable `RpcError` (`code: 'WHEEL_DESIGN_UNAVAILABLE'`) whenever no verified design exists for a requested `(v, k, t, m)` tuple rather than substituting an unverified random closure (`AD-4`).
 
 ### Story 8.2: 3-Step Interactive Covering Wheel Lab & Live Conditional-Guarantee Simulator
 
@@ -703,9 +704,9 @@ I want a guided `Pick → Generate → Check` walkthrough with a live `"Draw ano
 So that I can see the exact conditional win guarantee demonstrated on my chosen numbers before spending money.
 
 **Acceptance Criteria:**
-- **Given** a user navigates to `/<locale>/<game>/wheels` (directly or via `"Wheel These Numbers"` from `/xray`)
-- **When** they complete Step 1 (`Pick` pool + optional Fixed/Excluded anchors) and Step 2 (`Generate` verified covering design)
-- **Then** the UI displays ticket count, total cost in localized currency, exact cost savings vs. a full wheel, plain-language conditional guarantee copy, and an inline `{components.honesty-badge}`
+- **Given** a user navigates to `/<locale>/<game>/?view=wheels` (directly or via `"Wheel These Numbers"` from `?view=xray`, `AD-5`)
+- **When** they complete Step 1 (`Pick` pool + optional Fixed/Excluded anchors + explicit secondary/categorical attachment strategy `fixed` / `round-robin` / `cartesian` on multi-pool or categorical games per `AD-4`) and Step 2 (`Generate` verified covering design)
+- **Then** the UI disables unsupported `(v, k, t, m)` presets, handles recoverable `WHEEL_DESIGN_UNAVAILABLE` responses gracefully, and displays ticket count, total cost in localized currency, exact cost savings vs. a full wheel, plain-language conditional guarantee copy, and a non-dismissible inline `{components.honesty-badge}` (`AD-8`)
 - **And** in Step 3 (`Check`), clicking **`Draw another simulated result`** samples a winning subset from the user's pool and highlights the exact matching wheel ticket(s) in Botanical Teal (`{colors.pass}`) with a text/icon badge proving the $t$-hit guarantee live.
 
 ### Story 8.3: 1-Click *"Have My Numbers Ever Won?"* Full-History Checker
@@ -715,23 +716,23 @@ I want a 1-click scan against every past draw since Draw #1,
 So that I can see exact historical prize-tier hits alongside calm baseline expectation context.
 
 **Acceptance Criteria:**
-- **Given** any valid single or multi-pick ticket on `/<locale>/<game>/ever-won` (or via `"Check History"` from `/xray`)
-- **When** `EVER_WON` executes in the Web Worker scoped to the active matrix era
-- **Then** it evaluates every historical draw since Draw #1—handling bonus balls (`us/powerball`, `eu/euro-millions`), zero-match prize tiers (`br/lotomania`), and multi-draw sub-draws (`br/dupla-sena`)—and returns exact tier-by-tier hit counts and draw dates
-- **And** results render inside `{components.odds-reality-card}` with a calm Observatory note clarifying that past draws never change future draw probabilities.
+- **Given** any valid single or multi-pick ticket on `/<locale>/<game>/?view=ever-won` (or via `"Check History"` from `?view=xray`, `AD-5`)
+- **When** `EVER_WON` executes in the Web Worker fenced by `(jobId, gameSlug, datasetRevision)` (`AD-2`) against canonical `DrawOutcome[]` / `pools[][]` records (`AD-3`)
+- **Then** it evaluates every historical draw since Draw #1 using **per-draw `matrixEra` ruleset lookup** (`AD-3`)—handling bonus balls (`us/powerball`, `eu/euro-millions`), zero-match prize tiers (`br/lotomania`), categorical attributes (`br/dia-de-sorte`), and multi-draw sub-draws (`br/dupla-sena`)—and returns exact tier-by-tier hit counts and draw dates matching Python golden-master fixtures (`<= 1e-9`)
+- **And** results render inside `{components.odds-reality-card}` with a calm Observatory note clarifying that past draws never change future draw probabilities (`AD-8`).
 
 ### Story 8.4: Historical Strategy Backtester & Jetsam-Safe Monte Carlo EV Simulator
 
 As an analytical player testing filter presets or understanding long-run expected value,
-I want historical backtesting and cancellable Monte Carlo EV simulations that never crash mobile browsers,
+I want historical backtesting and cancellable 100,000-trial Monte Carlo EV simulations that never crash mobile browsers,
 So that I can observe true probability convergence safely on desktop or mobile.
 
 **Acceptance Criteria:**
 - **Given** a selected strategy/filter preset or ticket set
-- **When** `BACKTEST` or `MONTE_CARLO` executes in the Web Worker
-- **Then** `{components.worker-progress-bar}` streams live progress (`processed` / `total`) with immediate `Cancel` (`Esc`) support via `~40 ms` cooperative yielding
-- **And** constrained mobile/iOS environments automatically enforce the `25,000`-trial cap (`100,000` on desktop) with a transparent inline stability notice preventing iOS Jetsam tab kills
-- **And** completed runs render accessible inline SVG EV convergence and prize-tier distribution charts with `<title>`/`<desc>` and a keyboard-accessible **`View Data Table`** toggle.
+- **When** `BACKTEST` (using per-draw `matrixEra` lookup per `AD-3`) or `MONTE_CARLO` executes in the Web Worker fenced by `(jobId, gameSlug, datasetRevision)`
+- **Then** `{components.worker-progress-bar}` streams live progress (`processed` / `total`) with immediate `Cancel` (`Esc`) support via macrotask `~40 ms` yields (`setTimeout(resolve, 0)` / `MessageChannel`, cancelling by `jobId` or `gameSlug` change per `AD-2`)
+- **And** `MONTE_CARLO` uses `SplitMix64` (for deterministic parity validation per `AD-3`) and bounded streaming chunk sizes with `O(1)` running accumulators so **100,000 trials** complete safely within mobile iOS Safari Jetsam limits (capping above-100k stress runs on constrained devices with a transparent inline stability notice per `AD-7`)
+- **And** completed runs render zero-dependency `AD-11` inline `<svg>` EV convergence and prize-tier distribution charts accepting raw typed data series + locale/unit metadata so `<svg>` ticks and the keyboard-accessible **`View Data Table`** toggle share a single `Intl` formatting path (`role="img"`, `<title>`, `<desc>`).
 
 ---
 
@@ -744,9 +745,9 @@ I want an exact multi-pick odds/cost table with a mathematical explainer and a C
 So that I understand the exact combinatorial odds and realistic net payout before spending money.
 
 **Acceptance Criteria:**
-- **Given** a user navigates to `/<locale>/<game>/odds`
+- **Given** a user navigates to `/<locale>/<game>/?view=odds` (`AD-5`)
 - **When** they vary the pick count from `minPick` to `maxPick` in `DrawRulesV1`
-- **Then** the table displays exact hypergeometric odds per prize tier (matching `p4lottery` Python golden-master fixtures across main + bonus pools) and total cost in localized currency via `Intl.NumberFormat` (`tabular-nums`)
+- **Then** the table displays exact hypergeometric odds per prize tier computed via `BigInt`/log-gamma combinatorics (preventing `Number.MAX_SAFE_INTEGER` overflow and matching `p4lottery` Python golden-master fixtures within `<= 1e-9` across main + bonus pools per `AD-3`) and total cost in localized currency via `Intl.NumberFormat` (`tabular-nums`)
 - **And** an expandable *"How it's calculated"* panel renders the combinatorial formula breakdown cleanly
 - **And** the Cash-vs-Annuity + configurable Federal/State jurisdiction tax calculator computes verified net lump-sum and annuity payout schedules inside `{components.odds-reality-card}`.
 
@@ -757,11 +758,11 @@ I want to track virtual paper-traded tickets across future draws and split syndi
 So that I can evaluate strategies risk-free and coordinate group pools privately in my browser.
 
 **Acceptance Criteria:**
-- **Given** a user saves tickets or wheels to `/<locale>/<game>/vault`
-- **When** records are persisted through the single `web/src/storage/` repository facade
-- **Then** Dexie 4's `presets` store (keyed by entity type for ticket packs, filter presets, paper-trades, and syndicates) and `settings` store save all user-authored state with transparent in-memory `Map` fallback
-- **And** paper-traded tickets automatically re-evaluate prize-tier hits whenever newer draws sync or are imported via CSV/JSON
-- **And** the Syndicate Split Sheet computes cost per share and proportional prize splits using non-identifying slot aliases only (rejecting/stripping any PII fields).
+- **Given** a user saves tickets or wheels to `/<locale>/<game>/?view=vault` (`AD-5`)
+- **When** records are persisted through the single `web/src/storage/` repository facade (`AD-7`)
+- **Then** Dexie 4's `presets` store (keyed by record type for ticket packs, filter presets, paper-trades, and syndicates) and `settings` store save all user-authored state with transparent in-memory `Map` fallback, invoking `navigator.storage?.persist?.()` on initialization and synchronizing open tabs via `BroadcastChannel` (graceful no-op fallback)
+- **And** paper-traded tickets automatically re-evaluate prize-tier hits (and `analyses` `(gameSlug, datasetRevision)` cache entries invalidate) whenever newer draws sync or are imported via CSV/JSON
+- **And** the Syndicate Split Sheet computes cost per share and proportional prize splits using short non-PII alias labels only (e.g., `Seat 1`, `Member A`) paired with an inline no-PII reminder, enforcing a strict schema allowlist that rejects/strips PII fields (`fullName`, `email`, `phone`, `birthDate`, government IDs per `AD-8`).
 
 ### Story 9.3: Offline PWA Resilience, Safari 7-Day ITP Vault Portability & Plain-Paper A4 Cut-Out Printable Slips
 
@@ -770,11 +771,11 @@ I want full offline access, portable Vault JSON and URL-hash backups, and clean 
 So that Safari's 7-day storage wipe never loses my saved tickets and I can print slips on any home printer.
 
 **Acceptance Criteria:**
-- **Given** a user disconnects from the network or opens `/<locale>/<game>/vault` in non-installed Safari/WebKit
+- **Given** a user disconnects from the network or opens `/<locale>/<game>/?view=vault` in non-installed Safari/WebKit (`AD-5`, `AD-6`, `AD-7`)
 - **When** the app runs offline
-- **Then** the Service Worker serves all cached games, `DrawRulesV1`, wheel tables, and Dexie archives with `{components.status-banner-offline}` (`Offline · Cached Archive Active`), keeping X-Ray, Wheel Lab, *"Ever Won?"*, and Odds 100% functional
-- **And** non-installed Safari/WebKit sessions with saved Vault data display the dismissible Safari 7-Day ITP Portability Banner with 1-click **`Export Vault JSON`** (`VaultExportV1` serializing `presets` + `settings` only), **`Copy Shareable URL Hash`** (`UrlPackPayloadV1` reproducing identical state in a clean browser profile), and **`Add to Home Screen`** PWA guidance
-- **And** triggering print (`Ctrl/Cmd + P`) from `/wheels` or `/vault` renders ink-efficient `@media print` plain-paper A4 cut-out bet slips with crisp hairline boxes, tabular numerals, and zero PII.
+- **Then** the `vite-plugin-pwa@2.0.0` Service Worker serves the `Precache` app shell, self-hosted `.woff2` fonts, and `DrawRulesV1`, `NetworkFirst` draw snapshots (falling back to cache/Dexie), and `CacheFirst` `CoveringDesignV1` wheel tables alongside `{components.status-banner-offline}` (`Offline · Cached Archive Active`) and a non-disruptive SW update prompt when online, keeping X-Ray, Wheel Lab, *"Ever Won?"*, and Odds 100% functional
+- **And** `web/src/storage/` invokes `navigator.storage?.persist?.()` and non-installed Safari/WebKit sessions with saved Vault data display the dismissible Safari 7-Day ITP Portability Banner with 1-click **`Export Vault JSON`** (`VaultExportV1` serializing `presets` + `settings` only, importing with non-destructive `merge` default via UUID upsert / `updatedAt` LWW, explicit user-confirmed `replace` mode, and `BroadcastChannel` multi-tab sync), **`Copy Shareable URL Hash`** (`UrlPackPayloadV1` via `#v1=<base64url>`, decoded globally on any route via a non-destructive import banner, enforcing a `<= 4 KB` cap that prompts Vault JSON download when exceeded and strict PII allowlist stripping per `AD-7`/`AD-8`), and **`Add to Home Screen`** PWA guidance
+- **And** triggering print (`Ctrl/Cmd + P`) from `?view=wheels` or `?view=vault` renders isolated `@media print` ink-efficient plain-paper A4/Letter cut-out bet slips with crisp hairline boxes, `tabular-nums`, and zero PII (`AD-10`).
 
 ### Story 9.4: Cross-Archetype E2E Validation (Elena's Flow 3), WCAG 2.2 AA+ & Regulatory Compliance Gate
 
@@ -783,7 +784,7 @@ I want automated end-to-end, accessibility, and compliance verification covering
 So that every release meets WCAG 2.2 AA+, multi-archetype accuracy, RTL parity, and regulatory/No-PII guardrails.
 
 **Acceptance Criteria:**
-- **Given** a built `web/dist/` SSG bundle
+- **Given** a built `web/dist/` 56-route SSG bundle (`AD-5`)
 - **When** the Playwright E2E and accessibility suite runs in CI
-- **Then** it executes Elena's Flow 3 end-to-end (`/pt-BR/br-mega-sena/` → `/en-US/us-powerball/` matrix-era → `/xray` 3-state grid + `Recommended` slider → `/wheels` live guarantee proof → `/ever-won` → A4 print CSS → `/vault` JSON/URL-hash round-trip & offline reload) across Desktop and Mobile viewports
-- **And** automated checks verify Light & Dark WCAG 2.2 AA+ contrast, LTR & RTL logical-property mirroring, localized Brazil (Law 14,790/2023 SPA/MF) & UKGC/ASA disclaimers, zero ads or operator/affiliate links, and `python3 scripts/check_no_pii.py` exit `0`.
+- **Then** it executes Elena's Flow 3 end-to-end (`/pt-BR/br-mega-sena/` → `/en-US/us-powerball/` matrix-era → `?view=xray` 3-state grid + `Recommended` slider → `?view=wheels` live guarantee proof → `?view=ever-won` → A4 print CSS → `?view=vault` `VaultExportV1` JSON / `#v1=` URL-hash round-trip & offline reload) across Desktop and Mobile viewports
+- **And** automated checks verify Light & Dark WCAG 2.2 AA+ contrast, LTR & RTL logical-property mirroring, responsible-play disclaimers resolved by `(game.jurisdiction, active locale)` with universal baseline (including Brazil Law 14,790/2023 SPA/MF & UKGC/ASA), strictly zero ads, zero affiliate/operator links, zero wager/payment facilitation, zero external telemetry or external font CDNs, zero user accounts, and `python3 scripts/check_no_pii.py` exit `0` (`AD-8`, `AD-10`).
