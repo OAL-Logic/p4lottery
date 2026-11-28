@@ -5,6 +5,7 @@ status: final
 updated: 2026-11-27
 sources:
   - _bmad-output/specs/spec-lottery-observatory/SPEC.md
+  - _bmad-output/planning-artifacts/research/competitive-lottery-analytics-web-app-2026-11-27/research.md
 colors:
   # Light Mode — Archival Research Paper (True Warm Cream, zero lavender drift)
   surface-base: '#FAF4EA'
@@ -23,7 +24,15 @@ colors:
   on-pass: '#FFFDF9'
   pass-tint: '#E4F5F3'
   warning: '#B45309'
+  warning-tint: '#FEF3C7'
   error: '#B91C1C'
+  error-tint: '#FEE2E2'
+  heatmap-low: '#F3EAD9'
+  heatmap-mid: '#E9D5B8'
+  heatmap-high: '#F5C4A8'
+  chart-grid: '#E5D9C5'
+  chart-bar: '#C7C2E8'
+  chart-band-p10-p90: '#E4F5F3'
 
   # Dark Mode — Starlight Chamber (Warm Plum-Navy)
   surface-base-dark: '#15121F'
@@ -42,7 +51,15 @@ colors:
   on-pass-dark: '#042622'
   pass-tint-dark: '#152F2E'
   warning-dark: '#FBBF24'
+  warning-tint-dark: '#332512'
   error-dark: '#F87171'
+  error-tint-dark: '#3B191D'
+  heatmap-low-dark: '#221D32'
+  heatmap-mid-dark: '#342A4A'
+  heatmap-high-dark: '#4D2B26'
+  chart-grid-dark: '#332B47'
+  chart-bar-dark: '#3B3663'
+  chart-band-p10-p90-dark: '#152F2E'
 typography:
   display:
     fontFamily: Space Grotesk
@@ -104,6 +121,11 @@ typography:
     fontSize: 12px
     fontWeight: '500'
     lineHeight: 16px
+  mono-xs:
+    fontFamily: JetBrains Mono
+    fontSize: 11px
+    fontWeight: '500'
+    lineHeight: 14px
   label-caps:
     fontFamily: Space Grotesk
     fontSize: 11px
@@ -127,6 +149,10 @@ spacing:
   gutter-mobile: 0.75rem
   margin: 2rem
   margin-mobile: 1rem
+  topbar-height: 3.5rem
+  sidebar-width: 13.75rem
+  bottom-nav-height: 4rem
+  pick-cell-gap: 0.375rem
 components:
   specimen-ball:
     background: '{colors.surface-card}'
@@ -164,6 +190,73 @@ components:
     borderColor: '{colors.border-hairline}'
     textColor: '{colors.ink-primary}'
     radius: '{rounded.lg}'
+  pwa-topbar:
+    background: '{colors.surface-card}'
+    borderColor: '{colors.border-hairline}'
+    textColor: '{colors.ink-primary}'
+    height: '{spacing.topbar-height}'
+  pwa-bottom-nav:
+    background: '{colors.surface-card}'
+    borderColor: '{colors.border-hairline}'
+    activeColor: '{colors.primary}'
+    inactiveColor: '{colors.ink-muted}'
+    height: '{spacing.bottom-nav-height}'
+  freshness-pill:
+    background: '{colors.surface-panel}'
+    borderColor: '{colors.border-hairline}'
+    textColor: '{colors.ink-muted}'
+    radius: '{rounded.full}'
+    fontFamily: '{typography.mono-xs.fontFamily}'
+  pick-cell-variable:
+    background: '{colors.surface-card}'
+    borderColor: '{colors.border-hairline}'
+    textColor: '{colors.ink-primary}'
+    radius: '{rounded.md}'
+    fontFamily: '{typography.mono-md.fontFamily}'
+  pick-cell-fixed:
+    background: '{colors.primary}'
+    borderColor: '{colors.primary}'
+    textColor: '{colors.on-primary}'
+    radius: '{rounded.md}'
+    fontFamily: '{typography.mono-md.fontFamily}'
+  pick-cell-excluded:
+    background: '{colors.surface-panel}'
+    borderColor: '{colors.error}'
+    textColor: '{colors.ink-muted}'
+    radius: '{rounded.md}'
+    fontFamily: '{typography.mono-md.fontFamily}'
+  pick-cell-bonus:
+    background: '{colors.accent-tint}'
+    borderColor: '{colors.accent}'
+    textColor: '{colors.accent}'
+    radius: '{rounded.full}'
+    fontFamily: '{typography.mono-md.fontFamily}'
+  filter-histogram-slider:
+    barColor: '{colors.chart-bar}'
+    bandColor: '{colors.chart-band-p10-p90}'
+    trackColor: '{colors.border-hairline}'
+    thumbColor: '{colors.primary}'
+    radius: '{rounded.DEFAULT}'
+  honesty-badge:
+    background: '{colors.surface-panel}'
+    borderColor: '{colors.pass}'
+    textColor: '{colors.ink-primary}'
+    radius: '{rounded.DEFAULT}'
+  status-banner-offline:
+    background: '{colors.primary-tint}'
+    borderColor: '{colors.primary}'
+    textColor: '{colors.ink-primary}'
+    radius: '{rounded.lg}'
+  status-banner-stale:
+    background: '{colors.warning-tint}'
+    borderColor: '{colors.warning}'
+    textColor: '{colors.ink-primary}'
+    radius: '{rounded.lg}'
+  worker-progress-bar:
+    trackColor: '{colors.surface-panel}'
+    fillColor: '{colors.primary}'
+    textColor: '{colors.ink-primary}'
+    radius: '{rounded.full}'
 ---
 
 # p4lottery Observatory — Visual Design (`DESIGN.md`)
@@ -208,22 +301,32 @@ Because Jimmy starts in `./p4lottery` CLI/TUI, terminal views map 1:1 to the sam
 - **Hygiene Pass (`✓`):** ANSI 24-bit `#4AD6C5` / `#0F766E` or ANSI Cyan/Green.
 - **Odds & Fun-Budget Reality Bar:** Muted neutral foreground with crisp box-drawing borders (`┌─┐│└─┘`).
 
+### Analytical Charts, Heatmaps & Status Tints (PWA)
+- **Status Tints (`{colors.warning-tint}` / `{colors.warning-tint-dark}`, `{colors.error-tint}` / `{colors.error-tint-dark}`):** Warm parchment-amber and clay-crimson washes backing stale draw-feed advisories, Safari/iOS 7-day ITP vault callouts, and excluded pick cells while preserving `≥ 4.5:1` ink contrast.
+- **Archival X-Ray Heatmap Ramp (`{colors.heatmap-low}`, `{colors.heatmap-mid}`, `{colors.heatmap-high}` and `-dark` pairs):** Three-step warm sand → ochre → terracotta progression (plum-slate → violet-plum → solar-ember in Dark Mode) for Bet-Slip X-Ray frequency/delay overlays. Always legible under `{colors.ink-primary}` / `{colors.ink-primary-dark}` numerals; never neon rainbow gradients.
+- **Inline SVG Chart Tokens (`{colors.chart-grid}`, `{colors.chart-bar}`, `{colors.chart-band-p10-p90}` and `-dark` pairs):** Hairline ledger grids, muted indigo-paper histogram bars, and Botanical Teal `p10–p90` empirical band washes.
+
 ## Typography
 
 A three-font system balancing playful print-poster identity with exact tabular data legibility:
 
 - **Headlines & Labels (`Space Grotesk`):** Geometric warmth with distinctive glyph character for screen titles, altitude headers, and uppercase micro-labels (`{typography.label-caps.fontFamily}`).
 - **Analytical Body (`Hanken Grotesk`):** Open, readable neo-grotesque for strategy explanations, Paper Card summaries, and responsible-play notes (`{typography.body-md.fontFamily}`).
-- **Numbers, Balls & Odds (`JetBrains Mono`):** Mandatory tabular lining figures (`font-variant-numeric: tabular-nums`) for all lottery numbers, sums, AC complexity scores, p-values, and exact odds (`1 in 50,063,860`).
+- **Numbers, Balls & Odds (`JetBrains Mono`):** Mandatory tabular lining figures (`font-variant-numeric: tabular-nums`) for all lottery numbers, sums, AC complexity scores, p-values, and exact odds (`1 in 50,063,860`). Dense `00–99` pick cells, X-Ray overlay micro-labels (`Z+1.4`, `FIX`, `EXC`), SVG axis ticks, and `{components.freshness-pill}` draw stamps use `{typography.mono-xs}`.
+- **Global i18n & Script Parity:** Localized currency, dates, and large odds use native `Intl.NumberFormat` / `Intl.DateTimeFormat` with tabular figures preserved. Non-Latin locales (e.g., Arabic RTL, CJK) fall back cleanly to system geometric sans/monospace stacks without breaking grid alignment.
 
 ## Layout & Spacing
 
 Built on a strict `4px` micro-grid and `8px` baseline rhythm:
 
-- **Desktop / Web (`≥ 1024px`, 12 columns):** Max width `1280px`, `2rem` outer margins, `1.25rem` gutters. Persistent Bookmarked Collections sidebar (`220px`) paired with the main Observatory workspace.
-- **Tablet (`768px–1023px`, 8 columns):** `1.5rem` margins; sidebar collapses to an on-demand drawer.
-- **Mobile (`< 768px`, 4 columns):** `1rem` margins, `0.75rem` gutters, single-column Ticket X-Ray cards with sticky bottom tab bar (`X-Ray | Arena | Tickets`).
+- **Desktop / Web (`≥ 1024px`, 12 columns):** Max width `1280px`, `2rem` outer margins, `1.25rem` gutters. Persistent Bookmarked Collections / PWA Navigation sidebar (`{spacing.sidebar-width}` `220px`, collapsible) paired with the main Observatory workspace.
+- **Tablet (`768px–1023px`, 8 columns):** `1.5rem` margins; sidebar collapses to an on-demand inline-start slide-over drawer.
+- **Mobile (`< 768px`, 4 columns):** `1rem` margins, `0.75rem` gutters, single-column Ticket X-Ray cards with sticky bottom tab bar (`{components.pwa-bottom-nav}`, `{spacing.bottom-nav-height}` `64px` + safe-area inset).
 - **CLI / TUI (`≥ 80 cols`):** Box-framed single-column or split-pane layout; gracefully wraps below 80 columns without breaking number alignment.
+
+### Responsive PWA Shell & CSS Logical Properties (RTL/LTR)
+- **Sticky Topbar (`{components.pwa-topbar}`, `{spacing.topbar-height}` `56px`):** Fixed at the block-start edge across all web breakpoints. Houses four compact controls: **Game Switcher** (jurisdiction tag + pool shape), **Language/Locale Switcher** (`en-US`, `pt-BR`, `es-ES`, `ar-SA`, etc.), **Data Freshness Pill** (`{components.freshness-pill}`), and **Theme Toggle** (Light/Dark). On Mobile (`< 768px`), secondary switchers tuck into a topbar drawer trigger while Game Switcher and Freshness Pill remain visible.
+- **Mandatory CSS Logical Properties:** Every horizontal spacing, border, accent rail, and drawer anchor in the PWA MUST use CSS Logical Properties (`margin-inline-start`, `padding-inline-end`, `border-inline-start`, `inset-inline-start`) so `<html dir="rtl">` mirrors the sidebar, Ticket X-Ray accent rail, and topbar cluster cleanly without directional overrides.
 
 ## Elevation & Depth
 
@@ -252,12 +355,27 @@ Restrained **soft architectural geometry**:
 6. **Odds Reality & Fun-Budget Card (`{components.odds-reality-card}`):** Calm warm panel displaying exact rational odds (`1 in 50,063,860`), a segmented Fun-Budget bar (`2 / 6 tickets`), and direct actions (`Devil's Advocate`, `Send to Mobile`).
 7. **Dome Shutter Cool-Down Card:** Warm, witty pause card shown during lucky streaks or long sessions—uses calm muted tones and a gentle astronomer motif rather than red warning sirens.
 8. **Buttons (`{components.button-primary}`, `{components.button-secondary}`):** Flat, crisp `1px`-bordered rectangles with `-1px` hover lift and printmaker offset shadow.
+9. **PWA Topbar, Global Switchers & Freshness Pill (`{components.pwa-topbar}`, `{components.freshness-pill}`, `{components.pwa-bottom-nav}`):** Hairline block-end rule separating the sticky chrome from the canvas. The Game Switcher chip displays jurisdiction code + pool signature (e.g., `BR · 6/60`, `BR · 15/25`, `BR · 00–99`, `US · 5/69+1/26`, `EU · 5/50+2/12`); the `{components.freshness-pill}` pairs a semantic status dot (`{colors.pass}` fresh, `{colors.warning}` stale, `{colors.primary}` offline-cached) with tabular last-synced draw metadata.
+10. **Interactive Bet-Slip X-Ray & 3-State Pick Grid (`{components.pick-cell-variable}`, `{components.pick-cell-fixed}`, `{components.pick-cell-excluded}`, `{components.pick-cell-bonus}`):**
+    - **3-State Visual Encoding (Colorblind-Safe):** *Variable* uses `{components.pick-cell-variable}` crisp cardstock; *Fixed* uses solid `{components.pick-cell-fixed}` fill (`{colors.primary}` / `{colors.primary-dark}`) with a pin marker or `FIX` micro-label; *Excluded* uses `{components.pick-cell-excluded}` recessed fill with a `1.5px dashed` `{colors.error}` border and strike-through / `×` (`EXC`) micro-label.
+    - **Dual-Pool Separation:** Bonus/secondary pools (Powerball, Mega Ball, Lucky Stars, +Milionária Clovers) render in a distinct recessed tray separated by a `1px` hairline rule and `{typography.label-caps}` heading, using circular `{components.pick-cell-bonus}` vermilion tokens so main and bonus pools are visually unmistakable.
+    - **Zero-Index & Multi-Archetype Grid Scaling:** Adapts dynamically to `DrawRules` pool size via CSS Grid with `{spacing.pick-cell-gap}` (`6px`) — `5×5` (`44px+`) for 25-ball games, `10×6` for 60-ball games, and `10×10` zero-indexed (`00–99`) for 100-ball games using `{typography.mono-xs}`. On narrow mobile viewports (`< 420px`), `10×10` grids reflow to 5 columns or enable smooth horizontal scroll so touch targets remain `≥ 36px`.
+    - **X-Ray Heatmap Overlay & Legend:** Toggleable overlay applying `{colors.heatmap-low}` / `{colors.heatmap-mid}` / `{colors.heatmap-high}` cell washes with `{typography.mono-xs}` delay Z-score or frequency sub-labels (`Z+1.6`, `14%`) and a compact 3-swatch horizontal legend stating exact numeric thresholds.
+11. **Histogram-Overlaid Filter Sliders & Inline SVG Charts (`{components.filter-histogram-slider}`):** Dual-thumb range controls anchored directly below zero-dependency inline SVG histograms (`{colors.chart-bar}` bars over `{colors.chart-grid}` rules). The empirical **p10–p90 Recommended Band** is shaded with `{colors.chart-band-p10-p90}` and `{colors.pass}` boundary ticks alongside a 1-click `"Recommended"` reset chip. All inline SVG charts enforce `≥ 3:1` stroke contrast, solid-vs-dashed series differentiation, `role="img"` + descriptive `aria-label` (with toggleable data table), and keyboard-focusable thumbs.
+12. **Inline Equal-Probability Honesty Badge (`{components.honesty-badge}`):** Compact archival notice embedded directly inside smart-generator, filter, and wheeling panels (`border-inline-start: 3px solid {colors.pass}` on `{colors.surface-panel}`) stating *"All combinations have equal probability"* with a balanced-scale glyph—visible at the point of interaction without alarmist red chrome.
+13. **Offline, Stale Data & Safari/iOS ITP Safety Banners (`{components.status-banner-offline}`, `{components.status-banner-stale}`):**
+    - *Offline / Cached Mode (`{components.status-banner-offline}`):* Calm `{colors.primary-tint}` banner confirming local IndexedDB/Service Worker readiness and cached draw depth.
+    - *Stale Draw Data Advisory (`{components.status-banner-stale}`):* Warm `{colors.warning-tint}` card with `{colors.warning}` border and direct `"Import CSV/JSON"` button whenever feeds are delayed or blocked.
+    - *Safari/iOS 7-Day ITP Vault Backup Callout (`{components.status-banner-stale}`):* Calm advisory banner surfacing WebKit's 7-day inactivity eviction policy with inline `"Export Vault JSON"`, `"Copy Share Link"`, and `"Add to Home Screen"` actions.
+14. **Web Worker Progress Bar & Cancel Action (`{components.worker-progress-bar}`):** Deterministic `{rounded.full}` progress rail (`{colors.surface-panel}` track, `{colors.primary}` fill) paired with tabular `JetBrains Mono` completion percentage/trial count, a crisp `Cancel` `{components.button-secondary}` button, and a muted note when mobile Jetsam batch-size caps are engaged.
 
 ## Do's and Don'ts
 
 - **DO** keep Light Mode strictly warm archival cream (`#FAF4EA` / `#FFFDF9`) and Dark Mode warm starlight plum-navy (`#15121F` / `#1E1A2C`).
-- **DO** pair every color-coded metric with a text label or icon (`✓`, `ODD`/`EVN`, `H₀`) for full colorblind accessibility.
+- **DO** pair every color-coded metric with a text label or icon (`✓`, `ODD`/`EVN`, `FIX`/`EXC`, `H₀`) for full colorblind accessibility.
 - **DO** render all lottery numbers, sums, AC scores, and odds in tabular `JetBrains Mono`.
-- **DON'T** drift into pinkish-lavender backgrounds, cyberpunk neon greens, casino golds, or glossy 3D spheres.
+- **DO** author PWA layouts with CSS Logical Properties (`margin-inline-start`, `border-inline-start`) so RTL locales mirror cleanly without layout regressions.
+- **DO** surface equal-probability honesty badges inline inside generator/filter controls and present Safari/iOS ITP vault backup advisories clearly without alarmist styling.
+- **DON'T** drift into pinkish-lavender backgrounds, cyberpunk neon greens, casino golds, rainbow heatmap blobs, or glossy 3D spheres.
 - **DON'T** style responsible-play checks as alarming red financial-loss alerts or bury exact odds in micro-footnotes.
 - **DON'T** overload Altitude 1 (*Ritual*) or Mobile X-Ray cards with Lab-level p-values and raw matrices.

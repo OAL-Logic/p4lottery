@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Competitive Research Briefing: Multi-Language Global Lottery Analytics Web App</title>
+<style>
+  :root {
+    --bg: #f8fafc; --surface: #ffffff; --surface-2: #f1f5f9;
+    --text: #0f172a; --muted: #475569; --border: #e2e8f0;
+    --accent: #2563eb; --accent-soft: #eff6ff;
+    --ok-bg: #ecfdf5; --ok-fg: #065f46; --ok-bd: #a7f3d0;
+    --warn-bg: #fef3c7; --warn-fg: #92400e; --warn-bd: #f59e0b;
+    --err-bg: #fef2f2; --err-fg: #991b1b; --err-bd: #ef4444;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0b1220; --surface: #111827; --surface-2: #1e293b;
+      --text: #f1f5f9; --muted: #94a3b8; --border: #334155;
+      --accent: #60a5fa; --accent-soft: #172554;
+      --ok-bg: #064e3b; --ok-fg: #a7f3d0; --ok-bd: #059669;
+      --warn-bg: #78350f; --warn-fg: #fde68a; --warn-bd: #f59e0b;
+      --err-bg: #7f1d1d; --err-fg: #fecaca; --err-bd: #ef4444;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 24px 20px 64px; display: grid; grid-template-columns: 230px minmax(0, 1fr); gap: 28px; }
+  @media (max-width: 860px) { .wrap { grid-template-columns: 1fr; } nav.toc { position: static; } }
+  header.hero { grid-column: 1 / -1; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 24px 28px; }
+  .meta { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; font-size: 0.82rem; }
+  .pill { background: var(--surface-2); border: 1px solid var(--border); padding: 2px 10px; border-radius: 999px; color: var(--muted); font-weight: 600; }
+  .pill.accent { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
+  h1 { margin: 4px 0 8px; font-size: 1.65rem; line-height: 1.25; }
+  .decision { color: var(--muted); margin: 0; font-size: 0.96rem; }
+  nav.toc { position: sticky; top: 20px; align-self: start; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 16px; font-size: 0.88rem; }
+  nav.toc h2 { margin: 0 0 10px; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+  nav.toc a { display: block; padding: 5px 6px; color: var(--text); text-decoration: none; border-radius: 6px; }
+  nav.toc a:hover { background: var(--surface-2); color: var(--accent); }
+  main { display: flex; flex-direction: column; gap: 22px; min-width: 0; }
+  section.card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 22px 26px; }
+  section.card.exec { border-left: 4px solid var(--accent); }
+  section.card.redteam { border-left: 4px solid var(--err-bd); }
+  h2 { margin: 0 0 12px; font-size: 1.25rem; }
+  h3 { margin: 16px 0 8px; font-size: 1.02rem; }
+  p, li { font-size: 0.95rem; }
+  ul, ol { padding-left: 20px; margin: 8px 0; }
+  li { margin-bottom: 6px; }
+  .badge { display: inline-block; font-size: 0.74rem; font-weight: 700; padding: 1px 7px; border-radius: 5px; vertical-align: middle; margin-left: 4px; text-transform: uppercase; letter-spacing: 0.03em; }
+  .b-verified { background: var(--ok-bg); color: var(--ok-fg); border: 1px solid var(--ok-bd); }
+  .b-medium { background: var(--surface-2); color: var(--muted); border: 1px solid var(--border); }
+  .b-unverified { background: var(--warn-bg); color: var(--warn-fg); border: 2px solid var(--warn-bd); }
+  .b-stale { background: var(--err-bg); color: var(--err-fg); border: 2px solid var(--err-bd); }
+  a.cite { color: var(--accent); text-decoration: none; font-weight: 600; font-size: 0.85em; }
+  a.cite:hover { text-decoration: underline; }
+  .table-wrap { overflow-x: auto; margin: 12px 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+  th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { background: var(--surface-2); font-weight: 700; white-space: nowrap; }
+  details summary { cursor: pointer; font-weight: 700; font-size: 1.1rem; }
+  code { background: var(--surface-2); padding: 1px 5px; border-radius: 4px; font-size: 0.88em; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div class="meta">
+      <span class="pill accent">Competitive + Technical</span>
+      <span class="pill">Preset: Deep</span>
+      <span class="pill">Validation: Normal</span>
+      <span class="pill">Red-Team: ON</span>
+      <span class="pill">18 Verified · 1 Unverified</span>
+      <span class="pill">2026-11-27</span>
+    </div>
+    <h1>Multi-Language Global Lottery Analytics Web App</h1>
+    <p class="decision"><strong>Decision served:</strong> Scope and architect a multi-language, global-game GitHub Pages web app inspired by <code>bigfatalbear/lottery-analytics-engine</code>, combining its client-side UX with <code>p4lottery</code> capabilities and best-in-class competitive features.</p>
+  </header>
+
+  <nav class="toc" aria-label="Table of Contents">
+    <h2>Briefing Contents</h2>
+    <a href="#exec">Executive Summary</a>
+    <a href="#dim1">1. Target Repo Teardown</a>
+    <a href="#dim2">2. Competitive Landscape</a>
+    <a href="#dim3">3. GitHub Pages &amp; i18n</a>
+    <a href="#dim4">4. Gap Matrix vs. p4lottery</a>
+    <a href="#cross">Cross-Dimension Insights</a>
+    <a href="#redteam">Contrary Evidence (Red-Team)</a>
+    <a href="#recs">Recommendations</a>
+    <a href="#open">Open Questions</a>
+    <a href="#sources">Source Appendix (28)</a>
+    <a href="#staleness">Staleness Map</a>
+  </nav>
+
+  <main>
+    <section id="exec" class="card exec">
+      <h2>Executive Summary</h2>
+      <p><strong>Verdict — Build a focused, utility-first, pre-rendered React + TypeScript + Web Worker static PWA on GitHub Pages, NOT a generic "global prediction portal."</strong></p>
+      <ol>
+        <li><strong>Steal <code>bigfatalbear/lottery-analytics-engine</code>'s client-side engine patterns, not its vanilla monolith or 2-game model.</strong> Its dual-mode Web Worker, IndexedDB + memory fallback, exact &chi;&sup2; stats, and anti-gambler's-fallacy UX are strong <a class="cite" href="#src-1">[1]</a><a class="cite" href="#src-2">[2]</a><a class="cite" href="#src-3">[3]</a><a class="cite" href="#src-4">[4]</a>, but it is a 106.6 KB vanilla JS UI locked to 2 Brazilian games (pool &le;60), basic wheel sampling, and hardcoded <code>pt-BR</code> <a class="cite" href="#src-1">[1]</a><a class="cite" href="#src-5">[5]</a> <span class="badge b-verified">verified</span>.</li>
+        <li><strong>Differentiate via radical mathematical honesty + high-utility regional workflows.</strong> Honest-math web tools (Lotterycodex, ~4.5/5 Trustpilot) outperform hype-framed rivals (BeatLottery, ~3.3/5) and legacy Windows desktop tools (Expert Lotto $79.95, Lotto Pro $24.95) <a class="cite" href="#src-6">[6]</a><a class="cite" href="#src-8">[8]</a><a class="cite" href="#src-10">[10]</a><a class="cite" href="#src-11">[11]</a><a class="cite" href="#src-12">[12]</a>. Pairing <code>p4lottery</code>'s universal <code>DrawRules</code> with MIT-licensed <code>covering-design-records</code> ($C(v,k,t,m)$) <a class="cite" href="#src-17">[17]</a> and regional utilities (US matrix-era &amp; tax calc, EU Tue/Fri splits, Asia AC value, BR <em>fechamentos</em>) <a class="cite" href="#src-13">[13]</a> creates a clear open-source wedge <span class="badge b-verified">verified</span>.</li>
+        <li><strong>Use Pure TS Web Workers (not Pyodide) and mitigate 3 Red-Team failure modes from Day 1:</strong> Safari/iOS 7-day IndexedDB eviction <a class="cite" href="#src-21">[21]</a>, WAF blocking on GitHub Actions scrapers <a class="cite" href="#src-26">[26]</a>, and GitHub Pages' <code>404.html</code>/<code>HashRouter</code> SEO trap <a class="cite" href="#src-22">[22]</a> <span class="badge b-verified">verified</span>.</li>
+      </ol>
+    </section>
+
+    <section id="dim1" class="card">
+      <h2>1. Target Teardown — <code>bigfatalbear/lottery-analytics-engine</code></h2>
+      <ul>
+        <li><strong>Zero-dependency vanilla ES-module PWA (~428 KB):</strong> Created/pushed <code>2026-11-13</code> (3 commits, 0 stars/forks, MIT + disclaimer), hosted directly from <code>main</code> root on GitHub Pages; <code>src/js/ui.js</code> is a 106.6 KB monolith <a class="cite" href="#src-1">[1]</a><a class="cite" href="#src-5">[5]</a> <span class="badge b-verified">verified</span>.</li>
+        <li><strong>Dual-mode Web Worker + IndexedDB:</strong> 9 worker message types (<code>INIT</code>..<code>BENCHMARK</code>, <code>CANCEL</code>) with 40ms cooperative chunks and <code>trimAnalysis()</code> payload stripping <a class="cite" href="#src-2">[2]</a>; <code>LotteryAnalyticsDB</code> (6 stores + memory <code>Map</code> fallback) with monotonic contest guard <a class="cite" href="#src-3">[3]</a> <span class="badge b-verified">verified</span>.</li>
+        <li><strong>Math &amp; UX:</strong> Exact upper-tail &chi;&sup2; p-value (Lanczos <code>lnGamma</code> + incomplete gamma), delay Z-scores, 5-bucket cycles, 4-pillar 0–100 adherence scorer, 7 inline SVG charts, strict anti-gambler's-fallacy warnings <a class="cite" href="#src-4">[4]</a> <span class="badge b-verified">verified</span>.</li>
+        <li><strong>Gaps for global build:</strong> Only 2 BR games (<code>lotofacil</code>, <code>megasena</code>), pool capped at 60 (2-word <code>Uint32Array</code>), basic enumeration/sampling closures (no $t$-design solver), zero i18n (<code>pt-BR</code> hardcoded), inactive CI workflow <a class="cite" href="#src-5">[5]</a> <span class="badge b-verified">verified</span>.</li>
+      </ul>
+    </section>
+
+    <section id="dim2" class="card">
+      <h2>2. Competing Lottery Analysis Software &amp; Regional Landscape</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Tool</th><th>Platform</th><th>Pricing</th><th>Strengths / Gaps</th><th>Status</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Expert Lotto</strong> <a class="cite" href="#src-6">[6]</a><a class="cite" href="#src-12">[12]</a></td><td>Java Desktop (JRE 17+)</td><td>$79.95 + ~$19.95/yr updates</td><td>Deepest filters/backtesting/wheels; clunky 2000s UI, steep curve</td><td><span class="badge b-verified">verified</span></td></tr>
+            <tr><td><strong>Magayo Lotto</strong> <a class="cite" href="#src-7">[7]</a><a class="cite" href="#src-12">[12]</a></td><td>Windows + Android + Web VIP</td><td>$59.99/$89.99 Win; $8.99/mo Android</td><td>80+ countries; fragmented OS licenses, "improve odds" framing</td><td><span class="badge b-verified">verified</span></td></tr>
+            <tr><td><strong>Lotto Pro</strong> <a class="cite" href="#src-8">[8]</a></td><td>Windows only</td><td>$24.95 + $19.95/yr DB</td><td>225+ wheels, wizards; Windows-only, paid draw DB renewals</td><td><span class="badge b-unverified">unverified</span></td></tr>
+            <tr><td><strong>Lottery Post</strong> <a class="cite" href="#src-9">[9]</a></td><td>Web</td><td>Standard / Gold / Platinum (login-gated)</td><td>Huge forums, Pick 3/4 tools, Platinum wheels; US-centric</td><td><span class="badge b-verified">verified</span></td></tr>
+            <tr><td><strong>Lotterycodex</strong> <a class="cite" href="#src-10">[10]</a></td><td>Web-first</td><td>~$7 (30d) / ~$37 lifetime</td><td>Honest non-prediction math, ~4.5/5 (~190 Trustpilot reviews)</td><td><span class="badge b-verified">verified</span></td></tr>
+            <tr><td><strong>BeatLottery</strong> <a class="cite" href="#src-11">[11]</a></td><td>Web (UK)</td><td>Free / ~$9.95/mo</td><td>Mixed sentiment (~3.3/5 LottoExposed) on odds-hype copy</td><td><span class="badge b-medium">medium</span></td></tr>
+            <tr><td><strong>LotoSport</strong> <em>(Deepen)</em> <a class="cite" href="#src-27">[27]</a></td><td>Web + Android/iOS</td><td>R$ 97/yr or R$ 297 lifetime</td><td>3-state pick grid, histogram-overlaid filter sliders, live wheel guarantee simulator; BR-only, no free web tier</td><td><span class="badge b-verified">verified</span></td></tr>
+            <tr><td><strong>Só Matemática — Loterias</strong> <em>(Deepen)</em> <a class="cite" href="#src-28">[28]</a></td><td>Web + Extension</td><td>9 free sims (incl. Powerball); R$ 69.90–160 non-recurring</td><td>1-click "Ever Won?" full-history checker, hypergeometric odds/cost tables, paper-trading, A4 slip printing, inline math honesty</td><td><span class="badge b-verified">verified</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p><strong>Covering Designs:</strong> Legacy <code>ljcr.dmgordon.org</code> is retired (<code>dmgordo/LJCR</code> is 2.7 GB, CC BY 4.0) <a class="cite" href="#src-16">[16]</a>. <strong><code>WynandVStaden/covering-design-records</code></strong> (active Oct 2026, MIT, 960 KB) covers $C(v,k,t)$ and lottery $C(v,k,t,m)$ with recipes, verifiers, and solvers <a class="cite" href="#src-17">[17]</a> <span class="badge b-verified">verified</span>.</p>
+    </section>
+
+    <section id="dim3" class="card">
+      <h2>3. GitHub Pages Architecture, Compute &amp; Global i18n</h2>
+      <ul>
+        <li><strong>Limits &amp; CORS:</strong> 1 GB site hard cap, 100 GB/mo soft bandwidth, 60-day Actions cron auto-disable; public GitHub Pages serves <code>Access-Control-Allow-Origin: *</code> &amp; <code>max-age=600</code> by default (live verified), no custom headers (<code>coi-serviceworker</code> needed for <code>SharedArrayBuffer</code>) <a class="cite" href="#src-18">[18]</a><a class="cite" href="#src-19">[19]</a> <span class="badge b-verified">verified</span>.</li>
+        <li><strong>Zero-Bloat Deploys:</strong> Use <code>actions/deploy-pages</code> with <code>retention-days: 1</code> (no <code>gh-pages</code> branch bloat, avoids artifact quota exhaustion) + orphan <code>data</code> branch or GitHub Releases for incremental state <a class="cite" href="#src-18">[18]</a> <span class="badge b-verified">verified</span>.</li>
+        <li><strong>Compute &amp; Verified Stack (<code>2026-11-27</code>):</strong> Pure TS in Vite Web Workers beats Pyodide (6–10+ MB, 2–10+s cold start, 32-bit 2–4 GB ceiling) for default UX; verified latest: <code>vite@8.4.0</code>, <code>react@19.3.1</code>, <code>react-i18next@18.0.3</code>, <code>i18next@27.2.10</code>, <code>dexie@4.4.7</code>, <code>comlink@4.4.2</code>, <code>vite-plugin-pwa@2.0.0</code>, <code>pyodide@314.0.8</code> <a class="cite" href="#src-20">[20]</a><a class="cite" href="#src-23">[23]</a> <span class="badge b-verified">verified</span>.</li>
+        <li><strong>i18n &amp; SEO Routing:</strong> <code>react-i18next</code> + <code>Intl</code> + CSS Logical Properties + build-time SSG per <code>/&lt;locale&gt;/&lt;game&gt;/</code> route to avoid GitHub Pages HTTP 404 &amp; <code>HashRouter</code> SEO penalties <a class="cite" href="#src-22">[22]</a><a class="cite" href="#src-23">[23]</a> <span class="badge b-verified">verified</span>.</li>
+      </ul>
+    </section>
+
+    <section id="dim4" class="card">
+      <h2>4. Gap &amp; Opportunity Matrix vs. <code>p4lottery</code></h2>
+      <p><em>Internal project mapping (kept separate from external evidence per the research firewall).</em> <code>p4lottery</code> already ships 10 global adapters (7 BR incl. Lotomania 00–99/Dupla Sena/Dia de Sorte/+Milionária, 2 US, 1 EU), 5 strategy families, 4 wheel modules, and 40+ analysis modules across CLI/TUI/PySide6 Cockpit—but has zero browser/mobile PWA presence. Exporting <code>p4lottery</code>'s <code>DrawRules</code> schema + draw snapshots to a TS Web Worker SPA bridges both worlds without dual-engine drift.</p>
+    </section>
+
+    <section id="cross" class="card">
+      <h2>Cross-Dimension Insights</h2>
+      <ol>
+        <li><strong>"Honest Utility" resolves the Game-Bias Paradox:</strong> Combining Trustpilot ratings <a class="cite" href="#src-10">[10]</a><a class="cite" href="#src-11">[11]</a> with NIH/IJLT behavioral findings <a class="cite" href="#src-24">[24]</a> shows honest apps win trust through verifiable utility (checkers, $C(v,k,t,m)$ covering wheels, tax/EV calculators, syndicate sheets), not prediction charts.</li>
+        <li><strong>Shared <code>DrawRules</code> + Golden-Master Parity:</strong> Keeping heavy ML in <code>p4lottery</code> Desktop/CLI while porting deterministic stats/wheels to TS Web Workers backed by Python-vs-TS golden-master CI tests delivers sub-second web UX without numerical drift <a class="cite" href="#src-20">[20]</a><a class="cite" href="#src-21">[21]</a>.</li>
+        <li><strong>SSG + User-Owned Vault Export:</strong> Solves both GitHub Pages multi-language SEO <a class="cite" href="#src-22">[22]</a> and Safari/iOS 7-day IndexedDB eviction <a class="cite" href="#src-21">[21]</a>.</li>
+      </ol>
+    </section>
+
+    <section id="redteam" class="card redteam">
+      <h2>Contrary Evidence (Red-Team Skeptic Pass)</h2>
+      <ul>
+        <li><strong>Illusion of Control &amp; Game-Bias Paradox:</strong> Habitual lottery players seek agency; strict negative-EV honesty yields low-frequency utility traffic rather than high-retention SaaS engagement, and free web wheelers (LottoExpert) already exist <a class="cite" href="#src-24">[24]</a><a class="cite" href="#src-26">[26]</a> <span class="badge b-verified">verified</span>.</li>
+        <li><strong>Upstream WAF &amp; Scraper Rot:</strong> Caixa and major global portals use Akamai/Cloudflare WAFs blocking GitHub Actions datacenter IPs (HTTP 403), compounding GitHub's 60-day cron auto-disable <a class="cite" href="#src-18">[18]</a><a class="cite" href="#src-26">[26]</a> <span class="badge b-verified">verified</span>.</li>
+        <li><strong>Safari/iOS 7-Day Storage Wipe &amp; Jetsam Kills:</strong> WebKit ITP wipes IndexedDB after 7 days of inactivity, and iOS Jetsam terminates tabs on Web Worker memory spikes <a class="cite" href="#src-21">[21]</a> <span class="badge b-verified">verified</span>.</li>
+        <li><strong>Platform &amp; Regulatory Limits:</strong> Google Ads classifies lottery tools as gambling-promoting and bans <code>*.github.io</code> from certification; Brazil Law 14,790/2023 (SPA/MF) and UKGC/ASA mandate strict disclaimers and zero implied edge <a class="cite" href="#src-25">[25]</a> <span class="badge b-verified">verified</span>.</li>
+      </ul>
+    </section>
+
+    <section id="recs" class="card">
+      <h2>Recommendations (Bound to BMM Artifacts)</h2>
+      <ol>
+        <li><strong>R1 [Architecture]:</strong> Build on Vite 8 + React 19 + TS + Web Worker + Dexie 4 + <code>vite-plugin-pwa</code>; adopt <code>bigfatalbear</code>'s worker cancellation, payload trimming, and memory fallback <a class="cite" href="#src-1">[1]</a><a class="cite" href="#src-2">[2]</a><a class="cite" href="#src-3">[3]</a><a class="cite" href="#src-20">[20]</a>.</li>
+        <li><strong>R2 [Architecture / UX]:</strong> Pre-render (SSG) <code>/&lt;locale&gt;/&lt;game&gt;/</code> routes with <code>react-i18next</code> + <code>Intl</code> + CSS Logical Properties <a class="cite" href="#src-22">[22]</a><a class="cite" href="#src-23">[23]</a>.</li>
+        <li><strong>R3 [PRD / Architecture]:</strong> Port <code>p4lottery</code>'s universal <code>DrawRules</code> ($N &gt; 64$, bonus balls, matrix eras) and bundle MIT <code>WynandVStaden/covering-design-records</code> tables <a class="cite" href="#src-5">[5]</a><a class="cite" href="#src-17">[17]</a>.</li>
+        <li><strong>R4 [Architecture / Risk]:</strong> Deploy via <code>actions/deploy-pages</code> (<code>retention-days: 1</code>) using curated official open-data feeds + first-class user CSV/JSON import <a class="cite" href="#src-18">[18]</a><a class="cite" href="#src-26">[26]</a>.</li>
+        <li><strong>R5 [PRD / UX]:</strong> Counter Safari 7-day ITP eviction &amp; Jetsam with one-click Vault JSON backup, URL-hash shareable tickets, PWA install guidance, and mobile worker caps <a class="cite" href="#src-21">[21]</a>.</li>
+        <li><strong>R6 [Brief / Positioning / UX]:</strong> Lead with radical mathematical honesty + regional utility (3-State Pick Grid, Histogram-Overlaid Filter Sliders, 1-Click "Ever Won?" Full-History Checker, Hypergeometric Multi-Pick Odds/Cost Table + Formula Explainer, Live Wheel Conditional-Guarantee Simulator, Paper-Trade Simulator, Syndicate Split Sheet, A4 Printable Slips) with zero operator/affiliate links <a class="cite" href="#src-10">[10]</a><a class="cite" href="#src-13">[13]</a><a class="cite" href="#src-14">[14]</a><a class="cite" href="#src-24">[24]</a><a class="cite" href="#src-25">[25]</a><a class="cite" href="#src-27">[27]</a><a class="cite" href="#src-28">[28]</a>.</li>
+      </ol>
+    </section>
+
+    <section id="open" class="card">
+      <h2>Open Questions</h2>
+      <ul>
+        <li>Which tier-1 global lotteries expose non-WAF-blocked public CSV/JSON endpoints from GitHub Actions runners? <em>(Run a 15-min Actions probe.)</em></li>
+        <li>Is <code>comlink@4.4.2</code> (last published Nov 2024) still actively maintained, or is a tiny typed <code>postMessage</code> wrapper cleaner?</li>
+        <li>Is there real Phase 2 demand for an opt-in lazy-loaded Pyodide ML Lab vs. keeping ML exclusively in <code>p4lottery</code> CLI/Desktop?</li>
+      </ul>
+    </section>
+
+    <section id="sources" class="card">
+      <details open>
+        <summary>Source Appendix (28 Cited Sources)</summary>
+        <div class="table-wrap">
+          <table class="sources"><tbody><tr id="src-1"><td>[1]</td><td>Zero-dep vanilla ES-module PWA (~428 KB, 0 stars/forks, MIT, GitHub Pages live)</td><td><a href="https://github.com/bigfatalbear/lottery-analytics-engine" target="_blank" rel="noopener">bigfatalbear/lottery-analytics-engine (GitHub)</a></td><td>2026-11-13</td><td>2026-11-27</td><td>high</td></tr><tr id="src-2"><td>[2]</td><td>Dual-mode Web Worker (9 message types, `PROGRESS`, `CANCEL`, `trimAnalysis`) &amp; SWR SW</td><td><a href="https://github.com/bigfatalbear/lottery-analytics-engine/blob/main/src/workers/worker.js" target="_blank" rel="noopener">bigfatalbear/worker.js (GitHub)</a></td><td>2026-11-13</td><td>2026-11-27</td><td>high</td></tr><tr id="src-3"><td>[3]</td><td>IndexedDB `LotteryAnalyticsDB` (6 stores + memory `Map` fallback) &amp; monotonic guard</td><td><a href="https://github.com/bigfatalbear/lottery-analytics-engine/blob/main/src/js/db.js" target="_blank" rel="noopener">bigfatalbear/db.js (GitHub)</a></td><td>2026-11-13</td><td>2026-11-27</td><td>high</td></tr><tr id="src-4"><td>[4]</td><td>Exact $\chi^2$ p-value, delay Z-scores, 5-bucket cycles, 4-pillar adherence score, SVG charts</td><td><a href="https://github.com/bigfatalbear/lottery-analytics-engine/blob/main/src/js/statistics.js" target="_blank" rel="noopener">bigfatalbear/statistics.js (GitHub)</a></td><td>2026-11-13</td><td>2026-11-27</td><td>high</td></tr><tr id="src-5"><td>[5]</td><td>2 BR games only, pool ≤60 cap, basic closures, 106.6 KB `ui.js`, `pt-BR` only, inactive CI</td><td><a href="https://github.com/bigfatalbear/lottery-analytics-engine/blob/main/src/js/game-profiles.js" target="_blank" rel="noopener">bigfatalbear/game-profiles.js (GitHub)</a></td><td>2026-11-13</td><td>2026-11-27</td><td>high</td></tr><tr id="src-6"><td>[6]</td><td>Expert Lotto Java (JRE 17+) cross-platform, $79.95 + 1 yr updates, filters/backtest/wheels</td><td><a href="https://www.expertlotto.com/" target="_blank" rel="noopener">Expert Lotto</a></td><td>2026-11 (live)</td><td>2026-11-27</td><td>high</td></tr><tr id="src-7"><td>[7]</td><td>Magayo Lotto 80+ countries, Windows Pro $59.99/$89.99 one-time, Android Pro $8.99/mo</td><td><a href="https://www.magayo.com/" target="_blank" rel="noopener">Magayo</a></td><td>2026-11 (live)</td><td>2026-11-27</td><td>high</td></tr><tr id="src-8"><td>[8]</td><td>Lotto Pro Windows-only, $24.95 + $19.95/yr DB renewals, 225+ wheels (unverified)</td><td><a href="https://www.windowslotto.com/" target="_blank" rel="noopener">Lotto Pro (Data Solutions)</a></td><td>2026-11 (live)</td><td>2026-11-27</td><td>medium</td></tr><tr id="src-9"><td>[9]</td><td>Lottery Post 3-tier freemium (Standard/Gold/Platinum), forums, Pick 3/4 tools, wheels</td><td><a href="https://www.lotterypost.com/membership" target="_blank" rel="noopener">Lottery Post</a></td><td>2026-11 (live)</td><td>2026-11-27</td><td>high</td></tr><tr id="src-10"><td>[10]</td><td>Lotterycodex web-first honest-math combinatorial tool (~$37 lifetime, ~4.5/5 Trustpilot)</td><td><a href="https://lotterycodex.com/lottery-calculator/" target="_blank" rel="noopener">Lotterycodex</a></td><td>2026-11 (live)</td><td>2026-11-27</td><td>high</td></tr><tr id="src-11"><td>[11]</td><td>BeatLottery web generator (~$9.95/mo), mixed sentiment (~3.3/5 LottoExposed) on odds hype</td><td><a href="https://www.beatlottery.co.uk/" target="_blank" rel="noopener">BeatLottery</a></td><td>2026-11 (live)</td><td>2026-11-27</td><td>medium</td></tr><tr id="src-12"><td>[12]</td><td>Independent UX critique of Expert Lotto&#x27;s 2000s UI &amp; Magayo&#x27;s Windows desktop lock-in</td><td><a href="https://lottojudge.com/" target="_blank" rel="noopener">LottoJudge</a></td><td>2026-11 (live)</td><td>2026-11-27</td><td>medium</td></tr><tr id="src-13"><td>[13]</td><td>Regional feature taxonomy: BR *fechamentos*, US matrix-era &amp; tax calc, EU Tue/Fri splits, Asia AC</td><td><a href="https://usamega.com/" target="_blank" rel="noopener">USA Mega</a></td><td>2026-11 (live)</td><td>2026-11-27</td><td>high</td></tr><tr id="src-14"><td>[14]</td><td>User consensus praising honest simulators/checkers &amp; rejecting &quot;AI prediction&quot; VSLs/stale data</td><td><a href="https://www.reddit.com/" target="_blank" rel="noopener">Reddit</a></td><td>2026-11 (live)</td><td>2026-11-27</td><td>high</td></tr><tr id="src-15"><td>[15]</td><td>OSS React/Vite Web Worker Monte Carlo &amp; statistical yearbook repos (single-game scope)</td><td><a href="https://github.com/al3xsus/react-4-out-of-20" target="_blank" rel="noopener">al3xsus/react-4-out-of-20 (GitHub)</a></td><td>2026-11 (live)</td><td>2026-11-27</td><td>high</td></tr><tr id="src-16"><td>[16]</td><td>Legacy LJCR retired; GitHub/Zenodo port (CC BY 4.0), $v \le 100, k \le 25, t \le 8$, 2.7 GB full DB</td><td><a href="https://github.com/dmgordo/LJCR" target="_blank" rel="noopener">dmgordo/LJCR (GitHub)</a></td><td>2022-12-19</td><td>2026-11-27</td><td>high</td></tr><tr id="src-17"><td>[17]</td><td>Active MIT 960 KB repo for $C(v,k,t)$ &amp; lottery $C(v,k,t,m)$ records, recipes, verifiers, solvers</td><td><a href="https://github.com/WynandVStaden/covering-design-records" target="_blank" rel="noopener">WynandVStaden/covering-design-records (GitHub)</a></td><td>2026-10-27</td><td>2026-11-27</td><td>high</td></tr><tr id="src-18"><td>[18]</td><td>GitHub Pages limits (1 GB, 100 GB/mo), `actions/deploy-pages` (`retention-days: 1`), 60-day cron disable</td><td><a href="https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits" target="_blank" rel="noopener">GitHub Docs</a></td><td>2026-11 (live)</td><td>2026-11-27</td><td>high</td></tr><tr id="src-19"><td>[19]</td><td>Live CORS `Access-Control-Allow-Origin: *` &amp; `max-age=600`; `coi-serviceworker` for COOP/COEP</td><td><a href="https://github.com/gzuidhof/coi-serviceworker" target="_blank" rel="noopener">gzuidhof/coi-serviceworker (GitHub)</a></td><td>2026-11-27</td><td>2026-11-27</td><td>high</td></tr><tr id="src-20"><td>[20]</td><td>Verified npm latest versions (`vite@8.4.0`, `react@19.3.1`, `dexie@4.4.7`, `pyodide@314.0.8`) &amp; Pyodide startup/memory</td><td><a href="https://github.com/pyodide/pyodide/releases/tag/314.0.8" target="_blank" rel="noopener">Pyodide Releases (GitHub)</a></td><td>2026-11-26</td><td>2026-11-27</td><td>high</td></tr><tr id="src-21"><td>[21]</td><td>IndexedDB quotas/eviction, Safari/iOS WebKit ITP 7-day storage wipe &amp; iOS Jetsam worker kills</td><td><a href="https://webkit.org/blog/10218/full-third-party-cookie-blocking-and-more/" target="_blank" rel="noopener">WebKit Blog</a></td><td>2026-11 (live)</td><td>2026-11-27</td><td>high</td></tr><tr id="src-22"><td>[22]</td><td>GitHub Pages `404.html` HTTP 404 SEO penalty &amp; Google Search Central guidance against `#` routing</td><td><a href="https://developers.google.com/search/docs/crawling-indexing/javascript/javascript-seo-basics" target="_blank" rel="noopener">Google Search Central</a></td><td>2026-11 (live)</td><td>2026-11-27</td><td>high</td></tr><tr id="src-23"><td>[23]</td><td>`react-i18next` + `Intl` + CSS Logical Properties for RTL/LTR; native Vite ES-module Web Workers</td><td><a href="https://www.i18next.com/" target="_blank" rel="noopener">i18next Docs</a></td><td>2026-11 (live)</td><td>2026-11-27</td><td>high</td></tr><tr id="src-24"><td>[24]</td><td>Behavioral research on illusion of control, gambler&#x27;s fallacy &amp; the &quot;Game-Bias Paradox&quot;</td><td><a href="https://pmc.ncbi.nlm.nih.gov/" target="_blank" rel="noopener">NIH / PMC</a></td><td>2026-11 (live)</td><td>2026-11-27</td><td>high</td></tr><tr id="src-25"><td>[25]</td><td>Google Ads gambling policy banning `*.github.io` certification; UKGC/ASA &amp; Brazil Law 14,790/2023</td><td><a href="https://support.google.com/adspolicy/answer/6018017" target="_blank" rel="noopener">Google Ads Policy</a></td><td>2026-11 (live)</td><td>2026-11-27</td><td>high</td></tr><tr id="src-26"><td>[26]</td><td>Caixa &amp; global portal WAF/Akamai/Cloudflare HTTP 403 blocking on cloud IPs; free web wheel rivals</td><td><a href="https://www.lottoexpert.net/" target="_blank" rel="noopener">LottoExpert</a></td><td>2026-11 (live)</td><td>2026-11-27</td><td>medium</td></tr><tr id="src-27"><td>[27]</td><td>LotoSport 3-state pick grid, histogram-overlaid filter sliders, live wheel guarantee simulator (R$ 97/yr, R$ 297 lifetime)</td><td><a href="https://lotosport.com.br/" target="_blank" rel="noopener">LotoSport</a></td><td>2026-11 (live)</td><td>2026-11-27</td><td>high</td></tr><tr id="src-28"><td>[28]</td><td>Só Matemática 9 free simulators (incl. Powerball), *&quot;Ever Won?&quot;* full-history checker, hypergeometric odds/cost tables, A4 slip printing, inline math honesty</td><td><a href="https://www.somatematica.com.br/loterias/index.php" target="_blank" rel="noopener">Só Matemática — Loterias</a></td><td>2026-11 (live)</td><td>2026-11-27</td><td>high</td></tr></tbody></table>
+        </div>
+      </details>
+    </section>
+
+    <section id="staleness" class="card">
+      <h2>Staleness Map</h2>
+      <p><strong>Earliest active re-check: <code>2026-12-26</code></strong> (stack versions, 1-month window), followed by <code>2027-01-27</code> (<code>covering-design-records</code>) and <code>2027-02-13</code> (<code>bigfatalbear/lottery-analytics-engine</code>). <code>dmgordo/LJCR</code> (<code>2022-12-19</code>) is flagged <span class="badge b-stale">stale</span> as a retired static archive.</p>
+    </section>
+  </main>
+</div>
+</body>
+</html>

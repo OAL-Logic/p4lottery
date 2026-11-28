@@ -1,0 +1,8 @@
+# Dimension 3 Round 2: GitHub Pages Data-Pipeline Hygiene, CORS, and Current Stack Versions
+
+## 1. Findings as Claims
+1. **GitHub Pages limits:** 1 GB hard published site, 1 GB recommended repo, 100 GB/mo soft bandwidth, 10-min deploy timeout, 10 builds/hr soft limit (waived for custom Actions). (`docs.github.com`, accessed `2026-11-27`, high, `architecture`)
+2. **`actions/deploy-pages` artifact-only deploy:** Zero `gh-pages` branch commits, eliminating git bloat; MUST set `retention-days: 1` on `actions/upload-pages-artifact` to avoid exhausting account artifact quota (500 MB Free / 2 GB Team). (`github.com/actions/deploy-pages`, accessed `2026-11-27`, high, `patterns`)
+3. **Incremental state hygiene:** Orphan `data` branch + `git push --force` bounds git history to 1 snapshot; GitHub Releases (`softprops/action-gh-release`) stores assets outside git (up to 2 GB/asset, zero repo bloat). (Community/GitHub, accessed `2026-11-27`, medium-high, `patterns`)
+4. **Live CORS verification:** Public GitHub Pages serves `Access-Control-Allow-Origin: *` and `Cache-Control: max-age=600` by default (verified live via `curl -sI` on `pages.github.com/versions.json` and `w3c.github.io/`); headers cannot be customized. (Live HTTP probe, `2026-11-27`, high, `architecture`)
+5. **Verified latest stable versions (`2026-11-27`):** `vite@8.4.0` (2026-11-26), `react@19.3.1` (2026-10-14), `react-i18next@18.0.3` (2026-11-19), `i18next@27.2.10` (2026-11-27), `dexie@4.4.7` (2026-10-19), `comlink@4.4.2` (2024-11-07), `vite-plugin-pwa@2.0.0` (2026-10-03, supports `vite ^8.0`), `pyodide@314.0.8` (2026-11-13, matches GitHub Release). (`registry.npmjs.org`, `github.com/pyodide/pyodide`, accessed `2026-11-27`, high, `versions`)
