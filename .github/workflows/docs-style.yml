@@ -7,6 +7,7 @@ on:
       - 'README.md'
       - 'AGENTS.md'
       - 'CONTEXT.md'
+      - 'CHANGELOG.md'
       - 'docs/adr/**/*.md'
       - 'docs/agents/**/*.md'
       - 'docs/reference/**/*.md'
@@ -22,6 +23,7 @@ on:
       - 'README.md'
       - 'AGENTS.md'
       - 'CONTEXT.md'
+      - 'CHANGELOG.md'
       - 'docs/adr/**/*.md'
       - 'docs/agents/**/*.md'
       - 'docs/reference/**/*.md'
@@ -44,5 +46,5 @@ jobs:
       - name: Lint Core Documentation with Vale
         uses: errata-ai/vale-action@v2
         with:
-          files: '["README.md", "AGENTS.md", "CONTEXT.md", "docs/adr", "docs/agents", "docs/reference", "docs/user_guides", "docs/wiki", ".agents/rules"]'
+          files: '["README.md", "AGENTS.md", "CONTEXT.md", "CHANGELOG.md", "docs/adr", "docs/agents", "docs/reference", "docs/user_guides", "docs/wiki", ".agents/rules"]'
           fail_on_error: true

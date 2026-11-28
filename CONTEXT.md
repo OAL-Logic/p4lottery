@@ -2,10 +2,10 @@
 
 ## Domain Overview
 
-The **Lottery Prediction Engine** is a high-performance mathematical, statistical, machine-learning, and combinatorial asset-generation framework. It treats lottery tickets not as games of pure chance, but as high-dimensional combinatorial search spaces that can be audited, filtered, optimized, and backtested under strict mathematical criteria.
+The **Lottery Prediction Engine** is a mathematical, statistical, machine-learning, and combinatorial asset-generation framework. It models lottery tickets as high-dimensional combinatorial search spaces. Analysts can audit, filter, optimize, and backtest these spaces under strict mathematical criteria.
 
 The project encompasses four main interfaces:
-1. **Prophet Desktop Cockpit (`desktop/`)**: A native PySide6 / Qt6 desktop application providing virtualized spreadsheet data management, 6-layer forensic analysis, 105+ combinatorial filters, covering wheels, ticket optimization, and multi-model prediction visualization.
+1. **Prophet Desktop Cockpit (`desktop/`)**: Native PySide6 / Qt6 desktop application for virtualized spreadsheet data management and 6-layer forensic analysis. It supports 105+ combinatorial filters, covering wheels, ticket optimization, and multi-model prediction visualization.
 2. **Terminal Engine & OpenTUI (`engine/` + `tui/`)**: A rich, headless command-line interface for rapid scripting, batch execution, and automation.
 3. **Mobile Companion App (`app/`)**: An Expo/React Native mobile application for mobile validation and quick picks.
 4. **Gateway Microservice (`gateway/`)**: A Go-based telemetry hub implementing Post-Quantum Cryptography (PQC) and real-time state streaming.
@@ -18,9 +18,9 @@ For the complete canonical vocabulary and local jurisdiction translations, see [
 
 ### Lottery Assets & Configurations
 - **Lottery Asset / Context (`lottery_id`)**: A specific game identified by country and slug (e.g. `br/mega-sena`, `br/lotofacil`, `br/quina`, `us/powerball`). Defines the game matrix: pool size $N$, draw size $k$, bonus numbers, and prize payout tiers.
-- **Global Compatibility & Jurisdiction Isolation**: Core mathematical, analytical, and combinatorial features are strictly game-agnostic and operate against abstract contracts (`DrawRules`, `GameDefinition`). Commercial rules, jurisdiction scrapers, and game idiosyncrasies (e.g., Brazilian Caixa Loterias rules, US MUSL rules) are isolated in `engine/adapters/<country_code>/`. Features provide pluggable hooks for game-specific rule overrides and workarounds while ensuring seamless compatibility with any world lottery.
+- **Global Compatibility & Jurisdiction Isolation**: Core mathematical, analytical, and combinatorial features are strictly game-agnostic and operate against abstract contracts (`DrawRules`, `GameDefinition`). Commercial rules, jurisdiction scrapers, and game idiosyncrasies (e.g., Brazilian Caixa Loterias rules, US MUSL rules) are isolated in `engine/adapters/<country_code>/`. Features provide pluggable hooks for game-specific rule overrides and workarounds while maintaining compatibility with any world lottery.
 - **Draw Record**: A single historical event with draw number (`concurso`), date, drawn winning numbers, and prize payout statistics.
-- **Candidate Pool**: A chosen subset of numbers ($v$ numbers where $k \le v \le N$) from which tickets will be generated. In legacy Lottery Studio, this pool was artificially restricted to $\le 10$; in this engine, it is completely unrestricted.
+- **Candidate Pool**: A chosen subset of $v$ numbers ($k \le v \le N$) used to generate tickets. Legacy Lottery Studio limited this pool to $\le 10$ numbers; this engine removes that limit.
 
 ### Analytical & Diagnostic Cockpit
 - **6-Layer Diagnostic Scan**: A comprehensive health check of the historical draw stream:
@@ -43,12 +43,12 @@ For the complete canonical vocabulary and local jurisdiction translations, see [
   - *Tier 3*: Structural patterns (Consecutive runs, AC value, Digital Root Sum, Decade spans).
   - *Tier 4*: Historical recurrence (Previous draw repeat count, Cold number count, Skip sum).
   - *Tier 5*: Harmonic & Esoteric (Modular balance, Astro/Lunar aspects, Seismic markers).
-- **Fault Tolerance ($N$-of-$M$)**: A safety feature allowing a ticket to fail up to $M - N$ filter criteria while still being retained, preventing accidental elimination of jackpot combinations due to single-filter boundary edge cases.
+- **Fault Tolerance ($N$-of-$M$)**: Retains a ticket even when it fails up to $M - N$ filter criteria. This prevents accidental elimination of jackpot combinations at single-filter boundary edge cases.
 
 ### Wheeling & Covering Designs
-- **Covering Design $C(v, k, t, m) = b$**: A mathematical guarantee that if $m$ of the winning numbers fall within the chosen $v$-number pool, at least one ticket will match at least $t$ numbers, producing $b$ tickets.
+- **Covering Design $C(v, k, t, m) = b$**: Produces $b$ tickets with a mathematical covering guarantee. If $m$ winning numbers fall within the chosen $v$-number pool, at least one ticket matches at least $t$ numbers.
 - **Abbreviated Wheel**: A mathematically minimized ticket set satisfying the covering guarantee with significantly fewer tickets than a full combinatorial wheel.
-- **Power / Key Numbers**: Fixed numbers that are included in every single ticket generated by the wheel.
+- **Power / Key Numbers**: Fixed numbers included in every ticket that the wheel generates.
 
 ### Ticket Optimization & Pruning
 - **Overlap Reduction (`same_number_reduction`)**: An optimization pass that eliminates ticket redundancy by enforcing that no two tickets share more than $M$ numbers (maximizing combinatorial dispersion).
@@ -60,9 +60,9 @@ For the complete canonical vocabulary and local jurisdiction translations, see [
 - **Hazard & Renewal Modeling (`hazard_weibull`)**: Models draw skips and droughts via dual non-parametric empirical conditional hazard $P(T = d+1 \mid T \ge d+1)$ and continuous Weibull hazard $h(t) = \frac{\gamma}{\lambda}(t/\lambda)^{\gamma - 1}$.
 - **Dirichlet-Smoothed Markov Transitions (`markov`)**: Models inter-draw transition graphs with symmetric Dirichlet smoothing prior ($\alpha_{\text{eff}} = \alpha / K$) to eliminate zero-probability states and exponential temporal decay with half-life $\tau_{1/2}$.
 - **Entropic Softmax Sampling (`--target-entropy`)**: Shift-invariant Softmax probability calibration solving for thermodynamic temperature $\tau$ via monotone bisection to guarantee that candidate generation matches an exact Shannon entropy budget $H^*$.
-- **Combinatorial MILP Covering (`reduce_tickets_milp`)**: Solves the exact Minimum Set Cover problem for combinatorial wheels using Mixed-Integer Linear Programming (HiGHS solver via `scipy.optimize.milp`), guaranteeing minimal ticket cardinality for covering guarantees $C(v, k, t, m)$.
+- **Combinatorial MILP Covering (`reduce_tickets_milp`)**: Solves the exact Minimum Set Cover problem for combinatorial wheels via Mixed-Integer Linear Programming (HiGHS solver in `scipy.optimize.milp`). It guarantees minimal ticket cardinality for covering guarantees $C(v, k, t, m)$.
 - **Purged Hypergeometric Filtering (`HistoricalSumRangeFilter`)**: Replaces empirical historical window boundaries with exact analytical hypergeometric expectation $\mathbb{E}[\text{Sum}] = \frac{k(N+1)}{2}$ and variance $\text{Var}[\text{Sum}] = \frac{k(N-k)}{N-1}\frac{N^2-1}{12}$, bounding combinations within $\mathbb{E} \pm 2.8\sigma$ without data snooping or lookahead bias.
-- **Multi-Model Stacking**: An ensemble combining heterogeneous predictors (e.g. CatBoost gradient trees, Markov transition graphs, LSTM recurrent networks, and astronomical transit resonance) weighted dynamically based on the current diagnostic regime.
+- **Multi-Model Stacking**: Combines heterogeneous predictors and weights them dynamically based on the current diagnostic regime. Predictors include CatBoost gradient trees, Markov transition graphs, LSTM recurrent networks, and astronomical transit resonance.
 - **Pipeline Telemetry**: Real-time visual tracking of data ingestion, diagnostic state, model weight arbitration, filter funnel elimination, and final candidate justification.
 - **Backtesting & Verification Leaderboard**: Running simulated blind historical draws across past years to compute real financial ROI, prize hits, and equity drawdowns.
 

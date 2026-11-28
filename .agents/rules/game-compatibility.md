@@ -1,8 +1,12 @@
 # Global Game Compatibility & Jurisdiction Isolation Rule
 
-Every feature developed in this repository (predictive models, combinatorial filters, ticket generators, statistical analyzers, backtesters, CLI commands, wheeling algorithms, UI views, and data pipelines) MUST maintain architectural compatibility with diverse lottery formats worldwide.
+Every repository feature MUST support diverse international lottery formats. This rule applies to:
 
-While Brazilian Caixa Loterias serves as the primary reference implementation, the codebase must never be tightly coupled to Caixa specifics. Features must be structured to allow localized variations, game-specific rules, parameters, and workarounds across different jurisdictions.
+- Predictive models and statistical analyzers
+- Combinatorial filters, ticket generators, and wheeling algorithms
+- Backtesters, CLI commands, UI views, and data pipelines
+
+Brazilian Caixa Loterias serves as the primary reference implementation, but the codebase must never couple to Caixa specifics. Structure features to isolate localized rules, parameters, and jurisdiction-specific workarounds.
 
 ---
 
@@ -62,7 +66,7 @@ engine/
 ### Rule Extension Pattern: Strategy & Hook Decoupling
 When a game requires specific custom logic, workaround, or tailored parameters for a feature:
 1. **Feature Parameter Protocol**: The core feature defines default parameters derived dynamically from `DrawRules`.
-2. **Game Hook / Override Registry**: The feature checks if the active game registers a custom hook or parameter override (e.g., via `rules.custom_attributes`, a game-specific rule adapter, or a hook registry).
+2. **Game Hook / Override Registry**: The feature checks whether the active game registers a custom hook or parameter override. Overrides may live in `rules.custom_attributes`, a game-specific rule adapter, or a hook registry.
 3. **Graceful Fallback**: If no specific override exists, the feature MUST execute its standard generalized mathematical algorithm without raising errors.
 
 ---

@@ -1,6 +1,6 @@
 # p4lottery (Prediction Engine v0.1.0 — Singularity) 🚀🌌
 
-> A high-performance **Mathematical & Cross-Disciplinary Lottery Prediction Engine** featuring 100+ CLI commands, 80+ prediction strategies, 69 structural filters, 2,360 combinatorial covering designs, a 30-document frontier architecture series spanning 90 scientific faculties, an interactive browser-based simulation laboratory, and zero-PII security guardrails.
+> **Mathematical & Cross-Disciplinary Lottery Prediction Engine** with 100+ CLI commands, 80+ prediction strategies, 69 structural filters, and 2,360 combinatorial covering designs. It includes a 30-document frontier architecture series (90 scientific faculties), a browser simulation laboratory, and zero-PII security guardrails.
 
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue.svg)]()
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)]()
@@ -238,7 +238,7 @@ flowchart TD
 
 ### 🔍 Filter Discovery & Dynamic Inspection (`p4lottery docs --filter`)
 
-Every filter in the 5-tier catalog (109 total filters) can be inspected in the terminal with its **mathematical formulation, visual ASCII diagram, Mermaid architecture graph, and live ASCII gauge evaluation**:
+Inspect any filter in the 5-tier catalog (109 total filters) directly in the terminal. Each inspection shows the **mathematical formulation, visual ASCII diagram, Mermaid architecture graph, and live ASCII gauge evaluation**:
 
 ```bash
 # Browse full catalog or filter by tier
@@ -328,7 +328,7 @@ Download pre-built standalone archives from the official **[GitHub Releases](htt
 Both the standalone CLI and the Desktop app support portable, self-contained data storage with deterministic path precedence:
 
 1. **`P4LOTTERY_DATA_DIR`** environment variable — explicit user-configured data directory.
-2. **Portable mode** (`--portable` CLI flag, `P4LOTTERY_PORTABLE=1`, or an empty `portable.flag` file placed next to the executable) — stores databases and caches in `<executable_dir>/data` (for frozen builds) or `<cwd>/data`, ideal for USB drives or self-contained folders.
+2. **Portable mode** — Enable via `--portable`, `P4LOTTERY_PORTABLE=1`, or an empty `portable.flag` file next to the executable. It stores databases and caches in `<executable_dir>/data` (frozen builds) or `<cwd>/data` for USB drives and self-contained folders.
 3. **Default** — stores data in the current working directory (`./data`).
 
 ```bash
@@ -347,7 +347,7 @@ Push a semantic version tag to build, smoke-test, checksum, and publish cross-pl
 git tag v0.1.0 && git push origin v0.1.0
 ```
 
-Alternatively, trigger **Build and Release Standalone CLI** (`.github/workflows/release-cli.yml`) manually via GitHub Actions **`workflow_dispatch`** (supply `tag_name` to publish a GitHub Release, or leave it blank to build and verify workflow artifacts only).
+Alternatively, trigger **Build and Release Standalone CLI** (`.github/workflows/release-cli.yml`) manually via GitHub Actions **`workflow_dispatch`**. Supply `tag_name` to publish a GitHub Release, or leave it blank to build and verify workflow artifacts only.
 
 > 📖 For pipeline architecture details and release steps, see the [**Release & Distribution Guide**](docs/reference/release-and-distribution.md).
 
@@ -390,7 +390,13 @@ Use the unified executable launcher [`./p4lottery`](./p4lottery):
 The project features zero-dependency, self-contained interactive web assets designed for local research and deep exploration:
 
 * 🧪 **[Interactive Frontier Synthesis Laboratory](docs/reference/frontier-synthesis-lab.html)**:
-  - **25 interactive visual modules**: Tri-Modal Stochastic Simulator, Follower Matrix, Orbital Mod-9 Harmonics, 2,360 Covering Wheels Explorer, Takens Attractor, Ising Spin-Glass Annealer, Pari-Mutuel Optimizer, Kuramoto Oscillator Network, Poincaré Hyperbolic Disk, Chladni Cavity, Feynman Path Integral, 2D Optical Wavefront, KdV Solitons, Spacetime Braids, Discrete Ricci Flow Surgery, Hebbian STDP, RMT Marchenko-Pastur Spectral Filter, Bethe Lattice Percolation, 2D Turing Morphogenesis, Lorenz Convective Attractor, Thom Cusp Catastrophe, Waddington Epigenetic Landscape, Kahneman-Tversky Prospect Weighting, Tsallis Non-Extensive $q$-Entropy, and Zipf-Mandelbrot Log-Log Frequencies.
+  - **25 interactive visual modules**:
+    - *Core & Combinatorics*: Tri-Modal Stochastic Simulator, Follower Matrix, Orbital Mod-9 Harmonics, 2,360 Covering Wheels Explorer, Pari-Mutuel Optimizer.
+    - *Nonlinear Dynamics*: Takens Attractor, Ising Spin-Glass Annealer, Kuramoto Oscillator Network, Chladni Cavity, Lorenz Convective Attractor.
+    - *Quantum & Waves*: Feynman Path Integral, 2D Optical Wavefront, KdV Solitons, Spacetime Braids.
+    - *Geometry & Topology*: Poincaré Hyperbolic Disk, Discrete Ricci Flow Surgery, RMT Marchenko-Pastur Spectral Filter, Bethe Lattice Percolation.
+    - *Biology & Catastrophe*: Hebbian STDP, 2D Turing Morphogenesis, Thom Cusp Catastrophe, Waddington Epigenetic Landscape.
+    - *Behavior & Information*: Kahneman-Tversky Prospect Weighting, Tsallis Non-Extensive $q$-Entropy, Zipf-Mandelbrot Log-Log Frequencies.
 * 🌐 **[Master Dynamic Reference Portal](docs/reference/dynamic-portal.html)**:
   - **285 technical documents** indexed with instant fuzzy client-side search, category filters, and live markdown rendering.
 
@@ -489,7 +495,7 @@ Features virtualized high-density grids (`QTableView`), real-time PyQtGraph hist
 
 ## 🛡️ Zero-PII Policy & Integrity Guardrails
 
-1. **Strict Zero-PII Policy**: No real user Personal Identifiable Information (PII) — including birthdates (`YYYY-MM-DD`), full names, IDs, addresses, or personal accounts — is ever persisted or committed in tracked files.
+1. **Strict Zero-PII Policy**: Never persist or commit real user Personal Identifiable Information (PII) in tracked files. This bans real birthdates (`YYYY-MM-DD`), full names, IDs, addresses, and personal accounts.
 2. **Automated Guardrail Enforcement**: The repository strictly enforces this policy via `python3 scripts/check_no_pii.py` (integrated into pre-commit hooks and test suites).
 3. **Chi² Predictive Gate**: Every prediction surface returns `is_predictive` flags and out-of-sample validation metrics. The engine explicitly flags when empirical data cannot beat random expectations.
 
@@ -522,7 +528,7 @@ vale README.md
 
 ## ⚠️ Disclaimer
 
-This tool is designed for mathematical research, complex systems analysis, and statistical exploration. Lottery draws are independent random events. The mathematical frameworks provided by the engine optimize combinatorial coverage, portfolio equity, and structural filters, but do not constitute financial advice or a guarantee of winning. Play responsibly.
+This tool supports mathematical research, complex systems analysis, and statistical exploration. Lottery draws are independent random events. The engine optimizes combinatorial coverage, portfolio equity, and structural filters. It does not provide financial advice or a guarantee of winning. Play responsibly.
 
 ## 📄 License
 

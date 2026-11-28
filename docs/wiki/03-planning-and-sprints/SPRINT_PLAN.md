@@ -6,7 +6,7 @@ supersedes:
   - sprint-plan-update.md (Gail Howard delta)
   - smartluck-analysis/05-approved-sprint-plan.md
   - smartluck-analysis/06-reconciliation-with-current-state.md
-last_audit: 2026-04-28 (incorporates Gemini Apr-27 sessions: Absurdity Engine v4–v10)
+last_audit: "2026-04-28 (incorporates Gemini Apr-27 sessions: Absurdity Engine v4–v10)"
 ---
 
 # Prediction Engine — Master Sprint Plan
