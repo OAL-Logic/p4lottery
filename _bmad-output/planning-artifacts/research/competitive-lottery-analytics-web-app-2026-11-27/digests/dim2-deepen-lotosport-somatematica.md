@@ -1,0 +1,7 @@
+# Deepen Digest: LotoSport (`lotosport.com.br`) & Só Matemática — Loterias (`somatematica.com.br/loterias/`)
+
+**Accessed:** `2026-11-27` | **Firewall:** External public sources only.
+
+## 1. Key Verified Claims
+1. **LotoSport interactive UX (`https://lotosport.com.br`):** Covers 8 Caixa games; embeds a playable homepage generator with **3-state pick grid** (`Variable / Fixed / Excluded`), **draggable filter sliders overlaid on historical histograms** (odd/even, sum, repeats, frame, primes, rows/cols) + 1-click `Recommended` band, and a **3-step interactive wheel walkthrough** with exact cost-savings callout and live `"Draw another result"` conditional-guarantee simulator (216 Lotofácil wheels). Paid web+app membership: R$ 97/yr or R$ 297 lifetime (free trial mobile app only). (`primary_vendor`, high, `features`)
+2. **Só Matemática — Loterias (`https://www.somatematica.com.br/loterias/index.php` + free simulators):** Two-tier model: 9 free no-login simulators (8 Caixa games + **US Powerball**) + paid *Sistema de Loterias Avançado* (R$ 69.90 quarterly / R$ 106 semi-annual / R$ 160 annual, **non-recurring**). Standout features: **"Have My Numbers Ever Won?"** 1-click full-history checker since Draw #1, **Interactive Multi-Pick Hypergeometric Odds & Cost Table** with formula explainer, **co-occurring pairs/triples/quads/quins**, **paper-trading simulator** across future draws, **plain-paper A4 cut-out bet-slip printing**, and **gold-standard inline equal-probability honesty** right inside the smart generator tooltip. (`primary_vendor`, high, `features`)
