@@ -270,7 +270,12 @@ def test_install_ps1_structure_and_contract_tokens() -> None:
         "SHA256SUMS.txt",
         "Get-FileHash",
         "SHA256",
-        "Expand-Archive",
+        "Expand-P4Zip",
+        "tar.exe",
+        "ZipFile",
+        "System.IO.Compression.FileSystem",
+        "p4l-",
+        "Protection history",
         "p4lottery.exe",
         "GetEnvironmentVariable('Path', 'User')",
         "SetEnvironmentVariable('Path'",
@@ -278,6 +283,8 @@ def test_install_ps1_structure_and_contract_tokens() -> None:
     ]
     for token in required_tokens:
         assert token in content, f"packaging/install.ps1 is missing required token: {token}"
+
+    assert "Expand-Archive" not in content, "packaging/install.ps1 must not use PowerShell 5.1 Expand-Archive"
 
     # Verify balanced curly braces as a basic structural sanity check.
     assert content.count("{") == content.count("}"), "Unbalanced braces in packaging/install.ps1"

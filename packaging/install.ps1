@@ -173,6 +173,29 @@ function Test-Sha256Checksum {
     Write-Log "SHA256 checksum verified ($actualHash)."
 }
 
+function Expand-P4Zip {
+    param(
+        [string]$ZipPath,
+        [string]$DestDir
+    )
+
+    if (-not (Test-Path -LiteralPath $DestDir)) {
+        New-Item -ItemType Directory -Path $DestDir -Force | Out-Null
+    }
+
+    $tarCmd = Get-Command tar.exe -ErrorAction SilentlyContinue
+    if ($tarCmd) {
+        & $tarCmd.Source -xf $ZipPath -C $DestDir
+        if ($LASTEXITCODE -ne 0) {
+            throw "Failed to extract '$ZipPath' using tar.exe (exit code $LASTEXITCODE)."
+        }
+        return
+    }
+
+    Add-Type -AssemblyName System.IO.Compression.FileSystem
+    [System.IO.Compression.ZipFile]::ExtractToDirectory($ZipPath, $DestDir)
+}
+
 function Invoke-Uninstall {
     $removed = $false
 
@@ -203,13 +226,14 @@ function Invoke-Install {
     $archiveUrl = "$downloadBase/$AssetName"
     $checksumsUrl = "$downloadBase/$ChecksumsFile"
 
-    $tempDir = Join-Path ([System.IO.Path]::GetTempPath()) ("p4lottery-install-" + [System.Guid]::NewGuid().ToString('N'))
+    $tempRoot = if ($env:TEMP) { $env:TEMP } else { [System.IO.Path]::GetTempPath() }
+    $tempDir = Join-Path $tempRoot ("p4l-" + [System.Guid]::NewGuid().ToString('N').Substring(0, 8))
     New-Item -ItemType Directory -Path $tempDir -Force | Out-Null
 
     try {
         $archivePath = Join-Path $tempDir $AssetName
         $checksumsPath = Join-Path $tempDir $ChecksumsFile
-        $extractDir = Join-Path $tempDir 'extract'
+        $extractDir = Join-Path $tempDir 'x'
 
         Write-Log "Downloading $AssetName from $downloadBase..."
         Invoke-DownloadFile -Uri $archiveUrl -OutFile $archivePath
@@ -218,12 +242,23 @@ function Invoke-Install {
         Test-Sha256Checksum -ArchivePath $archivePath -ChecksumsPath $checksumsPath -ExpectedAssetName $AssetName
 
         Write-Log 'Extracting archive...'
-        Expand-Archive -LiteralPath $archivePath -DestinationPath $extractDir -Force
+        Expand-P4Zip -ZipPath $archivePath -DestDir $extractDir
 
         $extractedBundle = Join-Path $extractDir 'p4lottery'
         $extractedExe = Join-Path $extractedBundle 'p4lottery.exe'
         if (-not (Test-Path -LiteralPath $extractedExe)) {
-            throw "Unexpected archive layout: expected 'p4lottery\p4lottery.exe' inside $AssetName."
+            if (Test-Path -LiteralPath $extractedBundle) {
+                throw (
+                    "Extracted folder '$extractedBundle' is missing 'p4lottery.exe'. " +
+                    "Windows Defender or antivirus software may have quarantined the unsigned PyInstaller executable. " +
+                    "Check Windows Security -> Protection history to restore/allow it, or install via 'uv tool install p4lottery' / 'pip install p4lottery'."
+                )
+            }
+            throw (
+                "Expected 'p4lottery\p4lottery.exe' after extracting $AssetName, but it was not found. " +
+                "Windows Defender or antivirus software may have blocked or quarantined the unsigned PyInstaller executable. " +
+                "Check Windows Security -> Protection history, or install via 'uv tool install p4lottery' / 'pip install p4lottery'."
+            )
         }
 
         $installParent = Split-Path -Parent $InstallDir
