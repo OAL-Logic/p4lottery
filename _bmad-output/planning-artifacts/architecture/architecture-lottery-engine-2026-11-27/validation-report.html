@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Architecture Validation Report — lottery-analytics-web-pwa</title>
+  <style>
+    :root {
+      --bg: #FAF4EA;
+      --surface: #FFFDF9;
+      --ink: #1C1917;
+      --muted: #57534E;
+      --border: #D6CCBE;
+      --teal: #0F766E;
+      --teal-soft: #CCFBF1;
+      --ochre: #B45309;
+      --ochre-soft: #FEF3C7;
+      --red: #BE123C;
+      --red-soft: #FFE4E6;
+      --shadow: 4px 4px 0 #1C1917;
+      --mono: ui-monospace, "JetBrains Mono", SFMono-Regular, Menlo, monospace;
+      --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+    [data-theme="dark"] {
+      --bg: #15121F;
+      --surface: #1F1B2E;
+      --ink: #F5F1E8;
+      --muted: #B8B0C8;
+      --border: #3B3452;
+      --teal: #2DD4BF;
+      --teal-soft: #134E4A;
+      --ochre: #FBBF24;
+      --ochre-soft: #451A03;
+      --red: #FB7185;
+      --red-soft: #4C0519;
+      --shadow: 4px 4px 0 #090710;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      line-height: 1.55;
+      padding: 2rem 1.25rem 4rem;
+    }
+    .wrap { max-width: 1080px; margin: 0 auto; }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1rem;
+      border-bottom: 2px solid var(--ink);
+      padding-bottom: 1.25rem;
+      margin-bottom: 2rem;
+    }
+    h1 { margin: 0 0 0.25rem; font-size: 1.85rem; letter-spacing: -0.02em; }
+    .subtitle { color: var(--muted); font-size: 0.95rem; margin: 0; }
+    .controls { display: flex; gap: 0.6rem; align-items: center; }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 0.35rem 0.75rem;
+      border: 2px solid var(--ink);
+      background: var(--teal-soft);
+      color: var(--teal);
+      box-shadow: 2px 2px 0 var(--ink);
+    }
+    button.theme-btn {
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      background: var(--surface);
+      color: var(--ink);
+      border: 2px solid var(--ink);
+      padding: 0.35rem 0.75rem;
+      cursor: pointer;
+      box-shadow: 2px 2px 0 var(--ink);
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+    .kpi {
+      background: var(--surface);
+      border: 2px solid var(--ink);
+      box-shadow: var(--shadow);
+      padding: 1rem 1.1rem;
+    }
+    .kpi-label { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 700; }
+    .kpi-val { font-family: var(--mono); font-size: 1.85rem; font-weight: 800; font-variant-numeric: tabular-nums; margin-top: 0.2rem; }
+    .kpi-sub { font-size: 0.82rem; color: var(--muted); margin-top: 0.25rem; }
+    section {
+      background: var(--surface);
+      border: 2px solid var(--ink);
+      box-shadow: var(--shadow);
+      padding: 1.25rem 1.4rem;
+      margin-bottom: 1.75rem;
+    }
+    h2 { margin: 0 0 1rem; font-size: 1.2rem; border-bottom: 1px solid var(--border); padding-bottom: 0.5rem; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { text-align: left; padding: 0.6rem 0.65rem; border-bottom: 1px solid var(--border); vertical-align: top; }
+    th { font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
+    code { font-family: var(--mono); font-size: 0.84em; background: rgba(127,127,127,0.12); padding: 0.1rem 0.35rem; border-radius: 3px; }
+    .num { font-family: var(--mono); font-variant-numeric: tabular-nums; text-align: right; }
+    .pill {
+      display: inline-block;
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 0.12rem 0.45rem;
+      border-radius: 3px;
+      border: 1px solid currentColor;
+    }
+    .pill.crit { background: var(--red-soft); color: var(--red); }
+    .pill.high { background: var(--ochre-soft); color: var(--ochre); }
+    .pill.pass { background: var(--teal-soft); color: var(--teal); }
+    footer { color: var(--muted); font-size: 0.85rem; margin-top: 2rem; text-align: center; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>Architecture Validation Report</h1>
+        <p class="subtitle"><code>lottery-analytics-web-pwa</code> · Feature Spine (AD-1 through AD-11) · Audited 2026-11-28</p>
+      </div>
+      <div class="controls">
+        <span class="badge">● PASS (POST-FIX)</span>
+        <button class="theme-btn" id="themeToggle" type="button">Toggle Light / Dark</button>
+      </div>
+    </header>
+
+    <div class="kpi-grid">
+      <div class="kpi">
+        <div class="kpi-label">Lint Findings</div>
+        <div class="kpi-val">0</div>
+        <div class="kpi-sub"><code>lint_spine.py</code> clean</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Critical Fixed</div>
+        <div class="kpi-val">3 / 3</div>
+        <div class="kpi-sub">100% closed in spine</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">High Fixed</div>
+        <div class="kpi-val">8 / 8</div>
+        <div class="kpi-sub">100% closed in spine</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Live Stack Pins</div>
+        <div class="kpi-val">8 / 8</div>
+        <div class="kpi-sub">Verified 2026-11-28</div>
+      </div>
+    </div>
+
+    <section>
+      <h2>1. Parallel Reviewer Gate Scorecard</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Reviewer Lens</th>
+            <th>Initial Verdict</th>
+            <th class="num">Critical</th>
+            <th class="num">High</th>
+            <th class="num">Medium</th>
+            <th class="num">Low</th>
+            <th>Post-Fix Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Deterministic Linter</strong> (<code>lint_spine.py</code>)</td>
+            <td><span class="pill pass">PASS</span></td>
+            <td class="num">0</td><td class="num">0</td><td class="num">0</td><td class="num">0</td>
+            <td><span class="pill pass">PASS</span></td>
+          </tr>
+          <tr>
+            <td><strong>Tech &amp; Version Reality-Check</strong></td>
+            <td><span class="pill pass">PASS WITH NOTES</span></td>
+            <td class="num">0</td><td class="num">0</td><td class="num">3</td><td class="num">3</td>
+            <td><span class="pill pass">RESOLVED</span></td>
+          </tr>
+          <tr>
+            <td><strong>Rubric Walker</strong> (Good-Spine Checklist)</td>
+            <td><span class="pill high">NEEDS FIXES</span></td>
+            <td class="num">0</td><td class="num">4</td><td class="num">5</td><td class="num">3</td>
+            <td><span class="pill pass">RESOLVED</span></td>
+          </tr>
+          <tr>
+            <td><strong>Adversarial Divergence Attack</strong></td>
+            <td><span class="pill crit">NEEDS FIXES</span></td>
+            <td class="num">3</td><td class="num">4</td><td class="num">4</td><td class="num">2</td>
+            <td><span class="pill pass">RESOLVED</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section>
+      <h2>2. Critical &amp; High Findings Closed</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Severity</th>
+            <th>Divergence / Gap Surfaced</th>
+            <th>Applied Spine Fix</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>C-1</code></td>
+            <td><span class="pill crit">CRITICAL</span></td>
+            <td>Split draw hydration ownership (<code>storage</code> vs. <code>worker</code>) &amp; stale same-game responses after CSV/JSON override.</td>
+            <td><strong>AD-2 &amp; AD-7:</strong> <code>web/src/storage/</code> is sole loader; draws transfer once per <code>(gameSlug, datasetRevision)</code> via <code>INIT</code>; RPC &amp; Dexie <code>analyses</code> fence on <code>datasetRevision</code>.</td>
+          </tr>
+          <tr>
+            <td><code>C-2</code></td>
+            <td><span class="pill crit">CRITICAL</span></td>
+            <td>Cross-archetype shape clash, 0-based vs. value-based bitsets, <code>br/dupla-sena</code> multi-draw monotonic collision, <code>matrixEras[]</code> overflow.</td>
+            <td><strong>AD-3:</strong> Single <code>contestId</code> with <code>draws: DrawOutcome[]</code>, ordered <code>pools: number[][]</code> + <code>attributes</code>; 0-based bitset offset; <code>eraScope: 'active'</code> default; per-draw era lookup in <code>EVER_WON</code>/backtests.</td>
+          </tr>
+          <tr>
+            <td><code>C-3</code></td>
+            <td><span class="pill crit">CRITICAL</span></td>
+            <td>SSG <code>dashboard</code> HTML vs. synchronous <code>?view=</code> / Dexie theme hydration mismatch &amp; GitHub Pages <code>/&lt;repo&gt;/</code> subpath 404s.</td>
+            <td><strong>AD-5 &amp; AD-7:</strong> All links/assets use <code>import.meta.env.BASE_URL</code>; deterministic <code>dashboard</code> hydration before client-only overlays; <code>localStorage['p4_theme']</code> pre-paint mirror.</td>
+          </tr>
+          <tr>
+            <td><code>H-1</code></td>
+            <td><span class="pill high">HIGH</span></td>
+            <td>Dual slug leakage (<code>us/powerball</code> vs. <code>us-powerball</code>) causing 100% worker drops.</td>
+            <td><strong>Conventions:</strong> <code>&lt;cc&gt;/&lt;game&gt;</code> is sole internal key; <code>&lt;cc&gt;-&lt;game&gt;</code> restricted to URLs &amp; filenames via <code>toUrlSlug()</code>/<code>fromUrlSlug()</code>.</td>
+          </tr>
+          <tr>
+            <td><code>H-2 / HIGH-1</code></td>
+            <td><span class="pill high">HIGH</span></td>
+            <td>Unresolved orphan-branch vs. Release-asset fork &amp; Release browser CORS block + stale SW draw lock-in.</td>
+            <td><strong>AD-6:</strong> Locked single-commit orphan <code>data</code> branch ingested at build time; tiered PWA cache (<code>Precache</code> shell/fonts/rules, <code>NetworkFirst</code> draws, <code>CacheFirst</code> wheels).</td>
+          </tr>
+          <tr>
+            <td><code>H-3</code></td>
+            <td><span class="pill high">HIGH</span></td>
+            <td>Microtask yields starve <code>CANCEL</code> messages; FIFO slider drag backlog.</td>
+            <td><strong>AD-2:</strong> Mandatory macrotask yields (<code>setTimeout(0)</code> / <code>MessageChannel</code>) every ~40 ms; latest-wins superseding for <code>RANK</code>/<code>GENERATE</code>.</td>
+          </tr>
+          <tr>
+            <td><code>H-4</code></td>
+            <td><span class="pill high">HIGH</span></td>
+            <td><code>CoveringDesignV1</code> index base, multi-pool attachment &amp; missing-design crash.</td>
+            <td><strong>AD-4:</strong> 0-based indices (<code>0..v-1</code>), explicit secondary attachment strategy, disabled UI presets + recoverable <code>WHEEL_DESIGN_UNAVAILABLE</code> error.</td>
+          </tr>
+          <tr>
+            <td><code>HIGH-2</code></td>
+            <td><span class="pill high">HIGH</span></td>
+            <td>Unspecified Vite 8 SSG renderer &amp; missing root <code>/</code> + <code>/&lt;locale&gt;/</code> routes.</td>
+            <td><strong>AD-5:</strong> Pinned Vite 8 SSR + <code>react-dom/server</code> prerender script emitting 56 routes (<code>/</code>, 5 locale hubs, 50 game routes).</td>
+          </tr>
+          <tr>
+            <td><code>HIGH-3</code></td>
+            <td><span class="pill high">HIGH</span></td>
+            <td>Offline font hosting &amp; external font CDN telemetry risk.</td>
+            <td><strong>AD-10:</strong> Self-hosted <code>.woff2</code> Observatory fonts in <code>web/</code> with zero external font CDNs.</td>
+          </tr>
+          <tr>
+            <td><code>HIGH-4</code></td>
+            <td><span class="pill high">HIGH</span></td>
+            <td>Silent <strong>Environments</strong> operational dimension.</td>
+            <td><strong>Environments &amp; CI Gates:</strong> Added <code>local</code>, <code>ci</code>, and <code>production</code> matrix; deferred PR preview URLs.</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section>
+      <h2>3. Live Technology &amp; Version Verification (2026-11-28)</h2>
+      <table>
+        <thead>
+          <tr><th>Technology</th><th>Pinned</th><th>Live Status</th><th>Notes</th></tr>
+        </thead>
+        <tbody>
+          <tr><td><code>node</code> / <code>npm</code></td><td><code>&gt;= 22.12.0</code></td><td><span class="pill pass">VERIFIED</span></td><td>Intersection floor for <code>i18next@27</code> (&gt;=22) + <code>vite@8</code> (20.19+ || 22.12+).</td></tr>
+          <tr><td><code>vite</code></td><td><code>8.4.0</code></td><td><span class="pill pass">VERIFIED</span></td><td>Rolldown bundler; pairs with Vite 8 SSR + <code>react-dom/server</code> prerender.</td></tr>
+          <tr><td><code>react</code> / <code>react-dom</code></td><td><code>19.3.1</code></td><td><span class="pill pass">VERIFIED</span></td><td>Peer-compatible with <code>react-i18next@18.0.3</code>.</td></tr>
+          <tr><td><code>react-i18next</code> / <code>i18next</code></td><td><code>18.0.3</code> / <code>27.2.10</code></td><td><span class="pill pass">VERIFIED</span></td><td>Peer range <code>react &gt;= 18</code>, <code>i18next &gt;= 27</code>.</td></tr>
+          <tr><td><code>dexie</code></td><td><code>4.4.7</code></td><td><span class="pill pass">VERIFIED</span></td><td>Safari missing-<code>indexedDB</code> hardening + Map fallback.</td></tr>
+          <tr><td><code>vite-plugin-pwa</code></td><td><code>2.0.0</code></td><td><span class="pill pass">VERIFIED</span></td><td>Explicit <code>vite: "^8.0.0"</code> peer support.</td></tr>
+          <tr><td><code>pyodide</code> (Phase 2 opt-in)</td><td><code>314.0.8</code></td><td><span class="pill pass">VERIFIED</span></td><td>CPython 3.14 WASM runtime; strictly excluded from MVP bundle.</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <footer>
+      Generated by BMad Architecture Reviewer Gate · <code>lottery-analytics-web-pwa</code> · Zero PII · Observatory Contract
+    </footer>
+  </div>
+  <script>
+    const btn = document.getElementById('themeToggle');
+    btn.addEventListener('click', () => {
+      const dark = document.documentElement.getAttribute('data-theme') === 'dark';
+      document.documentElement.setAttribute('data-theme', dark ? 'light' : 'dark');
+    });
+  </script>
+</body>
+</html>

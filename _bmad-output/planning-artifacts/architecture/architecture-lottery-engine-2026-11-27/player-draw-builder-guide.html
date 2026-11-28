@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Build Your Next Lottery Draw — p4lottery Web Observatory Player Guide</title>
+  <style>
+    :root {
+      --bg: #FAF4EA;
+      --surface: #FFFDF9;
+      --surface-alt: #F3EAD9;
+      --ink: #1C1917;
+      --muted: #57534E;
+      --border: #D6CCBE;
+      --teal: #0F766E;
+      --teal-soft: #CCFBF1;
+      --ochre: #B45309;
+      --ochre-soft: #FEF3C7;
+      --red: #BE123C;
+      --red-soft: #FFE4E6;
+      --shadow: 5px 5px 0 #1C1917;
+      --mono: ui-monospace, "JetBrains Mono", SFMono-Regular, Menlo, monospace;
+      --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+    [data-theme="dark"] {
+      --bg: #15121F;
+      --surface: #1F1B2E;
+      --surface-alt: #2A243D;
+      --ink: #F5F1E8;
+      --muted: #B8B0C8;
+      --border: #3B3452;
+      --teal: #2DD4BF;
+      --teal-soft: #134E4A;
+      --ochre: #FBBF24;
+      --ochre-soft: #451A03;
+      --red: #FB7185;
+      --red-soft: #4C0519;
+      --shadow: 5px 5px 0 #090710;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      line-height: 1.6;
+      padding: 2rem 1.25rem 4rem;
+    }
+    .wrap { max-width: 980px; margin: 0 auto; }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+    .brand {
+      font-family: var(--mono);
+      font-weight: 800;
+      font-size: 0.95rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    .btn {
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      font-weight: 700;
+      background: var(--surface);
+      color: var(--ink);
+      border: 2px solid var(--ink);
+      padding: 0.4rem 0.8rem;
+      cursor: pointer;
+      box-shadow: 3px 3px 0 var(--ink);
+    }
+    .btn:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+    .hero {
+      background: var(--surface);
+      border: 2px solid var(--ink);
+      box-shadow: var(--shadow);
+      padding: 2rem 1.75rem;
+      margin-bottom: 1.75rem;
+    }
+    .hero h1 { margin: 0 0 0.65rem; font-size: clamp(1.7rem, 3.2vw, 2.35rem); line-height: 1.15; letter-spacing: -0.02em; }
+    .hero p { margin: 0 0 1rem; font-size: 1.05rem; color: var(--muted); max-width: 68ch; }
+    .honesty {
+      display: flex;
+      gap: 0.75rem;
+      align-items: flex-start;
+      background: var(--ochre-soft);
+      border: 2px solid var(--ochre);
+      padding: 0.85rem 1rem;
+      font-size: 0.92rem;
+    }
+    .honesty strong { color: var(--ochre); }
+    .pill-row { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1rem; }
+    .tag {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 0.25rem 0.6rem;
+      background: var(--surface-alt);
+      border: 1.5px solid var(--ink);
+    }
+    .step-card {
+      background: var(--surface);
+      border: 2px solid var(--ink);
+      box-shadow: var(--shadow);
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+    }
+    .step-head { display: flex; align-items: baseline; gap: 0.75rem; margin-bottom: 0.6rem; }
+    .step-num {
+      font-family: var(--mono);
+      font-weight: 800;
+      font-size: 0.85rem;
+      padding: 0.2rem 0.55rem;
+      background: var(--ink);
+      color: var(--bg);
+    }
+    .step-card h2 { margin: 0; font-size: 1.3rem; }
+    .step-card p { color: var(--muted); margin: 0.4rem 0 1rem; }
+    .grid-demo {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(54px, 1fr));
+      gap: 0.5rem;
+      margin: 1rem 0;
+    }
+    .ball {
+      font-family: var(--mono);
+      font-variant-numeric: tabular-nums;
+      font-weight: 800;
+      font-size: 0.95rem;
+      padding: 0.55rem 0.25rem;
+      text-align: center;
+      border: 2px solid var(--ink);
+      background: var(--surface-alt);
+      color: var(--ink);
+      cursor: pointer;
+      user-select: none;
+    }
+    .ball small { display: block; font-size: 0.62rem; font-weight: 700; letter-spacing: 0.04em; margin-top: 0.1rem; }
+    .ball[data-state="FIX"] { background: var(--teal-soft); color: var(--teal); border-color: var(--teal); }
+    .ball[data-state="EXC"] { background: var(--red-soft); color: var(--red); border-color: var(--red); text-decoration: line-through; }
+    .demo-summary {
+      font-family: var(--mono);
+      font-size: 0.85rem;
+      padding: 0.6rem 0.85rem;
+      background: var(--surface-alt);
+      border: 1.5px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      justify-content: space-between;
+    }
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1rem;
+      margin-top: 1rem;
+    }
+    .mini-box {
+      background: var(--surface-alt);
+      border: 1.5px solid var(--ink);
+      padding: 1rem;
+    }
+    .mini-box h3 { margin: 0 0 0.35rem; font-size: 1rem; }
+    .mini-box p { margin: 0; font-size: 0.9rem; color: var(--muted); }
+    .svg-wrap {
+      width: 100%;
+      overflow-x: auto;
+      background: var(--surface-alt);
+      border: 1.5px solid var(--border);
+      padding: 0.9rem;
+      margin-top: 0.75rem;
+    }
+    .trust-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 0.85rem;
+      margin-top: 0.75rem;
+    }
+    .trust-item {
+      border: 1.5px solid var(--border);
+      padding: 0.85rem;
+      background: var(--surface-alt);
+      font-size: 0.88rem;
+    }
+    .trust-item strong { display: block; margin-bottom: 0.2rem; color: var(--teal); }
+    footer {
+      margin-top: 2rem;
+      border-top: 1.5px solid var(--border);
+      padding-top: 1rem;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <div class="brand">p4lottery · Web Observatory Player Guide</div>
+      <button class="btn" id="themeBtn" type="button">Switch Light / Dark</button>
+    </div>
+
+    <section class="hero">
+      <h1>Build Your Next Lottery Draw — Clearly, Privately, and Without Hype</h1>
+      <p>
+        Whether you play Mega-Sena, Lotofácil, Powerball, EuroMillions, or Lotomania, <strong>p4lottery Web</strong> helps you choose your pool of numbers, test your play style against real draw history, shrink ticket costs with mathematically verified wheels, and print clean bet slips — right in your browser, even offline.
+      </p>
+      <div class="honesty" role="note">
+        <div>⚖️</div>
+        <div>
+          <strong>Radical Mathematical Honesty:</strong> Every valid lottery combination has the exact same chance of being drawn. No tool can predict winning numbers or beat the odds. p4lottery helps you <em>organize your picks, control your budget, verify wheel guarantees, and avoid common human biases</em>.
+        </div>
+      </div>
+      <div class="pill-row">
+        <span class="tag">100% Free &amp; Zero Ads</span>
+        <span class="tag">No Account or Personal Data</span>
+        <span class="tag">Works Offline (PWA)</span>
+        <span class="tag">5 Languages · 10 Global Games</span>
+      </div>
+    </section>
+
+    <section class="step-card">
+      <div class="step-head">
+        <span class="step-num">STEP 1</span>
+        <h2>Pick Your Game &amp; Check Fresh Draw History</h2>
+      </div>
+      <p>
+        Open your game in your language (English, Português, Español, Français, or Deutsch). Every game automatically adapts to its official rules — including bonus balls (Powerball, EuroMillions), zero-indexed grids (Lotomania 00–99), double draws (Dupla Sena), and lucky months (Dia de Sorte). A visible <strong>Last Synced Draw</strong> badge shows how fresh the archive is, and you can also drop in your own CSV/JSON draw file anytime.
+      </p>
+      <div class="svg-wrap">
+        <svg viewBox="0 0 760 120" width="100%" height="auto" role="img" aria-labelledby="flowTitle flowDesc">
+          <title id="flowTitle">Four-step player draw-building workflow</title>
+          <desc id="flowDesc">Pick your game, shape your numbers with the 3-state grid and filters, build a verified covering wheel, then check history, save offline, and print.</desc>
+          <rect x="8" y="18" width="168" height="82" rx="6" fill="var(--surface)" stroke="var(--ink)" stroke-width="2.5" />
+          <text x="22" y="46" font-family="var(--mono)" font-size="11" font-weight="700" fill="var(--teal)">01 · PICK GAME</text>
+          <text x="22" y="68" font-family="var(--sans)" font-size="13" font-weight="700" fill="var(--ink)">10 Global Lotteries</text>
+          <text x="22" y="86" font-family="var(--sans)" font-size="11" fill="var(--muted)">Exact rules + fresh draws</text>
+
+          <line x1="176" y1="59" x2="202" y2="59" stroke="var(--ink)" stroke-width="2.5" />
+          <polygon points="202,59 194,54 194,64" fill="var(--ink)" />
+
+          <rect x="204" y="18" width="168" height="82" rx="6" fill="var(--surface)" stroke="var(--ink)" stroke-width="2.5" />
+          <text x="218" y="46" font-family="var(--mono)" font-size="11" font-weight="700" fill="var(--teal)">02 · SHAPE PICKS</text>
+          <text x="218" y="68" font-family="var(--sans)" font-size="13" font-weight="700" fill="var(--ink)">3-State Grid &amp; X-Ray</text>
+          <text x="218" y="86" font-family="var(--sans)" font-size="11" fill="var(--muted)">Fix, exclude &amp; filter style</text>
+
+          <line x1="372" y1="59" x2="398" y2="59" stroke="var(--ink)" stroke-width="2.5" />
+          <polygon points="398,59 390,54 390,64" fill="var(--ink)" />
+
+          <rect x="400" y="18" width="168" height="82" rx="6" fill="var(--surface)" stroke="var(--ink)" stroke-width="2.5" />
+          <text x="414" y="46" font-family="var(--mono)" font-size="11" font-weight="700" fill="var(--teal)">03 · COVER SMARTER</text>
+          <text x="414" y="68" font-family="var(--sans)" font-size="13" font-weight="700" fill="var(--ink)">Verified Wheel Lab</text>
+          <text x="414" y="86" font-family="var(--sans)" font-size="11" fill="var(--muted)">Prove guarantee live</text>
+
+          <line x1="568" y1="59" x2="594" y2="59" stroke="var(--ink)" stroke-width="2.5" />
+          <polygon points="594,59 586,54 586,64" fill="var(--ink)" />
+
+          <rect x="596" y="18" width="156" height="82" rx="6" fill="var(--surface)" stroke="var(--ink)" stroke-width="2.5" />
+          <text x="610" y="46" font-family="var(--mono)" font-size="11" font-weight="700" fill="var(--teal)">04 · CHECK &amp; PRINT</text>
+          <text x="610" y="68" font-family="var(--sans)" font-size="13" font-weight="700" fill="var(--ink)">Ever Won? + A4 Slip</text>
+          <text x="610" y="86" font-family="var(--sans)" font-size="11" fill="var(--muted)">Offline Vault &amp; print</text>
+        </svg>
+      </div>
+    </section>
+
+    <section class="step-card">
+      <div class="step-head">
+        <span class="step-num">STEP 2</span>
+        <h2>Shape Your Numbers with the 3-State Grid &amp; X-Ray</h2>
+      </div>
+      <p>
+        Tap any ball below to try how the <strong>3-State Pick Grid</strong> works: cycle each number between <strong>VAR</strong> (available in your pool), <strong>FIX</strong> (locked into every ticket), and <strong>EXC</strong> (excluded). Then adjust visual histogram sliders (Sum, Odd/Even, Consecutives) — or click <strong>Recommended</strong> to snap to the historical middle band — and inspect every ticket's plain-language X-Ray card.
+      </p>
+      <div class="grid-demo" id="ballGrid" aria-label="Interactive 3-state ball picker demo"></div>
+      <div class="demo-summary" id="demoSummary"></div>
+    </section>
+
+    <section class="step-card">
+      <div class="step-head">
+        <span class="step-num">STEP 3</span>
+        <h2>Stretch Your Budget with Verified Covering Wheels</h2>
+      </div>
+      <p>
+        Want to play a pool of 10 or 12 favorite numbers without paying for hundreds of full-wheel combinations? A <strong>verified covering wheel</strong> uses mathematically proven combinatorial tables so you know the exact conditional win guarantee <em>before</em> you spend anything — and you can click <strong>"Draw another simulated result"</strong> to watch the matching ticket light up live.
+      </p>
+      <div class="two-col">
+        <div class="mini-box">
+          <h3>Full Wheel (Example: 10 numbers in a 6-ball game)</h3>
+          <p><strong>210 tickets</strong> — covers every single 6-number subset, but costs 210× a base ticket.</p>
+        </div>
+        <div class="mini-box">
+          <h3>Verified Abbreviated Wheel (e.g., 4-if-6 guarantee)</h3>
+          <p><strong>Dramatically fewer tickets</strong> — if 6 winning balls land inside your 10-number pool, at least one ticket is mathematically guaranteed to match 4+ numbers.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="step-card">
+      <div class="step-head">
+        <span class="step-num">STEP 4</span>
+        <h2>Check History, Understand Real Odds, Save &amp; Print</h2>
+      </div>
+      <div class="two-col">
+        <div class="mini-box">
+          <h3>“Have My Numbers Ever Won?”</h3>
+          <p>Test your candidate ticket against every official draw since Draw #1 in one click, with exact tier-by-tier hit counts and honest baseline context.</p>
+        </div>
+        <div class="mini-box">
+          <h3>Exact Odds &amp; Tax Reality</h3>
+          <p>See exact combinatorial odds for multi-pick entries plus realistic Cash-vs-Annuity net payout calculators in your local currency.</p>
+        </div>
+        <div class="mini-box">
+          <h3>Private Offline Vault &amp; Group Splits</h3>
+          <p>Save ticket packs, paper-trade strategies for $0, or split syndicate costs using anonymous seat labels (<code>Seat 1</code>, <code>Member A</code>). Export a backup JSON or shareable link anytime — no login, no server.</p>
+        </div>
+        <div class="mini-box">
+          <h3>Plain-Paper A4 Cut-Out Slips</h3>
+          <p>Hit Print (<code>Ctrl/Cmd + P</code>) to generate crisp, ink-friendly A4 cut-out bet slips you can take to your local retailer.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="step-card">
+      <div class="step-head">
+        <span class="step-num">WHY TRUST IT</span>
+        <h2>Built for Players, Not Casino Marketing</h2>
+      </div>
+      <div class="trust-grid">
+        <div class="trust-item">
+          <strong>Zero Accounts, Zero PII</strong>
+          Never asks for your name, email, birth date, or payment info. Everything stays on your device.
+        </div>
+        <div class="trust-item">
+          <strong>Instant &amp; Freeze-Free</strong>
+          Heavy math runs in the background with live progress and a Cancel button so your phone stays smooth.
+        </div>
+        <div class="trust-item">
+          <strong>Offline-Ready PWA</strong>
+          Install to your Home Screen to protect saved tickets on iOS Safari and analyze draws without internet.
+        </div>
+        <div class="trust-item">
+          <strong>Verified Open Math</strong>
+          Every statistic, wheel table, and odds formula is open-source and checked against automated math tests.
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      p4lottery Web Observatory · Non-commercial open-source analytical utility · Play responsibly. Lottery draws are independent random events; past results never influence future draws.
+    </footer>
+  </div>
+
+  <script>
+    const themeBtn = document.getElementById('themeBtn');
+    themeBtn.addEventListener('click', () => {
+      const dark = document.documentElement.getAttribute('data-theme') === 'dark';
+      document.documentElement.setAttribute('data-theme', dark ? 'light' : 'dark');
+    });
+
+    const states = ['VAR', 'FIX', 'EXC'];
+    const initial = { 7: 'FIX', 14: 'FIX', 3: 'EXC', 13: 'EXC' };
+    const grid = document.getElementById('ballGrid');
+    const summary = document.getElementById('demoSummary');
+    const ballState = {};
+
+    function renderSummary() {
+      const fix = [], exc = [], vr = [];
+      for (let i = 1; i <= 15; i++) {
+        if (ballState[i] === 'FIX') fix.push(String(i).padStart(2, '0'));
+        else if (ballState[i] === 'EXC') exc.push(String(i).padStart(2, '0'));
+        else vr.push(i);
+      }
+      summary.innerHTML =
+        `<span><strong>Fixed (FIX):</strong> ${fix.length ? fix.join(', ') : 'none'}</span>` +
+        `<span><strong>Excluded (EXC):</strong> ${exc.length ? exc.join(', ') : 'none'}</span>` +
+        `<span><strong>Variable Pool (VAR):</strong> ${vr.length} numbers</span>`;
+    }
+
+    for (let i = 1; i <= 15; i++) {
+      ballState[i] = initial[i] || 'VAR';
+      const el = document.createElement('button');
+      el.type = 'button';
+      el.className = 'ball';
+      el.dataset.state = ballState[i];
+      el.innerHTML = `${String(i).padStart(2, '0')}<small>${ballState[i]}</small>`;
+      el.addEventListener('click', () => {
+        const next = states[(states.indexOf(ballState[i]) + 1) % states.length];
+        ballState[i] = next;
+        el.dataset.state = next;
+        el.innerHTML = `${String(i).padStart(2, '0')}<small>${next}</small>`;
+        renderSummary();
+      });
+      grid.appendChild(el);
+    }
+    renderSummary();
+  </script>
+</body>
+</html>
