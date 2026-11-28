@@ -1823,7 +1823,7 @@ wheels = [
 
 [[package]]
 name = "lottery-engine"
-version = "0.0.1"
+version = "0.1.0"
 source = { editable = "." }
 dependencies = [
     { name = "astropy" },
@@ -1849,6 +1849,7 @@ all = [
     { name = "fastapi" },
     { name = "lightgbm" },
     { name = "matplotlib" },
+    { name = "pyqtgraph" },
     { name = "pyside6" },
     { name = "pytorch-crf" },
     { name = "scikit-learn" },
@@ -1869,6 +1870,7 @@ deep = [
 ]
 desktop = [
     { name = "matplotlib" },
+    { name = "pyqtgraph" },
     { name = "pyside6" },
     { name = "seaborn" },
     { name = "websockets" },
@@ -1915,6 +1917,8 @@ requires-dist = [
     { name = "numpy", specifier = ">=1.26" },
     { name = "pandas", specifier = ">=2.2" },
     { name = "pyinstaller", marker = "extra == 'packaging'", specifier = ">=6.0" },
+    { name = "pyqtgraph", marker = "extra == 'all'", specifier = ">=0.13" },
+    { name = "pyqtgraph", marker = "extra == 'desktop'", specifier = ">=0.13" },
     { name = "pyside6", marker = "extra == 'all'", specifier = ">=6.7" },
     { name = "pyside6", marker = "extra == 'desktop'", specifier = ">=6.7" },
     { name = "pytest", marker = "extra == 'dev'", specifier = ">=8" },
@@ -3333,6 +3337,19 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/e8/52/d87eba7cb129b81563019d1679026e7a112ef76855d6159d24754dbd2a51/pyperclip-1.11.0.tar.gz", hash = "sha256:244035963e4428530d9e3a6101a1ef97209c6825edab1567beac148ccc1db1b6", size = 12185, upload-time = "2025-09-26T14:40:37.245Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/df/80/fc9d01d5ed37ba4c42ca2b55b4339ae6e200b456be3a1aaddf4a9fa99b8c/pyperclip-1.11.0-py3-none-any.whl", hash = "sha256:299403e9ff44581cb9ba2ffeed69c7aa96a008622ad0c46cb575ca75b5b84273", size = 11063, upload-time = "2025-09-26T14:40:36.069Z" },
+]
+
+[[package]]
+name = "pyqtgraph"
+version = "0.14.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "colorama" },
+    { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
+    { name = "numpy", version = "2.5.4", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
+]
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/32/36/4c242f81fdcbfa4fb62a5645f6af79191f4097a0577bd5460c24f19cc4ef/pyqtgraph-0.14.0-py3-none-any.whl", hash = "sha256:7abb7c3e17362add64f8711b474dffac5e7b0e9245abdf992e9a44119b7aa4f5", size = 1924755, upload-time = "2025-11-16T19:43:22.251Z" },
 ]
 
 [[package]]
