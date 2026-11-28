@@ -202,8 +202,6 @@ verify_checksum() {
 do_uninstall() {
     local removed=0
     local primary_link="${BIN_DIR}/p4lottery"
-    local alias_link="${BIN_DIR}/lottery"
-    local target_bin="${INSTALL_DIR}/p4lottery"
 
     if [ -L "${primary_link}" ] || [ -e "${primary_link}" ]; then
         if [ -L "${primary_link}" ]; then
@@ -212,18 +210,6 @@ do_uninstall() {
             removed=1
         else
             warn "Skipping ${primary_link}: not a symlink (remove manually if desired)."
-        fi
-    fi
-
-    if [ -L "${alias_link}" ]; then
-        local alias_target
-        alias_target="$(readlink "${alias_link}" || true)"
-        if [ "${alias_target}" = "${target_bin}" ] || [ "${alias_target}" = "${primary_link}" ]; then
-            rm -f "${alias_link}"
-            log "Removed alias symlink: ${alias_link}"
-            removed=1
-        else
-            warn "Skipping ${alias_link}: points to '${alias_target}', not p4lottery."
         fi
     fi
 
@@ -243,27 +229,10 @@ do_uninstall() {
 install_symlinks() {
     local target_bin="${INSTALL_DIR}/p4lottery"
     local primary_link="${BIN_DIR}/p4lottery"
-    local alias_link="${BIN_DIR}/lottery"
 
     mkdir -p "${BIN_DIR}"
     ln -sfn "${target_bin}" "${primary_link}"
     log "Linked ${primary_link} -> ${target_bin}"
-
-    if [ ! -e "${alias_link}" ] && [ ! -L "${alias_link}" ]; then
-        ln -sfn "${target_bin}" "${alias_link}"
-        log "Linked alias ${alias_link} -> ${target_bin}"
-    elif [ -L "${alias_link}" ]; then
-        local existing_target
-        existing_target="$(readlink "${alias_link}" || true)"
-        if [ "${existing_target}" = "${target_bin}" ] || [ "${existing_target}" = "${primary_link}" ]; then
-            ln -sfn "${target_bin}" "${alias_link}"
-            log "Updated alias ${alias_link} -> ${target_bin}"
-        else
-            warn "Not creating '${alias_link}' alias because an existing symlink points to '${existing_target}'."
-        fi
-    else
-        warn "Not creating '${alias_link}' alias because a non-symlink file already exists there."
-    fi
 }
 
 print_path_hint_if_needed() {

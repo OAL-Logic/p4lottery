@@ -147,8 +147,9 @@ def test_install_sh_end_to_end_install_upgrade_and_uninstall(tmp_path: Path, moc
     alias_link = bin_dir / "lottery"
     assert primary_link.is_symlink()
     assert primary_link.resolve() == installed_bin.resolve()
-    assert alias_link.is_symlink()
-    assert alias_link.resolve() == installed_bin.resolve()
+    assert not alias_link.exists() and not alias_link.is_symlink(), (
+        "install.sh must only create the p4lottery symlink, not a lottery alias"
+    )
 
     # Running the installed symlink works
     run_res = subprocess.run(
@@ -171,6 +172,7 @@ def test_install_sh_end_to_end_install_upgrade_and_uninstall(tmp_path: Path, moc
     assert res_upgrade.returncode == 0, f"upgrade failed:\n{res_upgrade.stderr}"
     assert installed_bin.is_file()
     assert primary_link.is_symlink()
+    assert not alias_link.exists() and not alias_link.is_symlink()
 
     # 3. Uninstall
     res_uninstall = subprocess.run(
@@ -184,47 +186,6 @@ def test_install_sh_end_to_end_install_upgrade_and_uninstall(tmp_path: Path, moc
     assert not install_dir.exists()
     assert not primary_link.exists() and not primary_link.is_symlink()
     assert not alias_link.exists() and not alias_link.is_symlink()
-
-
-@pytest.mark.skipif(platform.system() not in ("Linux", "Darwin"), reason="Unix shell installer test")
-def test_install_sh_preserves_conflicting_lottery_binary(tmp_path: Path, mock_http_server) -> None:
-    asset_name = _expected_unix_asset_name()
-    serve_dir = tmp_path / "serve"
-    serve_dir.mkdir()
-    _build_mock_release_dir(serve_dir, asset_name)
-
-    base_url = mock_http_server(serve_dir)
-    install_dir = tmp_path / "opt" / "p4lottery"
-    bin_dir = tmp_path / "bin"
-    bin_dir.mkdir(parents=True)
-
-    # Pre-existing unrelated 'lottery' file must not be overwritten or deleted on uninstall.
-    existing_lottery = bin_dir / "lottery"
-    existing_lottery.write_text("#!/bin/sh\necho custom-tool\n", encoding="utf-8")
-
-    env = os.environ.copy()
-    env.update(
-        {
-            "P4LOTTERY_BASE_URL": base_url,
-            "P4LOTTERY_INSTALL_DIR": str(install_dir),
-            "P4LOTTERY_BIN_DIR": str(bin_dir),
-        }
-    )
-
-    res = subprocess.run(["bash", str(INSTALL_SH)], env=env, capture_output=True, text=True, check=False)
-    assert res.returncode == 0, res.stderr
-    assert not existing_lottery.is_symlink()
-    assert "custom-tool" in existing_lottery.read_text(encoding="utf-8")
-
-    res_un = subprocess.run(
-        ["bash", str(INSTALL_SH), "--uninstall"],
-        env=env,
-        capture_output=True,
-        text=True,
-        check=False,
-    )
-    assert res_un.returncode == 0, res_un.stderr
-    assert existing_lottery.is_file(), "Uninstall must not delete an unrelated 'lottery' binary"
 
 
 @pytest.mark.skipif(platform.system() not in ("Linux", "Darwin"), reason="Unix shell installer test")

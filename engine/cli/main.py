@@ -183,11 +183,11 @@ def _get_help_panel() -> Panel:
 # --- Application Configuration ---
 
 app = typer.Typer(
-    name="lottery",
-    help="Unified lottery prediction system. Type `lottery help` for the command center.",
+    name="p4lottery",
+    help="Unified lottery prediction system. Type `p4lottery help` for the command center.",
     no_args_is_help=True,
     rich_markup_mode="rich",
-    epilog="Type `lottery help` for the high-fidelity Command Center."
+    epilog="Type `p4lottery help` for the high-fidelity Command Center."
 )
 
 # --- PANEL_PRIMARY Commands ---
@@ -398,7 +398,7 @@ def desktop(
     theme: Annotated[str, typer.Option("--theme", "-t", help="dark | light")] = "dark",
     import_file: Annotated[Optional[Path], typer.Option("--import-file", "-i", help="Import .slk, .csv, or .txt ticket file")] = None,
 ):
-    """🖥️ Launch the Desktop Cockpit (Alias for 'lottery cockpit')."""
+    """🖥️ Launch the Desktop Cockpit (Alias for 'p4lottery cockpit')."""
     return cockpit(lottery=lottery, perspective=perspective, theme=theme, import_file=import_file)
 
 

@@ -236,7 +236,7 @@ flowchart TD
     class rejected finalFail;
 ```
 
-### 🔍 Filter Discovery & Dynamic Inspection (`lottery docs --filter`)
+### 🔍 Filter Discovery & Dynamic Inspection (`p4lottery docs --filter`)
 
 Every filter in the 5-tier catalog (109 total filters) can be inspected in the terminal with its **mathematical formulation, visual ASCII diagram, Mermaid architecture graph, and live ASCII gauge evaluation**:
 
@@ -355,7 +355,7 @@ Alternatively, trigger **Build and Release Standalone CLI** (`.github/workflows/
 
 ## 🚀 Quick Start
 
-Use the unified executable launcher [`./p4lottery`](./p4lottery) (or [`./lottery`](./lottery)):
+Use the unified executable launcher [`./p4lottery`](./p4lottery):
 
 ```bash
 # 1. Setup environment & dependencies
