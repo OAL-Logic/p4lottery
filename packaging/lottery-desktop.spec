@@ -68,7 +68,15 @@ a = Analysis(
     hookspath=[],
     hooksconfig={},
     runtime_hooks=[],
-    excludes=["nvidia", "cuda", "cusparselt"],  # multi-GB CUDA redistributables torch's wheel bundles; unused (no GPU dispatch yet)
+    excludes=[
+        "torch",
+        "torchvision",
+        "torchaudio",
+        "nvidia",
+        "cuda",
+        "triton",
+        "cusparselt",
+    ],  # multi-GB PyTorch/CUDA redistributables; excluded so desktop bundles stay well under GitHub's 2 GiB release limit
     win_no_prefer_redirects=False,
     win_private_assemblies=False,
     cipher=block_cipher,

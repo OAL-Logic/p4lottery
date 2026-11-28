@@ -16,6 +16,22 @@ import signal as os_signal
 from typing import Annotated, Optional
 from pathlib import Path
 
+
+def _configure_utf8_stdio() -> None:
+    """Reconfigure stdout/stderr to UTF-8 with errors='replace' for Windows cp1252 consoles."""
+    os.environ.setdefault("PYTHONUTF8", "1")
+    os.environ.setdefault("PYTHONIOENCODING", "utf-8")
+    for stream_name in ("stdout", "stderr"):
+        stream = getattr(sys, stream_name, None)
+        if stream is not None and hasattr(stream, "reconfigure"):
+            try:
+                stream.reconfigure(encoding="utf-8", errors="replace")
+            except Exception:
+                pass
+
+
+_configure_utf8_stdio()
+
 import typer
 from rich.console import Console, Group
 from rich.panel import Panel
@@ -2384,4 +2400,5 @@ def _print_detailed_help(typer_app: typer.Typer):
 
 
 if __name__ == "__main__":
+    _configure_utf8_stdio()
     app()
