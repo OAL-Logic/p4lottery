@@ -16,10 +16,10 @@ inputDocuments: [
   'DESIGN.md',
   'EXPERIENCE.md'
 ]
-version: '12.0'
+version: '1.0.0'
 ---
 
-# lottery-engine - Epic Breakdown v11.1
+# lottery-engine - Epic Breakdown v1.0.0
 
 ## Overview
 This document provides the complete epic and story breakdown for the v11.1 Prophet Synthesis. We are integrating the analytical depth and desktop GUI capabilities of the LottoProphet project as a new alternative interface and intelligence tier.
@@ -476,7 +476,7 @@ class LogEmitter(QObject):
 
 ---
 
-## Requirements Inventory (v12.0 Web PWA — Epics 6+)
+## Requirements Inventory (v1.0.0 Web PWA — Epics 6+)
 
 ### Functional Requirements (Web PWA)
 
@@ -533,7 +533,7 @@ class LogEmitter(QObject):
 - **UX-DR18 (Plain-Paper A4 `@media print` Bet Slips):** Ink-efficient hairline-bordered A4 cut-out sheet (`Ctrl/Cmd + P`) from `/wheels` and `/vault` with zero PII.
 - **UX-DR19 (Elena's E2E PWA Journey Verification):** End-to-end UX validation matching `EXPERIENCE.md` Flow 3 across Desktop/Mobile viewports, Light/Dark themes, and LTR/RTL locales.
 
-### FR Coverage Map (v12.0 Web PWA — Epics 6+)
+### FR Coverage Map (v1.0.0 Web PWA — Epics 6+)
 
 - **FR25:** Epic 6 — Universal 6-Archetype Game Selection & `DrawRulesV1`
 - **FR26:** Epic 6 — Resilient Draw Ingestion & First-Class CSV/JSON Import
@@ -551,7 +551,7 @@ class LogEmitter(QObject):
 - **FR38:** Epic 6 — 5-Locale SSG Routes, `Intl` Formatting & RTL Plumbing
 - **FR39:** Epic 9 — Offline PWA & Portable Vault Backup
 
-## Epic List (v12.0 Web PWA — Epics 6–9)
+## Epic List (v1.0.0 Web PWA — Epics 6–9)
 
 ### Epic 6: Global Lottery Observatory Shell, Multi-Language SSG & Resilient Draw Archive
 **Goal:** Users worldwide open any of 50 pre-rendered `/<locale>/<game>/` routes across 5 launch locales (`en-US`, `pt-BR`, `es`, `fr`, `de`, RTL-ready) and 10 global adapters (all 6 archetypes), switch games and Light/Dark Observatory themes, inspect live draw freshness badges, import custom CSV/JSON draw histories, and receive zero-bloat GitHub Pages updates from probe-verified feeds.
@@ -677,7 +677,8 @@ So that I can explore play styles and inspect per-ticket rationales without ever
 - **When** they tap or press `Space`/`Enter` on balls in the roving-`tabindex` pick grid (with arrow-key navigation)
 - **Then** each ball cycles `{components.pick-cell-variable}` (`VAR`) → `{components.pick-cell-fixed}` (`FIX`) → `{components.pick-cell-excluded}` (`EXC`) across main and bonus pools (`{components.pick-cell-bonus}`), supporting `00–99` Lotomania (+ mirror-ticket hook) and Dia de Sorte categorical chips
 - **And** dual-thumb `{components.filter-histogram-slider}` controls overlay empirical SVG histograms (Sum, Odd/Even, AC Value, Consecutives, Prior-Draw Repeats) with a 1-click **`Recommended`** (`r` shortcut) button snapping to `{colors.chart-band-p10-p90}`
-- **And** generating/scoring outputs `{components.ticket-xray-card}` with `{components.specimen-ball}` (`ODD`/`EVN`), 4-pillar adherence score (`cycle 30%`, `repetition 25%`, `delay 20%`, `structure 25%`), per-ticket `reasons[]`/`warnings[]`, a calm empty-state recovery action if strict filters prune all candidates, and a non-dismissible inline `{components.honesty-badge}` stating that every combination has identical draw probability.
+- **And** generating/scoring outputs `{components.ticket-xray-card}` with `{components.specimen-ball}` (`ODD`/`EVN`), 4-pillar adherence score (`cycle 30%`, `repetition 25%`, `delay 20%`, `structure 25%`), per-ticket `reasons[]`/`warnings[]`, a calm empty-state recovery action if strict filters prune all candidates, and a non-dismissible inline `{components.honesty-badge}` stating that every combination has identical draw probability
+- **And** the `RANK` flow scores a candidate batch, deduplicates identical combinations, and applies Jaccard diversity / maximum-overlap pruning (aligned with `p4lottery`'s `same_number_reduction`) to return a diverse Top-N ticket set.
 
 ---
 
