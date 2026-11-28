@@ -1,0 +1,31 @@
+# Flags common LLM filler and hype phrases.
+# Inspired by Syntaf/vale-llm-slop (https://github.com/Syntaf/vale-llm-slop).
+extends: existence
+message: "Avoid vague filler or AI-slop phrase '%s'. Use direct ASD-STE100 wording."
+level: warning
+ignorecase: true
+tokens:
+  - 'delve(s|d|ing)?'
+  - 'tapestry'
+  - 'seamlessly'
+  - 'leverag(e|es|ed|ing)'
+  - 'utiliz(e|es|ed|ing)'
+  - 'cutting-edge'
+  - 'game-chang(er|ing)'
+  - 'groundbreaking'
+  - 'revolutioniz(e|es|ed|ing)'
+  - 'unlock(s|ed|ing)? the (power|potential)'
+  - 'embark(s|ed|ing)? on'
+  - 'it is (important|worth) (noting|to note) that'
+  - 'it should be noted that'
+  - "in today'?s (fast-paced|modern|digital) world"
+  - 'a testament to'
+  - 'comprehensive overview'
+  - 'robust and scalable'
+  - 'holistic'
+  - 'synerg(y|ies|istic)'
+  - 'paradigm shift'
+  - 'deep dive'
+  - 'foster(s|ed|ing)?'
+  - 'spearhead(s|ed|ing)?'
+  - 'streamlin(e|es|ed|ing)'

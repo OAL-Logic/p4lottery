@@ -1,0 +1,48 @@
+name: Documentation Style (ASD-STE100 + Scientific Rigor)
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'README.md'
+      - 'AGENTS.md'
+      - 'CONTEXT.md'
+      - 'docs/adr/**/*.md'
+      - 'docs/agents/**/*.md'
+      - 'docs/reference/**/*.md'
+      - 'docs/user_guides/**/*.md'
+      - 'docs/wiki/**/*.md'
+      - '.agents/rules/**/*.md'
+      - '.vale.ini'
+      - '.vale/**'
+      - '.github/workflows/docs-style.yml'
+  pull_request:
+    branches: [ main ]
+    paths:
+      - 'README.md'
+      - 'AGENTS.md'
+      - 'CONTEXT.md'
+      - 'docs/adr/**/*.md'
+      - 'docs/agents/**/*.md'
+      - 'docs/reference/**/*.md'
+      - 'docs/user_guides/**/*.md'
+      - 'docs/wiki/**/*.md'
+      - '.agents/rules/**/*.md'
+      - '.vale.ini'
+      - '.vale/**'
+      - '.github/workflows/docs-style.yml'
+  workflow_dispatch: {}
+
+jobs:
+  vale-lint:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Lint Core Documentation with Vale
+        uses: errata-ai/vale-action@v2
+        with:
+          files: '["README.md", "AGENTS.md", "CONTEXT.md", "docs/adr", "docs/agents", "docs/reference", "docs/user_guides", "docs/wiki", ".agents/rules"]'
+          fail_on_error: true
