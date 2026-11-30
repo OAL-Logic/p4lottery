@@ -1,12 +1,16 @@
 # Implementation Spec — Cross-Platform Terminal UI
 
+> **Status:** Proposed (not implemented).
+> See [ADR-0008: TUI Framework](../adr/0008-tui-framework.md) for the framework decision.
+> Real code: `./p4lottery tui` currently runs the implemented Rich-based `FringeTUIApp` in `engine/tui/fringe_inspector.py`; an experimental TypeScript OpenTUI prototype exists in `tui/src/index.ts`; `engine/tui/app.py` (Textual) does not exist yet.
+
 **Version:** 1.0  
 **Date:** 2026-04-29  
-**Status:** Ready for Sprint TUI
+**Status:** Proposed (not implemented)
 
 This document translates the System Design into concrete code scaffolds, task breakdown,
 and sequencing guidance for the TUI sprint. Each sub-task maps to a buildable increment
-that can be run and demoed independently.
+that developers can run and demo independently.
 
 ---
 
@@ -38,8 +42,7 @@ tui = [
     "pyperclip>=1.8",    # cross-platform clipboard (Copy ticket)
 ]
 
-# in [project.scripts]
-lottery-tui = "engine.tui:launch"
+# No standalone `lottery-tui` script; launch via `./p4lottery tui` (see docs/agents/cli-policy.md).
 ```
 
 ### 1.2 Global layout CSS — `engine/tui/app.tcss`
@@ -103,6 +106,7 @@ from engine.tui.screens.analyze import AnalyzeScreen
 from engine.tui.screens.backtest import BacktestScreen
 from engine.tui.screens.wizard import WizardScreen
 from engine.tui.screens.settings import SettingsScreen
+from engine.tui.screens.help import HelpScreen
 
 
 _SCREENS = [
@@ -113,6 +117,7 @@ _SCREENS = [
     ("Wizard",     "5", WizardScreen),
     ("Settings",   "6", SettingsScreen),
 ]
+_SCREEN_MAP = {key: cls for _, key, cls in _SCREENS}
 
 
 class LotteryApp(App):
@@ -120,11 +125,12 @@ class LotteryApp(App):
 
     CSS_PATH = "app.tcss"
     TITLE = "🎰 Prediction Engine"
+    SCREENS = {"help": HelpScreen}
     BINDINGS = [
         ("q", "quit", "Quit"),
         ("?", "push_screen('help')", "Help"),
         ("f", "fetch", "Fetch"),
-        *[(key, f"switch_screen_{key}", label) for label, key, _ in _SCREENS],
+        *[(key, f"switch_screen('{key}')", label) for label, key, _ in _SCREENS],
     ]
 
     def __init__(self, client: EngineClient | None = None, initial_game: str | None = None):
@@ -144,26 +150,27 @@ class LotteryApp(App):
                 yield DashboardScreen(client=self.client, game=self.initial_game)
         yield Footer()
 
+    def action_switch_screen(self, key: str) -> None:
+        ScreenClass = _SCREEN_MAP.get(key)
+        if ScreenClass is None:
+            return
+        content = self.query_one("#content")
+        content.remove_children()
+        content.mount(ScreenClass(client=self.client, game=self.initial_game))
+
     def on_list_view_selected(self, event: ListView.Selected) -> None:
         nav_id = event.item.id or ""
-        for label, key, ScreenClass in _SCREENS:
-            if nav_id == f"nav-{key}":
-                self.query_one("#content").remove_children()
-                self.query_one("#content").mount(
-                    ScreenClass(client=self.client, game=self.initial_game)
-                )
-                break
+        if nav_id.startswith("nav-"):
+            self.action_switch_screen(nav_id.removeprefix("nav-"))
 
     async def action_fetch(self) -> None:
-        from engine.tui.client import LocalEngineClient
-        if isinstance(self.client, LocalEngineClient):
-            await self.client.fetch(self.initial_game)
-            self.notify("Fetch complete", title="Data Updated")
+        await self.client.fetch(self.initial_game)
+        self.notify("Fetch complete", title="Data Updated")
 
 
-def launch() -> None:
-    """Entry point for `lottery-tui` script."""
-    LotteryApp().run()
+def launch(client: EngineClient | None = None, initial_game: str | None = None) -> None:
+    """Entry point invoked by the proposed `./p4lottery tui` subcommand."""
+    LotteryApp(client=client, initial_game=initial_game).run()
 ```
 
 ### 1.4 DashboardScreen — `engine/tui/screens/dashboard.py`
@@ -282,15 +289,15 @@ class SuggestScreen(Widget):
     async def action_regenerate(self) -> None:
         knobs = self.query_one("#knobs", FilterKnobs)
         strategy = self._get_selected_strategy()
-        self.run_worker(
-            self.client.suggest(
-                self.game,
-                strategy=strategy,
-                history_limit=knobs.history_limit,
-                temperature=knobs.temperature,
-                filters=knobs.active_filters or None,
-            ),
-            exclusive=True,
+        self.run_worker(self._run_suggest(strategy, knobs), exclusive=True)
+
+    async def _run_suggest(self, strategy: str, knobs: FilterKnobs) -> None:
+        self.result = await self.client.suggest(
+            self.game,
+            strategy=strategy,
+            history_limit=knobs.history_limit,
+            temperature=knobs.temperature,
+            filters=knobs.active_filters or None,
         )
 
     def watch_result(self, result: SuggestResult | None) -> None:
@@ -298,14 +305,21 @@ class SuggestScreen(Widget):
             self.query_one("#ticket-display", TicketDisplay).update(result)
 
     async def action_copy_ticket(self) -> None:
-        if self.result:
+        if not self.result:
+            return
+        text = " ".join(map(str, self.result.ticket))
+        try:
             import pyperclip
-            pyperclip.copy(" ".join(map(str, self.result.ticket)))
+            pyperclip.copy(text)
             self.notify("Ticket copied to clipboard")
+        except Exception:
+            self.notify(f"Clipboard unavailable. Ticket: {text}", severity="warning")
 
     def _get_selected_strategy(self) -> str:
-        # resolve from active tab's StrategyPicker — placeholder
-        return "markov"
+        tabs = self.query_one(TabbedContent)
+        active_tab = (tabs.active or "tab-nerd").removeprefix("tab-")
+        picker = self.query_one(f"#picker-{active_tab}", StrategyPicker)
+        return picker.selected_strategy or "markov"
 ```
 
 ---
@@ -360,7 +374,7 @@ class ChiSquareBadge(Widget):
 1. Input row: game, start draw, end draw (or `--prev N` style range), strategy multi-select.
 2. "Run" button fires a `Worker` that calls `self.client.backtest(...)`.
 3. Progress bar during run (backtest can take seconds for 50+ draws).
-4. Results `DataTable`: rows=draw IDs, columns=strategy names, cells=matches/6.
+4. Results `DataTable`: rows=draw IDs, columns=strategy names, cells=`matches/{rules.pick_count}` (using `DrawRules.pick_count`).
 5. Summary row: avg matches, top-3 capture rate.
 
 ### WizardScreen key behaviors
@@ -513,10 +527,10 @@ steps:
   - run: pytest tests/tui/ -v
 ```
 
-### `lottery tui --help` output
+### Proposed `./p4lottery tui --help` output
 
 ```
-Usage: lottery tui [OPTIONS]
+Usage: ./p4lottery tui [OPTIONS]
 
   Launch the interactive terminal UI.
 
@@ -532,7 +546,7 @@ Options:
 1. `docs/tui/README.md` — user-facing quickstart, minimum terminal requirements, keybind table.
 2. `docs/tui/CONTRIBUTING.md` — how to add a new screen, how to add a new widget, how to extend
    `EngineClient` with a new method.
-3. Update root `README.md` to mention `lottery tui` in the Quick Start section.
+3. Update root `README.md` to mention `./p4lottery tui` in the Quick Start section.
 4. Update `docs/USER_GUIDE.md` to mention TUI as the preferred entry point for new users.
 5. Sprint 5 blog post draft: "From 20 CLI flags to one beautiful terminal dashboard" — uses
    GIF recording of the TUI (record with `asciinema` + `svg-term-cli`).
@@ -588,14 +602,14 @@ class TicketDisplay(Widget):
 Sprint TUI is complete when:
 
 - [ ] `pip install 'lottery-engine[tui]'` succeeds on Python 3.11 on Ubuntu, macOS, Windows.
-- [ ] `lottery tui` launches without error on all three platforms.
+- [ ] `./p4lottery tui` launches without error on all three platforms.
 - [ ] All 6 screens are navigable via sidebar or number keys.
 - [ ] SuggestScreen generates a ticket and displays it in TicketDisplay.
 - [ ] AnalyzeScreen renders a DataTable with frequency + deviation data.
 - [ ] BacktestScreen runs a 5-draw backtest and shows capture rates.
 - [ ] WizardScreen completes a 3-step flow and produces a ticket.
-- [ ] `lottery tui --mode remote` connects to the running FastAPI sidecar.
+- [ ] `./p4lottery tui --mode remote` connects to the running FastAPI sidecar.
 - [ ] `pytest tests/tui/` passes on all platforms in CI.
 - [ ] `textual diagnose` exits 0 in CI.
 - [ ] `docs/tui/README.md` written and linked from root README.
-- [ ] `pyproject.toml` includes `[tui]` extra and `lottery-tui` script entry point.
+- [ ] `pyproject.toml` includes `[tui]` extra (launched via `./p4lottery tui`, no standalone `lottery-tui` script).

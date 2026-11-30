@@ -10,7 +10,7 @@ The core engine is the mathematical heartbeat of the system.
 - **Intelligence**: PyTorch (Transformers/LSTM), Scikit-Learn (Ridge/ML)
 
 ## 📐 Core Modules
-- `engine/modules/filters/`: The **Universal Harmony Gate**. 100+ high-performance structural filters.
+- `engine/modules/filters/`: The **Universal Harmony Gate**. 121 vectorized filters across Tiers 1–5.
 - `engine/modules/narrative.py`: The **Synapse Architect**. Generative briefings and decision auditing.
 - `engine/modules/risk.py`: Financial tier implementing the **Kelly Criterion**.
 - `engine/modules/pruning.py`: Performance/redundancy audits (`lottery prune`) — the on-demand evaluation `strategy_roster.py` falls back to for uncalibrated strategies.
@@ -19,4 +19,4 @@ The core engine is the mathematical heartbeat of the system.
 
 ---
 _Generated: 2026-05-14_
-_Updated: 2026-09-16 (strategy roster, foundation tier: timesfm + tabfm, 3 orphaned BR adapters + Mega Millions/EuroMillions wired into the registry, Lottery Studio Qt interface #106)_
+_Updated: 2026-09-16 (strategy roster, foundation tier `timesfm` + `tabfm`, BR/US/EU adapters, Lottery Studio Qt interface #106)_

@@ -21,7 +21,7 @@ designs, **exact build prompts**, quality gates, and a maintenance protocol need
 to rebuild Lottery Studio to feature parity, starting today.
 
 It stands on a **verified** foundation: every statistic and filter in this spec was
-validated against the original app's own computed values (see `../Documentation/10-Validation-Report.md`).
+validated against the original app's own computed values (see [10 — Validation Report](../architecture/10-Validation-Report.md)).
 Where this spec states a formula, it is the proven one.
 
 ---
@@ -51,7 +51,7 @@ methods over that history, generates candidate tickets (random / positional /
 full / wheeled), filters them with 69 configurable filters, reduces the survivors
 with wheels and optimization, predicts a next-draw recommended pool with
 verifiable formulas, and checks tickets against results. Verified reference:
-`../Documentation/`.
+[`../architecture/`](../architecture/INDEX.md).
 
 ---
 
@@ -80,34 +80,34 @@ the Stage-1 scaffold prompt changes. Everything downstream is behavior, not stac
 
 | # | Epic | Rebuild phase | File |
 |---|---|---|---|
-| 1 | Games & Drawings (data foundation) | 1 | `epics/EPIC-1-games-drawings.md` |
-| 2 | Statistical Analysis Engine | 2 | `epics/EPIC-2-statistics.md` |
-| 3 | Ticket Generation | 3 | `epics/EPIC-3-generation.md` |
-| 4 | Filtering Engine | 4 | `epics/EPIC-4-filtering.md` |
-| 5 | Wheeling Systems | 5 | `epics/EPIC-5-wheeling.md` |
-| 6 | Prediction & Verification | 6 | `epics/EPIC-6-prediction.md` |
-| 7 | Tickets Lifecycle · Optimize · Search · Check-Win | 7 | `epics/EPIC-7-tickets-lifecycle.md` |
-| 8 | Shell · Settings · Entitlements (cross-cutting) | 1→7 | `epics/EPIC-8-shell-settings-entitlements.md` |
+| 1 | Games & Drawings (data foundation) | 1 | [`epics/EPIC-1-games-drawings.md`](./epics/EPIC-1-games-drawings.md) |
+| 2 | Statistical Analysis Engine | 2 | [`epics/EPIC-2-statistics.md`](./epics/EPIC-2-statistics.md) |
+| 3 | Ticket Generation | 3 | [`epics/EPIC-3-generation.md`](./epics/EPIC-3-generation.md) |
+| 4 | Filtering Engine | 4 | [`epics/EPIC-4-filtering.md`](./epics/EPIC-4-filtering.md) |
+| 5 | Wheeling Systems | 5 | [`epics/EPIC-5-wheeling.md`](./epics/EPIC-5-wheeling.md) |
+| 6 | Prediction & Verification | 6 | [`epics/EPIC-6-prediction.md`](./epics/EPIC-6-prediction.md) |
+| 7 | Tickets Lifecycle · Optimize · Search · Check-Win | 7 | [`epics/EPIC-7-tickets-lifecycle.md`](./epics/EPIC-7-tickets-lifecycle.md) |
+| 8 | Shell · Settings · Entitlements (cross-cutting) | 1→7 | [`epics/EPIC-8-shell-settings-entitlements.md`](./epics/EPIC-8-shell-settings-entitlements.md) |
 
-Supporting docs: `90-build-order.md` (end-to-end sequence), `99-maintenance-protocol.md`
-(weekly), `../CONTEXT.md` (glossary / ubiquitous language).
+Supporting docs: [`90-build-order.md`](./90-build-order.md) (end-to-end sequence), [`99-maintenance-protocol.md`](./99-maintenance-protocol.md)
+(weekly), [`../architecture/glossary.md`](../architecture/glossary.md) (glossary / ubiquitous language), and [`CONTEXT.md`](../../../CONTEXT.md).
 
 ---
 
 ## Traceability
 
 Every feature links back to the verified reference so you never guess:
-- Feature behavior → `../Documentation/01-Feature-Inventory.md`
-- Statistics math → `../Documentation/02-Statistical-Analysis-Reference.md`
-- Filters → `../Documentation/03-Filters-Reference.md`
-- Wheeling → `../Documentation/04-Wheeling-Systems.md`
-- Prediction/gen/optimize/search → `../Documentation/05-...md`
-- Flows → `../Documentation/06-User-Flows-With-Examples.md`
-- Architecture/data model → `../Documentation/07`, `09`
-- UI/screens → `../Documentation/08-UI-Screen-Design-and-Navigation.md`
-- Acceptance criteria → `../Documentation/11-Acceptance-Criteria.md`
-- Diagrams → `../Documentation/12-Diagrams.md`
-- Validation proof → `../Documentation/10-Validation-Report.md`
+- Feature behavior → [01 — Feature Inventory](../architecture/01-Feature-Inventory.md)
+- Statistics math → [02 — Statistical Analysis Reference](../architecture/02-Statistical-Analysis-Reference.md)
+- Filters → [03 — Filters Reference](../architecture/03-Filters-Reference.md)
+- Wheeling → [04 — Wheeling Systems](../architecture/04-Wheeling-Systems.md)
+- Prediction/gen/optimize/search → [05 — Prediction, Generation, Optimization & Search](../architecture/05-Prediction-Generation-Optimization-Search.md)
+- Flows → [06 — User Flows With Examples](../architecture/06-User-Flows-With-Examples.md)
+- Architecture/data model → [07 — Architecture and Data Model](../architecture/07-Architecture-and-Data-Model.md), [09 — Database Schema](../architecture/09-Database-Schema.md)
+- UI/screens → [08 — UI Screen Design and Navigation](../architecture/08-UI-Screen-Design-and-Navigation.md)
+- Acceptance criteria → [11 — Acceptance Criteria](../architecture/11-Acceptance-Criteria.md)
+- Diagrams → [12 — Diagrams](../architecture/12-Diagrams.md)
+- Validation proof → [10 — Validation Report](../architecture/10-Validation-Report.md)
 
 ---
 > **Next Steps**: [⬅️ Win Brazil Mega Sena Lottery Ultimate Guide](../guides/win-brazil-mega-sena-lottery-ultimate-guide.md) · [🏠 Reference Hub](../INDEX.md) · [📂 04. Clean-Room Engineering Epics](INDEX.md) · [01 — Project Structure & Function Context ➡️](01-project-structure.md)

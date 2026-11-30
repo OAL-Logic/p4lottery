@@ -31,7 +31,7 @@ Two-file living UX contract at the repo root — `DESIGN.md` (visual identity, a
    - Generic mock names: `"JANE DOE"`, `"JOHN DOE"`, `"TEST USER"`, `"GEMINI ENGINE"`, `"TREVO DA SORTE"`
    - Generic mock birth dates: `"1990-01-01"` (canonical default) or synthetic test fixtures (`"2000-04-16"`, `"1990-05-01"`, `"1985-05-15"`)
 3. **Runtime & Local-Only PII Input**: Pass real user parameters only at runtime via CLI flags (`--birth-date`, `--full-name`). Otherwise, store them in git-ignored local files (`personal.local.yaml`, `*.local.yaml`, `lottery_personal.toml`).
-4. **Redact PII in Exported Reports & Automated Guardrail**: Any file written to disk via `--export-md`, `.scratch/`, or `reports/` must redact raw PII (`[REDACTED PII]`). The repository enforces this via `python3 scripts/check_no_pii.py` (wired into `.git/hooks/pre-commit` and `pytest`). See `docs/agents/pii-policy.md`, `.agents/rules/no-pii.md`, and `personal.example.yaml`.
+4. **Redact PII in Exported Reports, Logs, and Guardrail**: Any file written to disk via `--export-md`, JSON/CSV exports, `data/*.jsonl` logs (such as `ticket_log.jsonl`), `.scratch/`, or `reports/` must redact raw PII (`[REDACTED PII]`). The repository runs `python3 scripts/check_no_pii.py` in `.git/hooks/pre-commit` and `pytest`. See `docs/agents/pii-policy.md`, `.agents/rules/no-pii.md`, and `personal.example.yaml`.
 
 ### Global Game Compatibility & Jurisdiction Isolation
 
@@ -73,14 +73,14 @@ Two-file living UX contract at the repo root — `DESIGN.md` (visual identity, a
 
 **STRICT RULE — ASSISTED BROWSER DISPATCH FOR CAIXA LOTERIAS**:
 1. **Canonical Caixa Browser Dispatcher**: Use `scripts/playwright_caixa_universal.py` to automate, dispatch, or inject generated bets via Playwright for Caixa Loterias games. Pass `--file <path_to_bets.json>` or dynamic presets for `br/*` registry games (such as `br/mega-sena`, `br/lotofacil`, and `br/quina`).
-2. **Human-in-the-Loop Architecture (Assisted, Never Autonomous)**: The script runs interactively with a visible browser (`headless=False`) and persistent session (`.browser_session/`). It pauses for the user to authenticate (CPF/password) and confirm payment. It does NOT bypass credentials, solve CAPTCHAs, or execute financial transactions autonomously; it merely automates mechanical number-filling on the bet slip.
+2. **Human-in-the-Loop Architecture (Assisted, Never Autonomous)**: The script runs interactively with a visible browser (`headless=False`) and persistent profile default `--profile-dir .scratch/browser_session`. It pauses for the user to authenticate (CPF/password) and confirm payment. It does NOT bypass credentials, solve CAPTCHAs, or execute financial transactions autonomously; it merely automates mechanical number-filling on the bet slip.
 3. **Jurisdiction Scoping**: `scripts/playwright_caixa_universal.py` targets Caixa Econômica Federal (Brazil) only. Do not use it for non-Brazilian jurisdictions (`us/*`, `eu/*`). Use manual mark sheets or jurisdiction-specific dispatchers for other lotteries when available. See `docs/agents/browser-dispatch.md` and `.agents/rules/browser-dispatch.md`.
 
 ### Documentation Language Policy (English Primary)
 
 **STRICT RULE — ENGLISH PRIMARY FOR `README.md` & CORE DOCS**:
 1. **Primary English Standard**: Write core documentation primarily in **English**. This covers `README.md`, `AGENTS.md`, `CONTEXT.md`, ADRs (`docs/adr/`), reference manuals (`docs/reference/`), guides, and agent rules. Keep official regional lottery names (*Lotofácil*, *Mega-Sena*, *Teimosinha*) as proper nouns. Never mix non-English sections into `README.md` or core English docs.
-2. **Permitted Exceptions**: Reports under `reports/<country_code>/` may use a regional language when appropriate. Generated outputs and reports may also use another language when a language parameter or user preference requests it. Historical session transcripts (`docs/sessions/`, `docs/gemini-session/`) are exempt from retroactive translation. See `docs/agents/documentation-language.md` and `.agents/rules/documentation-language.md`.
+2. **Permitted Exceptions**: Reports under `reports/<country_code>/` may use a regional language when appropriate. Generated outputs and reports may also use another language when a language parameter or user preference requests it. Historical session transcripts (`docs/sessions/`, `docs/gemini-session/`) and raw external clippings (`docs/raw/`, `docs/research/clippings/`) are exempt from retroactive translation. Historical Portuguese reports in `docs/wiki/04-reports-and-forecasts/` remain tolerated until migrated to `reports/<country_code>/`. Write Mermaid diagram labels in English docs in English. See `docs/agents/documentation-language.md` and `.agents/rules/documentation-language.md`.
 
 ### Documentation Style Policy (ASD-STE100 + Scientific Rigor)
 
@@ -99,9 +99,10 @@ Two-file living UX contract at the repo root — `DESIGN.md` (visual identity, a
    - Keep formulas, units, notation, and citations exact.
    - Distinguish correlation from causation.
    - Never claim a statistical edge without significant out-of-sample evidence.
-4. **Scope and Exceptions**: Apply this rule to all core English documentation, agent rules, CLI help, and docstrings. These sources are exempt:
+4. **Scope and Exceptions**: Apply this rule to core Markdown docs (`README.md`, `AGENTS.md`, `CONTEXT.md`, `CHANGELOG.md`, `docs/adr/`, `docs/agents/`, `.agents/rules/`, `docs/architecture/`, `docs/reference/`, `docs/filters/`, `docs/tui/`, `docs/user_guides/`, `docs/wiki/`), CLI help, and docstrings. CI fails only on `error`-level Vale alerts (`ASD-STE100.ScientificHype` and `Vale.Avoid`). These sources are exempt:
    - Localized or narrative reports in `reports/<country_code>/`
    - Archived transcripts and raw clippings in `docs/sessions/`, `docs/gemini-session/`, and `docs/raw/`
+   - Working and archival directories: `docs/wayfinder/`, `docs/research/`, `docs/versions/`, and `docs/memory/`
    - Verbatim external quotes
 
 See `docs/agents/documentation-style.md` and `.agents/rules/documentation-style.md` for full rules and Technical Names.

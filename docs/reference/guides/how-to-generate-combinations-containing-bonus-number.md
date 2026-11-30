@@ -36,7 +36,7 @@ After selecting the bonus number, you have to select the combination of bonus **
 
 #### Model 1: All
 
-This model adds all bonus numbers for each combination from the bonus numbers we selected. If you choose a number that contains all the winning numbers, you are 100% guaranteed to win the Top Prize! The problem with this mode is that it will increase your bets exponentially!  
+This model adds all bonus numbers for each combination from the bonus numbers we selected. If your selected pool contains all the winning main numbers, the full bonus-ball expansion covers the top prize because every bonus number is included. The problem with this mode is that it will increase your bets exponentially!  
   
 For example, the Powerball lottery **selects 6 numbers + 2 bonus numbers 08 11 15 20 23 56 + 03 15**.  
   

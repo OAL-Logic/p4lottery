@@ -1,8 +1,7 @@
 # Lottery Engine: Comprehensive Mathematical Filter Reference 🛡️
 
-> A definitive mathematical guide, architecture specification, visual diagram collection,
-> and dynamic evaluation manual for all 121 filters implemented across the **5-Tier Consolidated
-> Vectorized Harmony Gate** and the **Harmony Scalar Engine**.
+> Mathematical guide, architecture specification, visual diagram collection, and dynamic evaluation manual.
+> It documents all 121 filters across the **5-Tier Consolidated Vectorized Harmony Gate** and the **Harmony Scalar Engine**.
 
 ---
 
@@ -10,11 +9,11 @@
 
 The core purpose of the Lottery Engine's filtering subsystem is **combinatorial search space distillation**.
 For example, Mega-Sena represents a search space of $\binom{60}{6} = 50,063,860$ combinations.
-While every individual combination has equal prior probability under physical uniform randomness,
-the **macroscopic attributes** of drawn tickets follow tightly bound combinatorial distributions
-(hypergeometric, Gaussian approximations, and modular congruence classes). Combinations exhibiting extreme
-clustering—such as consecutive streaks, all-odd balls, or narrow spreads—fall in asymptotic tails ($p < 10^{-6}$)
-and historically fail to appear across thousands of contests.
+Under physical uniform randomness, every individual combination has equal prior probability.
+However, macroscopic attributes of drawn tickets follow tight combinatorial distributions.
+These include hypergeometric distributions, Gaussian approximations, and modular congruence classes.
+Extreme clusters—such as consecutive streaks, all-odd balls, or narrow spreads—fall in asymptotic tails ($p < 10^{-6}$).
+Such combinations rarely occur across thousands of draws.
 
 ### Pipeline Architecture Overview
 
@@ -31,7 +30,8 @@ graph TD
     KofN -->|Attempts > 50% & Not Strict| Degrade["Gradual K-of-N Relaxation (N-1, N-2)"]
     Degrade --> Warn["CLI Warning & Metadata Audit Entry"]
     Warn --> PrimePool
-    KofN -->|Attempts > Max & --strict-filters| Abort["Abort: ValueError Exception"]
+    KofN -->|Attempts >= Max & Not Strict| Partial["Silent Loop Exit: Partial or Empty Result"]
+    KofN -->|Attempts >= Max & --strict-filters| Abort["Abort: ValueError Exception"]
 ```
 
 ### End-to-End Pipeline ASCII Box-Flow
@@ -66,30 +66,40 @@ graph TD
 |   Attempts <= 75% max  :  Relax to K = max(1, N - 1)  [If not --strict-filters]   |
 |   Attempts >  75% max  :  Relax to K = max(1, N - 2)  [If not --strict-filters]   |
 +-----------------------------------------------------------------------------------+
-                     |                                         |
-     [Meets K threshold]                        [Fails under --strict-filters]
-                     v                                         v
-+--------------------------------------+     +--------------------------------------+
-|  ACCEPTED PREDICTION TICKET          |     |  SYSTEM ABORT / EXCEPTION            |
-|  - Injects metadata audit            |     |  - Preserves exact user constraints  |
-|  - Emits clear CLI warning if relaxed|     |  - Explains starvation cause         |
-+--------------------------------------+     +--------------------------------------+
+            |                             |                                |
+   [Meets K threshold]       [Attempts >= Max, non-strict]    [Attempts >= Max, strict]
+            v                             v                                v
++------------------------+   +-------------------------+      +------------------------+
+| ACCEPTED TICKET        |   | PARTIAL / EMPTY RESULT  |      | SYSTEM ABORT           |
+| - Metadata audit on    |   | - Loop exits silently   |      | - Raises ValueError    |
+|   relaxation           |   | - Returns 0..count-1    |      | - Preserves exact user |
+| - CLI warning if       |   | - No shortfall warning  |      |   constraints          |
+|   filters_relaxed=True |   |   or starvation flag    |      | - Explains starvation  |
++------------------------+   +-------------------------+      +------------------------+
 ```
+
+> **Termination & Known limitation**: Without `--strict-filters`, exhausting `max_attempts = max(200, count * 80)` exits the loop silently.
+> The strategy returns a partial or empty `SuggestionResult` (`0 <= len(tickets) < count`) with no shortfall warning or starvation flag.
+> When relaxation occurs (`current_k < base_target_k`), metadata records `filters_relaxed`, `filters_effective_k`, and `filters_target_n`, and the CLI prints a relaxation notice.
 
 ### Dual-Mode Game-Adaptive Decision Tree
 
 ```mermaid
 flowchart TD
-    Rules["DrawRules Input (N, k)"] --> HistCheck{"Historical Draw Context Present?"}
-    HistCheck -->|">= 20 Historical Draws"| Empirical["Empirical Quantile Mode"]
-    Empirical --> Quantiles["Compute 2.5% - 97.5% Historical Quantiles (mu +/- 2.5 sigma_hist)"]
-    HistCheck -->|"Cold Start / Synthetic Vector"| Hypergeometric["Analytical Hypergeometric Fallback"]
+    Rules["DrawRules Input (N, k)"] --> HistCheck{"Historical Context Available?"}
+    HistCheck -->|"Precomputed Stats (purged_sum_mean/std) or >= 20 Draws"| Empirical["Empirical Adaptive Mode"]
+    Empirical --> EmpBounds["Sum: mu_hist +/- 2.8 sigma_hist; Pairs/Triplets: Top Co-occurrences"]
+    HistCheck -->|"Cold Start or 0 < Draws < 20 (No Precomputed Stats)"| Hypergeometric["Analytical Hypergeometric Fallback"]
     Hypergeometric --> ClosedForm["Evaluate Discrete Uniform Moments without Replacement"]
-    ClosedForm --> Moments["mu = k(lo + hi)/2, sigma^2 = [k(N-k)/(N-1)] * [(N^2 - 1)/12]"]
-    Quantiles --> AdaptiveBounds["Dynamic Parameter Envelope [min_val .. max_val]"]
+    ClosedForm --> Moments["mu = k(lo + hi)/2, sigma^2 = [k(N-k)/(N-1)] * [(N^2 - 1)/12]; Bounds: mu +/- 2.8 sigma"]
+    EmpBounds --> AdaptiveBounds["Dynamic Parameter Envelope [min_val .. max_val]"]
     Moments --> AdaptiveBounds
     AdaptiveBounds --> Evaluate["Vectorized Evaluation over Combinations"]
 ```
+
+> **Note on bounds**: `historical_sum_range` uses $\mu \pm 2.8\sigma$ in both empirical and hypergeometric modes (matching ADR-003).
+> Normal 2.5%–97.5% quantiles correspond to $\approx \pm 1.96\sigma$, not $\pm 2.5\sigma$, and `tier4_historical.py` does not compute 2.5%–97.5% quantiles.
+> The `>= 20` draw threshold applies to `historical_common_pair` and `historical_common_triplet`, which pass through when fewer than 20 draws exist.
 
 ---
 
@@ -157,6 +167,7 @@ graph LR
 - **Tier**: Tier 1 (Crowd Avoidance)
 - **Description**: Limits balls in the calendar date range (1-31) to prevent shared public split jackpots.
 - **Mathematical Formulation**: `∑ [1 ≤ x_i ≤ 31] ≤ max_birthday`
+- **Known limitation (hardcoded; fails on dense pools such as 15/25 by pigeonhole)**: Always counts numbers in `1..31` with `max_birthday <= k - 1`, ignoring `rules.number_range`.
 
 ```text
 +-------------------------------------------------------+
@@ -185,6 +196,7 @@ graph LR
 - **Tier**: Tier 1 (Decade & Distribution)
 - **Description**: Ensures numbers span multiple distinct decades (at least 3 decades for k < 10, at least 4 for k >= 10).
 - **Mathematical Formulation**: `|{⌊x_i / 10⌋}| ≥ (3 if k < 10 else 4)`
+- **Known limitation (hardcoded; fails on dense pools such as 15/25 by pigeonhole)**: Requires `>= 4` decades for `k >= 10` (15/25 has only 3).
 
 ```text
 +-------------------------------------------------------+
@@ -241,6 +253,7 @@ graph LR
 - **Tier**: Tier 1 (Decade Distribution)
 - **Description**: Limits numbers in Decade 1 (1–10) to at most 3.
 - **Mathematical Formulation**: `∑ [1 ≤ x_i ≤ 10] ≤ 3`
+- **Known limitation (hardcoded; fails on dense pools such as 15/25 by pigeonhole)**: Uses fixed 10-number bands (1–60) and `Count <= 3`, ignoring `rules.number_range` and `rules.pick_count`.
 
 ```text
 +-------------------------------------------------------+
@@ -269,6 +282,7 @@ graph LR
 - **Tier**: Tier 1 (Decade Distribution)
 - **Description**: Limits numbers in Decade 2 (11–20) to at most 3.
 - **Mathematical Formulation**: `∑ [11 ≤ x_i ≤ 20] ≤ 3`
+- **Known limitation (hardcoded; fails on dense pools such as 15/25 by pigeonhole)**: Uses fixed 10-number bands (1–60) and `Count <= 3`, ignoring `rules.number_range` and `rules.pick_count`.
 
 ```text
 +-------------------------------------------------------+
@@ -297,6 +311,7 @@ graph LR
 - **Tier**: Tier 1 (Decade Distribution)
 - **Description**: Limits numbers in Decade 3 (21–30) to at most 3.
 - **Mathematical Formulation**: `∑ [21 ≤ x_i ≤ 30] ≤ 3`
+- **Known limitation (hardcoded; fails on dense pools such as 15/25 by pigeonhole)**: Uses fixed 10-number bands (1–60) and `Count <= 3`, ignoring `rules.number_range` and `rules.pick_count`.
 
 ```text
 +-------------------------------------------------------+
@@ -325,6 +340,7 @@ graph LR
 - **Tier**: Tier 1 (Decade Distribution)
 - **Description**: Limits numbers in Decade 4 (31–40) to at most 3.
 - **Mathematical Formulation**: `∑ [31 ≤ x_i ≤ 40] ≤ 3`
+- **Known limitation (hardcoded; fails on dense pools such as 15/25 by pigeonhole)**: Uses fixed 10-number bands (1–60) and `Count <= 3`, ignoring `rules.number_range` and `rules.pick_count`.
 
 ```text
 +-------------------------------------------------------+
@@ -353,6 +369,7 @@ graph LR
 - **Tier**: Tier 1 (Decade Distribution)
 - **Description**: Limits numbers in Decade 5 (41–50) to at most 3.
 - **Mathematical Formulation**: `∑ [41 ≤ x_i ≤ 50] ≤ 3`
+- **Known limitation (hardcoded; fails on dense pools such as 15/25 by pigeonhole)**: Uses fixed 10-number bands (1–60) and `Count <= 3`, ignoring `rules.number_range` and `rules.pick_count`.
 
 ```text
 +-------------------------------------------------------+
@@ -381,6 +398,7 @@ graph LR
 - **Tier**: Tier 1 (Decade Distribution)
 - **Description**: Limits numbers in Decade 6 (51–60) to at most 3.
 - **Mathematical Formulation**: `∑ [51 ≤ x_i ≤ 60] ≤ 3`
+- **Known limitation (hardcoded; fails on dense pools such as 15/25 by pigeonhole)**: Uses fixed 10-number bands (1–60) and `Count <= 3`, ignoring `rules.number_range` and `rules.pick_count`.
 
 ```text
 +-------------------------------------------------------+
@@ -2788,7 +2806,7 @@ graph LR
 
 ```text
 +-------------------------------------------------------+
-| Last Draw Set: Numbers drawn in previous contest      |
+| Last Draw Set: Numbers drawn in previous draw         |
 | Allowed Range: [0 .. 2] repeats                       |
 +-------------------------------------------------------+
 ```
@@ -2895,7 +2913,7 @@ graph LR
 
 #### 4.19 `historical_unit_pattern` — Historical Unit Pattern
 - **Tier**: Tier 4 (Historical Empirical)
-- **Description**: Ensures sufficient terminal digit dispersion by requiring an adaptive number of unique unit digits.
+- **Description**: Ensures enough terminal digit dispersion by requiring an adaptive number of unique unit digits.
 - **Mathematical Formulation**: `|{x_i mod 10}| ≥ min_units`
 
 ```text

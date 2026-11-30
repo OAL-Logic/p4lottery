@@ -6,7 +6,7 @@
 
 ## 🧭 Overview
 
-The **p4lottery** project provides two distribution channels so end users and operators can run the application **without cloning the source repository or configuring a Python development environment**:
+The **p4lottery** project provides two distribution channels. End users and operators can run the application without cloning the source repository or configuring Python:
 
 1. **Standalone Executables (Desktop GUI / PySide6)**:
    - Packaged with **PyInstaller** (`packaging/lottery-desktop.spec`).
@@ -21,7 +21,7 @@ The **p4lottery** project provides two distribution channels so end users and op
 
 ## 🏗️ CI/CD Pipeline Architecture
 
-The build and publishing workflow is orchestrated by GitHub Actions in [`.github/workflows/build-desktop.yml`](../../.github/workflows/build-desktop.yml):
+GitHub Actions orchestrates the build and publishing workflow in [`.github/workflows/build-desktop.yml`](../../.github/workflows/build-desktop.yml):
 
 ```mermaid
 flowchart TD
@@ -65,7 +65,7 @@ flowchart TD
 ## 📋 How to Publish a New Release (Step by Step)
 
 ### 1. Update the Version in Project Files
-Before creating a tag, ensure the version number is aligned in the following files:
+Before creating a tag, align the version number in the following files:
 - `pyproject.toml`:
   ```toml
   [project]
@@ -77,7 +77,7 @@ Before creating a tag, ensure the version number is aligned in the following fil
   ```
 
 ### 2. Run the PII Guardrail Check (Mandatory)
-Run the strict security check to ensure no personal data is being committed:
+Run the security check to verify that the commit contains no personal data:
 ```bash
 python3 scripts/check_no_pii.py
 ```
@@ -98,7 +98,7 @@ git tag v0.0.1
 git push origin v0.0.1
 ```
 
-> **Automatic Trigger**: GitHub detects the `v0.0.1` tag, runs all 3 runners (Windows, Linux, and macOS), executes the headless smoke tests, and attaches all `.zip` and `.whl` artifacts to the official Release.
+> **Automatic Trigger**: GitHub detects the `v0.0.1` tag and runs all 3 runners (Windows, Linux, and macOS). The workflow executes headless smoke tests and attaches all `.zip` and `.whl` artifacts to the official Release.
 
 ---
 
@@ -109,8 +109,8 @@ To build or test a release directly from the GitHub interface:
 2. Navigate to the **Actions** tab.
 3. In the left sidebar, select **Build and Release Desktop App**.
 4. Click **Run workflow**:
-   - If you provide a tag (e.g., `v0.0.1`), the Release will be created and all artifacts published.
-   - If left blank, the binaries are generated only as temporary test artifacts for internal download.
+   - If you provide a tag (e.g., `v0.0.1`), the workflow creates the Release and publishes all artifacts.
+   - If you leave the tag blank, the workflow generates temporary test binaries for internal download only.
 
 ---
 
@@ -129,10 +129,10 @@ Each public release publishes the following files on the [GitHub Releases](https
 
 ## 🔧 Maintaining the PyInstaller Spec
 
-The PyInstaller configuration file is located at:
+You can find the PyInstaller configuration file at:
 [`packaging/lottery-desktop.spec`](../../packaging/lottery-desktop.spec)
 
 Key maintained settings:
 - **`datas`**: Bundles the `data/` directory with `registry.yaml` catalogs, SQLite/DuckDB databases, and `astropy` astronomical tables.
-- **`hiddenimports`**: Dynamically collects all `engine` and `desktop` submodules so CLI commands, strategies, and filters are not accidentally excluded.
+- **`hiddenimports`**: Dynamically collects all `engine` and `desktop` submodules so the build keeps all CLI commands, strategies, and filters.
 - **`console=False`**: Prevents empty terminal windows from staying open on Windows/macOS when launching the desktop GUI.

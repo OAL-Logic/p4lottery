@@ -1,9 +1,11 @@
-# ADR-001: Architecture Evaluation — Lottery Prediction Engine
+# ADR-0001: Architecture Evaluation — Lottery Prediction Engine
 
-**Status:** Active Review  
+**Status:** Historical Snapshot  
 **Date:** 2026-04-30  
-**Deciders:** JOHN DOE  
+**Deciders:** Operator D  
 **Scope:** Full system — engine, API, gateway, frontend, strategy architecture, data layer
+
+**Superseded by:** [ADR-0004](./0004-global-lottery-game-compatibility-and-feature-isolation.md) (game-agnostic adapters and filters), [ADR-0005](./0005-fringe-crazy-theories-and-popperian-falsification.md) (`fun/` tier governance), and [ADR-0007](./0007-backtest-services-layer.md) (`engine/services/backtest.py`, resolving R1). `FilterRegistry` in `engine/modules/harmony.py` resolves R5.
 
 ---
 

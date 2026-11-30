@@ -1,6 +1,6 @@
 # 📖 Project Knowledge Wiki
 
-> **Navigation**: [🏠 Master Docs & Wiki Hub](../INDEX.md) · [📚 Clean-Room Reference Hub](../reference/INDEX.md) · [🌐 Interactive Dynamic Portal](../reference/dynamic-portal.html)
+> **Navigation**: [🏠 Master Docs & Wiki Hub](../index.md) · [📚 Clean-Room Reference Hub](../reference/INDEX.md) · [🌐 Interactive Dynamic Portal](../reference/dynamic-portal.html)
 
 Centralized product specifications, architecture synthesis, mathematical & esoteric strategy guides, sprint roadmaps, and analytical reports.
 
@@ -12,9 +12,9 @@ Centralized product specifications, architecture synthesis, mathematical & esote
 | `02` | `01-product-and-architecture` | **[Phase 2 Horizon Exploration: High-Fidelity Synthesis](./01-product-and-architecture/PHASE-2-SYNTHESIS.md)** | `01-product-and-architecture/PHASE-2-SYNTHESIS.md` |
 | `03` | `01-product-and-architecture` | **[Phase 4 Horizon Exploration: Final Synthesis](./01-product-and-architecture/PHASE-4-SYNTHESIS.md)** | `01-product-and-architecture/PHASE-4-SYNTHESIS.md` |
 | `04` | `01-product-and-architecture` | **[Product](./01-product-and-architecture/PRODUCT.md)** | `01-product-and-architecture/PRODUCT.md` |
-| `05` | `01-product-and-architecture` | **[Pruning](./01-product-and-architecture/Pruning.md)** | `01-product-and-architecture/Pruning.md` |
+| `05` | `01-product-and-architecture` | **[Pruning](../research/Pruning.md)** | `../research/Pruning.md` |
 | `06` | `01-product-and-architecture` | **[Lottery Engine](./01-product-and-architecture/README.v0.md)** | `01-product-and-architecture/README.v0.md` |
-| `07` | `01-product-and-architecture` | **[🏛️ High-Fidelity TUI: Design & Navigation](./01-product-and-architecture/TUI.md)** | `01-product-and-architecture/TUI.md` |
+| `07` | `01-product-and-architecture` | **[🏛️ High-Fidelity TUI: Design & Navigation](../user_guides/TUI.md)** | `../user_guides/TUI.md` |
 | `08` | `01-product-and-architecture` | **[Python Prediction Engine](./01-product-and-architecture/_index.md)** | `01-product-and-architecture/_index.md` |
 | `09` | `01-product-and-architecture` | **[Lottery Analysis Index](./01-product-and-architecture/analysis-index.md)** | `01-product-and-architecture/analysis-index.md` |
 | `10` | `01-product-and-architecture` | **[API Contracts: core-engine (Python)](./01-product-and-architecture/api-contracts-engine.md)** | `01-product-and-architecture/api-contracts-engine.md` |
@@ -24,16 +24,16 @@ Centralized product specifications, architecture synthesis, mathematical & esote
 | `14` | `01-product-and-architecture` | **[Development Guide](./01-product-and-architecture/development-guide.md)** | `01-product-and-architecture/development-guide.md` |
 | `15` | `01-product-and-architecture` | **[features for filters](./01-product-and-architecture/features for filters.md)** | `01-product-and-architecture/features for filters.md` |
 | `16` | `01-product-and-architecture` | **[Integration Architecture](./01-product-and-architecture/integration-architecture.md)** | `01-product-and-architecture/integration-architecture.md` |
-| `17` | `01-product-and-architecture` | **[System Design: "Learn While You Build" — Prediction Engine](./01-product-and-architecture/learn-feature-system-design.md)** | `01-product-and-architecture/learn-feature-system-design.md` |
+| `17` | `01-product-and-architecture` | **[System Design: "Learn While You Build" — Prediction Engine](../research/learn-feature-system-design.md)** | `../research/learn-feature-system-design.md` |
 | `18` | `01-product-and-architecture` | **[source-tree](./01-product-and-architecture/source-tree.md)** | `01-product-and-architecture/source-tree.md` |
 | `19` | `01-product-and-architecture` | **[Absurdity Engine: Technical Specification 🧠](./01-product-and-architecture/technical-spec.md)** | `01-product-and-architecture/technical-spec.md` |
 | `20` | `01-product-and-architecture` | **[Absurdity Engine: Master User Guide 🔮](./01-product-and-architecture/user-guide.md)** | `01-product-and-architecture/user-guide.md` |
 | `21` | `01-product-and-architecture` | **[Online Lottery Platforms & Messenger Services 🎟️](./01-product-and-architecture/online-lottery-platforms.md)** | `01-product-and-architecture/online-lottery-platforms.md` |
 | `22` | `02-strategies-and-esoteric` | **[Links Manifestation Lotofacil](./02-strategies-and-esoteric/Links Manifestation Lotofacil.md)** | `02-strategies-and-esoteric/Links Manifestation Lotofacil.md` |
 | `23` | `02-strategies-and-esoteric` | **[🎲 Prediction Engine — Strategy Guide](./02-strategies-and-esoteric/Strategy Guide.md)** | `02-strategies-and-esoteric/Strategy Guide.md` |
-| `24` | `02-strategies-and-esoteric` | **[🌀 Fractal Patterns & the Absurdity Engine](./02-strategies-and-esoteric/fractal_patterns_lottery.md)** | `02-strategies-and-esoteric/fractal_patterns_lottery.md` |
-| `25` | `02-strategies-and-esoteric` | **[ideas](./02-strategies-and-esoteric/ideas.md)** | `02-strategies-and-esoteric/ideas.md` |
-| `26` | `02-strategies-and-esoteric` | **[Dia e Mês da Sorte — Loterias & Numerologia](./02-strategies-and-esoteric/trevo da sorte loteria e numerologia.md)** | `02-strategies-and-esoteric/trevo da sorte loteria e numerologia.md` |
+| `24` | `02-strategies-and-esoteric` | **[🌀 Fractal Patterns & the Absurdity Engine](../research/fractal_patterns_lottery.md)** | `../research/fractal_patterns_lottery.md` |
+| `25` | `02-strategies-and-esoteric` | **[ideas](../research/ideas.md)** | `../research/ideas.md` |
+| `26` | `02-strategies-and-esoteric` | **[Dia e Mês da Sorte — Loterias & Numerologia](../implementation_plan_dia e mes de sorte.md)** | `../implementation_plan_dia e mes de sorte.md` |
 | `27` | `03-planning-and-sprints` | **[Prediction Engine — Master Sprint Plan](./03-planning-and-sprints/SPRINT_PLAN.md)** | `03-planning-and-sprints/SPRINT_PLAN.md` |
 | `28` | `03-planning-and-sprints` | **[TODO](./03-planning-and-sprints/TODO.md)** | `03-planning-and-sprints/TODO.md` |
 | `29` | `03-planning-and-sprints` | **[Prediction Engine — Sprint Plan Update](./03-planning-and-sprints/sprint-plan-update.md)** | `03-planning-and-sprints/sprint-plan-update.md` |

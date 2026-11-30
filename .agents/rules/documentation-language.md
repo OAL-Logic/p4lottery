@@ -11,5 +11,6 @@
    - Analytical and draw reports under `reports/<country_code>/` may use a local or regional language for local players (for example, Portuguese for `reports/br/`).
    - Generated outputs, narratives, and exported reports may use a non-English language when the user requests it.
    - Commands and workflows may also select another language via a language parameter (for example, `--lang` or language config).
-   - Historical chat transcripts and raw external clippings in `docs/sessions/` or `docs/gemini-session/` are exempt from retroactive translation.
-4. **No Mixed-Language Sections in Core Docs**: Never add non-English sections to `README.md` or core English reference docs. See `docs/agents/documentation-language.md`.
+   - Historical chat transcripts (`docs/sessions/`, `docs/gemini-session/`) and raw external clippings (`docs/raw/`, `docs/research/clippings/`) are exempt from retroactive translation.
+   - Historical Portuguese reports in `docs/wiki/04-reports-and-forecasts/` remain tolerated as migration debt until moved to `reports/<country_code>/`.
+4. **No Mixed-Language Sections in Core Docs**: Never add non-English sections to `README.md` or core English reference docs. Write Mermaid diagram labels in English docs in English. See `docs/agents/documentation-language.md`.

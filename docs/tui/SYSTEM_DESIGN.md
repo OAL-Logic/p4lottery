@@ -1,28 +1,31 @@
-# System Design — Cross-Platform Terminal UI (lottery tui)
+# System Design — Cross-Platform Terminal UI (`./p4lottery tui`)
+
+> **Status:** Proposed (not implemented).
+> See [ADR-0008: TUI Framework](../adr/0008-tui-framework.md) for the framework decision.
+> Real code: `./p4lottery tui` currently runs the implemented Rich-based `FringeTUIApp` in `engine/tui/fringe_inspector.py`; an experimental TypeScript OpenTUI prototype exists in `tui/src/index.ts`; `engine/tui/app.py` (Textual) does not exist yet.
 
 **Version:** 1.0  
 **Date:** 2026-04-29  
 **Author:** Operator D  
-**Status:** Design / Pre-implementation
+**Status:** Proposed (not implemented)
 
 ---
 
 ## 1. Problem Statement
 
-The prediction engine's CLI surfaces ~20 subcommands. First-time users run `lottery --help`, get
+The prediction engine's CLI surfaces ~20 subcommands. First-time users run `./p4lottery --help`, get
 overwhelmed, and leave. Power users want to keep a terminal pane open and iteratively explore
 strategies without typing full commands. Neither group is served by the current flat CLI.
 
-The TUI (Terminal User Interface) solves this by providing a persistent, navigable dashboard
-that wraps the same engine logic behind a menu-driven interface, ships in the same pip package
-as an optional extra, and runs identically on Windows, macOS, and Linux.
+The TUI (Terminal User Interface) provides a persistent, navigable dashboard over the same engine
+logic. It ships in the same pip package as an optional extra and runs on Windows, macOS, and Linux.
 
 ---
 
 ## 2. Goals & Non-Goals
 
 ### Goals
-- Single `lottery tui` command launches a full-screen interactive terminal app.
+- Single `./p4lottery tui` command launches a full-screen interactive terminal app.
 - All capabilities of the existing CLI accessible without memorizing flags.
 - Works on Windows Terminal, macOS Terminal.app / iTerm2, Linux xterm/alacritty.
 - Async — background tasks (fetch, backtest) do not freeze the UI.
@@ -109,11 +112,10 @@ User action
 
 ### 4.1 Entry Points
 
-| Component                 | Path                 | Purpose                                 |
-| ------------------------- | -------------------- | --------------------------------------- |
-| `lottery tui` CLI command | `engine/cli/main.py` | Typer command that launches the TUI app |
-| `lottery-tui` script      | `pyproject.toml`     | Direct entry point for `[tui]` extra    |
-| `LotteryApp`              | `engine/tui/app.py`  | Root Textual `App` subclass             |
+| Component | Path | Purpose |
+| --- | --- | --- |
+| `./p4lottery tui` CLI command (proposed extension) | `engine/cli/main.py` | Typer subcommand that launches the TUI app (single canonical CLI per `docs/agents/cli-policy.md`) |
+| `LotteryApp` | `engine/tui/app.py` | Root Textual `App` subclass |
 
 ### 4.2 Screens
 
@@ -457,9 +459,7 @@ tui = [
     "textual>=0.47,<1.0",
 ]
 
-[project.scripts]
-lottery     = "engine.cli.main:app"
-lottery-tui = "engine.tui:launch"   # direct entry point, bypasses Typer
+# No standalone `lottery-tui` script; launch via `./p4lottery tui` (see docs/agents/cli-policy.md).
 ```
 
 ---
@@ -517,7 +517,7 @@ def _check_terminal(self) -> bool:
 
 ## 12. Testing Strategy
 
-| Layer                   | Framework                                                          | What is tested                                                       |
+| Layer                   | Framework                                                          | Test Coverage                                                        |
 | ----------------------- | ------------------------------------------------------------------ | -------------------------------------------------------------------- |
 | `EngineClient` (local)  | `pytest` + `asyncio`                                               | All methods return correct DTOs; no engine regression                |
 | `EngineClient` (remote) | `pytest` + `httpx.MockTransport`                                   | HTTP contract matches FastAPI schema                                 |
@@ -532,9 +532,8 @@ def _check_terminal(self) -> bool:
 The TUI's `SuggestScreen` exposes the wheel picker (`FilterKnobs` includes a "Use wheel" toggle).
 This feature requires `steiner_wheel.py` to be promoted to `engine/wheels/` (Sprint 1.5).
 
-**Gate:** TUI sprint starts only after Sprint 1.5 is closed. If Sprint 1.5 slips, the wheel
-toggle is hidden behind a `data-available=false` state and replaced with a "Coming soon" badge
-(the same pattern used by stub-game adapters).
+**Gate:** TUI sprint starts only after Sprint 1.5 closes. If Sprint 1.5 slips, the UI hides the
+wheel toggle (`data-available=false`) and shows a "Coming soon" badge.
 
 ---
 

@@ -6,7 +6,7 @@ The Lottery Engine features a sophisticated Terminal User Interface (TUI) design
 
 Access the high-fidelity guide by running:
 ```bash
-./lottery help
+./p4lottery help
 ```
 
 The interface is divided into six logical sectors:
@@ -63,7 +63,7 @@ Single-ticket evaluation and personal alignment.
     - `Red`: SHIFT regimes, high-risk conditions, or errors.
     - `Cyan/Gold`: Mystical/Chaos Mode indicators.
 - **Rich Integration:** All outputs use the `Rich` library for tables, panels, and sparklines.
-- **Markdown Export:** Every command supports `--export-md` for seamless Obsidian integration.
+- **Markdown Export:** Analytical and reporting commands that support file output accept `--export-md` for Obsidian integration.
 
 ---
 
