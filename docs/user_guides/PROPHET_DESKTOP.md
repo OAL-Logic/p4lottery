@@ -1,6 +1,6 @@
 # User Guide: Prophet Dashboard (Desktop) 🔮💻
 
-The **Prophet Dashboard** is a professional-grade analytical cockpit (v11.1) built with PySide6. It provides a high-density, multi-tabbed interface for strategic custodians who require deep forensic deep-dives and real-time model training visualization.
+The **Prophet Dashboard** is an analytical desktop cockpit (v11.1) built with PySide6. It provides a multi-tabbed interface for statistical diagnostics and real-time model training visualization.
 
 ---
 
@@ -25,13 +25,13 @@ The primary interface for generating **Justified Assets**.
 - **Engine Configuration**: Select your target lottery, intelligence tier (e.g., Stacking AI, LSTM-CRF), and the desired number of tickets.
 - **Hardware Acceleration**: Enable CUDA if a GPU is available to speed up deep learning inferences.
 - **Actions**:
-    - **Generate Justified Asset**: Triggers a resonance scan and produces tickets backed by deterministic proof.
+    - **Generate Justified Asset**: Runs the selected strategy forecast and records generated tickets and confidence scores in a reproducible telemetry audit log.
     - **Retrain Swarm**: Refreshes the MARL agents with the latest historical data (monitored via the Telemetry Console).
 
 ### ⚖️ 2.2 Expected Value (Game Theory)
 Visualizes the **Advantage Principle** for the current cycle.
-- **Value Heatmap**: Identifies "Probability Resonance Clusters" in the number pool.
-- **Advantage Scoring**: Shows which structural combinations (parity, high-low, sum) have the highest mathematical value based on game theory.
+- **Value Heatmap**: Displays a pair co-occurrence density grid scaled by jackpot, bankroll, and ticket cost.
+- **Advantage Scoring**: Computes estimated expected value ratios and crowd-avoidance metrics across the active number pool.
 
 ### 🔬 2.3 Forensic Analysis
 Interactive high-fidelity statistical charting.

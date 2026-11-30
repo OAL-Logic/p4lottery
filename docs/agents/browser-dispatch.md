@@ -14,7 +14,7 @@ When a user requests browser-based bet injection or Playwright automation for Ca
 
 The script is strictly **assisted** and human-supervised, not an autonomous bot:
 - **Visible Browser (`headless=False`)**: Always runs visibly so the user has full oversight.
-- **Persistent Session (`.browser_session/`)**: Preserves legitimate browser session state without storing raw credentials in source or config files.
+- **Persistent Session (`.scratch/browser_session`)**: Default `--profile-dir` path is `.scratch/browser_session`. It preserves browser session state locally without storing raw credentials in tracked source or config files.
 - **Interactive Authentication & Check-Out**: The script pauses (`input()`) so the user can complete login, 2FA, and CAPTCHAs in the browser UI. It pauses again before final payment confirmation.
 - **Zero Bypasses**: The script does not crack CAPTCHAs, bypass security gates, or execute payments autonomously. Its role is mechanical: accurately clicking the chosen numbers on the digital lottery slip to prevent human marking errors.
 

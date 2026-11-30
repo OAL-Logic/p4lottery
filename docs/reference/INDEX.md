@@ -6,7 +6,7 @@
 
 | Section | Folder | Documents | Description |
 | :--- | :--- | :---: | :--- |
-| **[01. Architecture & Data Structures](./architecture/INDEX.md)** | `docs/reference/architecture/` | **15** | Complete system architecture, data structures & storage schemas (`14`), distilled algorithms (`13`), 69 filters, 28 metrics, 6 prediction formulas. |
+| **[01. Architecture & Data Structures](./architecture/INDEX.md)** | `docs/reference/architecture/` | **31** | Complete system architecture, data structures & storage schemas (`14`), distilled algorithms (`13`), 69 filters, 28 metrics, 6 prediction formulas. |
 | **[02. Functional Studio Manual](./manual/INDEX.md)** | `docs/reference/manual/` | **61** | Step-by-step operational guide across 9 studio modules paired with clean-room Python boilerplate. |
 | **[03. Mathematical & Strategy Guides](./guides/INDEX.md)** | `docs/reference/guides/` | **33** | Applied tutorials on AC Value, Actual Skips, Wheeling Systems (WRG), Positional Generation, and Fault Tolerance. |
 | **[04. Clean-Room Engineering Epics](./spec/INDEX.md)** | `docs/reference/spec/` | **13** | Modular implementation roadmap (`EPIC-1` through `EPIC-8`), conventions, and verification protocols. |
@@ -36,7 +36,7 @@
 - 🧪 **[Interactive Frontier Synthesis & Exploration Laboratory](./frontier-synthesis-lab.html)** — Browser-based interactive simulation workbench with all 2,360 theoretical wheels, empirical follower distribution matrix, Takens' attractor phase space reconstructor, Ising spin-glass annealer, Kuramoto oscillator synchronization network, Chladni acoustic cavity nodal viewer, Feynman stationary action minimizer, discrete Ricci flow surgery, and RMT Marchenko-Pastur eigenvalue spectral filter.
 - 🧱 **[14 — Comprehensive Data Structures & Storage Reference](./architecture/14-Data-Structures-and-Storage-Reference.md)** — ER diagrams, `.Txt`/`.slk`/`.ini`/`.Wheels` binary layouts, `||$[[][][]]` wire grammar, DuckDB/SQLite schemas, and `AnalyticalMatrixBundle` tensors.
 - ⚙️ **[13 — Distilled Algorithms & Clean-Room Python Boilerplate](./architecture/13-Distilled-Algorithms-and-Boilerplate.md)** — Standalone Python implementations of the 69-filter funnel, fault tolerance, positional generator, and 6-formula predictor.
-- 📐 **[03 — Mathematical Reference (28 Metrics & 69 Filters)](./architecture/03-Mathematical-Reference.md)** — Exact formulas for AC Value, Actual Skips, Spread, Floor Average, Tail Groups, and Decade Distribution.
+- 📐 **[02 — Statistical Analysis Reference](./architecture/02-Statistical-Analysis-Reference.md)** & **[03 — Filters Reference (68 Filters)](./architecture/03-Filters-Reference.md)** — Exact formulas for AC Value, Actual Skips, Spread, Floor Average, Tail Groups, and Decade Distribution.
 - 📊 **[Filters Catalog CSV (69 Vectors)](./architecture/filters-catalog.csv)** · **[Global Games Catalog CSV (222 Lotteries)](./architecture/games-catalog.csv)** · **[Abbreviated Wheels Catalog CSV (2,360 Wheels)](./architecture/wheels-catalog.csv)**.
 
 ## [01. Architecture & Data Structures](./architecture/INDEX.md)
@@ -150,7 +150,7 @@ _33 in-depth guides on AC Value, Actual Skips, Wheeling Systems (WRG), Positiona
 
 | # | Subgroup | Topic | Path |
 | :--- | :--- | :--- | :--- |
-| `01` | `Core` | **[0002-modern-Lottery Studio-desktop-cockpit-architecture](./guides/0002-modern-lottery-studio-desktop-cockpit-architecture.md)** | `guides/0002-modern-lottery-studio-desktop-cockpit-architecture.md` |
+| `01` | `Core` | **[ADR-0002 — Modern Lottery Studio Desktop Cockpit Architecture](../adr/0002-modern-lottery-studio-desktop-cockpit-architecture.md)** | `../adr/0002-modern-lottery-studio-desktop-cockpit-architecture.md` |
 | `02` | `Core` | **[18 Advanced Filters Most Detailed Introduction(2022 Updated)](./guides/18-advanced-filters-most-detailed-introduction-2022-updated.md)** | `guides/18-advanced-filters-most-detailed-introduction-2022-updated.md` |
 | `03` | `Core` | **[52 Base Lottery Filters Detailed Introduction(2022 Updated)](./guides/52-base-lottery-filters-detailed-introduction-2022-updated.md)** | `guides/52-base-lottery-filters-detailed-introduction-2022-updated.md` |
 | `04` | `Core` | **[A Universal Filter – Number Groups Filter](./guides/a-universal-filter-number-groups-filter.md)** | `guides/a-universal-filter-number-groups-filter.md` |

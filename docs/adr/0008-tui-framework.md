@@ -1,4 +1,4 @@
-# ADR-001 — Cross-Platform Terminal UI Framework
+# ADR-0008: Cross-Platform Terminal UI Framework
 
 | Field         | Value                    |
 | ------------- | ------------------------ |
@@ -12,10 +12,7 @@
 
 ## Context
 
-The prediction engine ships as a Typer + Rich CLI. Power users want an interactive experience
-that is richer than `--help` flags but lighter than the Expo mobile app: a persistent terminal
-window where they can browse strategies, run suggestions, and see analysis results without
-memorizing subcommand syntax.
+The prediction engine ships as a Typer + Rich CLI. Power users want an interactive interface richer than `--help` flags yet lighter than the Expo mobile app. They need a persistent terminal window to browse strategies, run suggestions, and view analysis without memorizing subcommand syntax.
 
 Constraints that drive the decision:
 
@@ -121,9 +118,8 @@ Rationale:
   Mitigation: both surfaces share the same `EngineClient` abstraction layer (see System Design).
 
 **Neutral:**
-- `lottery-tui` entry point added to `pyproject.toml`; existing `lottery` entry point unchanged.
-- TUI sprint is gated behind Sprint 1.5 (wheels promotion) because the TUI's SuggestScreen
-  will expose the wheel picker — building it before wheels are promoted would cause churn.
+- `pyproject.toml` adds a `lottery-tui` entry point; the existing `lottery` entry point stays unchanged.
+- Sprint 1.5 (wheels promotion) gates the TUI sprint because SuggestScreen exposes the wheel picker. Building it earlier would cause rework.
 
 ---
 

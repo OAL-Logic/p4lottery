@@ -1,6 +1,6 @@
 # 🗂️ Engineering & AI Design Sessions Archive
 
-> **Navigation**: [🏠 Master Docs & Wiki Hub](../INDEX.md) · [📚 Clean-Room Reference Hub](../reference/INDEX.md) · [🌐 Interactive Dynamic Portal](../reference/dynamic-portal.html)
+> **Navigation**: [🏠 Master Docs & Wiki Hub](../index.md) · [📚 Clean-Room Reference Hub](../reference/INDEX.md) · [🌐 Interactive Dynamic Portal](../reference/dynamic-portal.html)
 
 Historical brainstorming transcripts, architectural planning sessions, and filter design discussions.
 
@@ -9,11 +9,8 @@ Historical brainstorming transcripts, architectural planning sessions, and filte
 | # | Subfolder | Document Title | File Path |
 | :--- | :--- | :--- | :--- |
 | `01` | `chat-clippings` | **[Lottery Wizard Bugs and Improvements](./chat-clippings/2026-05-06 - Clippings Chat Gemini - Lottery Wizard Bugs and Improvements.md)** | `chat-clippings/2026-05-06 - Clippings Chat Gemini - Lottery Wizard Bugs and Improvements.md` |
-| `02` | `chat-clippings` | **[Mathematical Lottery Filters Explained](./chat-clippings/2026-05-06 - Clippings Chat Gemini - Mathematical Lottery Filters Explained.md)** | `chat-clippings/2026-05-06 - Clippings Chat Gemini - Mathematical Lottery Filters Explained.md` |
-| `03` | `chat-clippings` | **[Strategy Engine Bug Fixes and Improvements](./chat-clippings/2026-05-06 - Clippings Chat Gemini - Strategy Engine Bug Fixes and Improvements.md)** | `chat-clippings/2026-05-06 - Clippings Chat Gemini - Strategy Engine Bug Fixes and Improvements.md` |
-| `04` | `chat-clippings` | **[transcribe this video and find detailed implementation ideas for a CLI first application httpsyoutu.bevYxuqpVriKksi=fTy0hqBQJdKEulp-also, analyse and describe in very detail manner how to implement the image into the CLI](./chat-clippings/2026-05-06 - Clippings Chat Gemini - transcribe this video and find detailed implementation ideas for a CLI first application httpsyoutu.bevYxuqpVriKksi=fTy0hqBQJdKEulp-also, analyse and describe in very detail manner how to implement the image.md)** | `chat-clippings/2026-05-06 - Clippings Chat Gemini - transcribe this video and find detailed implementation ideas for a CLI first application httpsyoutu.bevYxuqpVriKksi=fTy0hqBQJdKEulp-also, analyse and describe in very detail manner how to implement the image.md` |
-| `05` | `chat-clippings` | **[transform this image into a asciicode](./chat-clippings/2026-05-06 - Clippings Chat Gemini - transform this image into a asciicode.md)** | `chat-clippings/2026-05-06 - Clippings Chat Gemini - transform this image into a asciicode.md` |
-| `06` | `chat-clippings` | **[Brainstorming Session Workflow Activation](./chat-clippings/2026-05-08 - Clippings Chat Gemini - Brainstorming Session Workflow Activation.md)** | `chat-clippings/2026-05-08 - Clippings Chat Gemini - Brainstorming Session Workflow Activation.md` |
+| `02` | `chat-clippings` | **[Strategy Engine Bug Fixes and Improvements](./chat-clippings/2026-05-06 - Clippings Chat Gemini - Strategy Engine Bug Fixes and Improvements.md)** | `chat-clippings/2026-05-06 - Clippings Chat Gemini - Strategy Engine Bug Fixes and Improvements.md` |
+| `03` | `chat-clippings` | **[Brainstorming Session Workflow Activation](./chat-clippings/2026-05-08 - Clippings Chat Gemini - Brainstorming Session Workflow Activation.md)** | `chat-clippings/2026-05-08 - Clippings Chat Gemini - Brainstorming Session Workflow Activation.md` |
 | `07` | `chat-clippings` | **[Project Structure and Improvement Plan](./chat-clippings/2026-05-08 - Clippings Chat Gemini - Project Structure and Improvement Plan.md)** | `chat-clippings/2026-05-08 - Clippings Chat Gemini - Project Structure and Improvement Plan.md` |
 | `08` | `chat-clippings` | **[Otimização de Jogos da Lotofácil,](./chat-clippings/2026-09-19 - Clippings Chat Gemini - Otimização de Jogos da Lotofácil,.md)** | `chat-clippings/2026-09-19 - Clippings Chat Gemini - Otimização de Jogos da Lotofácil,.md` |
 | `09` | `Root` | **[gemini-session-2026-05-23](./gemini-session-2026-05-23.md)** | `gemini-session-2026-05-23.md` |

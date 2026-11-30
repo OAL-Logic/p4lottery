@@ -6,7 +6,7 @@
 
 ## 1. The Core Principle: Mathematics Over Compulsion
 
-Every lottery draw is an independent, memoryless, stochastic event. Mathematical tools like combinatorial wheels, Bayesian filtering, and pattern analysis optimize **coverage density and capital efficiency**, but they **never change the fundamental underlying odds of the lottery**.
+Every lottery draw is an independent, memoryless, stochastic event. Mathematical tools like combinatorial wheels, Bayesian filtering, and pattern analysis optimize **coverage density and capital efficiency**. They **never change the fundamental underlying odds of the lottery**.
 
 ```
 Traditional Gambler Mindset:  Chase losses -> High emotional variance -> Uncapped spending -> Regret
@@ -38,11 +38,11 @@ A responsible gaming budget operates under strict tiering based on discretionary
 
 ## 3. The Teimosinha Protocol: Eliminating the "Chaser's Bias"
 
-The decision to run a single, carefully analyzed game on **maximum Teimosinha** (e.g., 12 draws for Mega-Sena or 24 draws for Lotofácil) is one of the most effective psychological and financial protections against compulsive play:
+Running a single analyzed game on **maximum Teimosinha** (12 draws for Mega-Sena or 24 draws for Lotofácil) protects against compulsive play. This protocol provides key psychological and financial safeguards:
 
 ### Why Teimosinha Protects the Player:
 1. **Decision Fatigue Elimination**: In a 3-draw-per-week lottery, a player without Teimosinha must make 12 to 14 separate purchasing decisions per month. Each decision carries friction, FOMO (fear of missing out), and temptation to increase stakes. A single 12-draw Teimosinha reduces 12 emotional decisions into **one planned, rational transaction**.
-2. **Law of Large Numbers Convergence**: Constantly changing numbers on each draw introduces noisy random walks. Fixing a mathematically balanced set of numbers over a 12-to-24 draw window allows the sample space time to converge toward historical averages.
+2. **Consistent Tracking**: Fixing a balanced set of numbers over 12 to 24 draws does not change per-draw odds. Instead, it keeps result tracking consistent and removes the urge to chase patterns between draws.
 3. **Cash-Flow Predictability**:
    - Mega-Sena (12 draws simple): $12 \times \text{R\$} 6,00 = \mathbf{R\$\ 72,00}$ (fixed cost for ~1 month).
    - Lotofácil (24 draws simple): $24 \times \text{R\$} 3,50 = \mathbf{R\$\ 84,00}$ (fixed cost for ~1 month).
@@ -58,7 +58,7 @@ For example, marking 10 numbers on a single Mega-Sena slip costs **R$ 1.260,00**
 
 By using **Algorithmic Abbreviated Wheeling** ($C(10, 6, 4, 4)$):
 - The player covers the exact same 10 candidate numbers.
-- Mathematical guarantee: If 4 numbers fall in the pool, **at least one Quadra is 100% guaranteed**.
+- Mathematical guarantee: If 4 drawn numbers fall inside your 10-number pool, the covering design guarantees **at least one Quadra**.
 - Total tickets required: **24 tickets** = **R$ 144,00**.
 - **Capital Saved**: **R$ 1.116,00 (88.57% savings)** kept in your bank account.
 

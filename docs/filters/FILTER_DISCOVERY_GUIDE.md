@@ -1,6 +1,6 @@
 # Filter Discovery & CLI Inspection Quick Guide 🛡️
 
-The Lottery Engine provides the `lottery docs --filter <unique_id>` command to inspect any of the **109 mathematical filters** across Tiers 1–5 in real time with:
+The Lottery Engine provides the `lottery docs --filter <unique_id>` command to inspect any of the **121 mathematical filters** across Tiers 1–5 in real time with:
 1. **Formal Mathematical Specification**
 2. **ASCII Box-Flow & Visual Gauge**
 3. **Mermaid Flowchart**
@@ -127,6 +127,6 @@ The Lottery Engine provides the `lottery docs --filter <unique_id>` command to i
 
 ## 📖 Complete Encyclopedia
 
-For the comprehensive 1,800+ line reference containing mathematical proofs, ASCII flowcharts, and Mermaid diagrams for every individual filter, consult:
+For the full filter reference, including mathematical formulations, ASCII gauges, and Mermaid flowcharts for every filter, consult:
 👉 **[`LOTTERY_FILTERS_REFERENCE.md`](LOTTERY_FILTERS_REFERENCE.md)**
 

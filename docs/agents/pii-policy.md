@@ -14,7 +14,7 @@ Prohibited PII includes:
 
 ## 2. Canonical Synthetic Defaults
 
-In source code (`engine/`, `desktop/`, `cockpit/`, `tui/`), docstrings, CLI option defaults, and test suites (`tests/`):
+In source code (`engine/`, `desktop/`, `cockpit/`, `tui/`), documentation (`docs/`, including ADR `Deciders` and `Author` metadata), docstrings, CLI option defaults, and test suites (`tests/`):
 - **Default `birth_date`**: Always use `"1990-01-01"` / `date(1990, 1, 1)` (or `None` resolving via `load_local_config()` to `"1990-01-01"`).
 - **Default `full_name`**: Always use `"JOHN DOE"` or `"TREVO DA SORTE"`.
 - **Unit Test Fixtures**: Use explicitly named synthetic constants (e.g., `SYNTHETIC_DEFAULT_DATE = "1990-01-01"` or `SYNTHETIC_BIRTH_DATE_LUCKY_7 = "2000-04-16"`).
@@ -27,8 +27,19 @@ Users may store their own parameters locally in git-ignored files:
 
 These files are excluded via `.gitignore` (`*.local*`, `lottery_personal.toml`, `.scratch/`) and must **never** be staged or force-added to Git.
 
-## 4. Redaction in Exported Markdown / Scratch Artifacts
+## 4. Redaction in Exported Reports, Logs, and Scratch Artifacts
 
-When a CLI command or agent exports a report to disk (`--export-md`, `.scratch/`, `reports/`):
+When a CLI command or agent writes output to disk (`--export-md`, JSON/CSV exports, `data/*.jsonl` logs such as `ticket_log.jsonl`, `.scratch/`, or `reports/`):
 - **Never write the raw `birth_date` or `full_name` string to disk.**
-- Replace the raw PII field with `[REDACTED PII]` and record only the non-reversible reduced numerological attributes (e.g., `Número da Sorte: 7`, `Caminho de Vida: 5`, `Dia Sagrado: Sábado`).
+- Replace the raw PII field with `[REDACTED PII]`. Record only non-reversible reduced numerological attributes (for example, `Lucky Number: 7`, `Life Path: 5`, `Sacred Day: Saturday`).
+
+## 5. Automated Scanner Coverage (`scripts/check_no_pii.py`)
+
+`python3 scripts/check_no_pii.py` enforces parts of this policy automatically:
+- **Covered today**:
+  - Tracked forbidden filenames (`.local.yaml`, `lottery_personal.toml`, `.personal.`, `browser_session`, `comprovantes`).
+  - Non-mock `full_name` and `birth_date` literals in `.py`, `.yaml`, `.yml`, `.toml`, and `.md` files under `engine/`, `tests/`, `cockpit/`, `desktop/`, `docs/agents/`, `.agents/rules/`, `reports/`, `scripts/`, and root-level files.
+  - Leaked absolute local user home paths (WSL user paths and Linux home directories).
+- **Known scanner gaps (enforce manually during review)**:
+  - `tui/` and most of `docs/` outside `docs/agents/` (including `docs/adr/` `Deciders` and `Author` metadata).
+  - JSON, CSV, and JSONL files (`.json`, `.csv`, `.jsonl`), including `data/*.jsonl` logs and exported JSON/CSV files.

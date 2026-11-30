@@ -1,4 +1,4 @@
-# 2. Modern Lottery Studio Desktop Cockpit Architecture & Visual Overhaul
+# ADR-0002: Modern Lottery Studio Desktop Cockpit Architecture & Visual Overhaul
 
 Date: 2026-10-13
 
@@ -15,7 +15,7 @@ The modern `lottery-engine` project reverse-engineered every core formula, inclu
 However, users need:
 1. **Familiarity & Simplicity**: A user experience that preserves the frictionless, instant workflow of Lottery Studio for casual play ("Simple Mode").
 2. **Modern Visual Aesthetics**: Replace harsh 90s gray and eye-straining neon green with a dark-slate design system. Use clear typography, rounded cards, and high-readability data tables.
-3. **Advanced Forensic Power**: Unrestricted deep analysis tools (105+ filters, covering wheels, combinatorial ticket optimizer, and multi-model machine learning ensembles).
+3. **Advanced Forensic Power**: Unrestricted deep analysis tools (121 vectorized filters, covering wheels, combinatorial ticket optimizer, and multi-model machine learning ensembles).
 4. **Transparent Engine Visualization**: Provide live diagrams and charts showing each stage of the prediction engine. Visualize data ingestion, regime classification, ensemble weight arbitration, filter funnel elimination, and candidate justification.
 
 ## Decision
@@ -34,8 +34,8 @@ We adopt **PySide6 / Qt 6** as the primary desktop client platform ("Prophet Des
   - Interactive Number Grid (`NumberGrid`): 1-click number pool toggles, hot/cold highlights, and quick presets.
   - 1-Click Action Bar: "Generate Smart Pick", "Run Overlap Reducer", and "Quick Check Against Last Draw".
   - Clean Results Drawer: Instant ticket output with copy/export actions.
-- **Tier 2: Advanced Forensic Cockpit (Supercharged Parity)**
-  - Multi-Tab Navigation: Database (DuckDB CRUD), Analysis (PyQtGraph histograms and skips), and Harmony Gate (105+ filters with $N$-of-$M$ fault tolerance). Additional tabs include Wheeling (unrestricted covering designs), Prediction Center, Verification Leaderboard, and Telemetry Console.
+- **Tier 2: Advanced Forensic Cockpit (Extended Parity)**
+  - Multi-Tab Navigation: Database (DuckDB CRUD), Analysis (PyQtGraph histograms and skips), and Harmony Gate (121 vectorized filters with $N$-of-$M$ fault tolerance). Additional tabs include Wheeling (unrestricted covering designs), Prediction Center, Verification Leaderboard, and Telemetry Console.
 
 ### 3. Visual Design System ("Modern Studio" Palette)
 We introduce a refined modern theme token set:
@@ -57,7 +57,7 @@ The `PredictionTab` is enhanced with a dynamic visual pipeline widget:
 flowchart LR
     A["1. Data Ingestion<br/>(DuckDB Draws)"] --> B["2. Diagnostic Scan<br/>(Regime & Entropy)"]
     B --> C["3. Model Ensemble<br/>(Stacking & Markov)"]
-    C --> D["4. Harmony Gate<br/>(105 Filters Funnel)"]
+    C --> D["4. Harmony Gate<br/>(121 Filters Funnel)"]
     D --> E["5. Combinatorial Optimizer<br/>(Overlap & Dispersion)"]
     E --> F["6. Golden Tickets<br/>(Confidence Score)"]
 ```
@@ -68,11 +68,50 @@ flowchart LR
 ## Consequences
 
 **Positive:**
-- Casual users get the familiar, fast 3-click workflow of Lottery Studio with an intuitive modern layout.
-- Power users gain access to unprecedented mathematical depth (105+ filters, unlimited candidate pools, ML ensembles, and real-time pipeline visualization).
-- High visual appeal with an accessible, eye-friendly theme that replaces outdated 90s gray and radioactive neon.
+- Casual users get the familiar, fast 3-click workflow of Lottery Studio with a modern layout.
+- Power users access the full analytical suite (121 vectorized filters, unrestricted candidate pools, ML ensembles, and live pipeline visualization).
+- The dark-slate theme replaces outdated 1990s gray and high-contrast neon green with readable contrast tokens.
 - Clean architectural seam: UI code consumes engine modules directly via type-safe Qt signals and worker threads.
 
 **Negative:**
 - PySide6 runtime requires Python 3.10+ and desktop graphics drivers (OpenGL / software fallback).
 - Full packaging creates ~150-250 MB standalone desktop binaries due to bundled PyTorch, DuckDB, and Qt libraries.
+
+---
+
+## Clean-Room Python Boilerplate
+
+The following reference pattern illustrates the range-filter evaluation contract (`AND`, `OR`, and $N$-of-$M$ fault tolerance):
+
+```python
+from dataclasses import dataclass
+from typing import Callable
+
+@dataclass(frozen=True)
+class RangeFilter:
+    tag: int
+    name: str
+    metric_fn: Callable[[list[int]], int]
+    min_val: int
+    max_val: int
+
+    def evaluate(self, ticket: list[int]) -> bool:
+        val = self.metric_fn(ticket)
+        return self.min_val <= val <= self.max_val
+
+def evaluate_filter_suite(
+    ticket: list[int],
+    filters: list[RangeFilter],
+    mode: str = "AND",
+    n_of_m: tuple[int, int] | None = None,
+) -> bool:
+    passed = sum(1 for f in filters if f.evaluate(ticket))
+    if mode == "AND":
+        return passed == len(filters)
+    if mode == "OR":
+        return passed >= 1
+    if n_of_m is not None:
+        lo, hi = n_of_m
+        return lo <= passed <= hi
+    return True
+```

@@ -38,7 +38,7 @@ Every feature must be designed with the following lottery archetypes in mind:
 | **Multi-Pool / Bonus Ball Matrix** | US Powerball (5/69 + 1/26), Mega Millions (5/70 + 1/25), EuroMillions (5/50 + 2/12), +Milionária (6/50 + 2/6) | Two independent or semi-independent draws. Features must handle composite tickets `(numbers, bonus)`. |
 | **High-Density Single-Pool Matrix** | Lotofácil (15/25), Keno (10-20/80) | Pick density $> 50\%$. Consecutive sequences, high overlap, and complement spaces dominate. Standard low-density filters must adjust thresholds dynamically. |
 | **Zero-Indexed / Centesimal Pools** | Lotomania (50/100, balls `00-99`) | Mirror bets ($100 - x$), zero indexation, 20 drawn balls vs 50 picked balls. String formatting must support two-digit `"00"`. |
-| **Multi-Draw per Contest** | Dupla Sena (Draw 1 & Draw 2 per concurso) | Historical feeds contain 2 distinct series per draw ID. Features must allow targeting Draw 1, Draw 2, or both. |
+| **Multi-Draw Event** | Dupla Sena (Draw 1 & Draw 2 per draw event) | Historical feeds contain 2 distinct series per draw ID. Features must allow targeting Draw 1, Draw 2, or both. |
 | **Categorical / Calendar Attributes** | Dia de Sorte (7/31 + Month of Luck 1-12) | Special secondary attribute with non-numerical semantics (calendar months, astrological signs). Must not contaminate numerical integer arrays. |
 | **Variable Multiple / System Bets** | Mega-Sena (6..20 picks), Lotofácil (15..20 picks) | Single tickets containing $M > k$ numbers. Features must respect `rules.allowed_picks` and calculate combinatorial expansion $\binom{M}{k}$. |
 
@@ -63,11 +63,11 @@ engine/
 └── strategies/                       # Universal statistical, ML, and esoteric predictors
 ```
 
-### Rule Extension Pattern: Strategy & Hook Decoupling
-When a game requires specific custom logic, workaround, or tailored parameters for a feature:
-1. **Feature Parameter Protocol**: The core feature defines default parameters derived dynamically from `DrawRules`.
-2. **Game Hook / Override Registry**: The feature checks whether the active game registers a custom hook or parameter override. Overrides may live in `rules.custom_attributes`, a game-specific rule adapter, or a hook registry.
-3. **Graceful Fallback**: If no specific override exists, the feature MUST execute its standard generalized mathematical algorithm without raising errors.
+### Rule Extension Pattern: Adapter Overrides & Parameterization
+When a game requires specific custom logic or tailored parameters:
+1. **Feature Parameter Protocol**: Derive default parameters dynamically from `DrawRules` (`pick_count`, `number_range`, `bonus_count`, `bonus_range`, `max_picks`).
+2. **Adapter Subclass Override**: Encapsulate jurisdiction or game-specific overrides in `LotteryAdapter` subclasses under `engine/adapters/<country_code>/`.
+3. **Graceful Fallback**: If no game-specific override exists, execute the standard generalized mathematical algorithm without raising errors.
 
 ---
 

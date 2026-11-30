@@ -10,7 +10,7 @@ The initial feature set of this engine was developed primarily using Brazilian C
 1. **Intra-jurisdiction diversity**: Even within Brazil, game rules vary radically:
    - `Lotomania`: 50 numbers selected from a 100-number pool indexed `00` to `99`, where 20 numbers are drawn, mirror bets exist, and ticket formatting requires leading zeros.
    - `Lotofácil`: 15 numbers selected from 25 ($60\%$ pool density), fundamentally altering combinatorial clustering, gap intervals, and filter dynamics.
-   - `Dupla Sena`: Two distinct drawings per contest from the same ticket selection.
+   - `Dupla Sena`: Two distinct draws per draw event from the same ticket selection.
    - `Dia de Sorte`: 7 numbers from 31 plus an independent categorical attribute ("Mês da Sorte", 1–12).
    - `+Milionária`: 6 numbers from 50 plus 2 clover/bonus numbers from 6.
 2. **Global jurisdiction expansion**: Games worldwide introduce further variations:
@@ -35,30 +35,37 @@ def filter_high_low(ticket: list[int]) -> bool:
 
 # ✅ Recommended pattern: Derived from DrawRules
 def filter_high_low(ticket: list[int], rules: DrawRules) -> bool:
+    k = len(ticket)
+    if k < 2:
+        return True  # High/low split is undefined for fewer than 2 balls
     lo, hi = rules.number_range
     midpoint = lo + (hi - lo + 1) // 2
     high_count = sum(1 for n in ticket if n >= midpoint)
-    k = len(ticket)
-    # Scaled envelope based on ticket size
-    return max(1, int(0.3 * k)) <= high_count <= min(k - 1, int(0.7 * k))
+    # Symmetric bounds around k / 2: [lower, k - lower]
+    lower = max(1, int(0.3 * k))
+    upper = k - lower
+    return lower <= high_count <= upper
 ```
 
-### Pattern 2: Pluggable Rule Overrides (Hook Pattern)
-When a specific lottery needs a custom implementation or workaround for a feature (e.g., custom filter boundaries, distinct distance metrics, or special ticket representation):
+### Pattern 2: Adapter Overrides & Rules Parameterization
+When a specific lottery needs custom behavior (for example, distinct fetching, validation, or payout rules):
 
-1. **Check for game-specific hook**:
+1. **Override methods on `LotteryAdapter` or parameterize via `DrawRules`**:
    ```python
-   def evaluate_feature(ticket: list[int], rules: DrawRules) -> FeatureResult:
-       # 1. Look for game or jurisdiction override
-       override_fn = get_game_feature_override(rules.name, "my_feature")
-       if override_fn is not None:
-           return override_fn(ticket, rules)
-       
-       # 2. Universal mathematical default
-       return default_universal_evaluation(ticket, rules)
+   class CustomLotteryAdapter(LotteryAdapter):
+       rules = DrawRules(
+           name="Custom 5/50",
+           pick_count=5,
+           number_range=(1, 50),
+           bonus_count=1,
+           bonus_range=(1, 10),
+       )
+
+       def validate(self, numbers: list[int], bonus: list[int] | None = None) -> bool:
+           return self.rules.validate(numbers, bonus)
    ```
-2. **Encapsulate game overrides in adapter or game modules.**
-   Store overrides alongside the game adapter or in a modular feature plugin. Never scatter `if rules.name == "Lotofácil"` blocks across the core engine.
+2. **Encapsulate game overrides in adapter modules.**
+   Store game-specific logic in `engine/adapters/<country_code>/<game_slug>.py` (or `<jurisdiction>_base.py`). Never scatter `if rules.name == "Lotofácil"` blocks across the core engine.
 
 ### Pattern 3: Decoupled Multi-Pool & Bonus Ball Handling
 Composite tickets consisting of primary numbers and bonus/extra balls must be cleanly separated:
@@ -92,7 +99,7 @@ engine/
 ## 4. Developer & Agent Quality Gate
 
 When adding or modifying any feature:
-1. **Matrix Agnostic**: Verify that changing `(pick_count, pool_size, number_range_min)` does not break the feature.
+1. **Matrix Agnostic**: Verify that changing `(rules.pick_count, rules.number_range)` (where pool size is `hi - lo + 1` and minimum ball is `lo`) does not break the feature.
 2. **Zero-Index Verification**: Ensure tests pass with both 1-indexed pools (e.g. 1..60) and 0-indexed pools (e.g. 0..99).
 3. **Multi-Bet Verification**: Ensure the feature handles multiple bet sizes ($k \le n \le \text{max\_picks}$) or cleanly validates ticket cardinality.
 4. **Tri-Archetype Verification**: Run tests against at least 3 distinct games:

@@ -7,15 +7,18 @@
 Apply this rule to all primary English documentation:
 
 - Root files: `README.md`, `AGENTS.md`, `CONTEXT.md`, `CHANGELOG.md`
-- Governance and design: `docs/adr/`, `docs/agents/`, `.agents/rules/`
-- Guides and manuals: `docs/reference/`, `docs/filters/`, `docs/user_guides/`, `docs/wiki/`
+- Architecture and governance: `docs/adr/`, `docs/agents/`, `.agents/rules/`, `docs/architecture/`
+- Guides, filters, TUI, and manuals: `docs/reference/`, `docs/filters/`, `docs/tui/`, `docs/user_guides/`, `docs/wiki/`
 - Code help: docstrings, CLI `--help` text, and error messages
 
-These sources are exempt from strict ASD-STE100 enforcement:
+These archival or working sources are exempt from strict ASD-STE100 and Vale enforcement:
 
 - Localized or narrative reports in `reports/<country_code>/`
 - Archived transcripts and raw clippings in `docs/sessions/`, `docs/gemini-session/`, and `docs/raw/`
+- Working and archival directories: `docs/wayfinder/`, `docs/research/`, `docs/versions/`, and `docs/memory/`
 - Verbatim quotes from external papers or standards
+
+CI fails only on `error`-level alerts (`ASD-STE100.ScientificHype` and `Vale.Avoid`). All other Vale rules report warnings or suggestions.
 
 ## 2. ASD-STE100 Prose Rules
 

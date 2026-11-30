@@ -1,4 +1,4 @@
-# ADR-004: Global Lottery Game Compatibility & Feature Isolation
+# ADR-0004: Global Lottery Game Compatibility & Feature Isolation
 
 ## Status
 **ACCEPTED** (2026-10-25)
@@ -7,9 +7,9 @@
 Brazilian Caixa Econômica Federal lotteries (`Mega-Sena`, `Lotofácil`, `Quina`) shaped the engine's initial implementations. Although Caixa lotteries offer real-world complexity, single-game or single-jurisdiction assumptions create architectural debt. Those assumptions also block expansion to global lotteries. Target global games include US Powerball, Mega Millions, EuroMillions, EuroJackpot, UK National Lottery, Japanese Loto 6/7, and Australian Oz Lotto.
 
 Furthermore, even within Caixa Loterias, mechanics vary considerably:
-- `Lotomania`: 50 numbers selected from a 100-number pool with zero-based indexing (`00-99`), 20 winning numbers drawn per contest, and mirror betting mechanics.
+- `Lotomania`: 50 numbers selected from a 100-number pool with zero-based indexing (`00-99`), 20 winning numbers drawn per draw, and mirror betting mechanics.
 - `Lotofácil`: 15 numbers picked from 25 ($60\%$ pool occupancy). Traditional low-density combinatorial filters (such as maximum consecutive numbers or skip intervals) cause false rejections when configured for 6/60 games.
-- `Dupla Sena`: Two distinct winning draws conducted per contest using the same ticket selection.
+- `Dupla Sena`: Two distinct winning number sets drawn per draw event using the same ticket selection.
 - `Dia de Sorte`: 7 numbers from 31 combined with an independent categorical variable ("Mês da Sorte", 1–12).
 - `+Milionária`: 6 numbers from 50 plus 2 clover/bonus numbers from a separate pool of 6.
 
@@ -31,7 +31,7 @@ Without a strict architectural rule, new features could hardcode Brazilian Caixa
 flowchart TD
     subgraph CoreEngine["Universal Core Engine (Game Agnostic)"]
         DR["DrawRules & GameDefinition Contract"]
-        Filters["105+ Vectorized Filters (Hypergeometric Bounds)"]
+        Filters["121 Vectorized Filters (Hypergeometric Bounds)"]
         Wheels["Combinatorial Wheels & Covering Optimization"]
         Strategies["Multi-Model Stacking & Statistical Forecasters"]
         CLI["CLI Commands & Desktop Cockpit"]
@@ -61,9 +61,9 @@ flowchart TD
 ```
 
 ### 1. Zero-Hardcoding Mandate
-- Core logic must derive pool minimum, pool maximum, and pick size strictly from `rules.number_range` and `rules.pick_count`.
-- No assumptions of 1-based indexing; `rules.number_range_min` (0 or 1) must be respected across all arrays, ticket validations, and string formatters.
-- Decouple bonus pools: the engine must process main balls and bonus balls through independent rule scopes.
+- Core logic must derive pool minimum, pool maximum, and pick size strictly from `rules.number_range` (`tuple[int, int]`) and `rules.pick_count`.
+- Do not assume 1-based indexing. Respect `rules.number_range[0]` (0 or 1) across all arrays, ticket validations, and string formatters.
+- Decouple bonus pools using `rules.bonus_count` and `rules.bonus_range`. Process main balls and bonus balls through independent rule scopes.
 
 ### 2. Jurisdiction & Adapter Isolation
 - All jurisdiction-specific network scraping, API schemas, syndicate/bolão rules, and official draw schedules must reside in `engine/adapters/<country_code>/`.
@@ -82,7 +82,7 @@ When a feature requires specialized behavior for a game family:
 ## Consequences & Compliance
 
 ### Positive
-- **Instant World Game Onboarding**: Register a global lottery matrix in `data/registry.yaml` and supply historical draws. The new game immediately inherits all 105+ filters, wheels, and prediction strategies.
+- **Instant World Game Onboarding**: Register a global lottery matrix in `data/registry.yaml` and supply historical draws. The new game immediately inherits all 121 vectorized filters, wheels, and prediction strategies.
 - **Robustness Against Intra-Jurisdiction Divergence**: Caixa games with non-standard rules (Lotomania, Lotofácil, Dupla Sena, Dia de Sorte) run cleanly without compromising code clarity.
 - **Maintainability**: Clear separation between mathematical theory (core) and commercial lottery regulations (adapters).
 

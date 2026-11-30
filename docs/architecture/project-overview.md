@@ -1,29 +1,29 @@
 # Project Overview: Lottery Engine v11.1 (Singularity)
 
 ## 🏛️ Strategic Vision
-The Lottery Engine (Synapse) has evolved from a decision cockpit into an **Asset Class Factory**. v11.1 marks the **Prophet Synthesis**, integrating the high-density analytical depth of the LottoProphet project with our v11.0 Quantum-Astro foundation. We now act as custodians of calculated asymmetric assets while acting as a professional-grade intelligence platform designed to bridge the gap between legacy statistical methods and modern deep learning. It provides high-fidelity predictive modeling through a triad architecture, ensuring security, performance, and cross-platform accessibility.
+The Lottery Engine (Synapse) combines statistical analysis, machine learning, and exploratory heuristics in one platform. v11.1 integrates the analytical modules of the LottoProphet project with the v11.0 Astro-Cartography and local quantum-simulation modules. The platform bridges classical statistical methods and deep learning models. It serves users through CLI, desktop, mobile, and gateway interfaces.
 
 ## 📐 The Four Interface Pillars (Quad Architecture)
-1.  **Terminal (OpenTUI)**: High-speed, high-density analytical **Microscope**.
-2.  **Mobile (Expo Dashboard)**: Gestural, high-fidelity **Lens** for on-the-go generation.
-3.  **Desktop (PySide6 Client)**: Feature-rich, persistent **Cockpit** for strategic audits.
-4.  **Gateway (Go Proxy)**: High-performance **Quantum Guard** and Telemetry Hub.
+1.  **Terminal (`./p4lottery` + experimental OpenTUI)**: Rich CLI (`engine/tui/fringe_inspector.py`) and an experimental TypeScript OpenTUI prototype (`tui/`).
+2.  **Mobile (Expo Dashboard)**: Cross-platform client (`app/`) for on-the-go ticket generation and reporting.
+3.  **Desktop (PySide6 Client)**: Persistent desktop studio (`desktop/`, `lottery-desktop`) for analysis and audits.
+4.  **Gateway (Go Proxy)**: High-concurrency proxy (`gateway/`) with rate limiting and timeout propagation.
 
 ## 🧠 The Expanded Intelligence Tiers
-0.  **Statistical**: Pure mathematical analysis (Frequency, Gaps, Z-Scores).
-0.  **Machine Learning**: Automated pruning and meta-learning (Stacking AI).
-0.  **Deep Learning**: Sequential modeling (Transformers, LSTM/GRU).
-0.  **Environmental OSINT**: Real-time planetary coupling (Solar - NOAA, Seismic - USGS, Muon Flux).
-0.  **Esoteric**: Quantum-inspired synchronicity (Kabbalistic, Numerology).
-0.  **Quantum-Astro**: Arcsecond-accurate cartography fused with physical QPU entropy (AS-SQD).
-0.  **Prophetic ML**: Game-theoretic **Expected Value** models and high-performance ensembles (XGBoost, CatBoost).
-0.  **Sequence Brain**: Deep sequence labeling using **LSTM-CRF** to ensure structural validity.
+1.  **Statistical**: Pure mathematical analysis (Frequency, Gaps, Z-Scores).
+2.  **Machine Learning**: Automated pruning and meta-learning (Stacking AI).
+3.  **Deep Learning**: Sequential modeling (Transformers, LSTM/GRU).
+4.  **Environmental OSINT**: Real-time external feeds (NOAA solar flux, USGS seismic activity, simulated muon flux).
+5.  **Esoteric**: Exploratory symbolic strategies (Kabbalistic, Numerology, I Ching).
+6.  **Quantum-Astro**: Astropy ecliptic cartography combined with local PennyLane `default.qubit` simulation (`engine/modules/cosmic.py`) and classical fallback.
+7.  **Prophetic ML**: Game-theoretic Expected Value models and gradient-boosted ensembles (XGBoost, LightGBM, CatBoost).
+8.  **Sequence Brain**: Deep sequence labeling using LSTM-CRF (`engine/strategies/deep/lstm_crf.py`) to model inter-number dependencies.
 
 ## 🚀 Key v11.1 Deliverables
-- **The Justified Number**: Ticket vectors backed by a deterministic Riemannian audit trail.
-- **Forensic Audit Ledger**: Immutable DuckDB log of every geodesic calculation.
-- **Prophet Dashboard**: Multi-tab desktop dashboard with real-time model training telemetry. [View User Guide](../user_guides/PROPHET_DESKTOP.md)
-- **Vibrational Sovereignty**: Local-first processing of sensitive hashing data at the edge.
+- **Audit-Logged Tickets**: Ticket vectors recorded with state vectors, strategy weights, and simulated fidelity metadata.
+- **Forensic Audit Ledger**: Append-only, SHA-256 hash-chained DuckDB log (`engine/modules/ledger.py`, `forensic_ledger.duckdb`).
+- **Prophet Dashboard**: Multi-tab PySide6 desktop dashboard with model training telemetry. [View User Guide](../user_guides/PROPHET_DESKTOP.md)
+- **Local-First Privacy**: Local-only processing of optional personal inputs via git-ignored `*.local.yaml` files.
 
 ---
 _Formalized: 2026-05-20_

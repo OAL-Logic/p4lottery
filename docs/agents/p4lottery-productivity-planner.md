@@ -41,7 +41,7 @@
 - Formulate testable filter or model configurations (e.g., testing if adding a lag-2 Markov tensor beats pure 1st-order Markov).
 - Execute historical blind backtests:
   ```bash
-  ./p4lottery backtest lotofacil --draws 100 --strategy ensemble
+  ./p4lottery backtest br/lotofacil --prev 1-100 --strategy ensemble
   ```
 - Deliver an executive **Backtest Scorecard**:
   - Hit distribution across prize tiers vs. expected random baseline ($z$-score).
@@ -51,11 +51,11 @@
 ### Workflow 3: Wheel Generation & Boundary Equilibrium Brief
 - Generate candidate pools using multi-modal synthesis (Markov + Bayes + Harmonic):
   ```bash
-  ./p4lottery suggest lotofacil --tickets 10 --mode hybrid
+  ./p4lottery suggest br/lotofacil --count 10 --strategy ensemble
   ```
-- Match candidate pool against the 2,360 covering design catalog (`wheels-catalog.csv`):
+- Generate an abbreviated covering wheel with a target pool size and match guarantee:
   ```bash
-  ./p4lottery wheel search --pick 15 --pool 18 --guarantee 14
+  ./p4lottery wheel br/lotofacil --mode abbreviated --pool-size 18 --guarantee 14 --preset dual-core
   ```
 - Format the actionable **Execution Sheet**:
   - Table of final tickets with Arithmetic Complexity (AC), Frame/Center parity, and exact ticket sum.

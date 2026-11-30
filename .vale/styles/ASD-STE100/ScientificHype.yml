@@ -1,7 +1,7 @@
 # Scientific Rigor guardrail: block unsubstantiated lottery-edge claims.
 extends: existence
 message: "Avoid unsubstantiated claim '%s'. State statistical evidence and limits explicitly."
-level: warning
+level: error
 ignorecase: true
 tokens:
   - 'guaranteed? (win|wins|winner|profit|edge|jackpot)'

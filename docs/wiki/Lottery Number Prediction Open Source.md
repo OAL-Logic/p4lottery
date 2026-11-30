@@ -271,7 +271,7 @@ Furthermore, the "hot" and "cold" number methodology is often dismissed as a mis
 
 ### Distinction Between Prediction and Elimination
 
-Some developers maintain a more nuanced position, framing their tools not as "fortune tellers" but as analytical filters. The "Lotto Champ" philosophy is an example of this, where the AI is used to "evaluate number selection quality before randomness takes over". By identifying and eliminating combinations that are mathematically "unbalanced" or over-played by the public (such as sequential numbers like 1, 2, 3, 4, 5, 6), these tools aim to improve the "selection hygiene" of the player. This approach does not claim to beat the odds, but rather to optimize the player's engagement with the stochastic process.  
+Some developers maintain a more nuanced position, framing their tools not as "fortune tellers" but as analytical filters. The "Lotto Champ" philosophy is an example of this, where the AI is used to "evaluate number selection quality before randomness takes over". By identifying and eliminating combinations that are mathematically "unbalanced" or over-played by the public (such as sequential numbers like 1, 2, 3, 4, 5, 6), these tools aim to improve the "selection hygiene" of the player. This approach does not claim to overcome uniform draw odds, but rather to optimize the player's engagement with the stochastic process.  
 
 ## Technical Synthesis and Conclusions
 

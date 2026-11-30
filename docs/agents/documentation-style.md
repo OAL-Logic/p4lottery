@@ -4,19 +4,20 @@ This document defines the writing standard for repository documentation. It comb
 
 ## 1. Scope
 
-Apply this standard to all primary English documentation:
+Apply this standard to all primary English documentation. This list is the source of truth for `.vale.ini` and the CI workflow:
 
 - Root documentation: `README.md`, `AGENTS.md`, `CONTEXT.md`, `CHANGELOG.md`
-- Architecture and governance: `docs/adr/`, `docs/agents/`, `.agents/rules/`
-- Reference manuals and guides: `docs/reference/`, `docs/filters/`, `docs/user_guides/`, `docs/wiki/`
+- Architecture and governance: `docs/adr/`, `docs/agents/`, `.agents/rules/`, `docs/architecture/`
+- Reference manuals, filters, TUI, and guides: `docs/reference/`, `docs/filters/`, `docs/tui/`, `docs/user_guides/`, `docs/wiki/`
 - Code documentation: docstrings, CLI `--help` text, and error messages
 
 ### Exceptions
 
-These sources are exempt from strict ASD-STE100 enforcement:
+These archival or working sources are exempt from strict ASD-STE100 and Vale enforcement:
 
-- Localized or narrative reports in `reports/<country_code>/`
+- Localized or narrative reports in `reports/<country_code>/` (`reports/**`)
 - Historical transcripts and raw clippings in `docs/sessions/`, `docs/gemini-session/`, and `docs/raw/`
+- Working and archival directories: `docs/wayfinder/`, `docs/research/`, `docs/versions/`, and `docs/memory/`
 - Verbatim quotes from external papers or standards
 
 ## 2. ASD-STE100 Core Writing Rules
@@ -95,29 +96,33 @@ The repository uses **Vale** to check core English documentation against ASD-STE
 
 `.vale.ini` configures Vale for core Markdown files:
 
-- Root docs: `README.md`, `AGENTS.md`, `CONTEXT.md`
-- Governance docs: `docs/adr/`, `docs/agents/`, `.agents/rules/`
-- Guides and manuals: `docs/reference/`, `docs/user_guides/`, `docs/wiki/`
+- Root docs: `README.md`, `AGENTS.md`, `CONTEXT.md`, `CHANGELOG.md`
+- Architecture and governance: `docs/adr/`, `docs/agents/`, `.agents/rules/`, `docs/architecture/`
+- Guides, filters, TUI, and manuals: `docs/reference/`, `docs/filters/`, `docs/tui/`, `docs/user_guides/`, `docs/wiki/`
 
-`.vale.ini` explicitly excludes exempt paths:
+`.vale.ini` explicitly excludes exempt archival and working paths:
 
 - `reports/**`
 - `docs/sessions/**`
 - `docs/gemini-session/**`
 - `docs/raw/**`
+- `docs/wayfinder/**`
+- `docs/research/**`
+- `docs/versions/**`
+- `docs/memory/**`
 
 `.vale.ini` skips code scopes and LaTeX math expressions (`$...$` and `$$...$$`).
 
-Vale enforces five offline rules in `.vale/styles/ASD-STE100/` plus one vocabulary rejection check:
+Vale enforces five offline rules in `.vale/styles/ASD-STE100/` plus one vocabulary rejection check. CI fails only on `error`-level alerts:
 
 | Rule | Severity | What It Checks |
 | --- | --- | --- |
+| `ASD-STE100.ScientificHype` | error | Blocks unsubstantiated lottery-edge or profit claims. |
+| `Vale.Avoid` | error | Rejects unapproved jargon and spelling variants in `TechnicalNames/reject.txt`. |
 | `ASD-STE100.LLMSlop` | warning | Flags vague filler and AI-slop phrases. |
-| `ASD-STE100.PassiveVoice` | suggestion | Flags common passive-voice verbs in technical prose. |
-| `ASD-STE100.ScientificHype` | warning | Blocks unsubstantiated lottery-edge or profit claims. |
 | `ASD-STE100.SentenceLength` | warning | Flags sentences that exceed 25 words. |
+| `ASD-STE100.PassiveVoice` | suggestion | Flags common passive-voice verbs in technical prose. |
 | `ASD-STE100.VerbosePhrases` | suggestion | Suggests concise ASD-STE100 word replacements. |
-| `Vale.Avoid` | warning | Rejects unapproved jargon and spelling variants in `TechnicalNames/reject.txt`. |
 
 ### 6.2 Install Vale
 
@@ -171,7 +176,7 @@ The `TechnicalNames` vocabulary lives under `.vale/styles/config/vocabularies/Te
 Two automated gates run Vale on documentation changes:
 
 - **Local pre-commit hook (`.git/hooks/pre-commit`)**: Runs `scripts/check_no_pii.py`, `scripts/check_popperian_governance.py`, and `vale` on staged core documentation files. It skips exempt directories. If `vale` is absent locally, the hook prints a warning and install link without blocking the commit.
-- **GitHub Actions CI (`.github/workflows/docs-style.yml`)**: Runs `errata-ai/vale-action@v2` with `fail_on_error: true` on pushes and pull requests to `main`. It triggers on changes to core docs or Vale configuration, and it supports manual `workflow_dispatch` runs.
+- **GitHub Actions CI (`.github/workflows/docs-style.yml`)**: Runs `errata-ai/vale-action@v2` with `fail_on_error: true` on pushes and pull requests to `main`. CI fails only on `error`-level alerts (`ASD-STE100.ScientificHype` and `Vale.Avoid`); all other rules emit warnings or suggestions. It triggers on changes to core docs or Vale configuration, and it supports manual `workflow_dispatch` runs.
 
 ### 6.6 Optional External Packages and Inline Suppression
 

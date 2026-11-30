@@ -1,4 +1,4 @@
-# ADR-005: Fringe Speculative Theories, Dual-Layer Pipeline & Popperian Falsification Protocol
+# ADR-0005: Fringe Speculative Theories, Dual-Layer Pipeline & Popperian Falsification Protocol
 
 ## Status
 **ACCEPTED** (2026-11-04)
@@ -20,7 +20,9 @@ Without a formal architectural boundary and scientific falsification protocol, t
 ## Decision Drivers
 
 1. **Popperian Falsifiability**: Every non-standard predictive theory must formulate an explicit Null Hypothesis ($H_0$) and a quantitative falsification metric testable against real historical draws.
-2. **Strict Tier Isolation (Governance Gatekeeper)**: Non-mainstream strategies must reside in tier `"fun"`, isolated from production ensembles (`--strategy auto`) unless empirical significance ($p < 0.01$ with Bonferroni correction) is formally demonstrated.
+2. **Strict Tier Isolation (Governance Gatekeeper)**: Non-mainstream strategies reside in tier `"fun"`, isolated from production ensembles (`default`, `fast`, `--strategy auto`).
+   - *Implemented (`scripts/check_popperian_governance.py`, `engine/modules/popperian_governance.py`)*: CI verifies approved tier names (`statistical`, `ml`, `deep`, `foundation`, `fun`) and class-to-registry tier parity. It also enforces zero `fun` strategies in production presets, keeps all 9 fringe theories in preset `fringe`, and flags report entries with $p < 0.01$ for review.
+   - *Proposed requirement*: Promotion out of tier `"fun"` should require Bonferroni correction across the explicit hypothesis count $m$ (for example, $m = 9$ per game). It should also require a minimum out-of-sample draw count $N$ and an automated demotion rule if replication fails.
 3. **Dual-Layer Pipeline (Scoring vs. Pruning)**: Speculative models must operate solely as *Scorers* that generate candidate weight distributions. Generated tickets must then pass canonical *Orthodox Combinatorial Filters* to prevent pathological bets.
 4. **Universal Game Agnosticism**: All theoretical formulations and modules must operate dynamically through abstract `DrawRules` contracts. They must support Mega-Sena (6/60), Quina (5/80), Lotofácil (15/25), and any global lottery without hardcoded numbers.
 5. **No External Network Dependencies**: Quantum and chaotic simulations must execute locally and offline. They must use native OS hardware entropy (`/dev/urandom` via `secrets`) instead of unstable external APIs.
@@ -29,11 +31,14 @@ Without a formal architectural boundary and scientific falsification protocol, t
 
 ## Architectural Decision
 
+> **Empirical Verdict ($N = 100$ blind draws per game):** Mega-Sena (6/60) **$H_0$ Retained** (No edge; best `zeno_quantum`, $p = 0.5787$) and Quina (5/80) **$H_0$ Retained** (No edge; best `ising_model`, $p = 0.6320$).  
+> Across all 9 fringe strategies, $p$-values ranged from $0.40$ to $0.96$; none showed a statistically significant edge over uniform chance.
+
 We formalized the complete design tree through an adversarial interviewing protocol (**Grilling**), establishing four core architectural pillars:
 
 ```mermaid
 flowchart TD
-    subgraph Layer1["Camada 1: Heurística / Scorer Marginal (Tier 'fun')"]
+    subgraph Layer1["Layer 1: Marginal Heuristic / Scorer (Tier 'fun')"]
         direction TB
         Q1["Quantum Multiverse (Everett /dev/urandom)"]
         Q2["Ising Model (Spin Lattice Energy)"]
@@ -43,21 +48,21 @@ flowchart TD
         Q6["Retrocausality & Reverse Markov"]
     end
 
-    subgraph Layer2["Camada 2: Poda Combinatória Ortodoxa (Guias Canônicos)"]
+    subgraph Layer2["Layer 2: Orthodox Combinatorial Pruning (DrawRules-Derived)"]
         direction TB
-        F1["Filtro de Soma Ideal (Mega 121-296 | Quina 122-330)"]
-        F2["Equilíbrio Par/Ímpar (3:3, 2:4 | 3:2, 2:3)"]
-        F3["Complexidade Aritmética AC ≥ 6"]
-        F4["Dispersão por Faixas / Quadrantes"]
-        F5["Exclusão de Sequências Triviais e Repetições"]
+        F1["Ideal Sum Filter (Hypergeometric Bounds from DrawRules)"]
+        F2["Odd/Even Balance (Scaled to rules.pick_count)"]
+        F3["Arithmetic Complexity (AC >= min_ac: 4 if k<=5, 7 if k=6, 10 if k>=7)"]
+        F4["Range & Quadrant Dispersion (From rules.number_range)"]
+        F5["Exclude Trivial Sequences & Historical Duplicates"]
     end
 
-    subgraph Output["Emissão & Backtest"]
-        Tickets["Bilhetes Válidos de Alta Cobertura"]
-        Audit["Estudo Empírico & Testes de Hipótese (reports/br/studies/)"]
+    subgraph Output["Ticket Emission & Backtest"]
+        Tickets["Valid High-Coverage Tickets"]
+        Audit["Empirical Study & Hypothesis Tests (reports/br/studies/)"]
     end
 
-    Layer1 -->|Vetor de Pesos P(n)| Layer2
+    Layer1 -->|Weight Vector P(n)| Layer2
     Layer2 --> Output
 ```
 

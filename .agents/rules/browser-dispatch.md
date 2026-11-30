@@ -7,7 +7,7 @@
 1. **Canonical Assisted Dispatcher**:
    - For Playwright or browser automation on Caixa Loterias (`br/*`), run `scripts/playwright_caixa_universal.py` with `--file <path>`, interactive mode, or presets.
 2. **Human-in-the-Loop Safeguards (Assisted, Never Autonomous)**:
-   - The dispatcher runs visibly (`headless=False`) and pauses for user login and payment confirmation.
+   - The dispatcher runs visibly (`headless=False`) with persistent profile default `--profile-dir .scratch/browser_session` and pauses for user login and payment confirmation.
    - It never cracks CAPTCHAs, bypasses anti-bot protections, or persists payment credentials.
    - Its primary role is mechanical accuracy: filling the bet slip and injecting chosen combinations into the cart.
 3. **Jurisdiction Isolation**:
