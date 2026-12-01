@@ -153,7 +153,7 @@ def _get_help_panel() -> Panel:
             "fringe-inspect", "synthetic-bench", "popper-check", "entropy-bench", "global-fringe-bench", "lab", "fringe-swarm"
             ]),
         make_cat_section(PANEL_BETTING, [
-            "wheel", "genetic-wheel", "portfolio", "global-portfolio", "hedge", "auto-hedge", "kelly", "multi-ticket", "prize-ev", "quick", "next", "forecast", "picks", 
+            "wheel", "genetic-wheel", "dispatch", "portfolio", "global-portfolio", "hedge", "auto-hedge", "kelly", "multi-ticket", "prize-ev", "quick", "next", "forecast", "picks", 
             "suggest-swaps", "party", "oracle", "deliberate", "bio", "resonance", "swarm", "risk", "savings", "simulate"
         ]),
         make_cat_section(PANEL_MONITOR, [
@@ -2264,6 +2264,24 @@ def materialize(
         export_html=export_html,
         locale=locale,
     )
+
+@app.command(name="dispatch", rich_help_panel=PANEL_BETTING)
+def dispatch(
+    file: Annotated[Optional[str], typer.Option("--file", "-f", help="JSON file with bets (e.g. from `omni --export`)")] = None,
+    preset: Annotated[str, typer.Option("--preset", help="Preset when no --file: variacoes | enxuto4 | budget80 | omni | wheel")] = "variacoes",
+    budget: Annotated[float, typer.Option("--budget", "-b", help="Maximum cart budget in BRL")] = 80.0,
+    target_date: Annotated[str, typer.Option("--target-date", "-d", help="Target draw date YYYY-MM-DD")] = "2026-10-29",
+    target_time: Annotated[str, typer.Option("--time", "--target-time", help="Draw time HH:MM")] = "20:00",
+    dry_run: Annotated[bool, typer.Option("--dry-run", help="Show and validate bets without opening the browser")] = False,
+    materialize: Annotated[bool, typer.Option("--materialize", "-m", help="Run the materialization session")] = False,
+    dump_json: Annotated[Optional[str], typer.Option("--dump-json", help="Export the selected bets to a JSON file")] = None,
+    profile_dir: Annotated[str, typer.Option("--profile-dir", help="Persistent browser profile folder")] = ".scratch/browser_session",
+    locale: Annotated[Optional[str], typer.Option("--locale", "-l", help="Language/locale (en, pt_br)")] = None,
+):
+    """🛒 Stage bets in the Caixa cart with Playwright (assisted: you log in and pay)."""
+    from engine.cli.commands.dispatch import dispatch as impl
+    return impl(file, preset, budget, target_date, target_time, dry_run,
+                materialize, dump_json, profile_dir, locale)
 
 @app.command(name="omni", rich_help_panel=PANEL_PRIMARY)
 def omni(

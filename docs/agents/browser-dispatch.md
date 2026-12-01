@@ -21,3 +21,9 @@ The script is strictly **assisted** and human-supervised, not an autonomous bot:
 ## 3. Jurisdiction Scoping
 
 `scripts/playwright_caixa_universal.py` operates only against Caixa Econômica Federal's portal (`loteriasonline.caixa.gov.br`). Never use it for other jurisdictions (`us/*`, `eu/*`). Build a dedicated jurisdiction-specific dispatcher with the same human-in-the-loop safeguards before dispatching non-Caixa bets.
+
+## 4. CLI Entry Point (`p4lottery dispatch`)
+
+`./p4lottery dispatch` is a thin wrapper over the script. It passes `--file`, `--preset`, `--budget`, `--target-date`, `--time`, `--dry-run`, `--materialize`, `--dump-json`, `--profile-dir`, and `--locale`. The Playwright code stays in `scripts/`. All safeguards in section 2 still apply.
+
+Example: `./p4lottery dispatch --file apostas.json --dry-run`
