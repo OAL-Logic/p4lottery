@@ -7,14 +7,29 @@ persisted or committed in tracked repository files. Whenever examples, defaults,
 or test fixtures are needed, only approved generic mocks may be used.
 
 Usage:
-    python3 scripts/check_no_pii.py
+    python3 scripts/check_no_pii.py                 # scan tracked files and the git index
+    python3 scripts/check_no_pii.py --message FILE  # scan a commit message file
+    python3 scripts/check_no_pii.py --range A..B    # scan commit metadata and added lines
+
+Local blocklist (real names, emails, and other identifiers):
+    The blocklist holds one term per line. Blank lines and lines that start
+    with "#" are ignored. Matching is case-insensitive and whole-word. The
+    scanner never prints a term or a matching line. It prints only the file,
+    the line number, and the term number. The blocklist comes from these
+    sources, and the scanner merges them:
+    - `.pii-blocklist.local` at the repository root (git-ignored by `*.local*`)
+    - `~/.config/lottery/pii-blocklist` (outside the repository)
+    - The `PII_BLOCKLIST` environment variable (terms separated by newlines or `;`)
 """
 
 from __future__ import annotations
 
+import argparse
+import os
 import re
 import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 # Canonical whitelist of allowed generic mock names and dates in repo examples/tests
@@ -49,7 +64,12 @@ FORBIDDEN_TRACKED_PATTERNS = (
     re.compile(r"\.personal\."),
     re.compile(r"browser_session"),
     re.compile(r"(?:^|/)comprovantes(?:/|$)"),
+    re.compile(r"(?:^|/)\.pii-blocklist"),
 )
+
+BLOCKLIST_FILENAME = ".pii-blocklist.local"
+BLOCKLIST_ENV_VAR = "PII_BLOCKLIST"
+USER_BLOCKLIST_PATH = Path("~/.config/lottery/pii-blocklist")
 
 YAML_FULL_NAME_RE = re.compile(r"""^\s*full_name\s*:\s*['"]?([^'"#\n]+?)['"]?\s*(?:#.*)?$""", re.MULTILINE)
 YAML_BIRTH_DATE_RE = re.compile(r"""^\s*birth_date\s*:\s*['"]?(\d{4}-\d{2}-\d{2})['"]?\s*(?:#.*)?$""", re.MULTILINE)
@@ -161,8 +181,124 @@ def scan_repository(repo_root: Path | None = None) -> list[str]:
     return violations
 
 
-def main() -> int:
-    violations = scan_repository()
+def load_blocklist(repo_root: Path) -> list[str]:
+    """Return blocklist terms from the local file, the user file, and the environment."""
+    raw: list[str] = []
+    for path in (repo_root / BLOCKLIST_FILENAME, USER_BLOCKLIST_PATH.expanduser()):
+        try:
+            raw.extend(path.read_text(encoding="utf-8").splitlines())
+        except OSError:
+            continue
+    raw.extend(re.split(r"[\n;]", os.environ.get(BLOCKLIST_ENV_VAR, "")))
+    terms: list[str] = []
+    seen: set[str] = set()
+    for line in raw:
+        term = line.strip()
+        if not term or term.startswith("#") or term.casefold() in seen:
+            continue
+        seen.add(term.casefold())
+        terms.append(term)
+    return terms
+
+
+def _term_regexes(terms: list[str]) -> list[re.Pattern[str]]:
+    return [re.compile(rf"(?<!\w){re.escape(t)}(?!\w)", re.IGNORECASE) for t in terms]
+
+
+def scan_blocklist_index(repo_root: Path, terms: list[str]) -> list[str]:
+    """Scan the git index (the content that a commit would record) for blocklist terms."""
+    if not terms:
+        return []
+    violations: list[str] = []
+    with tempfile.NamedTemporaryFile("w", encoding="utf-8", suffix=".txt", delete=False) as handle:
+        handle.write("\n".join(terms) + "\n")
+        pattern_file = handle.name
+    try:
+        result = subprocess.run(
+            ["git", "grep", "--cached", "-I", "-i", "-w", "-F", "-n", "-f", pattern_file],
+            cwd=repo_root,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            capture_output=True,
+        )
+    finally:
+        os.unlink(pattern_file)
+    regexes = _term_regexes(terms)
+    for hit in result.stdout.splitlines():
+        parts = hit.split(":", 2)
+        if len(parts) < 3:
+            continue
+        path, line_no, content = parts
+        numbers = [str(i + 1) for i, rx in enumerate(regexes) if rx.search(content)] or ["?"]
+        violations.append(f"{path}:{line_no}: blocklist term #{','.join(numbers)} (content hidden)")
+    return violations
+
+
+def scan_blocklist_text(text: str, terms: list[str], label: str) -> list[str]:
+    """Scan free text, such as a commit message, for blocklist terms."""
+    violations: list[str] = []
+    for index, rx in enumerate(_term_regexes(terms), start=1):
+        if rx.search(text):
+            violations.append(f"{label}: blocklist term #{index} (content hidden)")
+    return violations
+
+
+def scan_blocklist_range(repo_root: Path, rev_range: list[str], terms: list[str]) -> list[str]:
+    """Scan author data, messages, and added lines of every commit in a revision range."""
+    if not terms:
+        return []
+    log = subprocess.run(
+        ["git", "log", "-p", "--format=@@@%H%n%an%n%ae%n%cn%n%ce%n%B", *rev_range],
+        cwd=repo_root,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        capture_output=True,
+    )
+    if log.returncode != 0:
+        return [f"git log failed for range {' '.join(rev_range)}"]
+    regexes = _term_regexes(terms)
+    found: dict[tuple[str, int], int] = {}
+    commit = "unknown"
+    for line in log.stdout.splitlines():
+        if line.startswith("@@@"):
+            commit = line[3:10]
+            continue
+        if line.startswith("+++") or line.startswith("---"):
+            continue
+        for index, rx in enumerate(regexes, start=1):
+            if rx.search(line):
+                found[(commit, index)] = found.get((commit, index), 0) + 1
+    return [
+        f"commit {sha}: blocklist term #{index} in {count} line(s) of metadata, message, or added content (content hidden)"
+        for (sha, index), count in sorted(found.items())
+    ]
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="No-PII repository guardrail.")
+    parser.add_argument("--message", metavar="FILE", help="Scan a commit message file only.")
+    parser.add_argument("--range", metavar="REV", nargs=argparse.REMAINDER, dest="rev_range", help="Scan commits in a revision range only.")
+    args = parser.parse_args(argv)
+
+    root = Path(__file__).resolve().parent.parent
+    terms = load_blocklist(root)
+    if not terms:
+        print(
+            f"⚠️  No PII blocklist found. Create {BLOCKLIST_FILENAME} (git-ignored) or set {BLOCKLIST_ENV_VAR} "
+            "to block real names and emails.",
+            file=sys.stderr,
+        )
+
+    if args.message:
+        text = Path(args.message).read_text(encoding="utf-8", errors="replace")
+        violations = scan_blocklist_text(text, terms, "commit message")
+    elif args.rev_range:
+        violations = scan_blocklist_range(root, args.rev_range, terms)
+    else:
+        violations = scan_repository(root) + scan_blocklist_index(root, terms)
+
     if violations:
         print("❌ PII Guardrail Check FAILED — found non-mock PII or forbidden tracked files:", file=sys.stderr)
         for v in violations:

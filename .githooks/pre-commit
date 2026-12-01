@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Block commits if any non-mock PII or forbidden local files are present
+python3 scripts/check_no_pii.py
+
+# Enforce Popperian Strategy Governance and Tier Isolation
+python3 scripts/check_popperian_governance.py
+
+# Lint staged core English documentation with Vale (ASD-STE100 + Scientific Rigor)
+STAGED_CORE_DOCS=()
+while IFS= read -r file; do
+  case "$file" in
+    reports/*|docs/sessions/*|docs/gemini-session/*|docs/raw/*|docs/wayfinder/*|docs/research/*|docs/versions/*|docs/memory/*)
+      continue
+      ;;
+    README.md|AGENTS.md|CONTEXT.md|CHANGELOG.md|docs/adr/*.md|docs/agents/*.md|docs/architecture/*.md|docs/filters/*.md|docs/reference/*.md|docs/tui/*.md|docs/user_guides/*.md|docs/wiki/*.md|.agents/rules/*.md)
+      if [[ -f "$file" ]]; then
+        STAGED_CORE_DOCS+=("$file")
+      fi
+      ;;
+  esac
+done < <(git diff --cached --name-only --diff-filter=ACM)
+
+if [[ ${#STAGED_CORE_DOCS[@]} -gt 0 ]]; then
+  if command -v vale >/dev/null 2>&1; then
+    vale "${STAGED_CORE_DOCS[@]}"
+  else
+    echo "Warning: 'vale' is not installed locally; skipping ASD-STE100 prose lint for ${#STAGED_CORE_DOCS[@]} staged doc(s)." >&2
+    echo "Install Vale to enable local doc checks: https://vale.sh/docs/install/" >&2
+  fi
+fi

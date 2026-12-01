@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Block commit messages that contain a term from the local PII blocklist
+python3 scripts/check_no_pii.py --message "$1"

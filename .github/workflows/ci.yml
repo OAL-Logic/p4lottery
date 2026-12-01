@@ -28,6 +28,8 @@ jobs:
           pip install pytest pytest-asyncio
 
       - name: Guardrail 1 - Zero PII Check
+        env:
+          PII_BLOCKLIST: ${{ secrets.PII_BLOCKLIST }}
         run: |
           python3 scripts/check_no_pii.py
 

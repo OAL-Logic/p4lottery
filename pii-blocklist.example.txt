@@ -1,0 +1,5 @@
+# Copy this file to .pii-blocklist.local (git-ignored) and replace the examples.
+# One term per line. Matching is case-insensitive and whole-word.
+# Never commit real terms. Add every real name, email, and CPF that must stay out of Git.
+Example Realname
+example.realname@example.com

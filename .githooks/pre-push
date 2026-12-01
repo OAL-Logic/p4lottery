@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Block pushes of commits (author data, messages, added lines) that contain a PII blocklist term
+zero="0000000000000000000000000000000000000000"
+while read -r _local_ref local_sha _remote_ref remote_sha; do
+  [[ "$local_sha" == "$zero" ]] && continue
+  if [[ "$remote_sha" == "$zero" ]]; then
+    python3 scripts/check_no_pii.py --range "$local_sha" --not --remotes
+  else
+    python3 scripts/check_no_pii.py --range "${remote_sha}..${local_sha}"
+  fi
+done
