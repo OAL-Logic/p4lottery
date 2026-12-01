@@ -1,5 +1,6 @@
 import type { Attributes, CoveringDesignV1, RpcError, SecondaryAttach, Ticket } from '../contracts';
 import { popcount32 } from './bitset';
+import { drain, type Steps } from './cooperative';
 import { choose } from './math';
 import { SplitMix64, sampleK } from './rng';
 
@@ -102,7 +103,7 @@ export function verifyCovering(d: Pick<CoveringDesignV1, 'v' | 'k' | 't' | 'm' |
 }
 
 /** Greedy max-coverage subset of blocks, used for budget-reduced wheels. */
-function reduceToBudget(d: CoveringDesignV1, count: number): { blocks: number[][]; coverage: number } {
+function* reduceToBudget(d: CoveringDesignV1, count: number): Steps<{ blocks: number[][]; coverage: number }> {
   if (d.v > 31 || choose(d.v, d.m) > 200000n) return { blocks: d.blocks.slice(0, count), coverage: NaN };
   const masks = masksOf(d.blocks);
   const subs = Array.from(subsetsMask(d.v, d.m));
@@ -114,6 +115,7 @@ function reduceToBudget(d: CoveringDesignV1, count: number): { blocks: number[][
     let best = -1;
     let bestGain = -1;
     for (let b = 0; b < masks.length; b++) {
+      if ((b & 7) === 7) yield;
       if (used.has(b)) continue;
       let g = 0;
       for (let s = 0; s < subs.length; s++) if (!covered[s] && popcount32(masks[b]! & subs[s]!) >= d.t) g++;
@@ -131,6 +133,11 @@ function reduceToBudget(d: CoveringDesignV1, count: number): { blocks: number[][
 }
 
 export function buildWheel(p: WheelBuildParams): WheelBuildResult | RpcError {
+  return drain(buildWheelSteps(p));
+}
+
+/** Cooperative form of {@link buildWheel}; the budget reduction yields between blocks. */
+export function* buildWheelSteps(p: WheelBuildParams): Steps<WheelBuildResult | RpcError> {
   const d = p.design;
   const pool = [...p.pool].sort((a, b) => a - b);
   const keys = [...(p.keyNumbers ?? [])].sort((a, b) => a - b);
@@ -144,7 +151,7 @@ export function buildWheel(p: WheelBuildParams): WheelBuildResult | RpcError {
     const maxTickets = Math.floor(p.budget / p.ticketCost);
     if (maxTickets < 1) return { code: 'INVALID_PARAMS', message: 'Budget buys no ticket.', recoverable: true };
     if (maxTickets < blocks.length) {
-      const r = reduceToBudget(d, maxTickets);
+      const r = yield* reduceToBudget(d, maxTickets);
       blocks = r.blocks;
       coverage = r.coverage;
       guaranteeHolds = false;
@@ -208,12 +215,18 @@ export interface SimulateResult {
 
 /** Simulate draws whose m numbers fall inside the pool; check the t-if-m guarantee each trial. */
 export function simulateGuarantee(p: SimulateParams): SimulateResult {
+  return drain(simulateGuaranteeSteps(p));
+}
+
+/** Cooperative form of {@link simulateGuarantee}: yields every 256 trials. */
+export function* simulateGuaranteeSteps(p: SimulateParams): Steps<SimulateResult> {
   const rng = new SplitMix64(p.seed);
   const keys = p.keyNumbers ?? [];
   const sets = p.tickets.map((t) => new Set(t));
   let failures = 0;
   let example: SimulateResult['example'] = null;
   for (let i = 0; i < p.trials; i++) {
+    if ((i & 255) === 255) yield;
     const drawn = [...keys, ...sampleK(rng, p.pool, p.m)];
     let best = -1;
     let bestHits = -1;

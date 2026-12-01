@@ -7,14 +7,15 @@ import {
   analyze,
   backtest,
   buildDataset,
-  buildWheel,
-  everWon,
+  buildWheelSteps,
+  drive,
+  everWonSteps,
   generate,
   monteCarlo,
   oddsTable,
   outcomeValues,
   rankTicket,
-  simulateGuarantee,
+  simulateGuaranteeSteps,
   trimAnalysis,
   wheelUnavailable,
   type AnalysisResult,
@@ -36,6 +37,9 @@ interface Job {
 }
 
 const yieldMacrotask = () => new Promise<void>((r) => setTimeout(r, 0));
+
+/** Drive a cooperative engine generator with ~40 ms macrotask yields so CANCEL frames are serviced. */
+const coop = <T>(g: Parameters<typeof drive<T>>[0], stop: () => boolean) => drive(g, { shouldStop: stop, yieldNow: yieldMacrotask, sliceMs: YIELD_MS });
 
 export function createHost(post: (r: Response) => void) {
   let state: GameState | null = null;
@@ -123,7 +127,7 @@ export function createHost(post: (r: Response) => void) {
         }, 'RANK');
         break;
       case 'EVER_WON':
-        void run(job, () => everWon(st.ds, req.params, stop), 'EVER_WON');
+        void run(job, () => coop(everWonSteps(st.ds, req.params), stop), 'EVER_WON');
         break;
       case 'BACKTEST':
         void run(job, () => backtest(st.ds, req.params, { shouldStop: stop, onYield: progress }), 'BACKTEST');
@@ -135,15 +139,16 @@ export function createHost(post: (r: Response) => void) {
         void run(job, () => oddsTable(st.ds.rules), 'ODDS');
         break;
       case 'WHEEL':
-        void run(job, () => {
-          if (req.params.op === 'simulate') return simulateGuarantee(req.params.params);
+        void run(job, async () => {
+          if (req.params.op === 'simulate') return coop(simulateGuaranteeSteps(req.params.params), stop);
           const p = req.params.params;
           const design = p.design ?? (p.designKey ? st.designs.get(p.designKey) : undefined);
           if (!design) {
             const [v, k, t, m] = (p.designKey ?? '0,0,0,0').split(',').map(Number);
             throw Object.assign(new Error('unavailable'), { rpc: wheelUnavailable(v!, k!, t!, m!) });
           }
-          const r = buildWheel({ ...p, design });
+          const r = await coop(buildWheelSteps({ ...p, design }), stop);
+          if (!r) return undefined; // cancelled; run() reports CANCELLED
           if ('code' in r) throw Object.assign(new Error(r.message), { rpc: r });
           return r;
         }, 'WHEEL');
