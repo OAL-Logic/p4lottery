@@ -10,6 +10,13 @@
 [![Frontier Sciences](https://img.shields.io/badge/scientific%20horizons-90%20disciplines-purple.svg)]()
 [![PII guardrail](https://img.shields.io/badge/PII-guardrail-success.svg)](docs/agents/pii-policy.md)
 
+> **Evidence status.** Lottery draws are independent random events. The studies below do not show that any strategy beats a random ticket.
+>
+> - The fringe-theory study tested 9 theories on 3 games. No theory showed a positive effect at $p < 0.01$. See [`fringe-theories-empirical-evaluation.md`](reports/br/studies/fringe-theories-empirical-evaluation.md).
+> - In the blind baseline study, no Lotofácil strategy differed from the random expectation of 9.0 mean hits at $p < 0.05$ (pooled $N$ = 133 draws, smallest pooled $p$ = 0.203). See [`blind-baseline-vs-predictive-lift.md`](reports/br/studies/blind-baseline-vs-predictive-lift.md).
+> - A walk-forward test of the numbers missing from the current cycle found no edge. Mega-Sena: $N$ = 2892, $z$ = -1.71. Lotofácil: $N$ = 3642, $z$ = +0.80. See the [CHANGELOG](CHANGELOG.md).
+> - Filters, wheels, and portfolios change the ticket pattern and the coverage. They do not change the win probability of one ticket.
+
 ---
 
 ## 🏛️ System Architecture
@@ -54,7 +61,7 @@ flowchart TB
     end
 
     subgraph external_sources["🌐 External Official Ingestion"]
-        caixa["Caixa Econômica Federal (BR)<br/>Lotofácil, Mega-Sena, Quina"]
+        caixa["Caixa Econômica Federal (BR)<br/>7 Game Adapters + Assisted Dispatch"]
         intl_lotteries["US / EU Global Catalogs<br/>Powerball, Mega Millions, EuroMillions"]
     end
 
@@ -129,8 +136,14 @@ p4lottery/
 │   ├── adr/                    # Architecture Decision Records
 │   └── agents/                 # Agent operational policies, issue tracker, and Zero-PII specifications
 ├── data/                       # Local draw storage (DuckDB, partitioned JSON), JSON caches & JSONL logs
+├── reports/                    # Curated reports by jurisdiction and game (reports/<country>/<game>/) and studies/
+├── tuned/                      # Per-game strategy and filter presets (YAML)
+├── examples/                   # Example pipeline configs and report templates
+├── packaging/                  # Installers (install.sh, install.ps1) and PyInstaller specs
 ├── scripts/                    # Forensic tools, automated backfillers, and PII guardrail scripts
-└── tests/                      # Comprehensive test suite (135 modules: unit, integration, and compliance)
+├── tests/                      # Comprehensive test suite (135 modules: unit, integration, and compliance)
+├── .agents/                    # Agent rules (rules/) and skills (skills/) that orchestrate ./p4lottery
+└── .github/                    # CI, release, docs-style, and web workflows; issue templates; dependabot
 ```
 
 ### Engineered Domain Map of Content (MOC)
@@ -149,6 +162,11 @@ p4lottery/
 | **Simulation Lab** | [`docs/reference/`](docs/reference/) | Browser-based interactive lab (`frontier-synthesis-lab.html`, 25 simulators) and Dynamic Portal (`dynamic-portal.html`, 285 docs) | [Interactive Lab Guide](#-interactive-laboratory--dynamic-portal) |
 | **Frontier Sciences** | [`docs/reference/architecture/`](docs/reference/architecture/INDEX.md) | 30-part architecture specification series (00–29) exploring 90 cross-disciplinary scientific horizons | [Architecture Matrix](#-architectural--scientific-reference-30-specifications) |
 | **API & Gateway** | [`engine/api/`](engine/api/) · [`gateway/`](gateway/) | FastAPI REST service + high-throughput Go PQC/telemetry gateway hub | [Doc 07](docs/reference/architecture/07-Architecture-and-Data-Model.md) |
+| **Cycle & Teimosinha** | [`engine/modules/cycle.py`](engine/modules/cycle.py) | Number cycle state, exact chance that a cycle closes in a window, a walk-forward null check, and cycle-based tickets (`./p4lottery cycle`) | [Skill](.agents/skills/lottery-teimosinha-cycle/SKILL.md) · [Pricing](docs/reference/pricing-and-multiple-bets.md) |
+| **Assisted Dispatch** | [`engine/modules/dispatch/`](engine/modules/dispatch/) | Playwright dispatcher for Caixa Loterias. It fills the bet slip. You log in and pay in the browser | [Browser Dispatch Policy](docs/agents/browser-dispatch.md) |
+| **Agent Skills & Rules** | [`.agents/`](.agents/) | Skills in `.agents/skills/` orchestrate `./p4lottery`. Rules in `.agents/rules/` set the project policies | [`AGENTS.md`](AGENTS.md) · [CLI Policy](docs/agents/cli-policy.md) |
+| **Reports** | [`reports/`](reports/) | Curated reports by jurisdiction and game, plus empirical studies | [Reports Policy](docs/agents/reports.md) |
+| **Packaging & Release** | [`packaging/`](packaging/) · [`.github/workflows/`](.github/workflows/) | Installers, PyInstaller specs, CI, and release workflows | [Release Guide](docs/reference/release-and-distribution.md) |
 | **Verification & QA** | [`tests/`](tests/) · [`scripts/`](scripts/) | 135 test modules, blind historical backtesting, and PII guardrail checks | [Zero-PII Policy](docs/agents/pii-policy.md) · [`scripts/check_no_pii.py`](scripts/check_no_pii.py) |
 
 ---
@@ -168,7 +186,7 @@ flowchart LR
     balance["⚖️ Boundary-Swap Balancer<br/>(Sum, Parity & Decade Equilibrium)"]
     wheel["🎡 2,360 Covering Wheels<br/>(Abbreviated C(v,k,t,m))"]
     stake["💰 Kelly Staking Engine<br/>(Fractional Capital Sizing)"]
-    outflow(["✅ Validated Portfolio<br/>(+ Chi² Empirical Status Flag)"])
+    outflow(["✅ Validated Portfolio<br/>(+ Scan Verdict)"])
 
     inflow --> scan
     scan -->|"GO Verdict"| ensemble
@@ -400,6 +418,47 @@ Use the unified executable launcher [`./p4lottery`](./p4lottery):
 
 ---
 
+## 🍀 Teimosinha, Cycle & Assisted Dispatch
+
+A Teimosinha repeats the same ticket for several consecutive draws. These commands build the tickets and fill the Caixa cart.
+
+```bash
+# Number cycle: current state, exact chance that it closes in the window, and a walk-forward null check
+./p4lottery cycle br/mega-sena --draws 3 --evidence
+
+# Tickets that follow the cycle and pass the structural filters
+./p4lottery cycle br/lotofacil --draws 6 --ticket --top 3
+
+# Weekly Teimosinha package (simple, multiple, and wheeled bets)
+./p4lottery teimosinha br/mega-sena --draws 3
+
+# Wheel that fits a budget (Dual-Core 80/20)
+./p4lottery omni br/lotofacil --budget 50
+
+# Check a bet file without a browser, then fill the Caixa cart
+./p4lottery dispatch --game br --file bets.json --budget 117 --dry-run
+./p4lottery dispatch --game br --file bets.json --budget 117
+```
+
+- **Bet file**: A JSON list of `{"modalidade", "descricao", "jogos", "teimosinha"}` items.
+- **Human in the loop**: The dispatcher opens a visible browser. You log in and pay. It does not pay for you and it does not bypass credentials.
+- **Budget**: The default `--budget` is BRL 80. The dispatcher drops tickets that exceed the budget and prints no warning for them. Set `--budget` to at least the total cost.
+- **Cycle**: A cycle closes when every number has appeared. The cycle does not change the chance of any number. It is a rule to pick among equal tickets. See the [`lottery-teimosinha-cycle` skill](.agents/skills/lottery-teimosinha-cycle/SKILL.md).
+
+---
+
+## 🎰 Supported Games
+
+| Jurisdiction | Analysis adapters (`engine/adapters/`) | Assisted dispatch (`./p4lottery dispatch --list`) |
+|---|---|---|
+| Brazil (Caixa) | Mega-Sena, Lotofácil, Quina, Dupla Sena, Dia de Sorte, Lotomania, +Milionária | Mega-Sena, Lotofácil, Quina, Dupla Sena, Dia de Sorte, Lotomania, Loteca, Timemania, +Milionária, Super Sete |
+| United States | Powerball, Mega Millions | None |
+| European Union | EuroMillions | None |
+
+Loteca, Timemania, and Super Sete have a dispatcher but no analysis adapter. The catalog `games-catalog.csv` lists 222 games. Game rules and jurisdiction code stay isolated per game. See [Game Compatibility](docs/agents/game-compatibility.md).
+
+---
+
 ## 🧪 Interactive Laboratory & Dynamic Portal
 
 The project features zero-dependency, self-contained interactive web assets designed for local research and deep exploration:
@@ -512,11 +571,45 @@ Features virtualized high-density grids (`QTableView`), real-time PyQtGraph hist
 
 ---
 
+## 🧑‍💻 Development
+
+```bash
+pip install -e ".[dev]"                          # pytest, ruff, mypy
+git config core.hooksPath .githooks              # once per clone
+python3 -m pytest                                # test suite
+python3 scripts/check_no_pii.py                  # PII guardrail
+python3 scripts/check_popperian_governance.py    # strategy tier governance
+vale README.md                                   # documentation style
+```
+
+- **One CLI**: `./p4lottery` is the only CLI. Add features inside `engine/` and expose them through it. See the [CLI Policy](docs/agents/cli-policy.md).
+- **Any game**: Do not hard-code a pool size or a pick count. Test each feature on at least 3 game types. See [Game Compatibility](docs/agents/game-compatibility.md).
+- **Hooks**: `pre-commit` runs the PII check, the governance check, and Vale. `commit-msg` and `pre-push` scan for blocklisted terms.
+- **PII blocklist**: Copy `pii-blocklist.example.txt` to `.pii-blocklist.local` and add real names and IDs. Git ignores this file. See the [PII Policy](docs/agents/pii-policy.md).
+- **Line endings**: `.gitattributes` stores text files as LF. Files that already use CRLF keep CRLF.
+
+---
+
+## 📖 Project Documents
+
+| Document | Purpose |
+|---|---|
+| [`AGENTS.md`](AGENTS.md) | Rules for agents and contributors: PII, game compatibility, CLI, reports, and documentation style |
+| [`CONTEXT.md`](CONTEXT.md) · [`GLOSSARY.md`](GLOSSARY.md) | Domain context and glossary |
+| [`DESIGN.md`](DESIGN.md) · [`EXPERIENCE.md`](EXPERIENCE.md) | Visual identity and experience contract (journeys, voice, states, accessibility) |
+| [`CHANGELOG.md`](CHANGELOG.md) | Release notes |
+| [`docs/adr/`](docs/adr/) | Architecture decision records |
+| [`docs/agents/`](docs/agents/) | Policies for CLI, browser dispatch, game compatibility, reports, PII, and documentation style |
+| [`docs/wiki/`](docs/wiki/) | Notes on product, strategies, planning, and reports |
+| [`docs/reference/pricing-and-multiple-bets.md`](docs/reference/pricing-and-multiple-bets.md) | Ticket prices, multiple bets, and Teimosinha costs |
+
+---
+
 ## 🛡️ Zero-PII Policy & Integrity Guardrails
 
 1. **Strict Zero-PII Policy**: Never persist or commit real user Personal Identifiable Information (PII) in tracked files. This bans real birthdates (`YYYY-MM-DD`), full names, IDs, addresses, and personal accounts.
 2. **Automated Guardrail**: The scanner `python3 scripts/check_no_pii.py` runs in the pre-commit hook and in the test suite. It checks code, configuration, tests, reports, and the Git index against a local blocklist. [`docs/agents/pii-policy.md`](docs/agents/pii-policy.md) lists the known gaps.
-3. **Chi² Predictive Gate**: Every prediction surface returns `is_predictive` flags and out-of-sample validation metrics. The engine explicitly flags when empirical data cannot beat random expectations.
+3. **Chi² Fairness Gate**: `./p4lottery scan` tests the draw history for uniformity with a Chi² test and prints a GO/NO-GO recommendation. A p-value of 0.05 or more shows no sign of bias.
 
 ### 📝 Documentation Style (ASD-STE100 & Vale)
 
