@@ -401,7 +401,6 @@
          v9.0.md
       wiki
          2026-04-19 - Clippings Chat Gemini - Can I use Markov chain to predict numbers being play in lotto.md
-         2026-04-22 - Clippings - The All-Important Lotto Balanced Game - smartluck.com.md
          Building a Number Prediction App.md
          Lottery Number Prediction Open Source.md
    engine

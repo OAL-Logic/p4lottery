@@ -52,6 +52,5 @@ Centralized product specifications, architecture synthesis, mathematical & esote
 | `42` | `04-reports-and-forecasts` | **[Suggestion Report: Quina — 2026-05-18 15:33:11](./04-reports-and-forecasts/quina_personalized.md)** | `04-reports-and-forecasts/quina_personalized.md` |
 | `43` | `04-reports-and-forecasts` | **[🏆 Relatório de Otimização e Previsão: Quina de São João (Concurso 7077)](./04-reports-and-forecasts/relatorio_quina_7051.md)** | `04-reports-and-forecasts/relatorio_quina_7051.md` |
 | `44` | `Root` | **[Untitled](./2026-04-19 - Clippings Chat Gemini - Can I use Markov chain to predict numbers being play in lotto.md)** | `2026-04-19 - Clippings Chat Gemini - Can I use Markov chain to predict numbers being play in lotto.md` |
-| `45` | `Root` | **[2026-04-22 - Clippings - The All-Important Lotto Balanced Game - smartluck.com](./2026-04-22 - Clippings - The All-Important Lotto Balanced Game - smartluck.com.md)** | `2026-04-22 - Clippings - The All-Important Lotto Balanced Game - smartluck.com.md` |
-| `46` | `Root` | **[Building a Number Prediction App](./Building a Number Prediction App.md)** | `Building a Number Prediction App.md` |
-| `47` | `Root` | **[Lottery Number Prediction Open Source](./Lottery Number Prediction Open Source.md)** | `Lottery Number Prediction Open Source.md` |
+| `45` | `Root` | **[Building a Number Prediction App](./Building a Number Prediction App.md)** | `Building a Number Prediction App.md` |
+| `46` | `Root` | **[Lottery Number Prediction Open Source](./Lottery Number Prediction Open Source.md)** | `Lottery Number Prediction Open Source.md` |
