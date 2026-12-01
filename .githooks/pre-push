@@ -5,7 +5,9 @@ set -euo pipefail
 zero="0000000000000000000000000000000000000000"
 while read -r _local_ref local_sha _remote_ref remote_sha; do
   [[ "$local_sha" == "$zero" ]] && continue
-  if [[ "$remote_sha" == "$zero" ]]; then
+  # A new branch, or a remote commit that no longer exists locally (after a history rewrite),
+  # has no usable base. Scan every commit that no remote-tracking ref contains.
+  if [[ "$remote_sha" == "$zero" ]] || ! git cat-file -e "${remote_sha}^{commit}" 2>/dev/null; then
     python3 scripts/check_no_pii.py --range "$local_sha" --not --remotes
   else
     python3 scripts/check_no_pii.py --range "${remote_sha}..${local_sha}"
