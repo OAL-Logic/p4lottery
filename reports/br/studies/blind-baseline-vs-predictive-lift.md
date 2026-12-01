@@ -12,6 +12,8 @@ This report establishes the rigorous mathematical foundation and empirical reali
 
 By contrasting the exact closed-form **Hypergeometric PMF** against an empirical **Random Monte Carlo baseline** ($100$ uniform tickets per historical draw) and five predictive engine strategies (`monte_carlo`, `markov`, `fourier_forecast`, `voting:markov,weighted`, and `steiner_wheel`), we quantify the exact "Predictive Edge / Lift", analyze regime volatility, and formulate mathematically sound strategy and filter architectures.
 
+**Result.** No strategy shows a lift that survives a multiple-comparison correction. Of 50 single-era tests, 3 have $p < 0.05$ (about 2.5 expected by chance if no strategy has an effect): 1 positive and 2 negative. The smallest $p$ is $0.025$, and the Bonferroni threshold is $0.001$. Of 15 pooled tests, 2 have $p < 0.05$ (0.75 expected), and both lifts are negative. See section 3 for the details and the limits.
+
 ---
 
 ## 1. Theoretical Random Baseline (Hypergeometric Distribution)
@@ -204,66 +206,59 @@ Tested Strategies:
 
 ## 3. Quantifying the "Predictive Edge / Lift"
 
-### Finding 1: The Random Baseline Perfectly Replicates Hypergeometric Reality
-Across every single era and game, the empirical `random_mc` baseline converges to within less than $1\%$ of the mathematical expected value:
+### Finding 1: The Random Baseline Replicates the Hypergeometric Expectation
+Over the pooled draws of each game (one era for Dia de Sorte), the empirical `random_mc` baseline stays within $2\%$ of the mathematical expected value. Single eras deviate more, for example $-6.74\%$ for Quina in Era 1.
 - Mega-Sena: **0.5942** vs. $\mathbb{E}[X] = 0.6000$ (Lift: $-0.97\%$, $p = 0.943$)
 - Lotofácil: **9.0007** vs. $\mathbb{E}[X] = 9.0000$ (Lift: $+0.01\%$, $p = 0.994$)
 - Quina: **0.3101** vs. $\mathbb{E}[X] = 0.3125$ (Lift: $-0.78\%$, $p = 0.956$)
 - Dia de Sorte: **1.5516** vs. $\mathbb{E}[X] = 1.5806$ (Lift: $-1.84\%$, $p = 0.848$)
 
-This establishes empirical proof that the backtesting engine is un-biased and that the lottery draws are consistent with uniform pseudo-random sampling over large samples.
+This agrees with an unbiased backtesting engine and with draws that follow uniform pseudo-random sampling. Each sample is small (22–53 draws per era), so the test has low power against a small bias.
 
-### Finding 2: Game Density Governs Statistical Lift
-- **High-Density Games (Lotofácil 15/25, 60% coverage)**:
-  Here, predictive models demonstrated a **genuine, consistent positive lift across multiple eras**:
-  - `markov`: $+1.50\%$ overall lift ($9.135$ mean hits)
-  - `fourier_forecast`: $+1.34\%$ overall lift ($9.120$ mean hits), with $+4.44\%$ in Era 1 ($p=0.053$)
-  - `voting:markov,weighted`: $+0.92\%$ overall lift
-  - Crucially, this lifted the **paying prize win rate** from the random baseline of $10.6\%$ up to **$12.8\% - 13.5\%$**, representing a $\mathbf{\sim 20\% - 27\%}$ relative boost in prize tier generation!
-- **Sparse Games (Mega-Sena 6/60, Quina 5/80, 6.25% - 10% coverage)**:
-  In sparse combinatorics, individual strategies experience intense regime volatility:
-  - Mega-Sena: `fourier_forecast` achieved $+25.00\%$ lift in Era 2, but dropped to $-54.55\%$ in Era 1.
-  - Quina: `steiner_wheel` generated a statistically significant $+53.60\%$ lift in Era 2 ($p=0.025$), but dropped in Era 1.
-  - Raw 1st-order `markov` severely underperforms in sparse games ($-38.2\%$ in Quina), because pairing co-occurrences in 80 numbers is too sparse, resulting in over-fitting.
+### Finding 2: No Strategy Shows a Reliable Lift
+The tables in section 2 hold 50 single-era tests and 15 pooled tests of a strategy against the theoretical expectation $\mathbb{E}[X]$.
 
-### Finding 3: Ensemble Voting Smooths Regime Volatility
-Single-indicator strategies (pure Fourier or pure Markov) suffer sharp drawdowns when draw mechanics oscillate or transition regimes. The `voting:markov,weighted` consensus ensemble avoids catastrophic single-period drawdowns, providing the smoothest equity/hit curve across all test eras.
+- **Lotofácil (15/25), mean hits**: Four strategies have a positive pooled lift ($+0.67\%$ to $+1.50\%$, $N = 133$ draws). None is significant. The pooled $p$-values are $0.203$ (`markov`), $0.257$ (`fourier_forecast`), $0.436$ (`voting:markov,weighted`), and $0.571$ (`monte_carlo`). The best single era, `fourier_forecast` in Era 1 ($+4.44\%$, $p = 0.053$), is 1 of 15 strategy tests in this game (5 strategies in 3 eras) and does not reach $0.05$.
+- **Lotofácil (15/25), prize win rate**: The pooled win rates run from $8.27\%$ (`markov`) to $13.53\%$ (`monte_carlo`), against $10.62\%$ for `random_mc`. Three of the five strategies are below the baseline and two are above. The binomial standard error of a rate near $10.6\%$ with $N = 133$ draws is about $2.7$ percentage points. No difference exceeds $1.1$ standard errors.
+- **Mega-Sena (6/60) and Quina (5/80), single eras**: Results swing in both directions. `fourier_forecast` in Mega-Sena has $+25.00\%$ in Era 2 ($p = 0.296$) and $-54.55\%$ in Era 1 ($p = 0.029$). `steiner_wheel` in Quina has $+53.60\%$ in Era 2 ($p = 0.025$) and $-46.67\%$ in Era 1 ($p = 0.073$). Mega-Sena eras hold 22–26 draws and Quina eras hold 42–53. At a mean of $0.6$ or $0.3$ hits per draw, such samples are very noisy.
+- **Results below the expectation**: Both pooled results with $p < 0.05$ are negative: `monte_carlo` in Mega-Sena ($-28.24\%$, $p = 0.041$, $N = 72$) and `markov` in Quina ($-38.2\%$, $p = 0.006$, $N = 145$). Over-fitting cannot lower the expected hits below $\mathbb{E}[X]$. If draws are independent and "Mean Hits" is the average per ticket (as the `random_mc` row suggests), a strategy that uses only past draws has expected hits $k^2/N$ whatever numbers it picks. Chance is the likelier reading: 2 of 15 pooled tests fall below $0.05$ where 0.75 are expected. A lasting result below the expectation would point to a defect in the simulation. This study did not rule that out.
+
+### Finding 3: Ensemble Voting Is Not Shown to Smooth Volatility
+This study ran no test of variance, so its data do not show that `voting:markov,weighted` gives a smoother hit curve. In Lotofácil the lifts of `voting:markov,weighted` are $+0.63\%$, $+1.56\%$, and $+0.46\%$ in the three eras. The pooled lift ($+0.92\%$, $p = 0.436$) is not significant.
+
+### 3.4 Limits of This Study
+- **Sample size**: Eras hold 22–53 draws, and pooled rows hold 72–145 draws. Dia de Sorte has one era of 43 draws and no pooled row.
+- **Multiple comparisons**: The 50 single-era tests and the 15 pooled tests reuse the same draws, so they are not independent. If no strategy has an effect, about 2.5 of 50 single-era tests give $p < 0.05$. The result is 3 (1 positive, 2 negative). The Bonferroni threshold is $0.05 / 50 = 0.001$, and no single-era $p$-value reaches it (smallest: $0.025$).
+- **Power**: At these sample sizes only large effects are visible. A small real edge would stay hidden.
+- **Conclusion**: The study finds no evidence that any tested strategy differs from the theoretical expectation in a useful direction. It does not prove that none can.
 
 ---
 
-## 4. Optimal Strategy & Filter Configuration
+## 4. Structural Filter Ranges (Descriptive)
 
-Based on multi-era empirical evidence, the recommended strategy and gate configurations per game are:
+No strategy in section 3 shows a reliable lift, so this study recommends no core strategy. The ranges below describe where historical draws concentrate. A filter changes which tickets you pick. It does not change the chance that a ticket wins.
 
-### 4.1 Lotofácil (15/25) — **High-Density Edge**
-- **Optimal Core Strategy**: `fourier_forecast` or `voting:markov,weighted`
-- **Analytical Filters**:
-  - **Sum Range Filter**: $[176, 214]$ (Captures $70\%$ probability mass; midpoint $195$, $\sigma = 18.3$)
-  - **Odd/Even Parity**: $8:7$ or $7:8$ (Filters out $88\%$ of non-viable permutations)
-  - **Frame / Border vs Core**: $9:6$ or $10:5$ border-to-center balance
-- **Execution Mode**: Run 10-15 tickets generated under `voting:markov,weighted` with temperature $t=0.2$.
+### 4.1 Lotofácil (15/25)
+- **Sum Range Filter**: $[176, 214]$ (Captures $70\%$ probability mass; midpoint $195$, $\sigma = 18.3$)
+- **Odd/Even Parity**: $8:7$ or $7:8$ (Keeps about $57\%$ of all 15-number tickets: $P = 0.312 + 0.260$, hypergeometric with 13 odd and 12 even numbers)
+- **Frame / Border vs Core**: $9:6$ or $10:5$ border-to-center balance
 
-### 4.2 Mega-Sena (6/60) — **Combinatorial Spread & Anti-Clustering**
-- **Optimal Core Strategy**: `steiner_wheel` combined with `voting:markov,weighted`
-- **Analytical Filters**:
-  - **Sum Range Filter**: $[141, 225]$ (Midpoint $183$, $\sigma = 40.2$)
-  - **Prime Numbers**: $1$ to $3$ primes per ticket (avoid 0 or 5+ primes)
-  - **Consecutive Max**: No more than 2 consecutive numbers (e.g. $[14, 15]$ allowed, $[14, 15, 16]$ blocked)
-  - **Decade Dispersion**: Must span at least 4 distinct decades ($01-10, 11-20, \dots$)
-- **Execution Mode**: Wheeling engine $C(10, 6, 4, 6)$ or $C(12, 6, 4, 6)$ to guarantee quadra coverage on sub-pools.
+### 4.2 Mega-Sena (6/60)
+- **Sum Range Filter**: $[141, 225]$ (Midpoint $183$, $\sigma = 40.2$)
+- **Prime Numbers**: $1$ to $3$ primes per ticket (avoid 0 or 5+ primes)
+- **Consecutive Max**: No more than 2 consecutive numbers (e.g. $[14, 15]$ allowed, $[14, 15, 16]$ blocked)
+- **Decade Dispersion**: Must span at least 4 distinct decades ($01-10, 11-20, \dots$)
+- **Wheels**: A wheel $C(v, k, t, m)$ guarantees a match of $t$ numbers only if at least $m$ winning numbers fall inside the chosen $v$-number pool. A wheel does not raise the chance of that event. Check any guarantee with the covering-design verifier (`lottery-combinatorics`).
 
-### 4.3 Quina (5/80) — **Balanced Block Dispersion**
-- **Optimal Core Strategy**: `steiner_wheel`
-- **Analytical Filters**:
-  - **Sum Range Filter**: $[155, 250]$ (Midpoint $202.5$)
-  - **Quadrant Spread**: Distribute numbers across all 4 grid quadrants ($1-20, 21-40, 41-60, 61-80$)
-  - **Avoid**: Raw 1st-order Markov in Quina due to extreme sparsity.
+### 4.3 Quina (5/80)
+- **Sum Range Filter**: $[155, 250]$ (Midpoint $202.5$)
+- **Quadrant Spread**: Distribute numbers across all 4 grid quadrants ($1-20, 21-40, 41-60, 61-80$)
+- **Strategy**: The pooled `markov` result for Quina is below the expectation ($-38.2\%$, $p = 0.006$). Finding 2 gives the likely reason. The study gives no basis to prefer or avoid a strategy.
 
-### 4.4 Dia de Sorte (7/31) — **Resonance Consensus**
-- **Optimal Core Strategy**: `voting:markov,weighted`
-- **Analytical Filters**:
-  - **Sum Range Filter**: $[85, 139]$ (Midpoint $112$, $\sigma = 26.5$)
-  - **Prime Numbers**: $2$ to $4$ primes ($2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31$)
+### 4.4 Dia de Sorte (7/31)
+- **Sum Range Filter**: $[85, 139]$ (Midpoint $112$, $\sigma = 26.5$)
+- **Prime Numbers**: $2$ to $4$ primes ($2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31$)
+- **Strategy**: The study has one era of 43 draws and no pooled test. It gives no basis to prefer a strategy.
 
 ---
 
