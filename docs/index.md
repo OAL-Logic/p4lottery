@@ -11,7 +11,7 @@
 | :--- | :--- | :---: | :--- |
 | **1. Clean-Room Studio Reference & Manual** | [**`docs/reference/INDEX.md`**](./reference/INDEX.md) | **145** | Architecture specs (`00`–`29`), data structures (`14`), distilled algorithms (`13`), 61-chapter operational manual, 33 strategy guides, and 13 engineering epics. |
 | **2. Project Knowledge Wiki** | [**`docs/wiki/INDEX.md`**](./wiki/INDEX.md) | **43** | Product & architecture specs (`01`), strategy & esoteric guides (`02`), sprint & backlog plans (`03`), and forecast/backtest reports (`04`). |
-| **3. Public SamLotto & Saliu Research** | [**`docs/research/INDEX.md`**](./research/INDEX.md) | **97** | Public `samlotto.com` tutorials & filter guides, `saliu.com` fundamental formulas & skip theory, feature maps, and documentation notes. |
+| **3. Research Library** | [**`docs/research/INDEX.md`**](./research/INDEX.md) | **39** | Research notes on lottery strategies and own-words discovery notes on third-party sources. |
 | **4. Architecture Decision Records (ADR)** | [**`docs/adr/INDEX.md`**](./adr/INDEX.md) | **9** | ADR-0001 through ADR-0008 covering architecture evaluation, desktop cockpit, forecasting, game compatibility, Popperian governance, JEV routing, backtest services, and TUI framework. |
 | **5. Engineering & AI Session Logs** | [**`docs/sessions/INDEX.md`**](./sessions/INDEX.md) | **57** | Archived design sessions, Gemini chat clippings, and workflow transcripts. |
 | **6. Agent Rules & Governance** | [**`docs/agents/pii-policy.md`**](./agents/pii-policy.md) | **11** | Zero-PII Policy, ASD-STE100 Documentation Style, Language Policy, CLI Policy, Game Compatibility, Reports Policy, Browser Dispatch, Domain Docs, Issue Tracker, and Triage Labels. |
@@ -30,5 +30,5 @@
 - 🧪 **[Vectorized Filters Reference (121 Filters, Tiers 1–5)](./filters/LOTTERY_FILTERS_REFERENCE.md)**
 - 🧱 **[14 — Comprehensive Data Structures & Storage Reference](./reference/architecture/14-Data-Structures-and-Storage-Reference.md)**
 - ⚙️ **[13 — Distilled Algorithms & Python Boilerplate](./reference/architecture/13-Distilled-Algorithms-and-Boilerplate.md)**
-- 🔬 **[Public SamLotto Research & Documentation Index](./research/INDEX.md)**
+- 🔬 **[Research Library Index](./research/INDEX.md)**
 - 🧭 **[Project Knowledge Wiki Index](./wiki/INDEX.md)**

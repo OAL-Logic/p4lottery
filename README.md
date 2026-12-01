@@ -34,7 +34,7 @@ flowchart TB
         web["Web Edition<br/><code>Vite / React (static)</code>"]
         mobile["Mobile App<br/><code>React Native</code>"]
         lab["Interactive Lab<br/><code>25 JS Simulators</code>"]
-        portal["Dynamic Portal<br/><code>285 Indexed Docs</code>"]
+        portal["Dynamic Portal<br/><code>185 Indexed Docs</code>"]
     end
 
     subgraph gateway_layer["⚡ Control & Interface Gateway"]
@@ -131,7 +131,7 @@ p4lottery/
 ├── docs/                       # Project Knowledge Base & Theoretical Documentation
 │   ├── reference/              # Master reference manuals, interactive labs, and architecture series
 │   │   ├── architecture/       # 30-document architectural series (00–29) spanning 90 scientific horizons
-│   │   ├── dynamic-portal.html # Interactive reference portal indexing 285 technical specifications
+│   │   ├── dynamic-portal.html # Interactive reference portal indexing 185 technical specifications
 │   │   └── frontier-synthesis-lab.html # Browser simulation lab featuring 25 interactive scientific models
 │   ├── adr/                    # Architecture Decision Records
 │   └── agents/                 # Agent operational policies, issue tracker, and Zero-PII specifications
@@ -159,7 +159,7 @@ p4lottery/
 | **Operator Cockpit** | [`cockpit/`](cockpit/) | PySide6 / OpenGL cockpit with perspectives (`express`, `studio`, `esoteric`, `printer`). Launch it with `./p4lottery cockpit` | [`cockpit/src/app.py`](cockpit/src/app.py) |
 | **Web Edition** | [`web/`](web/) | Zero-backend static site built with Vite and React 19 | [`web/package.json`](web/package.json) |
 | **Desktop Client** | [`desktop/`](desktop/) | Native PySide6 / Qt 6 GUI with virtualized `QTableView` tables, PyQtGraph charts, and async workers | [Doc 08](docs/reference/architecture/08-UI-Screen-Design-and-Navigation.md) |
-| **Simulation Lab** | [`docs/reference/`](docs/reference/) | Browser-based interactive lab (`frontier-synthesis-lab.html`, 25 simulators) and Dynamic Portal (`dynamic-portal.html`, 285 docs) | [Interactive Lab Guide](#-interactive-laboratory--dynamic-portal) |
+| **Simulation Lab** | [`docs/reference/`](docs/reference/) | Browser-based interactive lab (`frontier-synthesis-lab.html`, 25 simulators) and Dynamic Portal (`dynamic-portal.html`, 185 docs) | [Interactive Lab Guide](#-interactive-laboratory--dynamic-portal) |
 | **Frontier Sciences** | [`docs/reference/architecture/`](docs/reference/architecture/INDEX.md) | 30-part architecture specification series (00–29) exploring 90 cross-disciplinary scientific horizons | [Architecture Matrix](#-architectural--scientific-reference-30-specifications) |
 | **API & Gateway** | [`engine/api/`](engine/api/) · [`gateway/`](gateway/) | FastAPI REST service + high-throughput Go PQC/telemetry gateway hub | [Doc 07](docs/reference/architecture/07-Architecture-and-Data-Model.md) |
 | **Cycle & Teimosinha** | [`engine/modules/cycle.py`](engine/modules/cycle.py) | Number cycle state, exact chance that a cycle closes in a window, a walk-forward null check, and cycle-based tickets (`./p4lottery cycle`) | [Skill](.agents/skills/lottery-teimosinha-cycle/SKILL.md) · [Pricing](docs/reference/pricing-and-multiple-bets.md) |
@@ -472,7 +472,7 @@ The project features zero-dependency, self-contained interactive web assets desi
     - *Biology & Catastrophe*: Hebbian STDP, 2D Turing Morphogenesis, Thom Cusp Catastrophe, Waddington Epigenetic Landscape.
     - *Behavior & Information*: Kahneman-Tversky Prospect Weighting, Tsallis Non-Extensive $q$-Entropy, Zipf-Mandelbrot Log-Log Frequencies.
 * 🌐 **[Master Dynamic Reference Portal](docs/reference/dynamic-portal.html)**:
-  - **285 technical documents** indexed with instant fuzzy client-side search, category filters, and live markdown rendering.
+  - **185 technical documents** indexed with instant fuzzy client-side search, category filters, and live markdown rendering.
 
 ---
 

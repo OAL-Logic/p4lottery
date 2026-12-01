@@ -94,7 +94,6 @@ Combines all models with weighted averaging and enforces diversity:
 - [[PKM/Library/Clippings/2026-04-19 - Clippings Chat Gemini - Can I use Markov chain to predict numbers being play in lotto|Markov Chain Theory]]
 - [[Lottery Number Prediction Open Source]]
 - [[Building a Number Prediction App]]
-- [[2026-04-22 - Clippings - The All-Important Lotto Balanced Game - smartluck.com]]
 
 
 Repositories
