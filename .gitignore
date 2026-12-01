@@ -293,3 +293,15 @@ _bmad/render/
 web/dist-ssr/
 web/dist-project/
 web/dist-ssr-project/
+
+# Proprietary document skills from Anthropic (LICENSE.txt: "All rights reserved").
+# The license forbids copying them outside the Services. Do not commit them.
+# Install them from the original source. They stay on disk for local use.
+.agents/skills/docx/
+.agents/skills/pdf/
+.agents/skills/pptx/
+.agents/skills/xlsx/
+.claude/skills/docx
+.claude/skills/pdf
+.claude/skills/pptx
+.claude/skills/xlsx
