@@ -250,6 +250,35 @@ def selecionar_mes_de_sorte(page, mes_val: Any = None, delay_click: float = 0.15
     print(f"    ⚠️ Não foi possível clicar automaticamente no Mês de Sorte '{nome}'. Por favor, clique nele no navegador.")
     return False
 
+def _ajustar_contador_teimosinha(page, alvo: int, delay_click: float = 0.15, max_cliques: int = 60) -> bool:
+    """Clica em +/- do contador de Teimosinha ate ele mostrar `alvo`. Retorna True so se confirmado."""
+    mais = page.locator("#aumentarteimosinha").first
+    menos = page.locator("#diminuirteimosinha").first
+    valor_loc = page.locator(".input-mais-menos:has(#aumentarteimosinha) > span").first
+    try:
+        if mais.count() == 0 or valor_loc.count() == 0:
+            return False
+        mais.scroll_into_view_if_needed(timeout=1000)
+
+        def ler() -> int:
+            txt = (valor_loc.inner_text(timeout=1000) or "").strip()
+            return int(txt) if txt.isdigit() else -1
+
+        atual = ler()
+        for _ in range(max_cliques):
+            if atual == alvo:
+                return True
+            antes = atual
+            (mais if atual < alvo else menos).click(timeout=1000)
+            time.sleep(max(delay_click, 0.1))
+            atual = ler()
+            if atual == antes:  # limite do contador atingido
+                break
+        return atual == alvo
+    except Exception:
+        return False
+
+
 def selecionar_teimosinha(page, teimosinha_qtd: Optional[int], delay_click: float = 0.15) -> bool:
     """
     Localiza e seleciona a quantidade de concursos da Teimosinha no volante da Caixa (SILCE).
@@ -259,6 +288,13 @@ def selecionar_teimosinha(page, teimosinha_qtd: Optional[int], delay_click: floa
 
     t_str = str(teimosinha_qtd)
     print(f"    🔁 Configurando Teimosinha para {t_str} concursos...")
+
+    # Caminho principal: contador com botoes +/- (#aumentarteimosinha / #diminuirteimosinha).
+    # O valor inicial e 0 e os passos permitidos sao definidos pela Caixa, entao clicamos
+    # ate o contador exibir o valor desejado e confirmamos lendo o proprio contador.
+    if _ajustar_contador_teimosinha(page, int(teimosinha_qtd), delay_click):
+        print(f"    ✓ Teimosinha ({t_str} concursos) confirmada no contador do volante.")
+        return True
 
     # 0. Procura e ativa o switch/checkbox "Teimosinha" no volante caso exista
     try:
@@ -507,7 +543,7 @@ def ajustar_teimosinhas_no_carrinho(page, pacote_jogos: List[Dict[str, Any]]):
         if not card_encontrado:
             print(f"    ℹ️ Verifique a opção de Teimosinha ({t_str} concursos) no carrinho da Caixa.")
 
-def executar_automacao(pacote_jogos: List[Dict[str, Any]], user_data_dir: str = ".browser_session"):
+def executar_automacao(pacote_jogos: List[Dict[str, Any]], user_data_dir: str = ".browser_session", materializar: bool = True):
     try:
         from playwright.sync_api import sync_playwright
     except ImportError:
@@ -568,21 +604,22 @@ def executar_automacao(pacote_jogos: List[Dict[str, Any]], user_data_dir: str = 
 
         print("\n🎉 TODOS OS JOGOS FORAM INJETADOS NO CARRINHO!")
         print("Confira os valores na janela aberta e finalize o pagamento (PIX ou Cartão).")
-        print("\n👉 Pressione ENTER após confirmar que o jogo foi feito para iniciar:")
-        print("   🥁 QUE RUFEM OS TAMBORES & SESSÃO IMERSIVA DE MATERIALIZAÇÃO...")
-        input()
+        if materializar:
+            print("\n👉 Pressione ENTER após confirmar que o jogo foi feito para iniciar:")
+            print("   🥁 QUE RUFEM OS TAMBORES & SESSÃO IMERSIVA DE MATERIALIZAÇÃO...")
+            input()
 
-        try:
-            sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-            from engine.cli.commands.materialize import run_materialize
-            html_path = run_materialize(interactive=True)
-            mat_page = context.new_page()
-            mat_page.goto(f"file://{html_path.resolve()}")
-            print(f"\n✨ Câmara Imersiva de Materialização aberta no navegador: {html_path}")
-        except Exception as exc:
-            print(f"⚠️ Aviso ao abrir Câmara de Materialização: {exc}")
+            try:
+                sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+                from engine.cli.commands.materialize import run_materialize
+                html_path = run_materialize(interactive=True)
+                mat_page = context.new_page()
+                mat_page.goto(f"file://{html_path.resolve()}")
+                print(f"\n✨ Câmara Imersiva de Materialização aberta no navegador: {html_path}")
+            except Exception as exc:
+                print(f"⚠️ Aviso ao abrir Câmara de Materialização: {exc}")
 
-        print("\n🙏 Pressione ENTER quando desejar encerrar a sessão do navegador...")
+        print("\n🙏 Pressione ENTER após finalizar o pagamento para encerrar a sessão do navegador..." if not materializar else "\n🙏 Pressione ENTER quando desejar encerrar a sessão do navegador...")
         input()
         try:
             context.close()
@@ -737,7 +774,8 @@ def main():
         print("\n✅ Modo --dry-run concluído. Para disparar no navegador da Caixa, execute sem --dry-run.")
         return
 
-    executar_automacao(pacote, user_data_dir=args.profile_dir)
+    # Com --file as apostas vem do usuario: sem a sessao de materializacao (a menos que --materialize).
+    executar_automacao(pacote, user_data_dir=args.profile_dir, materializar=not bool(args.file))
 
 if __name__ == "__main__":
     main()
