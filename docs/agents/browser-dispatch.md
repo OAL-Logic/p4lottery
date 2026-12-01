@@ -2,9 +2,9 @@
 
 This document defines the rules and operational boundaries for browser-based bet dispatching and automation within the project.
 
-## 1. Canonical Caixa Browser Dispatcher (`engine/modules/caixa_dispatch.py`)
+## 1. Browser Dispatchers (`engine/modules/dispatch/`)
 
-For Caixa Loterias (`br/*` in registry: Mega-Sena, Lotofácil, Quina, Dupla Sena, Dia de Sorte, Lotomania, etc.), the repository provides `./p4lottery dispatch` (module `engine/modules/caixa_dispatch.py`) as the canonical browser automation tool.
+For Caixa Loterias (`br/*` in registry: Mega-Sena, Lotofácil, Quina, Dupla Sena, Dia de Sorte, Lotomania, etc.), the repository provides `./p4lottery dispatch` (module `engine/modules/dispatch/caixa.py`) as the canonical browser automation tool.
 
 When a user requests browser-based bet injection or Playwright automation for Caixa games:
 - Use `./p4lottery dispatch`.
@@ -20,10 +20,23 @@ The script is strictly **assisted** and human-supervised, not an autonomous bot:
 
 ## 3. Jurisdiction Scoping
 
-`engine/modules/caixa_dispatch.py` operates only against Caixa Econômica Federal's portal (`loteriasonline.caixa.gov.br`). Never use it for other jurisdictions (`us/*`, `eu/*`). Build a dedicated jurisdiction-specific dispatcher with the same human-in-the-loop safeguards before dispatching non-Caixa bets.
+`engine/modules/dispatch/caixa.py` operates only against Caixa Econômica Federal's portal (`loteriasonline.caixa.gov.br`). Never use it for other jurisdictions (`us/*`, `eu/*`). Build a dedicated jurisdiction-specific dispatcher with the same human-in-the-loop safeguards before dispatching non-Caixa bets.
 
-## 4. CLI Entry Point (`p4lottery dispatch`)
+## 4. CLI Entry Point and Registry (`p4lottery dispatch`)
 
-`./p4lottery dispatch` runs the module. It accepts `--file`, `--preset`, `--budget`, `--target-date`, `--time`, `--dry-run`, `--materialize`, `--dump-json`, `--profile-dir`, and `--locale`. `scripts/playwright_caixa_universal.py` stays as a compatibility shim. All safeguards in section 2 still apply.
+`./p4lottery dispatch --game <id>` resolves a dispatcher from the registry in `engine/modules/dispatch/__init__.py`. A jurisdiction code (`br`) selects its default. If you omit `--game`, the command uses `br`.
 
-Example: `./p4lottery dispatch --file apostas.json --dry-run`
+Useful commands:
+
+- `./p4lottery dispatch --list`: show dispatchers, games, and game-specific options.
+- `./p4lottery dispatch --game br/mega-sena --file apostas.json --dry-run`: validate bets without a browser.
+
+Common options: `--file`, `--preset`, `--budget`, `--target-date`, `--time`, `--dry-run`, `--materialize`, `--dump-json`, `--profile-dir`, `--locale`. `scripts/playwright_caixa_universal.py` stays as a compatibility shim.
+
+### Add a dispatcher
+
+1. Create `engine/modules/dispatch/<code>.py` with a `Dispatcher` subclass (see `base.py`).
+2. Set `jurisdiction`, `operator`, `game_ids`, and `supported_options`. Keep URLs, selectors, and prices in this module.
+3. Implement `run(request)`. Obey the safeguards in section 2. Skip and report any ticket you cannot fill completely.
+4. Add the instance to `_DISPATCHERS` in `engine/modules/dispatch/__init__.py`.
+5. Check that the operator allows assisted number entry.
