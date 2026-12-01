@@ -582,6 +582,8 @@ python3 scripts/check_popperian_governance.py    # strategy tier governance
 vale README.md                                   # documentation style
 ```
 
+See [`CONTRIBUTING.md`](CONTRIBUTING.md) for the full guide. To report a vulnerability, follow [`SECURITY.md`](SECURITY.md).
+
 - **One CLI**: `./p4lottery` is the only CLI. Add features inside `engine/` and expose them through it. See the [CLI Policy](docs/agents/cli-policy.md).
 - **Any game**: Do not hard-code a pool size or a pick count. Test each feature on at least 3 game types. See [Game Compatibility](docs/agents/game-compatibility.md).
 - **Hooks**: `pre-commit` runs the PII check, the governance check, and Vale. `commit-msg` and `pre-push` scan for blocklisted terms.
@@ -598,6 +600,9 @@ vale README.md                                   # documentation style
 | [`CONTEXT.md`](CONTEXT.md) · [`GLOSSARY.md`](GLOSSARY.md) | Domain context and glossary |
 | [`DESIGN.md`](DESIGN.md) · [`EXPERIENCE.md`](EXPERIENCE.md) | Visual identity and experience contract (journeys, voice, states, accessibility) |
 | [`CHANGELOG.md`](CHANGELOG.md) | Release notes |
+| [`LICENSE`](LICENSE) | MIT license text |
+| [`CONTRIBUTING.md`](CONTRIBUTING.md) | How to set up the project, which rules to follow, and how to send a change |
+| [`SECURITY.md`](SECURITY.md) | Supported versions and how to report a vulnerability |
 | [`docs/adr/`](docs/adr/) | Architecture decision records |
 | [`docs/agents/`](docs/agents/) | Policies for CLI, browser dispatch, game compatibility, reports, PII, and documentation style |
 | [`docs/wiki/`](docs/wiki/) | Notes on product, strategies, planning, and reports |
@@ -644,4 +649,6 @@ This tool supports mathematical research, complex systems analysis, and statisti
 
 ## 📄 License
 
-MIT © 2026 `p4lottery` Contributors.
+MIT © 2026 `p4lottery` Contributors. See [`LICENSE`](LICENSE).
+
+The MIT license covers the code, tests, and documentation that this project wrote. Third-party material in this repository keeps its own license or copyright. This includes bundled agent skills, research clippings, and data files.
