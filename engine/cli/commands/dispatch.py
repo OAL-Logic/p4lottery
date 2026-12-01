@@ -1,26 +1,20 @@
 """
 Browser dispatch (`p4lottery dispatch`)
 =======================================
-Thin wrapper over ``scripts/playwright_caixa_universal.py``. The Playwright
-code stays in ``scripts/`` (see docs/agents/browser-dispatch.md). This command
-only maps CLI options to the script and runs it.
-
+Runs the assisted Caixa Playwright dispatcher (engine/modules/caixa_dispatch.py).
 The dispatch is assisted: a visible browser, manual login, manual payment.
 """
 
 from __future__ import annotations
 
-import subprocess
 import sys
 from pathlib import Path
 from typing import Optional
 
 import typer
 
-SCRIPT = Path(__file__).resolve().parents[3] / "scripts" / "playwright_caixa_universal.py"
 
-
-def build_command(
+def build_argv(
     file: Optional[str],
     preset: str,
     budget: float,
@@ -32,8 +26,7 @@ def build_command(
     profile_dir: str,
     locale: Optional[str],
 ) -> list[str]:
-    cmd = [
-        sys.executable, str(SCRIPT),
+    argv = [
         "--preset", preset,
         "--budget", str(budget),
         "--target-date", target_date,
@@ -41,16 +34,16 @@ def build_command(
         "--profile-dir", profile_dir,
     ]
     if file:
-        cmd += ["--file", file]
+        argv += ["--file", file]
     if dry_run:
-        cmd.append("--dry-run")
+        argv.append("--dry-run")
     if materialize:
-        cmd.append("--materialize")
+        argv.append("--materialize")
     if dump_json:
-        cmd += ["--dump-json", dump_json]
+        argv += ["--dump-json", dump_json]
     if locale:
-        cmd += ["--locale", locale]
-    return cmd
+        argv += ["--locale", locale]
+    return argv
 
 
 def dispatch(
@@ -68,11 +61,13 @@ def dispatch(
     if file and not Path(file).exists():
         typer.echo(f"✗ Bets file not found: {file}", err=True)
         raise typer.Exit(1)
-    if not SCRIPT.exists():
-        typer.echo(f"✗ Dispatcher script missing: {SCRIPT}", err=True)
-        raise typer.Exit(1)
-    cmd = build_command(file, preset, budget, target_date, target_time,
-                        dry_run, materialize, dump_json, profile_dir, locale)
-    rc = subprocess.run(cmd).returncode
-    if rc:
-        raise typer.Exit(rc)
+    from engine.modules.caixa_dispatch import main as run
+
+    argv = build_argv(file, preset, budget, target_date, target_time,
+                      dry_run, materialize, dump_json, profile_dir, locale)
+    old = sys.argv
+    sys.argv = ["p4lottery dispatch", *argv]
+    try:
+        run()
+    finally:
+        sys.argv = old
