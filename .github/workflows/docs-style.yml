@@ -50,7 +50,7 @@ jobs:
         uses: actions/checkout@v7
 
       - name: Lint Core Documentation with Vale
-        uses: errata-ai/vale-action@v2
+        uses: errata-ai/vale-action@v3
         with:
           files: '["README.md", "AGENTS.md", "CONTEXT.md", "CHANGELOG.md", "docs/adr", "docs/agents", "docs/architecture", "docs/filters", "docs/reference", "docs/tui", "docs/user_guides", "docs/wiki", ".agents/rules"]'
           # reviewdog's -fail-on-error exits 1 on ANY alert it receives, including
