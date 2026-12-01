@@ -601,6 +601,7 @@ See [`CONTRIBUTING.md`](CONTRIBUTING.md) for the full guide. To report a vulnera
 | [`DESIGN.md`](DESIGN.md) · [`EXPERIENCE.md`](EXPERIENCE.md) | Visual identity and experience contract (journeys, voice, states, accessibility) |
 | [`CHANGELOG.md`](CHANGELOG.md) | Release notes |
 | [`LICENSE`](LICENSE) | MIT license text |
+| [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md) | Third-party licenses and what we did not verify |
 | [`CONTRIBUTING.md`](CONTRIBUTING.md) | How to set up the project, which rules to follow, and how to send a change |
 | [`SECURITY.md`](SECURITY.md) | Supported versions and how to report a vulnerability |
 | [`docs/adr/`](docs/adr/) | Architecture decision records |
@@ -651,4 +652,4 @@ This tool supports mathematical research, complex systems analysis, and statisti
 
 MIT © 2026 `p4lottery` Contributors. See [`LICENSE`](LICENSE).
 
-The MIT license covers the code, tests, and documentation that this project wrote. Third-party material in this repository keeps its own license or copyright. This includes bundled agent skills, research clippings, and data files.
+The MIT license covers the code, tests, and documentation that this project wrote. Third-party material in this repository keeps its own license or copyright. This includes bundled agent skills and data files. See [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md). The repository does not store full-text copies of third-party pages. Our own-words notes are in [`docs/research/discovery/`](docs/research/discovery/README.md).

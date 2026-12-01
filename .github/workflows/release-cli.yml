@@ -133,6 +133,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          cp LICENSE THIRD_PARTY_NOTICES.md dist/p4lottery/
           tar -C dist -czf "${ARTIFACT_NAME}.tar.gz" p4lottery
           ls -lh "${ARTIFACT_NAME}.tar.gz"
 
@@ -144,6 +145,7 @@ jobs:
         run: |
           $ErrorActionPreference = "Stop"
           $ZipPath = "${env:ARTIFACT_NAME}.zip"
+          Copy-Item -Path LICENSE, THIRD_PARTY_NOTICES.md -Destination "dist\p4lottery"
           Compress-Archive -Path "dist\p4lottery" -DestinationPath $ZipPath -Force
           Get-Item $ZipPath | Format-Table Name, Length
 
