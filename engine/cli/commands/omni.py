@@ -329,7 +329,6 @@ def omni(
     # 11. Playwright Betting Automation
     if playwright:
         console.print(f"\n[bold cyan]🚀 {t('omni.playwright_dispatched', locale=active_loc, count=len(result.tickets))}[/bold cyan]")
-        playwright_script = Path(__file__).resolve().parent.parent.parent.parent / "scripts" / "playwright_caixa_universal.py"
         tmp_json = Path(".scratch") / f"omni_{rules.name.lower()}_{target_date}.json"
         tmp_json.parent.mkdir(parents=True, exist_ok=True)
         pacote = [
@@ -340,11 +339,10 @@ def omni(
             }
         ]
         tmp_json.write_text(json.dumps(pacote, indent=2, ensure_ascii=False), encoding="utf-8")
-        cmd = [sys.executable, str(playwright_script), "--file", str(tmp_json), "--budget", str(budget)]
-        if materialize:
-            cmd.append("--materialize")
-        console.print(f"[dim]Executing: {' '.join(cmd)}[/dim]")
-        subprocess.run(cmd)
+        from engine.cli.commands.dispatch import dispatch as run_dispatch
+        console.print(f"[dim]Dispatching {tmp_json} (budget {budget})[/dim]")
+        run_dispatch(str(tmp_json), "variacoes", budget, target_date, target_time,
+                     False, materialize, None, ".scratch/browser_session", locale)
         return
 
     # 12. Drumroll & Materialization Session

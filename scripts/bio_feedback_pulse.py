@@ -80,7 +80,7 @@ def run_bio_feedback():
 
 def run_materialization_session(auto_mode: bool = False):
     """Sessão Guiada de Materialização, Coerência Cardíaca e Ancoragem Mental dos 17 Jogos."""
-    from scripts.playwright_caixa_universal import PACOTE_ORCAMENTO_80
+    from engine.modules.caixa_dispatch import PACOTE_ORCAMENTO_80
 
     console.print(Panel.fit(
         "[bold yellow]🥁 QUE RUFEM OS TAMBORES — SESSÃO DE MATERIALIZAÇÃO & SINCRONIA[/bold yellow]\n"
