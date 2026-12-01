@@ -81,7 +81,7 @@ Two-file living UX contract at the repo root — `DESIGN.md` (visual identity, a
 
 **STRICT RULE — ENGLISH PRIMARY FOR `README.md` & CORE DOCS**:
 1. **Primary English Standard**: Write core documentation primarily in **English**. This covers `README.md`, `AGENTS.md`, `CONTEXT.md`, ADRs (`docs/adr/`), reference manuals (`docs/reference/`), guides, and agent rules. Keep official regional lottery names (*Lotofácil*, *Mega-Sena*, *Teimosinha*) as proper nouns. Never mix non-English sections into `README.md` or core English docs.
-2. **Permitted Exceptions**: Reports under `reports/<country_code>/` may use a regional language when appropriate. Generated outputs and reports may also use another language when a language parameter or user preference requests it. Historical session transcripts (`docs/sessions/`, `docs/gemini-session/`) and raw external clippings (`docs/raw/`, `docs/research/clippings/`) are exempt from retroactive translation. Historical Portuguese reports in `docs/wiki/04-reports-and-forecasts/` remain tolerated until migrated to `reports/<country_code>/`. Write Mermaid diagram labels in English docs in English. See `docs/agents/documentation-language.md` and `.agents/rules/documentation-language.md`.
+2. **Permitted Exceptions**: Reports under `reports/<country_code>/` may use a regional language when appropriate. Generated outputs and reports may also use another language when a language parameter or user preference requests it. Historical session transcripts (`docs/sessions/`, `docs/gemini-session/`) and raw external clippings (`docs/raw/`) are exempt from retroactive translation. Historical Portuguese reports in `docs/wiki/04-reports-and-forecasts/` remain tolerated until migrated to `reports/<country_code>/`. Write Mermaid diagram labels in English docs in English. See `docs/agents/documentation-language.md` and `.agents/rules/documentation-language.md`.
 
 ### Documentation Style Policy (ASD-STE100 + Scientific Rigor)
 
@@ -108,6 +108,13 @@ Two-file living UX contract at the repo root — `DESIGN.md` (visual identity, a
 
 See `docs/agents/documentation-style.md` and `.agents/rules/documentation-style.md` for full rules and Technical Names.
 
+### Third-Party Content & Licensing Policy
 
+**STRICT RULE — DO NOT COMMIT WORKS THAT THE PROJECT CANNOT REDISTRIBUTE**:
+1. **No full-text copies**: Never commit a full-text copy of a third-party web page, article, vendor manual, or forum post. Write an own-words note in `docs/research/discovery/`. Keep the original in a private vault.
+2. **No copy by paraphrase**: Do not rewrite a vendor manual sentence by sentence. State facts and ideas in your own structure. Compare a new document with its sources by 8-word overlap. Investigate any document above 15%.
+3. **Check the license first**: Before you add a skill, a dataset, or a vendored file, read its `LICENSE` file or its `license:` field. Do not add material that forbids redistribution. The Anthropic `docx`, `pdf`, `pptx`, and `xlsx` skills are an example.
+4. **Record the source**: When you add a data file, record its source and its terms of use in `THIRD_PARTY_NOTICES.md`.
+5. **Ship the notices**: Each release archive holds `LICENSE` and `THIRD_PARTY_NOTICES.md`.
 
-
+See `.agents/rules/third-party-content.md` and `THIRD_PARTY_NOTICES.md`.
