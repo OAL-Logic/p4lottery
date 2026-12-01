@@ -120,15 +120,46 @@ def test_lotofacil_rejects_low_sum(strat, lotofacil_rules):
 
 
 def test_lotofacil_accepts_typical(strat, lotofacil_rules):
-    # A spread within band, mixed parity, multiple decades
+    # A spread within band, mixed parity, all 3 decades the 1-25 pool offers
     ticket = [2, 3, 5, 7, 9, 11, 13, 14, 16, 18, 20, 21, 22, 24, 25]
-    if strat.is_harmonious(ticket, lotofacil_rules, filters=["balanced"]):
-        assert True
-    else:
-        # Keep the test informative if the predicate flips edge-case (sum 210)
-        s = sum(ticket)
-        ideal = (1 + 25) / 2 * 15  # = 195
-        assert 0.7 * ideal <= s <= 1.3 * ideal
+    assert strat.is_harmonious(ticket, lotofacil_rules, filters=["balanced"])
+
+
+def test_lotofacil_accepts_real_draw(strat, lotofacil_rules):
+    # Lotofacil draw 3842 (2026-11-30). Real draws must pass the balanced preset.
+    ticket = [3, 4, 6, 8, 9, 10, 12, 13, 14, 15, 18, 20, 21, 23, 24]
+    assert strat.is_harmonious(ticket, lotofacil_rules, filters=["balanced"])
+
+
+def test_lotofacil_breadth_rejects_two_decades(strat, lotofacil_rules):
+    # 1..9 and 10..16 only: two decades, although the pool offers three
+    ticket = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 16]
+    assert not strat.is_harmonious(ticket, lotofacil_rules, filters=["breadth"])
+
+
+# ---------------------------------------------------------------------------
+# Pool-aware filters — a filter must never demand more than the pool can offer
+# ---------------------------------------------------------------------------
+
+
+def test_breadth_requirement_is_capped_by_pool_decades(strat):
+    # 12/25 ticket: the pool has only three decades (0-9, 10-19, 20-25), so three is the cap
+    small = DrawRules(name="small", pick_count=12, number_range=(1, 25))
+    ticket = [1, 3, 5, 8, 10, 12, 14, 16, 18, 20, 22, 25]
+    assert strat.is_harmonious(ticket, small, filters=["breadth"])
+
+
+def test_birthday_bias_rejects_calendar_heavy_mega_ticket(strat, mega_rules):
+    # four numbers in 1..31 on a 6/60 ticket
+    assert not strat.is_harmonious([1, 2, 3, 4, 40, 50], mega_rules, filters=["birthday_bias"])
+    assert strat.is_harmonious([8, 15, 26, 33, 53, 56], mega_rules, filters=["birthday_bias"])
+
+
+def test_birthday_bias_is_a_no_op_when_pool_fits_in_a_month(strat, lotofacil_rules):
+    # Every Lotofacil number is a calendar day, so the filter cannot discriminate
+    assert strat.is_harmonious(list(range(1, 16)), lotofacil_rules, filters=["birthday_bias"])
+    dia_de_sorte = DrawRules(name="Dia de Sorte", pick_count=7, number_range=(1, 31))
+    assert strat.is_harmonious([1, 5, 9, 14, 20, 25, 31], dia_de_sorte, filters=["birthday_bias"])
 
 
 # ---------------------------------------------------------------------------

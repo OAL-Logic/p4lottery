@@ -17,7 +17,7 @@ This workflow executes the comprehensive statistical dashboard (`./lottery analy
 
 ### Stage 1: Data Gathering
 1. Ensure the user has specified the game (e.g., `br/mega-sena`).
-2. Run exactly: `{project-root}/lottery analyze {game} --text-only` (or pipe output to a file if visual dashboard is not supported in terminal). If the CLI outputs ANSI colors, ensure you account for it or strip it. Note: If the `analyze` command requires specific flags to be non-interactive, use them. Since you are reading the output, pipe the command output to a scratch file and read it using your tools if it is very long.
+2. Run exactly: `{project-root}/lottery analyze {game} --module dashboard`. For one module, use `--module frequency`, `deviation`, `correlation`, or `summary`. Use `--top <N>` and `--limit <N>` to size the output. The CLI has no `--text-only` option. If the output is long, pipe it to a scratch file and read the file.
 
 ### Stage 2: Synthesis and Reporting
 Produce a markdown report covering:

@@ -62,6 +62,7 @@ STRATEGY_REGISTRY = {
     "void": {"module": "engine.strategies.statistical.void", "tier": "statistical", "description": "🕳️ Void Analysis"},
     "copairs": {"module": "engine.strategies.statistical.copairs", "tier": "statistical", "description": "🤝 Co-occurrence Pairs"},
     "cycle": {"module": "engine.strategies.statistical.cycle", "tier": "statistical", "description": "🚲 Cycle Analysis"},
+    "cycle_completion": {"module": "engine.strategies.statistical.cycle_completion", "tier": "statistical", "description": "🚲 Cycle Completion — numbers missing from the current cycle rank first"},
     "mutual_info": {"module": "engine.strategies.statistical.mutual_info", "tier": "statistical", "description": "🧠 Mutual Information — dependency tracking"},
     "stability": {"module": "engine.strategies.statistical.stability", "tier": "statistical", "description": "⚖️ Stability — historical variance analysis"},
     "harmonic": {"module": "engine.strategies.statistical.harmonic", "tier": "statistical", "description": "💎 Harmonic Resonance"},

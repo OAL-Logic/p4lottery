@@ -16,6 +16,7 @@ Use this skill to generate optimized lottery tickets by orchestrating the canoni
    - Ensure historical data is available via `./p4lottery fetch <game>` or `./p4lottery import-drawings <game> <file>`.
 3. **Evaluate & Backtest via `p4lottery`**:
    - Run `./p4lottery backtest <game> --strategy dual_core,esoteric_statistical,weighted` or `./p4lottery calibrate <game>` to verify statistical resilience across historical draws.
+   - For a Teimosinha built on the number cycle, use the `lottery-teimosinha-cycle` skill. It runs `./p4lottery cycle <game> --draws <W> --evidence` and reports the walk-forward null check.
    - Audit deterministic environmental/astronomical seeds with `./p4lottery seed-audit <game> --date <YYYY-MM-DD> --time <HH:MM>`.
 4. **Generate Optimized Tickets or Budget-Bounded Wheels via `p4lottery`**:
    - For budget-constrained combinatorial wheels (80% Statistical + 20% Astronomical Context with `CoverageAudit`):

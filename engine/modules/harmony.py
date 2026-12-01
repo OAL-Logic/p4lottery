@@ -183,7 +183,10 @@ def filter_parity(ticket, rules, **kwargs):
 def filter_breadth(ticket, rules, **kwargs):
     n_picked = len(ticket)
     decades = {n // 10 for n in ticket}
-    min_decades = 3 if n_picked < 10 else 4
+    lo, hi = rules.number_range
+    # Never demand more decades than the pool contains (Lotofacil 1-25 has only 3).
+    pool_decades = len({n // 10 for n in range(lo, hi + 1)})
+    min_decades = min(3 if n_picked < 10 else 4, pool_decades)
     return len(decades) >= min_decades
 
 # ── 2. Howard Strategy Filters (Gail Howard delta) ───────────────────────────
@@ -223,6 +226,10 @@ def filter_no_arithmetic(ticket, rules, **kwargs):
 
 @registry.register("birthday_bias", "Avoid heavy clustering in 1-31 range")
 def filter_birthday_bias(ticket, rules, **kwargs):
+    # A pool that fits inside a month (Lotofacil 1-25, Dia de Sorte 1-31) has no
+    # numbers above 31 to move to, so the filter cannot discriminate there.
+    if rules.number_range[1] <= 31:
+        return True
     n_picked = len(ticket)
     birthdays = sum(1 for n in ticket if n <= 31)
     limit = 4 if n_picked <= 6 else int(n_picked * 0.8)
