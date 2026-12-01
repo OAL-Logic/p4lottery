@@ -1,14 +1,14 @@
 # p4lottery (Prediction Engine v0.1.0 — Singularity) 🚀🌌
 
-> **Mathematical & Cross-Disciplinary Lottery Prediction Engine** with 100+ CLI commands, 80+ prediction strategies, 69 structural filters, and 2,360 combinatorial covering designs. It includes a 30-document frontier architecture series (90 scientific faculties), a browser simulation laboratory, and zero-PII security guardrails.
+> **Mathematical & Cross-Disciplinary Lottery Prediction Engine** with 160 CLI commands, 103 prediction strategies, 121 structural filters, and 2,360 combinatorial covering designs. It includes a 30-document frontier architecture series (90 scientific faculties), a browser simulation laboratory, and PII guardrails in the pre-commit hook and in CI.
 
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue.svg)]()
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)]()
-[![Strategies](https://img.shields.io/badge/strategies-80%2B-orange.svg)]()
-[![Filters](https://img.shields.io/badge/filters-69%20funnel-emerald.svg)]()
+[![Strategies](https://img.shields.io/badge/strategies-103-orange.svg)]()
+[![Filters](https://img.shields.io/badge/filters-121-emerald.svg)]()
 [![Wheels](https://img.shields.io/badge/wheels-2%2C360%20designs-cyan.svg)]()
 [![Frontier Sciences](https://img.shields.io/badge/scientific%20horizons-90%20disciplines-purple.svg)]()
-[![Zero-PII](https://img.shields.io/badge/PII-Guaranteed%20Zero-success.svg)]()
+[![PII guardrail](https://img.shields.io/badge/PII-guardrail-success.svg)](docs/agents/pii-policy.md)
 
 ---
 
@@ -22,14 +22,16 @@ flowchart TB
     subgraph clients["🖥️ Presentation & Execution Layer"]
         cli["CLI Launcher<br/><code>./p4lottery</code>"]
         desktop["Desktop Studio<br/><code>PySide6 / Qt6</code>"]
-        cockpit["Web Cockpit<br/><code>TypeScript / React</code>"]
-        tui["Terminal UI<br/><code>Textual / Ink</code>"]
+        cockpit["Operator Cockpit<br/><code>PySide6 / OpenGL</code>"]
+        tui["Terminal UI<br/><code>OpenTUI / TypeScript</code>"]
+        web["Web Edition<br/><code>Vite / React (static)</code>"]
+        mobile["Mobile App<br/><code>React Native</code>"]
         lab["Interactive Lab<br/><code>25 JS Simulators</code>"]
         portal["Dynamic Portal<br/><code>285 Indexed Docs</code>"]
     end
 
     subgraph gateway_layer["⚡ Control & Interface Gateway"]
-        cli_router["CLI Command Dispatcher<br/>(100+ Commands)"]
+        cli_router["CLI Command Dispatcher<br/>(160 Commands)"]
         fastapi["FastAPI Core Engine Service<br/>(REST & WebSocket)"]
         pqc_gw["Go Gateway Hub<br/>(PQC & Telemetry)"]
     end
@@ -37,18 +39,18 @@ flowchart TB
     subgraph engine_core["🧠 Prediction & Analytical Core"]
         direction TB
         diag_scan["6-Layer Diagnostic Scan<br/>(GO / NO-GO Filter)"]
-        strat_ensemble["80+ Strategy Ensemble<br/>(Statistical, ML, DL, Physics, Esoteric)"]
-        filter_funnel["69-Filter Funnel<br/>(5 Tiers, N-of-M Fault Tolerance)"]
+        strat_ensemble["103 Strategy Ensemble<br/>(Statistical, ML, DL, Physics, Esoteric)"]
+        filter_funnel["121-Filter Funnel<br/>(5 Tiers, N-of-M Fault Tolerance)"]
         boundary_swap["Boundary-Swap Balancer<br/>(Stochastic Operator)"]
         wheel_engine["Combinatorial Wheeling Engine<br/>(2,360 Covering Designs)"]
         risk_kelly["Kelly Staking & Portfolio<br/>(Fractional Capital Allocator)"]
     end
 
     subgraph storage_layer["💾 High-Performance Storage Layer"]
-        duckdb[("DuckDB OLAP Engine<br/>Vectorized Aggregates")]
-        sqlite[("SQLite Relational DB<br/>Metadata & Draw History")]
-        parquet[("Parquet Cache<br/>Precomputed Partitions")]
-        blake_cache[("BLAKE2b Cache<br/>Sub-millisecond Hashes")]
+        duckdb[("DuckDB Analytical Store<br/><code>data/lottery.db</code>")]
+        inspections[("Partitioned Draw JSON<br/><code>data/inspections/</code>")]
+        json_cache[("JSON Caches<br/><code>data/cache/</code>")]
+        jsonl_logs[("JSONL Logs<br/><code>data/*.jsonl</code>")]
     end
 
     subgraph external_sources["🌐 External Official Ingestion"]
@@ -57,11 +59,14 @@ flowchart TB
     end
 
     cli --> cli_router
-    desktop --> fastapi
-    cockpit --> pqc_gw
+    desktop --> engine_core
+    desktop -.->|"Telemetry (WebSocket)"| pqc_gw
+    cockpit --> engine_core
+    tui --> pqc_gw
+    mobile --> pqc_gw
     pqc_gw --> fastapi
-    tui --> cli_router
     lab -.->|"Independent Local Engine"| lab
+    web -.->|"Static Site, No Backend"| web
 
     cli_router --> engine_core
     fastapi --> engine_core
@@ -76,10 +81,10 @@ flowchart TB
     classDef storageStyle fill:#dcfce7,stroke:#16a34a,stroke-width:2px,color:#0f172a;
     classDef externalStyle fill:#f1f5f9,stroke:#64748b,stroke-width:2px,color:#0f172a;
 
-    class cli,desktop,cockpit,tui,lab,portal clientStyle;
+    class cli,desktop,cockpit,tui,web,mobile,lab,portal clientStyle;
     class cli_router,fastapi,pqc_gw gatewayStyle;
     class diag_scan,strat_ensemble,filter_funnel,boundary_swap,wheel_engine,risk_kelly engineStyle;
-    class duckdb,sqlite,parquet,blake_cache storageStyle;
+    class duckdb,inspections,json_cache,jsonl_logs storageStyle;
     class caixa,intl_lotteries externalStyle;
 ```
 
@@ -94,26 +99,27 @@ p4lottery/
 ├── engine/                     # Core Mathematical & Predictive Engine
 │   ├── adapters/               # Official draw scrapers & data ingesters (BR Caixa, US, EU, Global)
 │   ├── api/                    # High-throughput FastAPI REST & WebSocket endpoints
-│   ├── cli/                    # 100+ Click-based CLI operational commands
-│   ├── modules/                # 69-filter funnel, analytics, boundary balancer, hybrid synthesis
-│   │   └── filters/            # 5-Tier filter implementation (structural, positional, algebraic, etc.)
+│   ├── cli/                    # 160 Typer-based CLI commands
+│   ├── modules/                # 121-filter funnel, analytics, boundary balancer, hybrid synthesis
+│   │   └── filters/            # 5-Tier filter implementation (structural, positional, algebraic, historical, custom)
 │   ├── odds/                   # Hypergeometric distribution & probability calculators
 │   ├── quina_unfold/           # Unfolding routines for Brazilian Quina combinations
 │   ├── services/               # Background daemon, cache managers, synchronization schedulers
-│   ├── strategies/             # 80+ prediction strategies (statistical, ML, deep, foundation, frontier)
-│   │   ├── statistical/        # 40 statistical & mathematical strategies (Markov, Poisson, Hurst, etc.)
-│   │   ├── ml/                 # 14 machine learning regressors & classifiers (XGB, LightGBM, CatBoost)
-│   │   ├── deep/               # 7 deep neural network architectures (Transformer, LSTM-CRF, CNN-1D)
+│   ├── strategies/             # 103 prediction strategies (statistical, ML, deep, foundation, frontier)
+│   │   ├── statistical/        # 41 statistical & mathematical strategies (Markov, Poisson, Hurst, etc.)
+│   │   ├── ml/                 # 15 machine learning regressors & classifiers (XGB, LightGBM, CatBoost)
+│   │   ├── deep/               # 6 deep neural network architectures (Transformer, LSTM-CRF, CNN-1D)
 │   │   ├── foundation/         # Foundation zero-shot models (Google TimesFM, TabPFN)
-│   │   └── fun/                # 40 complex systems & frontier physics models (Ising, Ricci, Soliton)
+│   │   └── fun/                # 39 complex systems & frontier physics models (Ising, Ricci, Soliton)
 │   └── wheels/                 # 2,360 Combinatorial covering wheels & evolutionary optimizers
 ├── desktop/                    # PySide6 / Qt 6 Native Forensic Desktop Application
 │   └── src/                    # Views, models, viewmodels, interactive grids & PyQtGraph charts
-├── cockpit/                    # Web-based Forensic Analytics Cockpit (TypeScript / React)
-│   └── src/                    # Interactive dashboards, telemetry charts & filter controls
-├── tui/                        # High-Density Terminal User Interface (Textual / Ink)
+├── cockpit/                    # Operator Cockpit (PySide6 / OpenGL), launched by `./p4lottery cockpit`
+│   └── src/                    # App shell, perspectives, charts, widgets & services
+├── tui/                        # High-Density Terminal User Interface (OpenTUI / TypeScript)
 │   └── src/                    # Reactive terminal views, real-time logs & keyboard navigation
 ├── app/                        # Cross-Platform React Native Application
+├── web/                        # Web Edition: zero-backend static site (Vite / React 19)
 ├── gateway/                    # High-Performance Go Gateway (Post-Quantum Cryptography & Telemetry)
 ├── docs/                       # Project Knowledge Base & Theoretical Documentation
 │   ├── reference/              # Master reference manuals, interactive labs, and architecture series
@@ -122,26 +128,28 @@ p4lottery/
 │   │   └── frontier-synthesis-lab.html # Browser simulation lab featuring 25 interactive scientific models
 │   ├── adr/                    # Architecture Decision Records
 │   └── agents/                 # Agent operational policies, issue tracker, and Zero-PII specifications
-├── data/                       # Local draw storage, wheel databases, BLAKE2b cache & DuckDB files
-├── scripts/                    # Forensic tools, automated backfillers, and zero-PII security guardrails
-└── tests/                      # Comprehensive test suite (94+ modules: unit, integration, and compliance)
+├── data/                       # Local draw storage (DuckDB, partitioned JSON), JSON caches & JSONL logs
+├── scripts/                    # Forensic tools, automated backfillers, and PII guardrail scripts
+└── tests/                      # Comprehensive test suite (135 modules: unit, integration, and compliance)
 ```
 
 ### Engineered Domain Map of Content (MOC)
 
 | Domain | Subsystem / Directory | Primary Role & Key Modules | Core Reference & Docs |
 |---|---|---|---|
-| **Prediction Core** | [`engine/strategies/`](engine/strategies/) | 80+ Multi-modal models: Statistical (40), ML (14), Deep Learning (7), Foundation (2), Frontier (40) | [Doc 15](docs/reference/architecture/15-Multi-Modal-Prediction-Mechanics-and-Frontier-Synthesis.md) · [Doc 16](docs/reference/architecture/16-Cross-Disciplinary-Frontier-Sciences-and-Complex-Systems.md) |
-| **Filter Funnel** | [`engine/modules/filters/`](engine/modules/filters/) | 69 Filters partitioned into 5 Tiers: Structural (1–15), Positional (16–30), Algebraic (31–45), Historical (46–50), Advanced (51–69) | [Doc 03](docs/reference/architecture/03-Filters-Reference.md) · [Filters CSV](docs/reference/architecture/filters-catalog.csv) |
+| **Prediction Core** | [`engine/strategies/`](engine/strategies/) | 103 Multi-modal models: Statistical (41), ML (15), Deep Learning (6), Foundation (2), Frontier (39) | [Doc 15](docs/reference/architecture/15-Multi-Modal-Prediction-Mechanics-and-Frontier-Synthesis.md) · [Doc 16](docs/reference/architecture/16-Cross-Disciplinary-Frontier-Sciences-and-Complex-Systems.md) |
+| **Filter Funnel** | [`engine/modules/filters/`](engine/modules/filters/) | 121 Filters in 5 Tiers: Structural & Parity (25), Positional, Gaps & Dispersion (24), Algebraic, Modular & Digit Sum (32), Historical, Empirical & Co-occurrence (19), Custom, Spatial & Graph-Theoretic (21) | [Filter Reference](docs/filters/LOTTERY_FILTERS_REFERENCE.md) · [Doc 03 (69-filter specification)](docs/reference/architecture/03-Filters-Reference.md) · [Filters CSV](docs/reference/architecture/filters-catalog.csv) |
 | **Combinatorics** | [`engine/wheels/`](engine/wheels/) | 2,360 Combinatorial covering wheels $C(v, k, t, m)$, genetic wheel optimizers, key number wheels | [Doc 04](docs/reference/architecture/04-Wheeling-Systems.md) · [Wheels CSV](docs/reference/architecture/wheels-catalog.csv) |
 | **Balance Operator** | [`engine/modules/hybrid_synthesis.py`](engine/modules/hybrid_synthesis.py) | Boundary-swap stochastic operator balancing sum, parity, decade spreads, and AC metrics | [Doc 15 §4](docs/reference/architecture/15-Multi-Modal-Prediction-Mechanics-and-Frontier-Synthesis.md) |
 | **Data Ingestion** | [`engine/adapters/`](engine/adapters/) | Automated scraping and parsing for Caixa (BR), Powerball, Mega Millions (US), EuroMillions, and 222 global games | [Doc 09](docs/reference/architecture/09-Database-Schema.md) · [Games CSV](docs/reference/architecture/games-catalog.csv) |
-| **Command Router** | [`engine/cli/`](engine/cli/) | 100+ commands covering diagnostics, forecasting, wheeling, backtesting, and autonomous copilot | [Primary Workflows](#-command-reference-100) |
+| **Command Router** | [`engine/cli/`](engine/cli/) | 160 commands covering diagnostics, forecasting, wheeling, backtesting, and autonomous copilot | [Primary Workflows](#-command-reference) |
+| **Operator Cockpit** | [`cockpit/`](cockpit/) | PySide6 / OpenGL cockpit with perspectives (`express`, `studio`, `esoteric`, `printer`). Launch it with `./p4lottery cockpit` | [`cockpit/src/app.py`](cockpit/src/app.py) |
+| **Web Edition** | [`web/`](web/) | Zero-backend static site built with Vite and React 19 | [`web/package.json`](web/package.json) |
 | **Desktop Client** | [`desktop/`](desktop/) | Native PySide6 / Qt 6 GUI with virtualized `QTableView` tables, PyQtGraph charts, and async workers | [Doc 08](docs/reference/architecture/08-UI-Screen-Design-and-Navigation.md) |
 | **Simulation Lab** | [`docs/reference/`](docs/reference/) | Browser-based interactive lab (`frontier-synthesis-lab.html`, 25 simulators) and Dynamic Portal (`dynamic-portal.html`, 285 docs) | [Interactive Lab Guide](#-interactive-laboratory--dynamic-portal) |
 | **Frontier Sciences** | [`docs/reference/architecture/`](docs/reference/architecture/INDEX.md) | 30-part architecture specification series (00–29) exploring 90 cross-disciplinary scientific horizons | [Architecture Matrix](#-architectural--scientific-reference-30-specifications) |
 | **API & Gateway** | [`engine/api/`](engine/api/) · [`gateway/`](gateway/) | FastAPI REST service + high-throughput Go PQC/telemetry gateway hub | [Doc 07](docs/reference/architecture/07-Architecture-and-Data-Model.md) |
-| **Verification & QA** | [`tests/`](tests/) · [`scripts/`](scripts/) | 94+ unit/integration test suites, blind historical backtesting, and zero-PII security verification | [Zero-PII Policy](docs/agents/pii-policy.md) · [`scripts/check_no_pii.py`](scripts/check_no_pii.py) |
+| **Verification & QA** | [`tests/`](tests/) · [`scripts/`](scripts/) | 135 test modules, blind historical backtesting, and PII guardrail checks | [Zero-PII Policy](docs/agents/pii-policy.md) · [`scripts/check_no_pii.py`](scripts/check_no_pii.py) |
 
 ---
 
@@ -150,13 +158,13 @@ p4lottery/
 ```mermaid
 flowchart LR
     accTitle: End-to-End Prediction and Execution Pipeline
-    accDescr: Sequential dataflow from historical draw ingestion to diagnostic scan, multi-modal strategy ensemble, 69-filter funnel, boundary-swap balancer, wheeling, and staking.
+    accDescr: Sequential dataflow from historical draw ingestion to diagnostic scan, multi-modal strategy ensemble, 121-filter funnel, boundary-swap balancer, wheeling, and staking.
 
     inflow(["📥 Official Draw Ingestion<br/>(JSON / HTML / CSV)"])
     scan{"🔍 6-Layer Diagnostic<br/>Chi² & Entropy Scan"}
-    ensemble["🔮 80+ Multi-Modal Ensemble<br/>(Statistical, ML, DL, Physics)"]
+    ensemble["🔮 103 Multi-Modal Ensemble<br/>(Statistical, ML, DL, Physics)"]
     candidates["🎯 Candidate Pool<br/>(Weighted Numbers / Tickets)"]
-    funnel["🛡️ 69-Filter Funnel<br/>(Tiers 1–5 Elimination)"]
+    funnel["🛡️ 121-Filter Funnel<br/>(Tiers 1–5 Elimination)"]
     balance["⚖️ Boundary-Swap Balancer<br/>(Sum, Parity & Decade Equilibrium)"]
     wheel["🎡 2,360 Covering Wheels<br/>(Abbreviated C(v,k,t,m))"]
     stake["💰 Kelly Staking Engine<br/>(Fractional Capital Sizing)"]
@@ -183,33 +191,33 @@ flowchart LR
 
 ---
 
-## 🛡️ 69-Filter Funnel Architecture
+## 🛡️ 121-Filter Funnel Architecture
 
 ```mermaid
 flowchart TD
-    accTitle: Five-Tier 69-Filter Evaluation Funnel
-    accDescr: Structural hierarchy of the 69-filter evaluation engine showing progression through structural, positional, algebraic, historical, and advanced frontier tiers with fault-tolerant acceptance.
+    accTitle: Five-Tier 121-Filter Evaluation Funnel
+    accDescr: Structural hierarchy of the 121-filter evaluation engine showing progression through structural, positional, algebraic, historical, and custom tiers with fault-tolerant acceptance.
 
     raw_tickets["🎟️ Raw Candidate Combinations"]
 
-    subgraph tier1["Tier 1: Structural Filters (1–15)"]
-        t1["Sum Range, Odd/Even Ratio, High/Low Split,<br/>Consecutive Numbers, Decade & Unit Distribution"]
+    subgraph tier1["Tier 1: Structural & Parity (25 filters)"]
+        t1["Arithmetic Complexity, Average Value, Birthday Bias,<br/>Breadth, Composite Count"]
     end
 
-    subgraph tier2["Tier 2: Positional Filters (16–30)"]
-        t2["Positional Deltas, Number Gaps, First/Last Spread,<br/>Column/Row Grid Projections, Center-of-Mass"]
+    subgraph tier2["Tier 2: Positional, Gaps & Dispersion (24 filters)"]
+        t2["Ball Sums, Per-Ball Ranges,<br/>Adjacent Gaps, Quadrant Balance"]
     end
 
-    subgraph tier3["Tier 3: Algebraic & Modular Filters (31–45)"]
-        t3["Arithmetic Complexity (AC), Modulo 3/5/9 Residues,<br/>Prime Counts, Fibonacci Density, Square Distances"]
+    subgraph tier3["Tier 3: Algebraic, Modular & Digit Sum (32 filters)"]
+        t3["Divisibility Counts, Digit Spaces,<br/>Magic Square Harmonics"]
     end
 
-    subgraph tier4["Tier 4: Historical & Decay Filters (46–50)"]
-        t4["Repeat Last Draw Counts, Overdue Frequency,<br/>Laplace Posterior Decay, Cluster Recurrence"]
+    subgraph tier4["Tier 4: Historical, Empirical & Co-occurrence (19 filters)"]
+        t4["AC Range, Cold Numbers, Common Pairs & Triplets,<br/>Consecutive and Decade Patterns"]
     end
 
-    subgraph tier5["Tier 5: Advanced & Topological Filters (51–69)"]
-        t5["Chladni Nodal Density, Braid Invariants,<br/>Ising Energy Thresholds, Soliton Dispersion, Phase Angle"]
+    subgraph tier5["Tier 5: Custom, Spatial & Graph-Theoretic (21 filters)"]
+        t5["Exclude Set, Extreme Value, Forbidden Pairs,<br/>Golden Ratio, Include-at-Least-One, Inner Core"]
     end
 
     relaxer{"⚖️ N-of-M Fault-Tolerant Relaxer<br/>Acceptance Threshold ($\ge 90\%$)?"}
@@ -238,7 +246,7 @@ flowchart TD
 
 ### 🔍 Filter Discovery & Dynamic Inspection (`p4lottery docs --filter`)
 
-Inspect any filter in the 5-tier catalog (109 total filters) directly in the terminal. Each inspection shows the **mathematical formulation, visual ASCII diagram, Mermaid architecture graph, and live ASCII gauge evaluation**:
+Inspect any filter in the 5-tier catalog (121 total filters) directly in the terminal. Each inspection shows the **mathematical formulation, visual ASCII diagram, Mermaid architecture graph, and live ASCII gauge evaluation**:
 
 ```bash
 # Browse full catalog or filter by tier
@@ -273,7 +281,9 @@ Inspect any filter in the 5-tier catalog (109 total filters) directly in the ter
 ./p4lottery filter-funnel br/mega-sena --pool 1,2,3,4,5,6,7,8,9,10,11,12 --filters parity,spread,historical_ac_range
 ```
 
-> See [`LOTTERY_FILTERS_REFERENCE.md`](docs/filters/LOTTERY_FILTERS_REFERENCE.md) for the full 1,800+ line encyclopedia detailing all 109 filters, and [`FILTER_DISCOVERY_GUIDE.md`](docs/filters/FILTER_DISCOVERY_GUIDE.md) for the discovery cheat sheet.
+> See [`LOTTERY_FILTERS_REFERENCE.md`](docs/filters/LOTTERY_FILTERS_REFERENCE.md) for the full 3,500+ line encyclopedia detailing all 121 filters, and [`FILTER_DISCOVERY_GUIDE.md`](docs/filters/FILTER_DISCOVERY_GUIDE.md) for the discovery cheat sheet.
+>
+> The architecture series (Doc 03) and `filters-catalog.csv` specify 69 filters. The engine implements 121 (`./p4lottery docs filters`).
 
 ---
 
@@ -302,15 +312,20 @@ irm https://raw.githubusercontent.com/OAL-Logic/p4lottery/main/packaging/install
 If you already have Python 3.11+ installed:
 
 ```bash
+# Pick a release at https://github.com/OAL-Logic/p4lottery/releases
+VERSION=0.1.0
+
 # Via uv (recommended isolated CLI tool):
-uv tool install https://github.com/OAL-Logic/p4lottery/releases/latest/download/lottery_engine-0.1.0-py3-none-any.whl
+uv tool install "https://github.com/OAL-Logic/p4lottery/releases/download/v${VERSION}/lottery_engine-${VERSION}-py3-none-any.whl"
 
 # Via pipx:
-pipx install https://github.com/OAL-Logic/p4lottery/releases/latest/download/lottery_engine-0.1.0-py3-none-any.whl
+pipx install "https://github.com/OAL-Logic/p4lottery/releases/download/v${VERSION}/lottery_engine-${VERSION}-py3-none-any.whl"
 
 # Or via pip from a local clone:
 pip install -e "."
 ```
+
+*The wheel file name holds the version. A `latest` URL breaks after the next release, so the commands above pin the version.*
 
 ### 4. Direct Binary Download (GitHub Releases)
 
@@ -358,8 +373,8 @@ Alternatively, trigger **Build and Release Standalone CLI** (`.github/workflows/
 Use the unified executable launcher [`./p4lottery`](./p4lottery):
 
 ```bash
-# 1. Setup environment & dependencies
-./p4lottery setup
+# 1. First run creates .venv and installs the project (pip install -e .)
+./p4lottery --help
 
 # 2. Ingest lottery results (e.g. Brazilian Lotofácil or Mega-Sena)
 ./p4lottery fetch br/lotofacil
@@ -408,7 +423,7 @@ The repository hosts an authoritative, mathematically rigorous **30-part archite
 
 | # | Specification Document | Key Theoretical & Algorithmic Horizons |
 |---|---|---|
-| `00`–`14` | **Core Architecture & Functional Parity** | Rebuild plan, 69-filter evaluation engine, data models, wire grammar, database schemas, validation fixtures. |
+| `00`–`14` | **Core Architecture & Functional Parity** | Rebuild plan, 69-filter specification, data models, wire grammar, database schemas, validation fixtures. |
 | `15` | **[Multi-Modal Prediction & Frontier Synthesis](docs/reference/architecture/15-Multi-Modal-Prediction-Mechanics-and-Frontier-Synthesis.md)** | Tri-modal convex fusion, Gaussian orbital harmonics, Laplace posterior decay, Boundary-Swap sum balancer, 2,360-wheel catalog. |
 | `16` | **[Cross-Disciplinary Frontiers & Complex Systems](docs/reference/architecture/16-Cross-Disciplinary-Frontier-Sciences-and-Complex-Systems.md)** | Ising spin-glass annealing, Takens' phase space reconstructor, persistent homology TDA, continuous-time quantum walks, Kolmogorov NCD. |
 | `17` | **[Universal Scientific Frontiers & Cybernetic Synthesis](docs/reference/architecture/17-Universal-Scientific-Frontiers-and-Cybernetic-Synthesis.md)** | Chladni acoustic cavity nodal lines, solar S2 barometric tides, E8 quasicrystal lattices, Poincaré hyperbolic disk, Kuramoto synchronizers. |
@@ -427,19 +442,21 @@ The repository hosts an authoritative, mathematically rigorous **30-part archite
 
 ---
 
-## 📐 Strategy Tiers (80+)
+## 📐 Strategy Tiers (103)
 
 | Tier | Count | Description & Examples |
 |------|-------|------------------------|
-| 📈 **Statistical** | 40 | `weighted`, `bayesian`, `markov`, `monte_carlo`, `spectral`, `fourier_forecast`, `nash_equilibrium`, `graph_influence`, `hurst_memory` |
-| 🤖 **Machine Learning** | 14 | `random_forest`, `gradient_boost`, `ml_regressor` (XGB/LGBM/CAT), `stacking_ai`, `ensemble_pro`, `synapse` |
-| 🧠 **Deep Learning** | 7 | `transformer`, `lstm`, `lstm_crf`, `cnn_1d`, `gru` |
+| 📈 **Statistical** | 41 | `weighted`, `bayesian`, `markov`, `monte_carlo`, `spectral`, `fourier_forecast`, `nash_equilibrium`, `graph_influence`, `hurst_memory` |
+| 🤖 **Machine Learning** | 15 | `random_forest`, `gradient_boost`, `ml_regressor` (XGB/LGBM/CAT), `stacking_ai`, `ensemble_pro`, `synapse` |
+| 🧠 **Deep Learning** | 6 | `transformer`, `lstm`, `lstm_crf`, `cnn_1d`, `gru` |
 | 🔭 **Foundation** | 2 | `timesfm` (zero-shot time-series forecasting via Google TimesFM), `tabfm` (zero-shot tabular classification via TabPFN) |
-| ✨ **Complex & Frontier**| 40 | `sacred_manifold`, `tda_topology`, `ising_model`, `zeno_quantum`, `lyapunov_chaos`, `chladni_nodal`, `feynman_action`, `ricci_flow` |
+| ✨ **Complex & Frontier**| 39 | `sacred_manifold`, `tda_topology`, `ising_model`, `zeno_quantum`, `lyapunov_chaos`, `chladni_nodal`, `feynman_action`, `ricci_flow` |
 
 ---
 
-## 🎯 Command Reference (100+)
+## 🎯 Command Reference
+
+The tables list the main commands. Run `./p4lottery --help` to see all 160.
 
 ### ⭐ Primary Workflows
 | Command | Description |
@@ -486,8 +503,10 @@ A native PySide6/Qt 6 forensic cockpit matching standard commercial lottery stud
 
 ```bash
 pip install -e ".[desktop]"
-p4lottery-desktop      # or python3 -m desktop.main
+lottery-desktop        # or: python3 -m desktop.src.main
 ```
+
+The command `./p4lottery cockpit` (alias `./p4lottery desktop`) launches the separate Operator Cockpit in `cockpit/`.
 
 Features virtualized high-density grids (`QTableView`), real-time PyQtGraph histograms, harmony filter gates, interactive number grids, and asynchronous multi-threaded compute pipelines.
 
@@ -496,7 +515,7 @@ Features virtualized high-density grids (`QTableView`), real-time PyQtGraph hist
 ## 🛡️ Zero-PII Policy & Integrity Guardrails
 
 1. **Strict Zero-PII Policy**: Never persist or commit real user Personal Identifiable Information (PII) in tracked files. This bans real birthdates (`YYYY-MM-DD`), full names, IDs, addresses, and personal accounts.
-2. **Automated Guardrail Enforcement**: The repository strictly enforces this policy via `python3 scripts/check_no_pii.py` (integrated into pre-commit hooks and test suites).
+2. **Automated Guardrail**: The scanner `python3 scripts/check_no_pii.py` runs in the pre-commit hook and in the test suite. It checks code, configuration, tests, reports, and the Git index against a local blocklist. [`docs/agents/pii-policy.md`](docs/agents/pii-policy.md) lists the known gaps.
 3. **Chi² Predictive Gate**: Every prediction surface returns `is_predictive` flags and out-of-sample validation metrics. The engine explicitly flags when empirical data cannot beat random expectations.
 
 ### 📝 Documentation Style (ASD-STE100 & Vale)
