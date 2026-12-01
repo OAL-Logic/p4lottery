@@ -25,12 +25,27 @@ for (const f of cfg.feeds) {
   const snap = JSON.parse(readFileSync(file, 'utf-8'));
   const last = snap.draws.length ? snap.draws[snap.draws.length - 1][1] : '1990-01-01';
   const q = `?$limit=50000&$order=draw_date%20ASC&$where=${encodeURIComponent(`draw_date > '${last}T00:00:00.000'`)}`;
-  const res = await fetch(f.url + q, { headers: { accept: 'application/json', 'user-agent': 'p4lottery-sync' } });
-  if (!res.ok) {
-    console.log(`skip ${f.slug}: HTTP ${res.status}`);
+  let rows;
+  try {
+    const res = await fetch(f.url + q, {
+      headers: { accept: 'application/json', 'user-agent': 'p4lottery-sync' },
+      signal: AbortSignal.timeout(30000),
+    });
+    if (!res.ok) {
+      console.log(`skip ${f.slug}: HTTP ${res.status}`);
+      continue;
+    }
+    rows = await res.json();
+  } catch (e) {
+    console.log(`skip ${f.slug}: ${e instanceof Error ? e.message : String(e)}`);
     continue;
   }
-  const { snapshot, added } = mergeDraws(snap, f.adapter, await res.json());
+  if (!Array.isArray(rows)) {
+    console.log(`skip ${f.slug}: feed did not return a JSON array`);
+    continue;
+  }
+  if (rows.length >= 50000) console.log(`warn ${f.slug}: row limit reached, next run will fetch the rest`);
+  const { snapshot, added } = mergeDraws(snap, f.adapter, rows);
   if (added) writeFileSync(file, JSON.stringify({ ...snapshot, generatedAt: new Date().toISOString() }));
   console.log(`${f.slug}: +${added} draws (last #${snapshot.draws.at(-1)?.[0]})`);
   total += added;
