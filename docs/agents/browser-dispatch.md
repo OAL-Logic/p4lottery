@@ -4,7 +4,7 @@ This document defines the rules and operational boundaries for browser-based bet
 
 ## 1. Browser Dispatchers (`engine/modules/dispatch/`)
 
-For Caixa Loterias (`br/*`: Mega-Sena, Mega da Virada, Lotofácil, Quina, +Milionária, Dupla Sena, Dia de Sorte, Lotomania, Timemania, Super Sete, and Loteca), the repository provides `./p4lottery dispatch` (module `engine/modules/dispatch/caixa.py`) as the canonical browser automation tool.
+For Caixa Loterias (`br/*`), the canonical browser automation tool is `./p4lottery dispatch` (module `engine/modules/dispatch/caixa.py`). It supports Mega-Sena, Mega da Virada, Lotofácil, Quina, +Milionária, Dupla Sena, Dia de Sorte, Lotomania, Timemania, Super Sete, and Loteca.
 
 When a user requests browser-based bet injection or Playwright automation for Caixa games:
 - Use `./p4lottery dispatch`.
