@@ -4,22 +4,32 @@ p4lottery is licensed under the [MIT license](LICENSE). That license covers only
 
 ## Qt for Python (PySide6)
 
-- The desktop edition needs PySide6 (extra `desktop`). The project installs it from PyPI.
+- The desktop edition needs PySide6 (extra `desktop`). The project installs it from PyPI and does not modify it.
 - PySide6 is available under `LGPL-3.0-only`, `GPL-2.0-only`, `GPL-3.0-only`, or a commercial license.
 - The desktop release is a PyInstaller `--onedir` build. The Qt libraries stay as separate files in the build folder, so a user can replace them.
-- Qt license texts and sources: <https://www.qt.io/licensing>.
+- The app imports only `QtCore`, `QtGui`, `QtWidgets`, and `QtPrintSupport` (and `QtSvg` and `QtOpenGL` as hidden imports). It does not import Qt WebEngine or Qt PDF.
+- Qt license texts and sources: <https://www.qt.io/licensing>. The PySide6 source for each version is on <https://pypi.org/project/PySide6/>.
+
+**Open items for a release that bundles Qt**: add the LGPL-3.0 and GPL-3.0 texts to the archive, and exclude `PySide6.QtWebEngine*` and `PySide6.QtPdf*` in `packaging/lottery-desktop.spec` so that the bundle cannot pick them up.
 
 ## Python Dependencies
 
-We read the license metadata of 26 of the 33 declared packages (core and optional) in the project environment.
+We read the license metadata of the transitive closure of the declared packages (core and optional extras): 129 installed packages. We read the PyPI metadata of 7 more that are not installed here.
 
-- **Permissive licenses**: MIT, BSD, Apache-2.0, and PSF. Examples: `numpy`, `scipy`, `pandas`, `matplotlib`, `duckdb`, `seaborn`.
-- **PySide6**: see the section above.
-- **Not verified here**: `catboost`, `lightgbm`, `pyinstaller`, `pytorch-crf`, `tabpfn`, `timesfm`, and `xgboost`. Read their licenses before you redistribute a build that bundles them. Check `tabpfn` and `pyinstaller` first.
+- **Strong copyleft**: only `pyinstaller`, a build tool. Its license is GPL-2.0-or-later with a special exception that allows you to use PyInstaller to build and distribute non-free programs, including commercial ones. The frozen app is not covered by the GPL. `pyinstaller-hooks-contrib` carries GPLv2 and Apache classifiers.
+- **LGPL**: PySide6 and its Qt libraries (see above).
+- **MPL-2.0, which is copyleft at file level**: `certifi`, `tqdm`, and `pathspec` (a development tool). You can use an unmodified MPL package. A change to one of its files must be shared under the MPL.
+- **Permissive**: all other packages (MIT, BSD, Apache-2.0, and PSF). PyPI states Apache-2.0 for `catboost`, `tabpfn`, `timesfm`, and `xgboost`, and MIT for `pytorch-crf`.
+- **Not stated**: the PyPI metadata of `lightgbm` names no license. Read its repository.
+- **Model weights**: `tabpfn` and `timesfm` download model weights. We did not check whether the weights carry terms that differ from the code license. Read them before you redistribute a build that ships weights.
+- **System packages**: the project virtual environment can show Ubuntu system packages such as `python-apt` (GPL) and `PyGObject` (LGPL). They are not dependencies of p4lottery and no spec bundles them.
 
 ## Go and JavaScript Dependencies
 
-The Go gateway (`gateway/go.mod`) and the JavaScript projects (`web/`, `app/`, `tui/`) have their own dependencies. We did not audit their licenses.
+- **Go gateway** (`gateway/go.mod`, read from the module cache): BSD-3-Clause (`circl`, `ajg/form`, `x/crypto`, `x/sys`), MIT (`chi`, `httprate`, `render`, `cpuid`), BSD (`xxh3`), and ISC (`nhooyr.io/websocket`).
+- **`web/`**: 373 packages read in `node_modules`. The only copyleft package is `lightningcss` (MPL-2.0), a build tool.
+- **`app/`**: 8 packages read, with no copyleft license.
+- **`tui/`**: its `node_modules` folder is empty here, so we did not audit it.
 
 ## Agent Skills (`.agents/skills/`)
 
@@ -28,7 +38,7 @@ The folder holds 307 skills. Nine are project skills (`lottery-*`). The others c
 - 13 skills have their own `LICENSE` file.
 - In the `SKILL.md` files, the `license:` field is: MIT (59), Apache-2.0 (30), BSD-3-Clause (16), BSD-2-Clause (2), GPL (5), `Unknown` (13), another value (14), and missing (168).
 - **Other values**: Variants of BSD, links to the upstream license file, `depmap` (CC-BY-4.0), `fluidsim` (CeCILL), `imaging-data-commons` (MIT for the skill, with separate terms for the data), `matlab` (MATLAB is proprietary, Octave is GPL), and `rowan` ("Proprietary (API key required)").
-- **GPL skills**: `bioservices` (GPLv3), `cobrapy` (GPL-2.0), `etetoolkit` (GPL-3.0), `pathml` (GPL-2.0), and `scikit-survival` (GPL-3.0). Their terms apply to those skills only.
+- **GPL skills**: `bioservices` (GPLv3), `cobrapy` (GPL-2.0), `etetoolkit` (GPL-3.0), `pathml` (GPL-2.0), and `scikit-survival` (GPL-3.0). In each case the `license:` field names the license of the Python library that the skill documents. The skill is a usage guide. It holds none of the library code, and the project does not depend on these libraries. The skill text has no license file of its own.
 - **`Unknown` license**: `benchling-integration`, `biopython`, `cellxgene-census`, `dnanexus-integration`, `glycoengineering`, `gtars`, `labarchive-integration`, `latchbio-integration`, `omero-integration`, `opentrons-integration`, `phylogenetics`, `primekg`, and `protocolsio-integration`.
 - **Not included**: The `docx`, `pdf`, `pptx`, and `xlsx` skills of Anthropic. Their license is "All rights reserved" and does not allow redistribution. The repository ignores them. Install them from the original source.
 
