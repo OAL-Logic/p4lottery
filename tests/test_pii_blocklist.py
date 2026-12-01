@@ -1,0 +1,73 @@
+"""Tests for the local PII blocklist in scripts/check_no_pii.py."""
+
+from __future__ import annotations
+
+import subprocess
+from pathlib import Path
+
+import pytest
+
+from scripts import check_no_pii
+
+TERM = "Zebra Testname"
+
+
+def _git(repo: Path, *args: str) -> None:
+    subprocess.run(["git", *args], cwd=repo, check=True, capture_output=True)
+
+
+@pytest.fixture()
+def repo(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    monkeypatch.delenv(check_no_pii.BLOCKLIST_ENV_VAR, raising=False)
+    monkeypatch.setattr(check_no_pii, "USER_BLOCKLIST_PATH", tmp_path / "missing-user-blocklist")
+    _git(tmp_path, "init", "-q")
+    _git(tmp_path, "config", "user.name", "TEST USER")
+    _git(tmp_path, "config", "user.email", "test@example.com")
+    return tmp_path
+
+
+def test_load_blocklist_merges_sources(repo: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    (repo / check_no_pii.BLOCKLIST_FILENAME).write_text("# comment\n\nAlpha Name\n", encoding="utf-8")
+    monkeypatch.setenv(check_no_pii.BLOCKLIST_ENV_VAR, "beta@example.com;alpha name")
+    assert check_no_pii.load_blocklist(repo) == ["Alpha Name", "beta@example.com"]
+
+
+def test_index_scan_flags_staged_term_and_hides_content(repo: Path) -> None:
+    (repo / "notes.md").write_text(f"Owner: {TERM.upper()}\n", encoding="utf-8")
+    _git(repo, "add", "notes.md")
+    violations = check_no_pii.scan_blocklist_index(repo, [TERM])
+    assert violations == ["notes.md:1: blocklist term #1 (content hidden)"]
+    assert all(TERM.casefold() not in v.casefold() for v in violations)
+
+
+def test_index_scan_is_whole_word(repo: Path) -> None:
+    (repo / "link.md").write_text("https://example.com/zebra-testnames-repo\nZebra Testnamesake\n", encoding="utf-8")
+    _git(repo, "add", "link.md")
+    assert check_no_pii.scan_blocklist_index(repo, [TERM]) == []
+
+
+def test_index_scan_without_terms_passes(repo: Path) -> None:
+    (repo / "a.md").write_text("anything\n", encoding="utf-8")
+    _git(repo, "add", "a.md")
+    assert check_no_pii.scan_blocklist_index(repo, []) == []
+
+
+def test_message_scan(repo: Path) -> None:
+    assert check_no_pii.scan_blocklist_text(f"fix: thanks {TERM}", [TERM], "commit message")
+    assert not check_no_pii.scan_blocklist_text("fix: generic message", [TERM], "commit message")
+
+
+def test_range_scan_flags_added_lines_and_author(repo: Path) -> None:
+    (repo / "a.md").write_text("clean\n", encoding="utf-8")
+    _git(repo, "add", "a.md")
+    _git(repo, "commit", "-q", "-m", "clean commit")
+    (repo / "a.md").write_text(f"clean\n{TERM}\n", encoding="utf-8")
+    _git(repo, "commit", "-q", "-am", "leaky commit")
+    violations = check_no_pii.scan_blocklist_range(repo, ["HEAD"], [TERM])
+    assert len(violations) == 1
+    assert "term #1" in violations[0] and TERM.casefold() not in violations[0].casefold()
+    assert check_no_pii.scan_blocklist_range(repo, ["HEAD~1"], [TERM]) == []
+
+
+def test_blocklist_file_cannot_be_tracked() -> None:
+    assert any(p.search(".pii-blocklist.local") for p in check_no_pii.FORBIDDEN_TRACKED_PATTERNS)

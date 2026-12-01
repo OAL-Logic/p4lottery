@@ -43,3 +43,21 @@ When a CLI command or agent writes output to disk (`--export-md`, JSON/CSV expor
 - **Known scanner gaps (enforce manually during review)**:
   - `tui/` and most of `docs/` outside `docs/agents/` (including `docs/adr/` `Deciders` and `Author` metadata).
   - JSON, CSV, and JSONL files (`.json`, `.csv`, `.jsonl`), including `data/*.jsonl` logs and exported JSON/CSV files.
+
+## 6. Local PII Blocklist and Git Hooks
+
+The scanner cannot know real names unless a list tells it. Use a local blocklist for this purpose.
+
+- **Create the list**: Copy `pii-blocklist.example.txt` to `.pii-blocklist.local`. Add one real name, email, or ID on each line.
+- **Keep the list private**: `*.local*` in `.gitignore` excludes the file. The scanner fails if Git tracks any `.pii-blocklist*` file.
+- **Other sources**: The scanner also reads `~/.config/lottery/pii-blocklist` and the `PII_BLOCKLIST` environment variable. CI reads the `PII_BLOCKLIST` repository secret.
+- **Matching**: The match is case-insensitive and whole-word. The scanner prints only the file, the line number, and the term number. It never prints the term.
+
+The `.githooks/` directory holds the hooks. Run `git config core.hooksPath .githooks` once in each clone.
+
+- `pre-commit`: scans the Git index and runs the other guardrails.
+- `commit-msg`: scans the commit message.
+- `pre-push`: scans author data, messages, and added lines of every outgoing commit.
+
+If a blocklisted term reaches a commit, rewrite the history. Do not add a follow-up commit. A follow-up commit leaves the term in the old commits.
+
