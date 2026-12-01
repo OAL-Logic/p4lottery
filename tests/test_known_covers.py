@@ -41,3 +41,9 @@ def test_verify_script_rejects_bad_cover():
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     assert mod.check([[0, 1, 2, 3, 4, 5]], 8, 6, 4) is False
+
+
+def test_exact_sizes_for_milp_covers():
+    """Sizes proven optimal by exact MILP (HiGHS, 2026-12-01)."""
+    assert len(KNOWN_MINIMAL_COVERS[(8, 6, 4)]) == 7
+    assert len(KNOWN_MINIMAL_COVERS[(9, 6, 4)]) == 12

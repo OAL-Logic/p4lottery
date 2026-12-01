@@ -56,4 +56,8 @@ Also test a zero-indexed pool (Lotomania 00-99) to confirm no 1-based assumption
 
 ## Fixed issue (2026-12-01)
 
-`KNOWN_MINIMAL_COVERS` in `engine/wheels/budget_wheel.py` held two invalid entries, (8,6,4) and (9,6,4). They left $t$-subsets uncovered and had fewer blocks than the Schönheim bound. `WheelEngine` set `is_100_percent = True` without a check. Both entries are removed. The greedy cover now handles those sizes. `tests/test_known_covers.py` checks every table entry.
+`KNOWN_MINIMAL_COVERS` in `engine/wheels/budget_wheel.py` held two invalid entries, (8,6,4) and (9,6,4). They left $t$-subsets uncovered and had fewer blocks than the Schönheim bound. `WheelEngine` set `is_100_percent = True` without a check.
+
+Both entries are rebuilt with an exact MILP (`scipy.optimize.milp`, HiGHS). Proven optimal sizes: $C(8,6,4)=7$ and $C(9,6,4)=12$. The Schönheim bound for $C(9,6,4)$ is 11, so it is not always tight. `tests/test_known_covers.py` checks every table entry.
+
+To add a new entry: build the set-cover MILP (one binary variable per $k$-subset, one constraint per $t$-subset), solve, then run `verify_cover.py`. This is practical while $\binom{v}{k}$ stays below about $10^4$.
