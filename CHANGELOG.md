@@ -51,6 +51,7 @@ Pre-public internal releases (`1.0.0` through `11.13.0`) live in [docs/CHANGELOG
 - **Wrong flags in agent skills**: `lottery-backtest` now uses `--prev 1-N` instead of `--depth`. `lottery-analyze` now uses `--module` instead of `--text-only`.
 - **Weak Lotofácil filter test**: `test_lotofacil_accepts_typical` passed even when the filter rejected the ticket. It now asserts acceptance.
 - **Windows PowerShell 5.1 installer extraction (`f73ed61`)**: Replaced `Expand-Archive` in `packaging/install.ps1` with `tar.exe` and `.NET ZipFile` fallback. Shortened the temporary extraction path to avoid Windows path-length errors.
+- **Commit-range PII scan counted removed lines**: `scan_blocklist_range` in `scripts/check_no_pii.py` matched removed and context lines of a diff. The `pre-push` hook then rejected a commit that deletes a blocklisted term. The scan now counts added lines only, as `docs/agents/pii-policy.md` states. File names in diff headers stay scanned. Tests: `tests/test_pii_blocklist.py`.
 
 ## [0.1.0] - 2026-11-27
 
