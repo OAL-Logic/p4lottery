@@ -269,15 +269,19 @@ def scan_blocklist_range(repo_root: Path, rev_range: list[str], terms: list[str]
     found: dict[tuple[str, int], int] = {}
     commit = "unknown"
     current_path = ""  # file of the diff block in progress; empty in author and message lines
+    in_diff = False
     for line in log.stdout.splitlines():
         if line.startswith("@@@"):
             commit = line[3:10]
             current_path = ""
+            in_diff = False
             continue
         if line.startswith("diff --git "):
+            # The header holds the file name, so it is scanned like content.
             current_path = line.split(" b/", 1)[-1]
-            continue
-        if line.startswith("+++") or line.startswith("---"):
+            in_diff = True
+        elif in_diff and (not line.startswith("+") or line.startswith("+++")):
+            # Removed and context lines were already in history. Only added lines can add PII.
             continue
         if current_path.startswith(PUBLIC_DATA_PATHS):
             continue

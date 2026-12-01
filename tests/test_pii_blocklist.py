@@ -99,5 +99,38 @@ def test_range_scan_skips_public_draw_data_but_not_messages(repo: Path) -> None:
     assert len(violations) == 1 and "term #1" in violations[0]
 
 
+def test_range_scan_counts_added_lines_only(repo: Path) -> None:
+    (repo / "a.md").write_text("clean\n", encoding="utf-8")
+    _git(repo, "add", "a.md")
+    _git(repo, "commit", "-q", "-m", "clean commit")
+    (repo / "a.md").write_text(f"clean\n{TERM}\nkeep\n", encoding="utf-8")
+    _git(repo, "commit", "-q", "-am", "leaky commit")
+    (repo / "a.md").write_text("clean\nkeep\n", encoding="utf-8")
+    _git(repo, "commit", "-q", "-am", "cleanup commit")
+    # The cleanup commit only removes the term. It adds nothing, so it can be pushed.
+    assert check_no_pii.scan_blocklist_range(repo, ["HEAD~1..HEAD"], [TERM]) == []
+    # The commit that added the term stays flagged.
+    assert len(check_no_pii.scan_blocklist_range(repo, ["HEAD~2..HEAD~1"], [TERM])) == 1
+
+
+def test_range_scan_ignores_context_lines(repo: Path) -> None:
+    (repo / "a.md").write_text(f"one\n{TERM}\nthree\nfour\n", encoding="utf-8")
+    _git(repo, "add", "a.md")
+    _git(repo, "commit", "-q", "-m", "first commit")
+    (repo / "a.md").write_text(f"one\n{TERM}\nthree\nfour changed\n", encoding="utf-8")
+    _git(repo, "commit", "-q", "-am", "edit a nearby line")
+    assert check_no_pii.scan_blocklist_range(repo, ["HEAD~1..HEAD"], [TERM]) == []
+
+
+def test_range_scan_flags_a_term_in_a_new_file_name(repo: Path) -> None:
+    (repo / "seed.md").write_text("clean\n", encoding="utf-8")
+    _git(repo, "add", "seed.md")
+    _git(repo, "commit", "-q", "-m", "clean commit")
+    (repo / "secretname.md").write_text("harmless\n", encoding="utf-8")
+    _git(repo, "add", "secretname.md")
+    _git(repo, "commit", "-q", "-m", "add a file")
+    assert len(check_no_pii.scan_blocklist_range(repo, ["HEAD~1..HEAD"], ["secretname"])) == 1
+
+
 def test_blocklist_file_cannot_be_tracked() -> None:
     assert any(p.search(".pii-blocklist.local") for p in check_no_pii.FORBIDDEN_TRACKED_PATTERNS)
