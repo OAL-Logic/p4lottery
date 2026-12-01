@@ -38,6 +38,8 @@ Pre-public internal releases (`1.0.0` through `11.13.0`) live in [docs/CHANGELOG
   - New game ids: `br/loteca`, `br/timemania`, `br/mais-milionaria`, `br/super-sete`. Tests: `tests/test_caixa_dispatch_loteca.py`, `tests/test_caixa_dispatch_timemania.py`, `tests/test_caixa_dispatch_milionaria_supersete.py`. The tests also cover Mega-Sena 6/60, Lotofácil 15/25, and Dia de Sorte 7/31 + month.
 - **PII blocklist maintenance rule (`c6cb3de`)**: Agents add every new real identifier to `.pii-blocklist.local` in the same turn. Then they run `scripts/check_no_pii.py` and report the hits without printing terms. See `AGENTS.md`, `.agents/rules/no-pii.md`, and `docs/agents/pii-policy.md` section 7.
 - **`LICENSE`, `CONTRIBUTING.md`, and `SECURITY.md` (`32f78a7`)**: Add the MIT license text, the contribution guide, and the security policy. The README states that the MIT license covers only the code, tests, and documentation that the project wrote. Third-party material keeps its own license or copyright.
+- **Own-words research discovery notes (`f2b7c78`)**: Add `docs/research/discovery/` with an index of 58 third-party pages and 7 notes. The notes keep the ideas, the checkable facts, and the closest p4lottery feature. They replace the full-text copies of those pages.
+- **`THIRD_PARTY_NOTICES.md` and a third-party content rule (`f8541fd`)**: List the third-party licenses that we verified and the ones that we did not. Add the rule against full-text copies, copy by paraphrase, and files that forbid redistribution (`AGENTS.md` and `.agents/rules/third-party-content.md`). The CLI and desktop release archives now hold `LICENSE` and `THIRD_PARTY_NOTICES.md`. The workflow change has not run yet.
 
 ### Changed
 
@@ -50,6 +52,8 @@ Pre-public internal releases (`1.0.0` through `11.13.0`) live in [docs/CHANGELOG
 ### Removed
 
 - **Redundant `lottery` CLI alias (`36297b2`)**: Removed the root `lottery` wrapper script, `lottery` console entrypoint in `pyproject.toml`, and `lottery` symlink logic in `packaging/install.sh`.
+- **Four proprietary Anthropic skills (`9766567`)**: Stop tracking `docx`, `pdf`, `pptx`, and `xlsx` under `.agents/skills/` (186 files and 4 symlinks). Their license says "All rights reserved" and forbids redistribution. The files stay on disk and Git ignores them. Older commits still hold them.
+- **Third-party web clippings (`b50a42b`)**: Remove 67 full-text copies of third-party pages (65 under `docs/research/clippings` and 2 under `docs/wiki`). Remove the 100 portal entries that embedded them. The portal now lists 185 documents instead of 285. The copies live in the maintainer's private vault. Older commits still hold them.
 
 ### Fixed
 
