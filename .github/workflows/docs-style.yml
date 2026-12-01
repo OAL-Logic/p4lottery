@@ -53,4 +53,8 @@ jobs:
         uses: errata-ai/vale-action@v2
         with:
           files: '["README.md", "AGENTS.md", "CONTEXT.md", "CHANGELOG.md", "docs/adr", "docs/agents", "docs/architecture", "docs/filters", "docs/reference", "docs/tui", "docs/user_guides", "docs/wiki", ".agents/rules"]'
+          # reviewdog's -fail-on-error exits 1 on ANY alert it receives, including
+          # warning and suggestion. Limit Vale output to error-level alerts so the
+          # job fails only on ASD-STE100.ScientificHype and Vale.Avoid (see AGENTS.md).
+          vale_flags: '--minAlertLevel=error'
           fail_on_error: true
