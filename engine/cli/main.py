@@ -146,7 +146,7 @@ def _get_help_panel() -> Panel:
         make_cat_section(PANEL_ANALYTICS, [
             "dashboard", "trend", "board", "scan", "cluster", "signal", "detect-patterns", "entropy-scan", 
             "variance-report", "synergy-map", "ticket-dna", "draw-fingerprint", "markov-table", "outlier-draws",
-            "calendar-effect", "bonus-ball", "frequency-band", "combo-rank", "draw-clock", "number-heat", 
+            "calendar-effect", "bonus-ball", "frequency-band", "combo-rank", "draw-clock", "cycle", "number-heat",
             "number-timeline", "momentum-check", "gap-forecast", "pair-analysis", "draw-summary", 
             "history-scan", "pool-stats", "rank-numbers", "streak-report", "leaderboard", "fractal-scan", "sync-check",
             "report-elite", "spectral-3d", "hyper-explorer", "synergy-graph", "space-weather", "global-bench",
@@ -768,6 +768,20 @@ def draw_clock(
     """⏰ Draws-until-next-hit countdown for every pool number."""
     from engine.cli.commands.draw_clock import draw_clock as impl
     return impl(lottery, top, window, export_md)
+
+@app.command(name="cycle", rich_help_panel=PANEL_ANALYTICS)
+def cycle(
+    lottery: Annotated[str, typer.Argument(help="Lottery slug (e.g. br/mega-sena, br/lotofacil)")],
+    draws: Annotated[int, typer.Option("--draws", "-T", help="Teimosinha window in draws (e.g. 12 or 24)", min=1)] = 12,
+    evidence: Annotated[bool, typer.Option("--evidence", help="Run the walk-forward null check on missing numbers")] = False,
+    warmup: Annotated[int, typer.Option("--warmup", help="Draws skipped before the evidence check", min=0)] = 200,
+    ticket: Annotated[bool, typer.Option("--ticket", help="Build cycle tickets that pass the structural filters")] = False,
+    filters: Annotated[str, typer.Option("--filters", help="Comma-separated harmony filters, or 'balanced'")] = "balanced,birthday_bias,quadrant_balance",
+    top: Annotated[int, typer.Option("--top", "-N", help="Tickets to show with --ticket", min=1)] = 3,
+):
+    """🚲 Current number cycle, missing numbers and Teimosinha closing odds."""
+    from engine.cli.commands.cycle import cycle as impl
+    return impl(lottery, draws, evidence, warmup, ticket, filters, top)
 
 @app.command(name="number-heat", rich_help_panel=PANEL_ANALYTICS)
 def number_heat(

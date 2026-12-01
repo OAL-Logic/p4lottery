@@ -22,7 +22,9 @@ If missing, ask the user:
 - The depth of the backtest (number of historical draws to test against).
 
 ### Stage 2: Execution
-Run exactly: `{project-root}/lottery backtest {game} --strategy {strategies} --depth {depth}`
+Run exactly: `{project-root}/lottery backtest {game} --strategy {strategies} --prev 1-{depth}`
+
+`--prev 1-N` tests the N most recent draws. The CLI has no `--depth` option. Use `--limit` only to cap the training history.
 
 ### Stage 3: Results Synthesis
 Review the output, focusing on:

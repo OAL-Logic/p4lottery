@@ -21,6 +21,14 @@ Pre-public internal releases (`1.0.0` through `11.13.0`) live in [docs/CHANGELOG
 - **Empirical lottery bias research and remediation spec (`faeb585`, `bdd9111`)**: Added an empirical bias literature review, BibTeX bibliography, remediation specification, and validation story breakdown.
 - **Web PWA architecture and specifications (`cf225b1`, `c8c148e`, `4129a8f`, `c0bbd62`, `f00504e`)**: Added deep-recon research, UX extensions, hardened architecture spine (`AD-1`–`AD-11`), Pattern-Flow Dashboard and Hypothesis Chat Workbench specs, and Epics 6–9 stories.
 
+- **Number cycle tooling**:
+  - Added `engine/modules/cycle.py` with cycle state, the exact chance that a cycle closes inside a window, a walk-forward null check, and a deterministic ticket builder.
+  - Added the `cycle_completion` strategy. Missing numbers rank above numbers already seen in the current cycle.
+  - Added `./p4lottery cycle <game> --draws <W> [--evidence] [--ticket]`.
+  - Added the `lottery-teimosinha-cycle` agent skill with a `.claude/skills` symlink.
+  - Tested on Mega-Sena 6/60, Lotofácil 15/25, Powerball 5/69+1/26, and Lotomania 00-99 (`tests/test_cycle.py`).
+  - Result on real history: the walk-forward check found no edge (Mega-Sena $N$ = 2892, $z$ = -1.71; Lotofácil $N$ = 3642, $z$ = +0.80).
+
 ### Changed
 
 - **Canonical CLI standardization (`36297b2`)**: Standardized `pyproject.toml`, `engine/cli/main.py`, `packaging/install.sh`, `README.md`, and installer tests on `p4lottery`.
@@ -32,6 +40,11 @@ Pre-public internal releases (`1.0.0` through `11.13.0`) live in [docs/CHANGELOG
 
 ### Fixed
 
+- **`breadth` filter rejected every Lotofácil ticket**: The filter demanded four decades for tickets of ten or more numbers. The 1-25 pool has three decades, so the `balanced` preset could never pass. The filter now caps the demand at the decades the pool offers. A real Lotofácil draw now passes.
+- **`birthday_bias` filter rejected every ticket in pools up to 31**: Every number of Lotofácil and Dia de Sorte is a calendar day. The filter now passes when the pool maximum is 31 or less.
+- **Two fake Lotofácil draws in `data/inspections/br_lotofacil/2026.json`**: Removed rows with `draw_id` 2 and 3 (numbers 1-15, dated 2026-08-21 and 2026-08-22). They duplicated old ids and disturbed the draw order.
+- **Wrong flags in agent skills**: `lottery-backtest` now uses `--prev 1-N` instead of `--depth`. `lottery-analyze` now uses `--module` instead of `--text-only`.
+- **Weak Lotofácil filter test**: `test_lotofacil_accepts_typical` passed even when the filter rejected the ticket. It now asserts acceptance.
 - **Windows PowerShell 5.1 installer extraction (`f73ed61`)**: Replaced `Expand-Archive` in `packaging/install.ps1` with `tar.exe` and `.NET ZipFile` fallback. Shortened the temporary extraction path to avoid Windows path-length errors.
 
 ## [0.1.0] - 2026-11-27
