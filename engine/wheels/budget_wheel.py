@@ -72,8 +72,9 @@ class WheelResult:
 
 
 # Precomputed covering designs (0-indexed indices into sorted pool).
-# Every entry must pass tests/test_known_covers.py. (8,6,4) and (9,6,4) were removed:
-# they left t-subsets uncovered and fell below the Schoenheim lower bound.
+# Every entry must pass tests/test_known_covers.py. (8,6,4) and (9,6,4) were rebuilt
+# with an exact MILP (scipy/HiGHS, proven optimal: 7 and 12 blocks). The earlier
+# tables left t-subsets uncovered.
 KNOWN_MINIMAL_COVERS: Dict[Tuple[int, int, int], List[List[int]]] = {
     (7, 6, 5): [
         [0, 1, 2, 3, 4, 5],
@@ -83,6 +84,29 @@ KNOWN_MINIMAL_COVERS: Dict[Tuple[int, int, int], List[List[int]]] = {
         [0, 1, 3, 4, 5, 6],
         [0, 2, 3, 4, 5, 6],
         [1, 2, 3, 4, 5, 6],
+    ],
+    (8, 6, 4): [
+        [0, 1, 2, 3, 4, 6],
+        [0, 1, 2, 4, 5, 7],
+        [0, 1, 3, 4, 5, 6],
+        [0, 1, 3, 4, 6, 7],
+        [0, 2, 3, 4, 5, 7],
+        [0, 2, 4, 5, 6, 7],
+        [1, 2, 3, 5, 6, 7],
+    ],
+    (9, 6, 4): [
+        [0, 1, 2, 3, 4, 6],
+        [0, 1, 2, 3, 5, 8],
+        [0, 1, 2, 4, 5, 7],
+        [0, 1, 3, 6, 7, 8],
+        [0, 1, 4, 5, 6, 8],
+        [0, 2, 3, 5, 6, 7],
+        [0, 2, 4, 6, 7, 8],
+        [0, 3, 4, 5, 7, 8],
+        [1, 2, 3, 4, 7, 8],
+        [1, 2, 5, 6, 7, 8],
+        [1, 3, 4, 5, 6, 7],
+        [2, 3, 4, 5, 6, 8],
     ],
     (16, 15, 14): [
         [i for i in range(16) if i != drop] for drop in range(16)
