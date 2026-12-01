@@ -32,6 +32,7 @@ Two-file living UX contract at the repo root — `DESIGN.md` (visual identity, a
    - Generic mock birth dates: `"1990-01-01"` (canonical default) or synthetic test fixtures (`"2000-04-16"`, `"1990-05-01"`, `"1985-05-15"`)
 3. **Runtime & Local-Only PII Input**: Pass real user parameters only at runtime via CLI flags (`--birth-date`, `--full-name`). Otherwise, store them in git-ignored local files (`personal.local.yaml`, `*.local.yaml`, `lottery_personal.toml`).
 4. **Redact PII in Exported Reports, Logs, and Guardrail**: Any file written to disk via `--export-md`, JSON/CSV exports, `data/*.jsonl` logs (such as `ticket_log.jsonl`), `.scratch/`, or `reports/` must redact raw PII (`[REDACTED PII]`). The repository runs `python3 scripts/check_no_pii.py` in `.git/hooks/pre-commit` and `pytest`. See `docs/agents/pii-policy.md`, `.agents/rules/no-pii.md`, and `personal.example.yaml`.
+5. **Blocklist Maintenance (Mandatory for Agents)**: A user can share a real name, birth date, birthplace, address, or ID in a session. Add the terms to `.pii-blocklist.local` in the same turn. Add the `YYYY-MM-DD`, `DD/MM/YYYY`, and `YYYYMMDD` forms of each date. Then run `python3 scripts/check_no_pii.py` and report the hits without printing any term. This applies to third-party data and to data in a handoff file. Never bypass a hook, rewrite history, or edit the scanner without the user's approval. See section 7 of `docs/agents/pii-policy.md`.
 
 ### Global Game Compatibility & Jurisdiction Isolation
 

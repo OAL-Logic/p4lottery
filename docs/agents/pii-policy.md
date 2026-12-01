@@ -52,6 +52,8 @@ The scanner cannot know real names unless a list tells it. Use a local blocklist
 - **Keep the list private**: `*.local*` in `.gitignore` excludes the file. The scanner fails if Git tracks any `.pii-blocklist*` file.
 - **Other sources**: The scanner also reads `~/.config/lottery/pii-blocklist` and the `PII_BLOCKLIST` environment variable. CI reads the `PII_BLOCKLIST` repository secret.
 - **Matching**: The match is case-insensitive and whole-word. The scanner prints only the file, the line number, and the term number. It never prints the term.
+- **Public data exception**: The blocklist scan skips `data/inspections/` and `data/drawings/`. These folders hold official draw cities and draw dates. A real birthplace or birth date can match them by chance. The scan still checks commit authors and commit messages for every commit. The scan does not check these two folders for names, emails, or IDs.
+- **What the scan reads**: The scan reads the Git index, not the working tree. Stage a change before you scan it. To test a change without staging, set `GIT_INDEX_FILE` to a temporary index and run `git read-tree HEAD && git add -u`.
 
 The `.githooks/` directory holds the hooks. Run `git config core.hooksPath .githooks` once in each clone.
 
@@ -60,4 +62,20 @@ The `.githooks/` directory holds the hooks. Run `git config core.hooksPath .gith
 - `pre-push`: scans author data, messages, and added lines of every outgoing commit.
 
 If a blocklisted term reaches a commit, rewrite the history. Do not add a follow-up commit. A follow-up commit leaves the term in the old commits.
+
+## 7. Blocklist Maintenance (Mandatory for Agents)
+
+A new real identifier can enter a session at any time. The agent updates the blocklist in the same turn.
+
+- **Trigger**: A user gives a real name, birth date, birthplace, address, email, CPF, phone number, or account number. This includes data about a third party and data in a handoff argument.
+- **Add the terms**: Append each term to `.pii-blocklist.local`. Add three forms of each date: `YYYY-MM-DD`, `DD/MM/YYYY`, and `YYYYMMDD`. Add the city of birth or residence.
+- **Skip generic words**: Do not add a common surname or a common word without the user's approval. Such a term causes false alarms.
+- **Never print the list**: Check for a term with `grep -qiF`. Do not show the file or a term in a report, a log, or a commit message.
+- **Run the scanner**: Run `python3 scripts/check_no_pii.py`. Sort each hit into one of two groups:
+  - **Real leak**: A term tied to a person in source, docs, tests, or reports. Replace it with a synthetic value.
+  - **Public data**: A draw city or a draw date in `data/`. The scanner already skips `data/inspections/` and `data/drawings/`. Ask the user before you add another exception.
+- **Report**: Tell the user which terms you added, how many hits the scan found, and which files hold them.
+- **Other sources**: If the user keeps the list in `~/.config/lottery/pii-blocklist` or in `PII_BLOCKLIST`, update that source. The agent cannot update the CI secret `PII_BLOCKLIST`. Tell the user.
+- **Never**: Bypass a hook with `--no-verify`, rewrite history, or edit the scanner without the user's approval.
+- **Temporary handoff files**: The user may allow personal data in a handoff file outside the repository. The blocklist update still applies.
 
