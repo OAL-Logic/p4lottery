@@ -1,0 +1,72 @@
+{
+  // Python: uv-managed virtual environment at the repo root
+  "python.defaultInterpreterPath": "${workspaceFolder}/.venv/bin/python",
+  "python.terminal.activateEnvironment": true,
+  "python.testing.pytestEnabled": true,
+  "python.testing.unittestEnabled": false,
+  "python.testing.pytestArgs": ["tests"],
+  // Type checking and import paths follow pyrightconfig.json (strict). Pylance rejects
+  // python.analysis.* path settings while that file exists. mypy strict runs from the CLI.
+
+  // Formatting: ruff, line length 100 (see [tool.ruff] in pyproject.toml).
+  // Format only modified lines so saving does not create unrelated diffs.
+  "editor.formatOnSave": true,
+  "editor.formatOnSaveMode": "modifications",
+  "editor.rulers": [100],
+  "[python]": {
+    "editor.defaultFormatter": "charliermarsh.ruff",
+    "editor.codeActionsOnSave": {
+      "source.organizeImports.ruff": "explicit"
+    }
+  },
+  "[yaml]": {
+    "editor.defaultFormatter": "redhat.vscode-yaml",
+    "editor.rulers": []
+  },
+  "[markdown]": {
+    // Keep trailing double spaces. Docs follow ASD-STE100 sentence limits (Vale).
+    "files.trimTrailingWhitespace": false,
+    "editor.rulers": [],
+    "editor.wordWrap": "on"
+  },
+
+  // Prose lint: ASD-STE100 rules in .vale.ini (needs the `vale` binary; extension ChrisChinchilla.vale-vscode)
+  "vale.valeCLI.config": "${workspaceFolder}/.vale.ini",
+
+  // Files
+  "files.eol": "\n",
+  "files.insertFinalNewline": true,
+  "files.trimTrailingWhitespace": true,
+
+  // Hide generated, local-only, and private paths from the explorer and search
+  "files.exclude": {
+    "**/__pycache__": true,
+    "**/.pytest_cache": true,
+    "**/.mypy_cache": true,
+    "**/.ruff_cache": true,
+    "**/*.egg-info": true
+  },
+  "search.exclude": {
+    "**/.venv": true,
+    "**/node_modules": true,
+    "**/dist": true,
+    "**/dist-ssr*": true,
+    "**/dist-project": true,
+    "**/package-lock.json": true,
+    "uv.lock": true,
+    "data/**/*.jsonl": true,
+    "data/inspections": true,
+    "data/cache": true,
+    ".scratch": true,
+    "reference.local": true,
+    "history.local": true,
+    "_bmad-output": true
+  },
+  "files.watcherExclude": {
+    "**/.venv/**": true,
+    "**/node_modules/**": true,
+    "**/dist/**": true,
+    "**/.scratch/**": true,
+    "data/**": true
+  }
+}
