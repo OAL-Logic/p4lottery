@@ -288,3 +288,8 @@ reference.ignore/
 .bmad-loop/cache/
 .bmad-loop/policy.toml
 _bmad/render/
+
+# Web edition build output (web/)
+web/dist-ssr/
+web/dist-project/
+web/dist-ssr-project/

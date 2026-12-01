@@ -1,0 +1,28 @@
+{
+  "slug": "br/lotomania",
+  "jurisdiction": "br",
+  "displayName": "Lotomania",
+  "mainPool": {
+    "min": 0,
+    "max": 99,
+    "drawCount": 20,
+    "minPick": 50,
+    "maxPick": 50,
+    "zeroPad": 2
+  },
+  "bonusPools": [],
+  "drawsPerEvent": 1,
+  "categoricalPools": [],
+  "costMultiplier": "binomial",
+  "currency": "BRL",
+  "ticketCost": 3.0,
+  "matrixEras": [],
+  "boardCols": 10,
+  "density": "sparse",
+  "drawDays": [
+    "Tuesday",
+    "Thursday",
+    "Saturday"
+  ],
+  "supportsZeroMatchPrize": true
+}

@@ -1,0 +1,209 @@
+import { useCallback, useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import type { Ticket, VaultPreset } from '../../contracts';
+import { P4Storage, SchemaError, encodeUrlPack, isSafeAliasLazy } from '../../storage';
+import { useGame } from '../GameContext';
+import { Card, PrintSlips } from '../components';
+import css from '../ui.module.css';
+
+export function isIosSafari(): boolean {
+  if (typeof navigator === 'undefined') return false;
+  const ios = /iP(hone|ad|od)/.test(navigator.userAgent);
+  const standalone = (navigator as Navigator & { standalone?: boolean }).standalone === true || window.matchMedia?.('(display-mode: standalone)').matches;
+  return ios && !standalone;
+}
+
+interface Member {
+  alias: string;
+  shares: number;
+}
+
+export default function Vault() {
+  const { t } = useTranslation();
+  const g = useGame();
+  const { rules, fmt, storage } = g;
+  const [presets, setPresets] = useState<VaultPreset[]>([]);
+  const [msg, setMsg] = useState('');
+  const [mode, setMode] = useState<'merge' | 'replace'>('merge');
+  const [members, setMembers] = useState<Member[]>([
+    { alias: 'Seat 1', shares: 1 },
+    { alias: 'Seat 2', shares: 1 },
+  ]);
+  const [prize, setPrize] = useState(0);
+  const [aliasError, setAliasError] = useState(false);
+  const [evals, setEvals] = useState<Record<string, string>>({});
+
+  const refresh = useCallback(async () => {
+    if (storage) setPresets(await storage.listPresets(rules.slug));
+  }, [storage, rules.slug]);
+  useEffect(() => {
+    void refresh();
+    return storage?.onSync(() => void refresh());
+  }, [refresh, storage]);
+
+  const download = async () => {
+    if (!storage) return;
+    const blob = new Blob([JSON.stringify(await storage.exportVault(), null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'p4lottery-vault.json';
+    a.click();
+    URL.revokeObjectURL(a.href);
+  };
+
+  const onImport = async (file: File | undefined) => {
+    if (!file || !storage) return;
+    if (mode === 'replace' && !window.confirm(t('vault.replaceConfirm'))) return;
+    try {
+      const r = await storage.importVault(await file.text(), mode);
+      setMsg(t('vault.imported', r) + (r.stripped.length ? ' ' + t('vault.stripped', { fields: r.stripped.join(', ') }) : ''));
+      await refresh();
+    } catch (e) {
+      if (e instanceof SchemaError) setMsg(e.findings.length ? t('vault.rejected', { paths: e.findings.map((f) => f.path).join(', ') }) : t('vault.schemaError', { message: e.message }));
+      else setMsg(t('vault.schemaError', { message: String(e) }));
+    }
+  };
+
+  const saveTickets = async () => {
+    if (!storage || !g.tickets.length) return;
+    await storage.putPreset({
+      id: crypto.randomUUID(),
+      kind: 'paper-trade',
+      gameSlug: rules.slug,
+      name: `${rules.displayName} · ${g.tickets.length}`,
+      data: { tickets: g.tickets, startContestId: g.game?.lastContestId ?? 0 },
+    });
+    await refresh();
+  };
+
+  const evaluate = async (p: VaultPreset) => {
+    if (!g.rpc || !g.workerRev) return;
+    const tickets = (p.data.tickets as Ticket[] | undefined) ?? [];
+    const start = Number(p.data.startContestId ?? 0);
+    let checked = 0;
+    const lines: string[] = [];
+    for (const [i, tk] of tickets.entries()) {
+      const r = await g.rpc.call('EVER_WON', { ticket: tk, afterContestId: start }).promise;
+      checked = r.drawsScanned;
+      const best = Object.keys(r.combined).sort((a, b) => Number(b.split('+')[0]) - Number(a.split('+')[0]))[0];
+      lines.push(`#${i + 1}: ${best ?? '-'}`);
+    }
+    setEvals((e) => ({ ...e, [p.id]: `${t('vault.evaluated', { n: checked })} ${lines.join(' · ')}` }));
+  };
+
+  // paper-trade tickets are scored automatically against draws that arrive after they were saved
+  const workerRev = g.workerRev;
+  useEffect(() => {
+    if (!workerRev || !g.rpc) return;
+    for (const p of presets) if (p.kind === 'paper-trade') void evaluate(p);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [presets, workerRev]);
+
+  const totalShares = members.reduce((a, m) => a + m.shares, 0) || 1;
+  const nTickets = Math.max(g.tickets.length, 1);
+  const total = nTickets * rules.ticketCost;
+  const addMember = () => setMembers((m) => [...m, { alias: `Seat ${m.length + 1}`, shares: 1 }]);
+  const saveSheet = async () => {
+    if (!storage) return;
+    if (members.some((m) => !isSafeAliasLazy(m.alias))) {
+      setAliasError(true);
+      return;
+    }
+    setAliasError(false);
+    await storage.putPreset({ id: crypto.randomUUID(), kind: 'syndicate', gameSlug: rules.slug, name: 'Syndicate', data: { members, ticketCost: total, tickets: g.tickets, sharesTotal: totalShares } });
+    await refresh();
+  };
+
+  const share = async () => {
+    const pack = encodeUrlPack({ v: 1, slug: rules.slug, tickets: g.tickets });
+    if (!pack.ok) return setMsg(pack.reason === 'TOO_LARGE' ? t('xray.tooLarge') : 'PII');
+    const url = `${window.location.origin}${window.location.pathname}${pack.hash}`;
+    try {
+      await navigator.clipboard.writeText(url);
+      setMsg(t('xray.copied'));
+    } catch {
+      window.location.hash = pack.hash;
+    }
+  };
+
+  return (
+    <>
+      <Card title={t('vault.title')}>
+        {isIosSafari() ? <div className={`${css.banner} ${css.bannerStale}`} role="status">{t('vault.itp')} <span className={css.pill}>{t('app.installIos')}</span></div> : <p className={`${css.small} ${css.muted}`}>{t('vault.itp')}</p>}
+        <div className={css.row}>
+          <button type="button" className={`${css.btn} ${css.btnPrimary}`} onClick={download}>{t('vault.export')}</button>
+          <label className={css.btn}>
+            {t('vault.import')}
+            <input type="file" accept="application/json,.json" className="sr-only" onChange={(e) => void onImport(e.target.files?.[0])} />
+          </label>
+          <div className={css.seg} role="group" aria-label={t('vault.mode')}>
+            <button type="button" aria-pressed={mode === 'merge'} onClick={() => setMode('merge')}>{t('vault.merge')}</button>
+            <button type="button" aria-pressed={mode === 'replace'} onClick={() => setMode('replace')}>{t('vault.replace')}</button>
+          </div>
+        </div>
+        {msg ? <p role="status">{msg}</p> : null}
+      </Card>
+
+      <Card title={t('vault.paper')}>
+        <p className={css.muted}>{t('vault.paperIntro')}</p>
+        <div className={css.row}>
+          <button type="button" className={css.btn} disabled={!g.tickets.length} onClick={saveTickets}>{t('vault.saveTickets')}</button>
+          <button type="button" className={css.btn} disabled={!g.tickets.length} onClick={share}>{t('xray.share')}</button>
+          <button type="button" className={css.btn} disabled={!g.tickets.length} onClick={() => window.print()}>{t('vault.print')}</button>
+        </div>
+        {presets.length ? (
+          <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'grid', gap: 8 }}>
+            {presets.map((p) => (
+              <li key={p.id} className={css.panel}>
+                <div className={css.row} style={{ justifyContent: 'space-between' }}>
+                  <strong>{p.name}</strong>
+                  <span className={css.pill}>{p.kind}</span>
+                </div>
+                <div className={css.row}>
+                  {p.kind === 'paper-trade' ? <button type="button" className={css.btn} onClick={() => void evaluate(p)}>{t('vault.evaluate')}</button> : null}
+                  {Array.isArray(p.data.tickets) ? <button type="button" className={css.btn} onClick={() => g.setTickets(p.data.tickets as Ticket[])}>{t('xray.checkHistory')}</button> : null}
+                  <button type="button" className={css.btn} onClick={async () => { await storage?.deletePreset(p.id); await refresh(); }}>{t('vault.delete')}</button>
+                </div>
+                {evals[p.id] ? <p className={`${css.small} ${css.num}`} role="status">{evals[p.id]}</p> : null}
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className={css.muted}>{t('vault.noTickets')}</p>
+        )}
+      </Card>
+
+      <Card title={t('vault.syndicate')}>
+        <p className={`${css.small} ${css.muted}`}>{t('vault.syndicateNote')}</p>
+        {members.map((m, i) => (
+          <div key={i} className={css.row}>
+            <label className={css.field}>
+              <span className={css.label}>{t('vault.alias')}</span>
+              <input className={css.input} maxLength={16} value={m.alias} onChange={(e) => setMembers((cur) => cur.map((x, j) => (j === i ? { ...x, alias: e.target.value } : x)))} />
+            </label>
+            <label className={css.field}>
+              <span className={css.label}>{t('vault.shares')}</span>
+              <input className={css.input} type="number" min={1} value={m.shares} onChange={(e) => setMembers((cur) => cur.map((x, j) => (j === i ? { ...x, shares: Math.max(1, Number(e.target.value) || 1) } : x)))} />
+            </label>
+            <span className={css.num}>{fmt.cur((total * m.shares) / totalShares)}</span>
+          </div>
+        ))}
+        {aliasError ? <p role="alert">{t('vault.aliasInvalid')}</p> : null}
+        <label className={css.field}>
+          <span className={css.label}>{t('vault.prize')}</span>
+          <input className={css.input} type="number" min={0} value={prize} onChange={(e) => setPrize(Math.max(0, Number(e.target.value) || 0))} />
+        </label>
+        <p className={css.num}>
+          {t('vault.ticketCount')}: {nTickets} · {t('vault.perShare')}: {fmt.cur(total / totalShares)} · {t('vault.prizeShare')}: {fmt.cur(prize / totalShares)}
+        </p>
+        <div className={css.row}>
+          <button type="button" className={css.btn} onClick={addMember}>{t('vault.addMember')}</button>
+          <button type="button" className={css.btn} onClick={saveSheet}>{t('vault.saveSheet')}</button>
+        </div>
+      </Card>
+      <PrintSlips tickets={g.tickets} rules={rules} title={rules.displayName} />
+    </>
+  );
+}
+
+export { P4Storage };

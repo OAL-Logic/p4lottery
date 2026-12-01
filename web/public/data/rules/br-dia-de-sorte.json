@@ -1,0 +1,81 @@
+{
+  "slug": "br/dia-de-sorte",
+  "jurisdiction": "br",
+  "displayName": "Dia de Sorte",
+  "mainPool": {
+    "min": 1,
+    "max": 31,
+    "drawCount": 7,
+    "minPick": 7,
+    "maxPick": 15
+  },
+  "bonusPools": [],
+  "drawsPerEvent": 1,
+  "categoricalPools": [
+    {
+      "id": "month",
+      "labelKey": "games.diaDeSorte.month",
+      "values": [
+        {
+          "code": 1,
+          "i18nKey": "months.1"
+        },
+        {
+          "code": 2,
+          "i18nKey": "months.2"
+        },
+        {
+          "code": 3,
+          "i18nKey": "months.3"
+        },
+        {
+          "code": 4,
+          "i18nKey": "months.4"
+        },
+        {
+          "code": 5,
+          "i18nKey": "months.5"
+        },
+        {
+          "code": 6,
+          "i18nKey": "months.6"
+        },
+        {
+          "code": 7,
+          "i18nKey": "months.7"
+        },
+        {
+          "code": 8,
+          "i18nKey": "months.8"
+        },
+        {
+          "code": 9,
+          "i18nKey": "months.9"
+        },
+        {
+          "code": 10,
+          "i18nKey": "months.10"
+        },
+        {
+          "code": 11,
+          "i18nKey": "months.11"
+        },
+        {
+          "code": 12,
+          "i18nKey": "months.12"
+        }
+      ]
+    }
+  ],
+  "costMultiplier": "binomial",
+  "currency": "BRL",
+  "ticketCost": 2.5,
+  "matrixEras": [],
+  "boardCols": 7,
+  "density": "sparse",
+  "drawDays": [
+    "Tuesday",
+    "Thursday",
+    "Saturday"
+  ]
+}

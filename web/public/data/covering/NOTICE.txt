@@ -1,0 +1,2 @@
+Record sizes in recordSize come from WynandVStaden/covering-design-records (MIT License, Copyright (c) 2026 Wynand van Staden).
+Blocks marked generated-verified were built by web/scripts/build-covering-designs.mjs and checked exhaustively.

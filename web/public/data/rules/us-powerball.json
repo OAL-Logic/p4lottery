@@ -1,0 +1,61 @@
+{
+  "slug": "us/powerball",
+  "jurisdiction": "us",
+  "displayName": "Powerball",
+  "mainPool": {
+    "min": 1,
+    "max": 69,
+    "drawCount": 5,
+    "minPick": 5,
+    "maxPick": 5
+  },
+  "bonusPools": [
+    {
+      "id": "powerball",
+      "min": 1,
+      "max": 26,
+      "drawCount": 1,
+      "minPick": 1,
+      "maxPick": 1,
+      "labelKey": "games.bonus.powerball"
+    }
+  ],
+  "drawsPerEvent": 1,
+  "categoricalPools": [],
+  "costMultiplier": "binomial",
+  "currency": "USD",
+  "ticketCost": 2.0,
+  "matrixEras": [
+    {
+      "id": "era-2002",
+      "effectiveFrom": "2002-10-09",
+      "mainMax": 53,
+      "bonusMax": 42
+    },
+    {
+      "id": "era-2009",
+      "effectiveFrom": "2009-01-07",
+      "mainMax": 59,
+      "bonusMax": 39
+    },
+    {
+      "id": "era-2012",
+      "effectiveFrom": "2012-01-15",
+      "mainMax": 59,
+      "bonusMax": 35
+    },
+    {
+      "id": "era-2015",
+      "effectiveFrom": "2015-10-07",
+      "mainMax": 69,
+      "bonusMax": 26
+    }
+  ],
+  "boardCols": 10,
+  "density": "sparse",
+  "drawDays": [
+    "Monday",
+    "Wednesday",
+    "Saturday"
+  ]
+}

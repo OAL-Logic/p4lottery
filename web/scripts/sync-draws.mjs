@@ -1,0 +1,38 @@
+#!/usr/bin/env node
+/**
+ * Append newer draws from probe-verified feeds to the draw snapshots.
+ * Usage: node scripts/sync-draws.mjs <report.json> <data-dir>
+ * Only feeds with `lock: true` that passed the probe are used.
+ */
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { mergeDraws } from './feeds-lib.mjs';
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+const cfg = JSON.parse(readFileSync(join(root, 'data-feeds.json'), 'utf-8'));
+const report = JSON.parse(readFileSync(process.argv[2] ?? 'feed-probe-report.json', 'utf-8'));
+const dataDir = process.argv[3] ?? join(root, 'public', 'data');
+let total = 0;
+for (const f of cfg.feeds) {
+  const probe = report.feeds.find((x) => x.slug === f.slug);
+  if (!f.lock || !probe?.ok) {
+    console.log(`skip ${f.slug} (lock=${f.lock}, probe ok=${probe?.ok ?? false})`);
+    continue;
+  }
+  const file = join(dataDir, 'draws', `${f.slug.replace('/', '-')}.json`);
+  if (!existsSync(file)) continue;
+  const snap = JSON.parse(readFileSync(file, 'utf-8'));
+  const last = snap.draws.length ? snap.draws[snap.draws.length - 1][1] : '1990-01-01';
+  const q = `?$limit=50000&$order=draw_date%20ASC&$where=${encodeURIComponent(`draw_date > '${last}T00:00:00.000'`)}`;
+  const res = await fetch(f.url + q, { headers: { accept: 'application/json', 'user-agent': 'p4lottery-sync' } });
+  if (!res.ok) {
+    console.log(`skip ${f.slug}: HTTP ${res.status}`);
+    continue;
+  }
+  const { snapshot, added } = mergeDraws(snap, f.adapter, await res.json());
+  if (added) writeFileSync(file, JSON.stringify({ ...snapshot, generatedAt: new Date().toISOString() }));
+  console.log(`${f.slug}: +${added} draws (last #${snapshot.draws.at(-1)?.[0]})`);
+  total += added;
+}
+console.log(`synced ${total} new draws`);

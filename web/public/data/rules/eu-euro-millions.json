@@ -1,0 +1,54 @@
+{
+  "slug": "eu/euro-millions",
+  "jurisdiction": "eu",
+  "displayName": "EuroMillions",
+  "mainPool": {
+    "min": 1,
+    "max": 50,
+    "drawCount": 5,
+    "minPick": 5,
+    "maxPick": 5
+  },
+  "bonusPools": [
+    {
+      "id": "stars",
+      "min": 1,
+      "max": 12,
+      "drawCount": 2,
+      "minPick": 2,
+      "maxPick": 2,
+      "labelKey": "games.bonus.stars"
+    }
+  ],
+  "drawsPerEvent": 1,
+  "categoricalPools": [],
+  "costMultiplier": "binomial",
+  "currency": "EUR",
+  "ticketCost": 2.5,
+  "matrixEras": [
+    {
+      "id": "era-2004",
+      "effectiveFrom": "2004-02-13",
+      "mainMax": 50,
+      "bonusMax": 9
+    },
+    {
+      "id": "era-2011",
+      "effectiveFrom": "2011-05-10",
+      "mainMax": 50,
+      "bonusMax": 11
+    },
+    {
+      "id": "era-2016",
+      "effectiveFrom": "2016-09-24",
+      "mainMax": 50,
+      "bonusMax": 12
+    }
+  ],
+  "boardCols": 10,
+  "density": "sparse",
+  "drawDays": [
+    "Tuesday",
+    "Friday"
+  ]
+}
