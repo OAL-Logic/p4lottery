@@ -149,7 +149,7 @@ STRATEGY_REGISTRY = {
     "stacking_ai": {"module": "engine.strategies.ml.stacking_ai", "tier": "ml", "description": "🧠 Stacking AI (Meta-Learner)"},
     "lyapunov_chaos": {"module": "engine.strategies.fun.lyapunov_chaos", "tier": "fun", "description": "🦋 Windows of Order in Chaos (Lyapunov Exponent)"},
     "crowd_antagonism": {"module": "engine.strategies.fun.crowd_antagonism", "tier": "fun", "description": "🚫 Anti-Mass Filter (Avoids popular numbers)"},
-    "geo_sync": {"module": "engine.strategies.fun.geo_sync", "tier": "fun", "description": "🌍 Geographic Synchronizer ([REDACTED PII])"},
+    "geo_sync": {"module": "engine.strategies.fun.geo_sync", "tier": "fun", "description": "🌍 Geographic Synchronizer (Local Telluric Resonance)"},
     "cpu_entropy": {"module": "engine.strategies.fun.cpu_entropy", "tier": "fun", "description": "💻 Hardware Entropy (CPU White Noise)"},
     "sacred_grid": {"module": "engine.strategies.fun.sacred_grid", "tier": "fun", "description": "🌀 Sacred Geometry (Phi Spiral)"},
     "sacred_manifold": {"module": "engine.strategies.fun.sacred_manifold", "tier": "fun", "description": "🌀 Sacred Manifold Grid — aligns spherical ticket manifolds with celestial azimuth transits"},

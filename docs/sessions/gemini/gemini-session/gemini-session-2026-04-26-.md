@@ -2932,7 +2932,7 @@ yeah
   "name": "run_shell_command",
   "args": {
     "description": "Final validation run of the wizard showing personalized numerology, geocoded weather, and stable parameter tracking.",
-    "command": "printf \"mega-sena\\nfun\\nnone\\nyes\\ntrue\\n2026-04-25\\n1990-01-01\\ntrue\\nno\\nyes\\nCacoal, RO Brazil\\nbr\\n2026-04-25\\n15\\n1\\n0\\n\" | lottery wizard"
+    "command": "printf \"mega-sena\\nfun\\nnone\\nyes\\ntrue\\n2026-04-25\\n1990-01-01\\ntrue\\nno\\nyes\\n[REDACTED PII], RO Brazil\\nbr\\n2026-04-25\\n15\\n1\\n0\\n\" | lottery wizard"
   },
   "id": "run_shell_command_1777127218409_0"
 }
