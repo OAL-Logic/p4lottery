@@ -68,6 +68,10 @@ FORBIDDEN_TRACKED_PATTERNS = (
 )
 
 BLOCKLIST_FILENAME = ".pii-blocklist.local"
+# Public lottery data holds official draw cities and draw dates. A real birthplace or
+# birth date can match them by chance. The blocklist scan skips these paths only.
+# Commit authors and messages are still scanned for every commit.
+PUBLIC_DATA_PATHS = ("data/inspections/", "data/drawings/")
 BLOCKLIST_ENV_VAR = "PII_BLOCKLIST"
 USER_BLOCKLIST_PATH = Path("~/.config/lottery/pii-blocklist")
 
@@ -215,7 +219,10 @@ def scan_blocklist_index(repo_root: Path, terms: list[str]) -> list[str]:
         pattern_file = handle.name
     try:
         result = subprocess.run(
-            ["git", "grep", "--cached", "-I", "-i", "-w", "-F", "-n", "-f", pattern_file],
+            [
+                "git", "grep", "--cached", "-I", "-i", "-w", "-F", "-n", "-f", pattern_file,
+                "--", ".", *(f":(exclude){p}" for p in PUBLIC_DATA_PATHS),
+            ],
             cwd=repo_root,
             text=True,
             encoding="utf-8",
@@ -261,11 +268,18 @@ def scan_blocklist_range(repo_root: Path, rev_range: list[str], terms: list[str]
     regexes = _term_regexes(terms)
     found: dict[tuple[str, int], int] = {}
     commit = "unknown"
+    current_path = ""  # file of the diff block in progress; empty in author and message lines
     for line in log.stdout.splitlines():
         if line.startswith("@@@"):
             commit = line[3:10]
+            current_path = ""
+            continue
+        if line.startswith("diff --git "):
+            current_path = line.split(" b/", 1)[-1]
             continue
         if line.startswith("+++") or line.startswith("---"):
+            continue
+        if current_path.startswith(PUBLIC_DATA_PATHS):
             continue
         for index, rx in enumerate(regexes, start=1):
             if rx.search(line):

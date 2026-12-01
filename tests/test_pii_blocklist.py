@@ -69,5 +69,35 @@ def test_range_scan_flags_added_lines_and_author(repo: Path) -> None:
     assert check_no_pii.scan_blocklist_range(repo, ["HEAD~1"], [TERM]) == []
 
 
+def test_index_scan_skips_public_draw_data_only(repo: Path) -> None:
+    for rel in ("data/inspections/br_mega-sena/2001.json", "data/drawings/draws.txt"):
+        path = repo / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(f"draw city: {TERM}\n", encoding="utf-8")
+        _git(repo, "add", rel)
+    assert check_no_pii.scan_blocklist_index(repo, [TERM]) == []
+    (repo / "data" / "notes.md").write_text(f"{TERM}\n", encoding="utf-8")
+    _git(repo, "add", "data/notes.md")
+    assert check_no_pii.scan_blocklist_index(repo, [TERM]) == [
+        "data/notes.md:1: blocklist term #1 (content hidden)"
+    ]
+
+
+def test_range_scan_skips_public_draw_data_but_not_messages(repo: Path) -> None:
+    (repo / "a.md").write_text("clean\n", encoding="utf-8")
+    _git(repo, "add", "a.md")
+    _git(repo, "commit", "-q", "-m", "clean commit")
+    draws = repo / "data" / "drawings"
+    draws.mkdir(parents=True)
+    (draws / "draws.txt").write_text(f"draw city: {TERM}\n", encoding="utf-8")
+    _git(repo, "add", "data/drawings/draws.txt")
+    _git(repo, "commit", "-q", "-m", "add public draw data")
+    assert check_no_pii.scan_blocklist_range(repo, ["HEAD~1..HEAD"], [TERM]) == []
+    (draws / "draws.txt").write_text(f"draw city: {TERM}\nmore\n", encoding="utf-8")
+    _git(repo, "commit", "-q", "-am", f"mention {TERM} in message")
+    violations = check_no_pii.scan_blocklist_range(repo, ["HEAD~1..HEAD"], [TERM])
+    assert len(violations) == 1 and "term #1" in violations[0]
+
+
 def test_blocklist_file_cannot_be_tracked() -> None:
     assert any(p.search(".pii-blocklist.local") for p in check_no_pii.FORBIDDEN_TRACKED_PATTERNS)

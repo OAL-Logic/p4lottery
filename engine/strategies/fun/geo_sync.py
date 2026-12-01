@@ -8,12 +8,18 @@ from typing import Dict
 from engine.adapters import DrawRules
 from engine.strategies import BaseStrategy, register
 
+# Official draw venue: Caixa Espaço da Sorte, São Paulo. This is a fixed public
+# location, never a personal one. See docs/agents/pii-policy.md.
+DRAW_VENUE_LATITUDE = -23.5505
+DRAW_VENUE_LONGITUDE = -46.6333
+
+
 @register
 class GeoSyncStrategy(BaseStrategy):
     """
     Geographic Synchronizer Strategy 🌍
     ==================================
-    Correlates the user's geographic coordinates (Piracicaba/SP)
+    Correlates the coordinates of the official draw venue (São Paulo/SP)
     with the geometric grid of the lottery ticket.
     
     Theory: The telluric resonance of the betting location (Astro-Cartography)
@@ -27,9 +33,9 @@ class GeoSyncStrategy(BaseStrategy):
         lo, hi = rules.number_range
         scores = {n: 0.5 for n in range(lo, hi + 1)}
         
-        # Coordinates of Piracicaba/SP
-        lat = -22.7253
-        lon = -47.6492
+        # Coordinates of the official draw venue (public, not personal)
+        lat = DRAW_VENUE_LATITUDE
+        lon = DRAW_VENUE_LONGITUDE
         
         # Seed based on local geometry
         geo_seed = abs(lat * lon)

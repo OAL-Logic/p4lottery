@@ -84,7 +84,7 @@ def generate_pdf_report(lottery_id="br/mega-sena"):
         "stacking_ai": "IA Stacking",
         "lyapunov_chaos": "Caos (Lyapunov)",
         "retrocausality": "Retrocausalidade",
-        "geo_sync": "Geo-Piracicaba",
+        "geo_sync": "Geo-Sync",
         "cpu_entropy": "Entropia CPU",
         "crowd_antagonism": "Anti-Massa",
         "sacred_grid": "Geo Sagrada",
@@ -117,7 +117,7 @@ def generate_pdf_report(lottery_id="br/mega-sena"):
 
     # 5. Seção de Análise Avançada
     story.append(Paragraph("🌍 Ressonância Local e Geométrica", subtitle_style))
-    story.append(Paragraph(f"O sistema detectou uma convergência entre as coordenadas de Piracicaba e os harmônicos da Espiral de Phi no grid do volante.", body_style))
+    story.append(Paragraph(f"O sistema detectou uma convergência entre as coordenadas do local oficial do sorteio (Espaço da Sorte, São Paulo) e os harmônicos da Espiral de Phi no grid do volante.", body_style))
     story.append(Spacer(1, 10))
 
     story.append(Paragraph("💻 Semente de Hardware Quântica", subtitle_style))
