@@ -28,11 +28,16 @@ Pre-public internal releases (`1.0.0` through `11.13.0`) live in [docs/CHANGELOG
   - Added the `lottery-teimosinha-cycle` agent skill with a `.claude/skills` symlink.
   - Tested on Mega-Sena 6/60, Lotofácil 15/25, Powerball 5/69+1/26, and Lotomania 00-99 (`tests/test_cycle.py`).
   - Result on real history: the walk-forward check found no edge (Mega-Sena $N$ = 2892, $z$ = -1.71; Lotofácil $N$ = 3642, $z$ = +0.80).
+- **Line-ending policy in `.gitattributes` (`65e9b6d`)**: Git stores text files with LF. Repository entrypoints and hooks (`p4lottery`, `.githooks/*`, `scripts/*.sh`, `packaging/*.sh`, `.devcontainer/*.sh`) stay LF. Windows `*.bat` files use CRLF. `data/drawings/**` keeps its exact bytes. The rule does not renormalize files that are already committed with CRLF. About 1,350 files (mostly third-party skill bundles) would change if someone renormalizes them.
+- **PII blocklist maintenance rule (`c6cb3de`)**: Agents add every new real identifier to `.pii-blocklist.local` in the same turn. Then they run `scripts/check_no_pii.py` and report the hits without printing terms. See `AGENTS.md`, `.agents/rules/no-pii.md`, and `docs/agents/pii-policy.md` section 7.
 
 ### Changed
 
 - **Canonical CLI standardization (`36297b2`)**: Standardized `pyproject.toml`, `engine/cli/main.py`, `packaging/install.sh`, `README.md`, and installer tests on `p4lottery`.
 - **Dependency lockfile and metadata (`7126cc7`)**: Updated `uv.lock` and `lottery_engine.egg-info` metadata.
+- **`geo_sync` strategy uses the official draw venue (`f5c2942`)**: The strategy no longer hardcodes a personal location. It now uses the coordinates of Caixa Espaço da Sorte in São Paulo (`DRAW_VENUE_LATITUDE`, `DRAW_VENUE_LONGITUDE`). Scores of `geo_sync` change as a result. The strategy list entry and the PDF report text no longer name a city.
+- **PII blocklist scan skips public draw data (`f5c2942`)**: `scripts/check_no_pii.py` skips `data/inspections/` and `data/drawings/` in the index scan and in the commit-range scan. Commit authors and messages stay scanned. Tests: `tests/test_pii_blocklist.py`.
+- **Historical transcripts redacted (`f5c2942`)**: Replaced blocklisted terms with `[REDACTED PII]` in four files under `docs/sessions/` (13 lines). Line endings are unchanged. Older commits still hold the original text.
 
 ### Removed
 
