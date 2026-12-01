@@ -75,4 +75,28 @@ describe('typed RPC (main-thread fallback host)', () => {
     expect(r.eligibleDraws + r.skippedByEra).toBe(1200);
     expect(r.skippedByEra).toBe(504);
   });
+
+  it('CANCEL interrupts a long synchronous-style job (simulate wheel) within 100 ms', async () => {
+    const { client } = await setup();
+    const pool = Array.from({ length: 12 }, (_, i) => i + 1);
+    const tickets = [pool.slice(0, 6), pool.slice(3, 9), pool.slice(6, 12)];
+    const job = client.call('WHEEL', { op: 'simulate', params: { tickets, pool, m: 6, t: 3, trials: 400_000_000, seed: 3 } });
+    await new Promise((r) => setTimeout(r, 120));
+    const t0 = performance.now();
+    job.cancel();
+    await expect(job.promise).rejects.toMatchObject({ code: 'CANCELLED' });
+    expect(performance.now() - t0).toBeLessThan(100 + 40);
+  });
+
+  it('CANCEL interrupts EVER_WON on a large history', async () => {
+    const { client, f } = await setup();
+    // re-init with a very large synthetic history so the scan is long enough to cancel
+    const recs = fixtureRecords(f);
+    const big = Array.from({ length: 400 }, (_, k) => recs.map((r) => ({ ...r, contestId: r.contestId + k * 10000 }))).flat();
+    const compact = packDraws(f.rules, big);
+    await client!.init(f.rules, compact, computeRevision(compact));
+    const job = client!.call('EVER_WON', { ticket: { pools: [[1, 2, 3, 4, 5, 6]] } });
+    job.cancel();
+    await expect(job.promise).rejects.toMatchObject({ code: 'CANCELLED' });
+  });
 });

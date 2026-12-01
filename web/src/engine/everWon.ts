@@ -1,4 +1,5 @@
 import type { Ticket } from '../contracts';
+import { drain, type Steps } from './cooperative';
 import { activePoolSize, outcomeValues, poolDef, poolMaxAt, type Dataset } from './dataset';
 import { tierOdds } from './odds';
 
@@ -37,7 +38,12 @@ function tierKey(main: number, bonus: number, cat: number, hasCat: boolean): str
  * Scan a ticket against every draw. Each draw is evaluated under its own matrix-era ruleset:
  * a ticket holding numbers outside that era's range could not have been played, so the draw is skipped.
  */
-export function everWon(ds: Dataset, params: EverWonParams, shouldStop?: () => boolean): EverWonResult {
+export function everWon(ds: Dataset, params: EverWonParams): EverWonResult {
+  return drain(everWonSteps(ds, params));
+}
+
+/** Cooperative form of {@link everWon}: yields every 1024 draws so a host can service CANCEL. */
+export function* everWonSteps(ds: Dataset, params: EverWonParams): Steps<EverWonResult> {
   const rules = ds.rules;
   const t = params.ticket;
   const hasCat = rules.categoricalPools.length > 0;
@@ -52,9 +58,9 @@ export function everWon(ds: Dataset, params: EverWonParams, shouldStop?: () => b
 
   const sets = t.pools.map((pl) => new Set(pl));
   for (let i = 0; i < ds.n; i++) {
+    if ((i & 1023) === 1023) yield;
     if (params.afterContestId !== undefined && ds.contestIds[i]! <= params.afterContestId) continue;
     scanned++;
-    if (shouldStop && (i & 1023) === 0 && shouldStop()) break;
     const e = ds.eraIdx[i]!;
     let ok = true;
     for (let p = 0; p < nPools && ok; p++)

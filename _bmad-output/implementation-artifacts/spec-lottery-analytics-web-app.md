@@ -17,12 +17,12 @@ context:
 warnings: [multiple-goals, oversized]
 deferred:
   - summary: >-
-      Synchronous worker jobs (EVER_WON, ANALYZE, RANK, WHEEL, simulateGuarantee) cannot be cancelled mid-run.
+      ANALYZE and RANK still run as one synchronous block and cannot be cancelled mid-run.
     evidence: |-
-      Reported by edge-case review (host.ts, everWon.ts); not reproduced. Spec I/O row "Cancel" only requires Monte Carlo cancellation, which is covered.
+      EVER_WON, WHEEL build and WHEEL simulate were made cooperative (src/engine/cooperative.ts). ANALYZE and RANK were left synchronous; not timed on large pools.
     location: >-
       web/src/worker/host.ts
-    severity: medium (unverified)
+    severity: low (unverified)
   - summary: >-
       Python parity is against an independent scipy/numpy re-implementation, not engine/; Dupla Sena, Dia de Sorte, Mais Milionaria, Mega Millions and EuroMillions have no golden master.
     evidence: |-
@@ -171,3 +171,7 @@ Residual risks: wheel data and Python parity deviate from the spec as listed in 
 - `[high]` `patch` `analyze` with eraScope 'all' dropped values beyond the active era pool (Mega Millions 71-75) and biased chi-square — fixed with era-aware sizing and per-number expected counts; test added
 - `[medium]` `patch` `backtest` sized frequency arrays by the current max — sizing fixed, but the NaN failure the reviewer described did NOT reproduce in my test (it passes without the fix), so that claim is unconfirmed
 - not changed: Wheels/EverWon grid size — shipped rules already use the latest era max
+
+### 2026-12-01 — Follow-up: cancel for synchronous jobs
+- `[medium]` `patch` EVER_WON, WHEEL build (budget reduction) and WHEEL simulate ignored CANCEL — converted to step generators driven with 40 ms macrotask yields; tests added, simulate test confirmed failing against the old synchronous path
+- not changed: ANALYZE and RANK (still synchronous)
