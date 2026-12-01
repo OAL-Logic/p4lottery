@@ -16,7 +16,7 @@ Este documento formaliza as **9 Teorias Marginais** implementadas no **Lottery E
 Antes de analisar cada teoria, é imperativo estabelecer a relação epistemológica entre as regras canônicas dos guias tradicionais de loteria e os modelos marginais aqui documentados.
 
 ### 1. A Ortodoxia dos Guias Canônicos (Mega-Sena & Quina)
-Os guias canônicos do ecossistema ([Guia Definitivo Mega-Sena](reference/guides/win-brazil-mega-sena-lottery-ultimate-guide.md) e [Como Ganhar na Quina](reference/guides/how-to-win-brazil-quina.md)) fundamentam-se na **ortodoxia combinatória**:
+Os guias do ecossistema ([Filtros na Prática](reference/guides/filters-in-practice.md) e [Valor AC](reference/guides/ac-value.md)) fundamentam-se na **ortodoxia combinatória**:
 - **Mega-Sena (6/60):** Faixa de soma ideal entre $121$ e $296$; equilíbrio par/ímpar em $3:3$, $2:4$ ou $4:2$; complexidade aritmética $AC \in [6, 10]$; dispersão em pelo menos $4$ das $6$ dezenas/grupos; e exclusão de combinações triviais (como progressões aritméticas ou repetições de sorteios históricos).
 - **Quina (5/80):** Faixa de soma ideal entre $122$ e $330$; equilíbrio par/ímpar em $3:2$ ou $2:3$; complexidade aritmética $AC \ge 6$; e distribuição em pelo menos $4$ dos $8$ grupos decendiais.
 

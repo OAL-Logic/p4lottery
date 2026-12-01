@@ -10,7 +10,7 @@
 The Lottery Prediction Engine includes speculative modules inspired by theoretical physics, non-linear dynamics, and fringe science. Covered topics include Benford's Law, Quantum Retrocausality, Quantum Zeno Effect, and Ising Spin Models. They also include Topological Data Analysis, Lorenz Strange Attractors, Sacred Geometry, and Global Consciousness entropy. Historically, `docs/CRAZY_LOTTERY_THEORIES.md` documented these concepts informally as esoteric curiosities. That document had disconnected numbering, omitted strategies such as Everett Many-Worlds, and lacked an empirical falsification methodology.
 
 Furthermore, a critical epistemological tension exists between:
-1. **Orthodox Combinatorial Filters**: Canonical guides ([Mega-Sena Guide](../reference/guides/win-brazil-mega-sena-lottery-ultimate-guide.md) and [Quina Guide](../reference/guides/how-to-win-brazil-quina.md)) document these rules. They enforce historical density boundaries such as sum range, odd/even parity, AC complexity, and decile distribution.
+1. **Orthodox Combinatorial Filters**: The guides [Filters in Practice](../reference/guides/filters-in-practice.md) and [AC Value](../reference/guides/ac-value.md) document these rules. The filters apply density boundaries such as sum range, odd/even parity, AC complexity, and decade distribution.
 2. **Marginal Speculative Theories**: Algorithms that try to model hypothetical non-linear or physical correlations in the draw mechanism.
 
 Without a formal architectural boundary and scientific falsification protocol, these speculative modules risked either contaminating production ensemble pipelines or remaining untested and unverifiable.

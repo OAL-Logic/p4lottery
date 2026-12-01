@@ -7,8 +7,8 @@
 | Section | Folder | Documents | Description |
 | :--- | :--- | :---: | :--- |
 | **[01. Architecture & Data Structures](./architecture/INDEX.md)** | `docs/reference/architecture/` | **31** | Complete system architecture, data structures & storage schemas (`14`), distilled algorithms (`13`), 69 filters, 28 metrics, 6 prediction formulas. |
-| **[02. Functional Studio Manual](./manual/INDEX.md)** | `docs/reference/manual/` | **61** | Step-by-step operational guide across 9 studio modules paired with clean-room Python boilerplate. |
-| **[03. Mathematical & Strategy Guides](./guides/INDEX.md)** | `docs/reference/guides/` | **33** | Applied tutorials on AC Value, Actual Skips, Wheeling Systems (WRG), Positional Generation, and Fault Tolerance. |
+| **[02. Functional Studio Manual](./manual/INDEX.md)** | `docs/reference/manual/` | **58** | Step-by-step operational guide across 9 studio modules paired with clean-room Python boilerplate. |
+| **[03. Mathematical & Strategy Guides](./guides/INDEX.md)** | `docs/reference/guides/` | **11** | Applied tutorials on AC Value, Actual Skips, Wheeling Systems (WRG), Positional Generation, and Fault Tolerance. |
 | **[04. Clean-Room Engineering Epics](./spec/INDEX.md)** | `docs/reference/spec/` | **13** | Modular implementation roadmap (`EPIC-1` through `EPIC-8`), conventions, and verification protocols. |
 
 ---
@@ -87,7 +87,7 @@ _Complete 61-chapter operational manual organized into 9 functional modules with
 | `02` | `01-getting-started` | **[Quick Start](./manual/01-getting-started/quick-start.md)** | `manual/01-getting-started/quick-start.md` |
 | `03` | `01-getting-started` | **[Starting Lottery Studio](./manual/01-getting-started/starting-lottery-analysis-studio.md)** | `manual/01-getting-started/starting-lottery-analysis-studio.md` |
 | `04` | `01-getting-started` | **[System Requirements](./manual/01-getting-started/system-requirements.md)** | `manual/01-getting-started/system-requirements.md` |
-| `05` | `01-getting-started` | **[Welcome to Lottery Studio](./manual/01-getting-started/welcome-to-lottery-analysis-studio.md)** | `manual/01-getting-started/welcome-to-lottery-analysis-studio.md` |
+| `05` | `01-getting-started` | **[Welcome to the Desktop Studio](./manual/01-getting-started/welcome-to-lottery-analysis-studio.md)** | `manual/01-getting-started/welcome-to-lottery-analysis-studio.md` |
 | `06` | `02-drawing-files` | **[Adding a New Lottery](./manual/02-drawing-files/adding-a-new-lottery.md)** | `manual/02-drawing-files/adding-a-new-lottery.md` |
 | `07` | `02-drawing-files` | **[Deleting a Drawing](./manual/02-drawing-files/deleting-a-drawing.md)** | `manual/02-drawing-files/deleting-a-drawing.md` |
 | `08` | `02-drawing-files` | **[Exporting and Importing Drawings.htm](./manual/02-drawing-files/exporting-and-importing-drawings.md)** | `manual/02-drawing-files/exporting-and-importing-drawings.md` |
@@ -106,43 +106,41 @@ _Complete 61-chapter operational manual organized into 9 functional modules with
 | `21` | `03-creating-tickets` | **[Printing Tickets on Paper](./manual/03-creating-tickets/printing-tickets-to-paper.md)** | `manual/03-creating-tickets/printing-tickets-to-paper.md` |
 | `22` | `03-creating-tickets` | **[Random Select Numbers](./manual/03-creating-tickets/random-select-numbers.md)** | `manual/03-creating-tickets/random-select-numbers.md` |
 | `23` | `03-creating-tickets` | **[Save and Load Your Own Favorite Number](./manual/03-creating-tickets/save-and-load-your-own-favorite-number.md)** | `manual/03-creating-tickets/save-and-load-your-own-favorite-number.md` |
-| `24` | `04-wheeling-systems` | **[How to Use Ours Wheeling Systems](./manual/04-wheeling-systems/how-to-use-ours-wheeling-systems.md)** | `manual/04-wheeling-systems/how-to-use-ours-wheeling-systems.md` |
+| `24` | `04-wheeling-systems` | **[Wheeling Systems](./manual/04-wheeling-systems/how-to-use-ours-wheeling-systems.md)** | `manual/04-wheeling-systems/how-to-use-ours-wheeling-systems.md` |
 | `25` | `04-wheeling-systems` | **[How Wheeling System works](./manual/04-wheeling-systems/how-wheeling-system-works.md)** | `manual/04-wheeling-systems/how-wheeling-system-works.md` |
 | `26` | `04-wheeling-systems` | **[Wheeling Types](./manual/04-wheeling-systems/wheeling-types.md)** | `manual/04-wheeling-systems/wheeling-types.md` |
 | `27` | `04-wheeling-systems` | **[Why Use Wheeling Systems](./manual/04-wheeling-systems/why-use-wheeling-systems.md)** | `manual/04-wheeling-systems/why-use-wheeling-systems.md` |
 | `28` | `05-statistical-analysis` | **[AC Analysis](./manual/05-statistical-analysis/ac.md)** | `manual/05-statistical-analysis/ac.md` |
-| `29` | `05-statistical-analysis` | **[Actual Skip](./manual/05-statistical-analysis/actual-skip.md)** | `manual/05-statistical-analysis/actual-skip.md` |
+| `29` | `05-statistical-analysis` | **[Actual Skips Statistics](./manual/05-statistical-analysis/actual-skip.md)** | `manual/05-statistical-analysis/actual-skip.md` |
 | `30` | `05-statistical-analysis` | **[Base Analysis](./manual/05-statistical-analysis/base.md)** | `manual/05-statistical-analysis/base.md` |
 | `31` | `05-statistical-analysis` | **[Distance Analysis](./manual/05-statistical-analysis/distance.md)** | `manual/05-statistical-analysis/distance.md` |
-| `32` | `05-statistical-analysis` | **[Divided Analysis](./manual/05-statistical-analysis/divided.md)** | `manual/05-statistical-analysis/divided.md` |
+| `32` | `05-statistical-analysis` | **[Divisibility Analysis](./manual/05-statistical-analysis/divided.md)** | `manual/05-statistical-analysis/divided.md` |
 | `33` | `05-statistical-analysis` | **[Drawings Distributing](./manual/05-statistical-analysis/drawings-distributing.md)** | `manual/05-statistical-analysis/drawings-distributing.md` |
 | `34` | `05-statistical-analysis` | **[Drawings Analysis](./manual/05-statistical-analysis/drawings.md)** | `manual/05-statistical-analysis/drawings.md` |
-| `35` | `05-statistical-analysis` | **[Hot-Cold Analysis](./manual/05-statistical-analysis/hot-cold.md)** | `manual/05-statistical-analysis/hot-cold.md` |
-| `36` | `05-statistical-analysis` | **[AC Analysis](./manual/05-statistical-analysis/introduction-to-the-statistical-analysis-interface.md)** | `manual/05-statistical-analysis/introduction-to-the-statistical-analysis-interface.md` |
-| `37` | `05-statistical-analysis` | **[Locked Number Analysis](./manual/05-statistical-analysis/locked-number.md)** | `manual/05-statistical-analysis/locked-number.md` |
-| `38` | `05-statistical-analysis` | **[Lotto Number Hits Analysis](./manual/05-statistical-analysis/lotto-number-hits.md)** | `manual/05-statistical-analysis/lotto-number-hits.md` |
-| `39` | `05-statistical-analysis` | **[Low-High Analysis](./manual/05-statistical-analysis/low-high.md)** | `manual/05-statistical-analysis/low-high.md` |
-| `40` | `05-statistical-analysis` | **[Multiple Analysis](./manual/05-statistical-analysis/multiple.md)** | `manual/05-statistical-analysis/multiple.md` |
-| `41` | `05-statistical-analysis` | **[Odd-Even Analysis](./manual/05-statistical-analysis/odd-even.md)** | `manual/05-statistical-analysis/odd-even.md` |
-| `42` | `05-statistical-analysis` | **[Prior Drawing Analysis](./manual/05-statistical-analysis/prior-drawing.md)** | `manual/05-statistical-analysis/prior-drawing.md` |
-| `43` | `05-statistical-analysis` | **[Range Analysis](./manual/05-statistical-analysis/range.md)** | `manual/05-statistical-analysis/range.md` |
-| `44` | `05-statistical-analysis` | **[Successive Analysis](./manual/05-statistical-analysis/successive.md)** | `manual/05-statistical-analysis/successive.md` |
-| `45` | `05-statistical-analysis` | **[Sum Analysis](./manual/05-statistical-analysis/sum.md)** | `manual/05-statistical-analysis/sum.md` |
-| `46` | `05-statistical-analysis` | **[Units Number Analysis](./manual/05-statistical-analysis/units-number.md)** | `manual/05-statistical-analysis/units-number.md` |
-| `47` | `06-filtering-system` | **[Advanced Filter](./manual/06-filtering-system/advanced-filters.md)** | `manual/06-filtering-system/advanced-filters.md` |
-| `48` | `06-filtering-system` | **[Base Filter](./manual/06-filtering-system/base-filters.md)** | `manual/06-filtering-system/base-filters.md` |
-| `49` | `06-filtering-system` | **[How to Use Average Distance](./manual/06-filtering-system/how-to-use-lottery-software-filters-to-filtered-out-bad-combinations.md)** | `manual/06-filtering-system/how-to-use-lottery-software-filters-to-filtered-out-bad-combinations.md` |
-| `50` | `06-filtering-system` | **[How to use the filter](./manual/06-filtering-system/how-to-use-the-filters.md)** | `manual/06-filtering-system/how-to-use-the-filters.md` |
-| `51` | `06-filtering-system` | **[What is AC ?](./manual/06-filtering-system/what-is-ac.md)** | `manual/06-filtering-system/what-is-ac.md` |
-| `52` | `07-prediction-and-trends` | **[How to Predict](./manual/07-prediction-and-trends/how-to-predict.md)** | `manual/07-prediction-and-trends/how-to-predict.md` |
-| `53` | `07-prediction-and-trends` | **[How to Use Drawings Trend](./manual/07-prediction-and-trends/how-to-use-drawings-trend.md)** | `manual/07-prediction-and-trends/how-to-use-drawings-trend.md` |
-| `54` | `07-prediction-and-trends` | **[How to Verify](./manual/07-prediction-and-trends/how-to-verify.md)** | `manual/07-prediction-and-trends/how-to-verify.md` |
-| `55` | `08-optimization-and-search` | **[Sum Analysis](./manual/08-optimization-and-search/how-to-use.md)** | `manual/08-optimization-and-search/how-to-use.md` |
-| `56` | `08-optimization-and-search` | **[Sum Analysis](./manual/08-optimization-and-search/search-past-drawings-introduction.md)** | `manual/08-optimization-and-search/search-past-drawings-introduction.md` |
-| `57` | `09-checking-and-verification` | **[Check Winning](./manual/09-checking-and-verification/checking-your-tickets-for-matches.md)** | `manual/09-checking-and-verification/checking-your-tickets-for-matches.md` |
-| `58` | `09-checking-and-verification` | **[Technical Support](./manual/09-checking-and-verification/technical-support.md)** | `manual/09-checking-and-verification/technical-support.md` |
-| `59` | `09-checking-and-verification` | **[Video Tutorial](./manual/09-checking-and-verification/using-guide-articles.md)** | `manual/09-checking-and-verification/using-guide-articles.md` |
-| `60` | `09-checking-and-verification` | **[Video Tutorial](./manual/09-checking-and-verification/video-tutorial.md)** | `manual/09-checking-and-verification/video-tutorial.md` |
+| `35` | `05-statistical-analysis` | **[Frequency Distribution (Hot and Cold Numbers)](./manual/05-statistical-analysis/hot-cold.md)** | `manual/05-statistical-analysis/hot-cold.md` |
+| `36` | `05-statistical-analysis` | **[Statistical Analysis: Overview](./manual/05-statistical-analysis/introduction-to-the-statistical-analysis-interface.md)** | `manual/05-statistical-analysis/introduction-to-the-statistical-analysis-interface.md` |
+| `37` | `05-statistical-analysis` | **[Locked Numbers](./manual/05-statistical-analysis/locked-number.md)** | `manual/05-statistical-analysis/locked-number.md` |
+| `38` | `05-statistical-analysis` | **[Number Hits and Skips](./manual/05-statistical-analysis/lotto-number-hits.md)** | `manual/05-statistical-analysis/lotto-number-hits.md` |
+| `39` | `05-statistical-analysis` | **[Odd/Even and High/Low Balance](./manual/05-statistical-analysis/odd-even.md)** | `manual/05-statistical-analysis/odd-even.md` |
+| `40` | `05-statistical-analysis` | **[Prior Drawing Repeat Analysis](./manual/05-statistical-analysis/prior-drawing.md)** | `manual/05-statistical-analysis/prior-drawing.md` |
+| `41` | `05-statistical-analysis` | **[Decade Distribution](./manual/05-statistical-analysis/range.md)** | `manual/05-statistical-analysis/range.md` |
+| `42` | `05-statistical-analysis` | **[Consecutive Groups Analysis](./manual/05-statistical-analysis/successive.md)** | `manual/05-statistical-analysis/successive.md` |
+| `43` | `05-statistical-analysis` | **[Sum Range Bell Curve and Root Sum](./manual/05-statistical-analysis/sum.md)** | `manual/05-statistical-analysis/sum.md` |
+| `44` | `05-statistical-analysis` | **[Unit Digit Analysis](./manual/05-statistical-analysis/units-number.md)** | `manual/05-statistical-analysis/units-number.md` |
+| `45` | `06-filtering-system` | **[Historical and Custom Filters](./manual/06-filtering-system/advanced-filters.md)** | `manual/06-filtering-system/advanced-filters.md` |
+| `46` | `06-filtering-system` | **[The Filter System: Tiers and Catalog](./manual/06-filtering-system/base-filters.md)** | `manual/06-filtering-system/base-filters.md` |
+| `47` | `06-filtering-system` | **[Using Filters Step by Step](./manual/06-filtering-system/how-to-use-lottery-software-filters-to-filtered-out-bad-combinations.md)** | `manual/06-filtering-system/how-to-use-lottery-software-filters-to-filtered-out-bad-combinations.md` |
+| `48` | `06-filtering-system` | **[How to use the filter](./manual/06-filtering-system/how-to-use-the-filters.md)** | `manual/06-filtering-system/how-to-use-the-filters.md` |
+| `49` | `06-filtering-system` | **[What is AC ?](./manual/06-filtering-system/what-is-ac.md)** | `manual/06-filtering-system/what-is-ac.md` |
+| `50` | `07-prediction-and-trends` | **[How to Predict](./manual/07-prediction-and-trends/how-to-predict.md)** | `manual/07-prediction-and-trends/how-to-predict.md` |
+| `51` | `07-prediction-and-trends` | **[How to Use Drawings Trend](./manual/07-prediction-and-trends/how-to-use-drawings-trend.md)** | `manual/07-prediction-and-trends/how-to-use-drawings-trend.md` |
+| `52` | `07-prediction-and-trends` | **[How to Verify](./manual/07-prediction-and-trends/how-to-verify.md)** | `manual/07-prediction-and-trends/how-to-verify.md` |
+| `53` | `08-optimization-and-search` | **[Searching Past Drawings: Step by Step](./manual/08-optimization-and-search/how-to-use.md)** | `manual/08-optimization-and-search/how-to-use.md` |
+| `54` | `08-optimization-and-search` | **[Searching Past Drawings](./manual/08-optimization-and-search/search-past-drawings-introduction.md)** | `manual/08-optimization-and-search/search-past-drawings-introduction.md` |
+| `55` | `09-checking-and-verification` | **[Check Winning](./manual/09-checking-and-verification/checking-your-tickets-for-matches.md)** | `manual/09-checking-and-verification/checking-your-tickets-for-matches.md` |
+| `56` | `09-checking-and-verification` | **[Technical Support](./manual/09-checking-and-verification/technical-support.md)** | `manual/09-checking-and-verification/technical-support.md` |
+| `57` | `09-checking-and-verification` | **[Video Tutorial](./manual/09-checking-and-verification/using-guide-articles.md)** | `manual/09-checking-and-verification/using-guide-articles.md` |
+| `58` | `09-checking-and-verification` | **[Video Tutorial](./manual/09-checking-and-verification/video-tutorial.md)** | `manual/09-checking-and-verification/video-tutorial.md` |
 
 ## [03. Mathematical & Strategy Guides](./guides/INDEX.md)
 
@@ -151,38 +149,16 @@ _33 in-depth guides on AC Value, Actual Skips, Wheeling Systems (WRG), Positiona
 | # | Subgroup | Topic | Path |
 | :--- | :--- | :--- | :--- |
 | `01` | `Core` | **[ADR-0002 — Modern Lottery Studio Desktop Cockpit Architecture](../adr/0002-modern-lottery-studio-desktop-cockpit-architecture.md)** | `../adr/0002-modern-lottery-studio-desktop-cockpit-architecture.md` |
-| `02` | `Core` | **[18 Advanced Filters Most Detailed Introduction(2022 Updated)](./guides/18-advanced-filters-most-detailed-introduction-2022-updated.md)** | `guides/18-advanced-filters-most-detailed-introduction-2022-updated.md` |
-| `03` | `Core` | **[52 Base Lottery Filters Detailed Introduction(2022 Updated)](./guides/52-base-lottery-filters-detailed-introduction-2022-updated.md)** | `guides/52-base-lottery-filters-detailed-introduction-2022-updated.md` |
-| `04` | `Core` | **[A Universal Filter – Number Groups Filter](./guides/a-universal-filter-number-groups-filter.md)** | `guides/a-universal-filter-number-groups-filter.md` |
-| `05` | `Core` | **[Best Lottery Software](./guides/best-lottery-software.md)** | `guides/best-lottery-software.md` |
-| `06` | `Core` | **[How to Choose Lottery Numbers](./guides/how-to-choose-lottery-numbers.md)** | `guides/how-to-choose-lottery-numbers.md` |
-| `07` | `Core` | **[How to Count Each Number Hit Times of Occurrence in Bets Tickets](./guides/how-to-count-each-number-hit-times-of-occurrence-in-bets-tickets.md)** | `guides/how-to-count-each-number-hit-times-of-occurrence-in-bets-tickets.md` |
-| `08` | `Core` | **[How to Generate All Possible Combinations by Positions](./guides/how-to-generate-all-possible-combinations-by-positions.md)** | `guides/how-to-generate-all-possible-combinations-by-positions.md` |
-| `09` | `Core` | **[How to Generate All Possible Combinations of Lottery Tickets](./guides/how-to-generate-all-possible-combinations-of-lottery-tickets.md)** | `guides/how-to-generate-all-possible-combinations-of-lottery-tickets.md` |
-| `10` | `Core` | **[How to Generate Combinations Containing Bonus Number](./guides/how-to-generate-combinations-containing-bonus-number.md)** | `guides/how-to-generate-combinations-containing-bonus-number.md` |
-| `11` | `Core` | **[How to Generate Lottery Tickets Combinations Smartly](./guides/how-to-generate-lottery-tickets-combinations-smartly.md)** | `guides/how-to-generate-lottery-tickets-combinations-smartly.md` |
-| `12` | `Core` | **[How to Generate Lotto Lottery Numbers Combination](./guides/how-to-generate-lotto-lottery-numbers-combination.md)** | `guides/how-to-generate-lotto-lottery-numbers-combination.md` |
-| `13` | `Core` | **[How to Generate Pick 3 Pick 4 Lottery Combinations](./guides/how-to-generate-pick-3-pick-4-lottery-combinations.md)** | `guides/how-to-generate-pick-3-pick-4-lottery-combinations.md` |
-| `14` | `Core` | **[How to Optimize Tickets with Odd-Even Pattern and Low-High Pattern](./guides/how-to-optimize-tickets-with-odd-even-pattern-and-low-high-pattern.md)** | `guides/how-to-optimize-tickets-with-odd-even-pattern-and-low-high-pattern.md` |
-| `15` | `Core` | **[How to Set Filter Fault Tolerance to Avoid Losing the Big Prize](./guides/how-to-set-filter-fault-tolerance-to-avoid-losing-the-big-prize.md)** | `guides/how-to-set-filter-fault-tolerance-to-avoid-losing-the-big-prize.md` |
-| `16` | `Core` | **[How to Use Lottery Analysis Studio Filters to Eliminate Bad Tickets](./guides/how-to-use-lottery-analysis-studio-filters-to-eliminate-bad-tickets.md)** | `guides/how-to-use-lottery-analysis-studio-filters-to-eliminate-bad-tickets.md` |
-| `17` | `Core` | **[How to Use Lottery Software to Analyze History Results](./guides/how-to-use-lottery-software-to-analyze-history-results.md)** | `guides/how-to-use-lottery-software-to-analyze-history-results.md` |
-| `18` | `Core` | **[How to use the Advanced Wheeling](./guides/how-to-use-the-advanced-wheeling.md)** | `guides/how-to-use-the-advanced-wheeling.md` |
-| `19` | `Core` | **[How to Use the Wheeling Systems to Generate Combinations](./guides/how-to-use-the-wheeling-systems-to-generate-combinations.md)** | `guides/how-to-use-the-wheeling-systems-to-generate-combinations.md` |
-| `20` | `Core` | **[How to Win Brazil Quina](./guides/how-to-win-brazil-quina.md)** | `guides/how-to-win-brazil-quina.md` |
-| `21` | `Core` | **[Lottery Studio-feature-map](./guides/lottery-studio-feature-map.md)** | `guides/lottery-studio-feature-map.md` |
-| `22` | `Core` | **[Lottery Studio-qt-interface-map](./guides/lottery-studio-qt-interface-map.md)** | `guides/lottery-studio-qt-interface-map.md` |
-| `23` | `Core` | **[Lottery Studio-qt-interface-spec](./guides/lottery-studio-qt-interface-spec.md)** | `guides/lottery-studio-qt-interface-spec.md` |
-| `24` | `Core` | **[Pick 3 Tic-Tac-Toe Generator  Free Lottery Software](./guides/pick-3-tic-tac-toe-generator-free-lottery-software.md)** | `guides/pick-3-tic-tac-toe-generator-free-lottery-software.md` |
-| `25` | `Core` | **[Set the Number of the Specified Positions to Participate in the Calculation](./guides/set-the-number-of-the-specified-positions-to-participate-in-the-calculation.md)** | `guides/set-the-number-of-the-specified-positions-to-participate-in-the-calculation.md` |
-| `26` | `Core` | **[US Powerball Lottery Win Strategies and Tips Ultimate Guide(2022 Updated)](./guides/us-powerball-lottery-win-strategies-and-tips-ultimate-guide-2022-updated.md)** | `guides/us-powerball-lottery-win-strategies-and-tips-ultimate-guide-2022-updated.md` |
-| `27` | `Core` | **[Use the Lottery Studio Prediction Algorithm to Predict Lottery Numbers](./guides/use-the-lottery-studio-prediction-algorithm-to-predict-lottery-numbers.md)** | `guides/use-the-lottery-studio-prediction-algorithm-to-predict-lottery-numbers.md` |
-| `28` | `Core` | **[Using Lottery Software to Win Mega Millions Jackpot](./guides/using-lottery-software-to-win-mega-millions-jackpot.md)** | `guides/using-lottery-software-to-win-mega-millions-jackpot.md` |
-| `29` | `Core` | **[Using Lottery Software to Win the Powerball Jackpot](./guides/using-lottery-software-to-win-the-powerball-jackpot.md)** | `guides/using-lottery-software-to-win-the-powerball-jackpot.md` |
-| `30` | `Core` | **[What is AC Value and How to Use it to Win the Lottery](./guides/what-is-ac-value-and-how-to-use-it-to-win-the-lottery.md)** | `guides/what-is-ac-value-and-how-to-use-it-to-win-the-lottery.md` |
-| `31` | `Core` | **[What is Actual Skips](./guides/what-is-actual-skips.md)** | `guides/what-is-actual-skips.md` |
-| `32` | `Core` | **[Why use the WRG](./guides/why-use-the-wrg.md)** | `guides/why-use-the-wrg.md` |
-| `33` | `Core` | **[Win Brazil Mega Sena Lottery Ultimate Guide](./guides/win-brazil-mega-sena-lottery-ultimate-guide.md)** | `guides/win-brazil-mega-sena-lottery-ultimate-guide.md` |
+| `02` | `Core` | **[Lottery Studio-feature-map](./guides/lottery-studio-feature-map.md)** | `guides/lottery-studio-feature-map.md` |
+| `03` | `Core` | **[Lottery Studio-qt-interface-map](./guides/lottery-studio-qt-interface-map.md)** | `guides/lottery-studio-qt-interface-map.md` |
+| `04` | `Core` | **[Lottery Studio-qt-interface-spec](./guides/lottery-studio-qt-interface-spec.md)** | `guides/lottery-studio-qt-interface-spec.md` |
+| `05` | `Core` | **[The Arithmetic Complexity (AC) Value](./guides/ac-value.md)** | `guides/ac-value.md` |
+| `06` | `Core` | **[Analyzing the Draw History](./guides/analyze-draw-history.md)** | `guides/analyze-draw-history.md` |
+| `07` | `Core` | **[Building Sets of Tickets](./guides/build-ticket-sets.md)** | `guides/build-ticket-sets.md` |
+| `08` | `Core` | **[Filters in Practice](./guides/filters-in-practice.md)** | `guides/filters-in-practice.md` |
+| `09` | `Core` | **[Game Rules and Odds](./guides/game-rules-and-odds.md)** | `guides/game-rules-and-odds.md` |
+| `10` | `Core` | **[Skips and Overdue Numbers](./guides/skips-and-overdue-numbers.md)** | `guides/skips-and-overdue-numbers.md` |
+| `11` | `Core` | **[Wheeling in Practice](./guides/wheeling-in-practice.md)** | `guides/wheeling-in-practice.md` |
 
 ## [04. Clean-Room Engineering Epics](./spec/INDEX.md)
 

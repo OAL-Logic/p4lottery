@@ -1,6 +1,6 @@
 # Lottery Studio Rebuild — Build-Ready Specification
 
-> **Navigation**: [🏠 Reference Hub](../INDEX.md) · [📂 04. Clean-Room Engineering Epics](INDEX.md) · [🌐 Dynamic Portal](../dynamic-portal.html) · [⬅️ Win Brazil Mega Sena Lottery Ultimate Guide](../guides/win-brazil-mega-sena-lottery-ultimate-guide.md) · [01 — Project Structure & Function Context ➡️](01-project-structure.md)
+> **Navigation**: [🏠 Reference Hub](../INDEX.md) · [📂 04. Clean-Room Engineering Epics](INDEX.md) · [🌐 Dynamic Portal](../dynamic-portal.html) · [⬅️ Game Rules and Odds](../guides/game-rules-and-odds.md) · [01 — Project Structure & Function Context ➡️](01-project-structure.md)
 
 <!-- TOC_BLOCK_START -->
 <details open>
@@ -110,4 +110,4 @@ Every feature links back to the verified reference so you never guess:
 - Validation proof → [10 — Validation Report](../architecture/10-Validation-Report.md)
 
 ---
-> **Next Steps**: [⬅️ Win Brazil Mega Sena Lottery Ultimate Guide](../guides/win-brazil-mega-sena-lottery-ultimate-guide.md) · [🏠 Reference Hub](../INDEX.md) · [📂 04. Clean-Room Engineering Epics](INDEX.md) · [01 — Project Structure & Function Context ➡️](01-project-structure.md)
+> **Next Steps**: [⬅️ Game Rules and Odds](../guides/game-rules-and-odds.md) · [🏠 Reference Hub](../INDEX.md) · [📂 04. Clean-Room Engineering Epics](INDEX.md) · [01 — Project Structure & Function Context ➡️](01-project-structure.md)

@@ -381,7 +381,7 @@ def generate_markdown_report(results: list[GameAuditResult], output_path: Path) 
         "",
         "## 1. Sumário Executivo",
         "",
-        "Este estudo apresenta o benchmark empírico contínuo e rigoroso das **9 Teorias Marginais / Fringe** implementadas no **Lottery Engine**, confrontando-as com as premissas estabelecidas em [docs/CRAZY_LOTTERY_THEORIES.md](../../../docs/CRAZY_LOTTERY_THEORIES.md) e os manuais canônicos de apostas ([Guia Mega-Sena](../../../docs/reference/guides/win-brazil-mega-sena-lottery-ultimate-guide.md) e [Guia Quina](../../../docs/reference/guides/how-to-win-brazil-quina.md)).",
+        "Este estudo apresenta o benchmark empírico contínuo e rigoroso das **9 Teorias Marginais / Fringe** implementadas no **Lottery Engine**, confrontando-as com as premissas estabelecidas em [docs/CRAZY_LOTTERY_THEORIES.md](../../../docs/CRAZY_LOTTERY_THEORIES.md) e os guias de filtros e de regras dos jogos ([Filtros na Prática](../../../docs/reference/guides/filters-in-practice.md) e [Regras e Probabilidades dos Jogos](../../../docs/reference/guides/game-rules-and-odds.md)).",
         "",
         "Através de uma metodologia cega de backtest histórico em múltiplas loterias estruturalmente distintas, avaliamos o desempenho preditivo de cada teoria contra uma **Tríplice Linha de Base**:",
         r"1. **Expectativa Hipergeométrica Teórica ($\mathbb{E}[X] = k^2 / N$)**;",

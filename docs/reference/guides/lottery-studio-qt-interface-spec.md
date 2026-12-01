@@ -1,6 +1,6 @@
 # Lottery Studio-qt-interface-spec
 
-> **Navigation**: [🏠 Reference Hub](../INDEX.md) · [📂 03. Mathematical & Strategy Guides](INDEX.md) · [🌐 Dynamic Portal](../dynamic-portal.html) · [⬅️ Lottery Studio-qt-interface-map](lottery-studio-qt-interface-map.md) · [Pick 3 Tic-Tac-Toe Generator  Free Lottery Software ➡️](pick-3-tic-tac-toe-generator-free-lottery-software.md)
+> **Navigation**: [🏠 Reference Hub](../INDEX.md) · [📂 03. Mathematical & Strategy Guides](INDEX.md) · [🌐 Dynamic Portal](../dynamic-portal.html) · [⬅️ Lottery Studio-qt-interface-map](lottery-studio-qt-interface-map.md) · [Building Sets of Tickets ➡️](build-ticket-sets.md)
 
 <!-- TOC_BLOCK_START -->
 <details open>
@@ -186,4 +186,4 @@ def compute_ac_value(ticket: list[int]) -> int:
 ```
 
 ---
-> **Next Steps**: [⬅️ Lottery Studio-qt-interface-map](lottery-studio-qt-interface-map.md) · [🏠 Reference Hub](../INDEX.md) · [📂 03. Mathematical & Strategy Guides](INDEX.md) · [Pick 3 Tic-Tac-Toe Generator  Free Lottery Software ➡️](pick-3-tic-tac-toe-generator-free-lottery-software.md)
+> **Next Steps**: [⬅️ Lottery Studio-qt-interface-map](lottery-studio-qt-interface-map.md) · [🏠 Reference Hub](../INDEX.md) · [📂 03. Mathematical & Strategy Guides](INDEX.md) · [Building Sets of Tickets ➡️](build-ticket-sets.md)

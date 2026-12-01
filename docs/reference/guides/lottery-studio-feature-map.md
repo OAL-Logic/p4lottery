@@ -1,6 +1,6 @@
 # Lottery Studio-feature-map
 
-> **Navigation**: [🏠 Reference Hub](../INDEX.md) · [📂 03. Mathematical & Strategy Guides](INDEX.md) · [🌐 Dynamic Portal](../dynamic-portal.html) · [⬅️ How to Win Brazil Quina](how-to-win-brazil-quina.md) · [Lottery Studio-qt-interface-map ➡️](lottery-studio-qt-interface-map.md)
+> **Navigation**: [🏠 Reference Hub](../INDEX.md) · [📂 03. Mathematical & Strategy Guides](INDEX.md) · [🌐 Dynamic Portal](../dynamic-portal.html) · [⬅️ Game Rules and Odds](game-rules-and-odds.md) · [Lottery Studio-qt-interface-map ➡️](lottery-studio-qt-interface-map.md)
 
 <!-- TOC_BLOCK_START -->
 <details open>
@@ -133,4 +133,4 @@ def evaluate_filter_suite(
 ```
 
 ---
-> **Next Steps**: [⬅️ How to Win Brazil Quina](how-to-win-brazil-quina.md) · [🏠 Reference Hub](../INDEX.md) · [📂 03. Mathematical & Strategy Guides](INDEX.md) · [Lottery Studio-qt-interface-map ➡️](lottery-studio-qt-interface-map.md)
+> **Next Steps**: [⬅️ Game Rules and Odds](game-rules-and-odds.md) · [🏠 Reference Hub](../INDEX.md) · [📂 03. Mathematical & Strategy Guides](INDEX.md) · [Lottery Studio-qt-interface-map ➡️](lottery-studio-qt-interface-map.md)
