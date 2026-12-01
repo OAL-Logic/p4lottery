@@ -7,6 +7,7 @@ The dispatch is assisted: a visible browser, manual login, manual payment.
 
 from __future__ import annotations
 
+import signal
 import sys
 from pathlib import Path
 from typing import Optional
@@ -61,6 +62,11 @@ def dispatch(
     if file and not Path(file).exists():
         typer.echo(f"✗ Bets file not found: {file}", err=True)
         raise typer.Exit(1)
+    # The global 30-minute runaway guard would kill the session while the user
+    # logs in or pays. Interactive dispatch has no time limit.
+    if hasattr(signal, "SIGALRM"):
+        signal.alarm(0)
+
     from engine.modules.caixa_dispatch import main as run
 
     argv = build_argv(file, preset, budget, target_date, target_time,

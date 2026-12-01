@@ -381,7 +381,7 @@ def selecionar_teimosinha(page, teimosinha_qtd: Optional[int], delay_click: floa
     print(f"    ⚠️ Não foi possível marcar Teimosinha ({t_str} concursos) automaticamente. Verifique no volante ou carrinho.")
     return False
 
-def preencher_modalidade(page, modalidade: str, jogos: List[List[int]], delay_click: float = 0.15, meses: Optional[Any] = None, especial: bool = False, teimosinha: Optional[int] = None):
+def preencher_modalidade(page, modalidade: str, jogos: List[List[int]], delay_click: float = 0.15, meses: Optional[Any] = None, especial: bool = False, teimosinha: Optional[int] = None) -> List[Any]:
     mod_norm = modalidade.lower().replace("_", "-")
     if especial:
         if mod_norm == "mega-sena":
@@ -392,7 +392,7 @@ def preencher_modalidade(page, modalidade: str, jogos: List[List[int]], delay_cl
     url = URL_MODALIDADES.get(mod_norm)
     if not url:
         print(f"❌ Modalidade '{modalidade}' (normalizada: '{mod_norm}') desconhecida. Pulando...")
-        return
+        return []
 
     print(f"\n🌐 Navegando para {mod_norm.upper()}: {url}")
     page.goto(url)
@@ -411,6 +411,7 @@ def preencher_modalidade(page, modalidade: str, jogos: List[List[int]], delay_cl
             pass
 
     is_dia_de_sorte = mod_norm == "dia-de-sorte"
+    pulados: List[Any] = []
 
     for idx, jogo in enumerate(jogos, start=1):
         print(f"  [Jogo {idx:02d}/{len(jogos):02d}] Marcando {len(jogo)} dezenas: {jogo}")
@@ -422,7 +423,8 @@ def preencher_modalidade(page, modalidade: str, jogos: List[List[int]], delay_cl
         except Exception:
             pass
 
-        # 2. Clica nas dezenas
+        # 2. Clica nas dezenas (qualquer falha invalida o bilhete: nunca vai ao carrinho incompleto)
+        falhas: List[int] = []
         for num in jogo:
             s2 = f"{num:02d}"
             s1 = f"{num}"
@@ -432,7 +434,17 @@ def preencher_modalidade(page, modalidade: str, jogos: List[List[int]], delay_cl
                 elem.click(timeout=1500)
                 time.sleep(delay_click)
             except Exception as e:
+                falhas.append(num)
                 print(f"    ⚠️ Falha ao clicar na dezena {s2}: {e}")
+
+        if falhas:
+            print(f"    ⛔ Jogo {idx:02d} PULADO: {len(falhas)} dezena(s) não marcada(s) {falhas}. Não foi ao carrinho.")
+            try:
+                page.locator("#limparvolante, #limpar-volante, #btn-limpar").first.click(timeout=800)
+            except Exception:
+                pass
+            pulados.append((modalidade, idx, falhas))
+            continue
 
         # 2.1 Para Dia de Sorte: seleciona o Mês de Sorte obrigatório
         if is_dia_de_sorte:
@@ -457,7 +469,10 @@ def preencher_modalidade(page, modalidade: str, jogos: List[List[int]], delay_cl
             time.sleep(1.0)
         except Exception as e:
             print(f"    ❌ Erro ao clicar no carrinho para o jogo {idx:02d}: {e}")
+            pulados.extend((modalidade, i, ["carrinho"]) for i in range(idx, len(jogos) + 1))
             break
+
+    return pulados
 
 def ajustar_teimosinhas_no_carrinho(page, pacote_jogos: List[Dict[str, Any]]):
     """
@@ -578,13 +593,16 @@ def executar_automacao(pacote_jogos: List[Dict[str, Any]], user_data_dir: str = 
         input()
 
         # Itera por cada modalidade configurada
+        todos_pulados: List[Any] = []
         for item in pacote_jogos:
             modalidade = item["modalidade"]
             jogos = item["jogos"]
             meses = item.get("mes_de_sorte") or item.get("meses") or item.get("mes")
             especial = item.get("especial", False) or ("virada" in modalidade.lower()) or ("especial" in modalidade.lower())
             teimosinha = item.get("teimosinha")
-            preencher_modalidade(page, modalidade, jogos, meses=meses, especial=especial, teimosinha=teimosinha)
+            todos_pulados.extend(
+                preencher_modalidade(page, modalidade, jogos, meses=meses, especial=especial, teimosinha=teimosinha)
+            )
 
         # Ajusta as Teimosinhas diretamente no Carrinho
         ajustar_teimosinhas_no_carrinho(page, pacote_jogos)
@@ -601,7 +619,13 @@ def executar_automacao(pacote_jogos: List[Dict[str, Any]], user_data_dir: str = 
         except Exception:
             pass
 
-        print("\n🎉 TODOS OS JOGOS FORAM INJETADOS NO CARRINHO!")
+        if todos_pulados:
+            print("\n⛔ ATENÇÃO: JOGOS NÃO ADICIONADOS AO CARRINHO (preencha manualmente):")
+            for mod, n, detalhe in todos_pulados:
+                print(f"   - {mod} jogo {n:02d}: {detalhe}")
+            print("Confira o carrinho antes de pagar: ele está INCOMPLETO.")
+        else:
+            print("\n🎉 TODOS OS JOGOS FORAM INJETADOS NO CARRINHO!")
         print("Confira os valores na janela aberta e finalize o pagamento (PIX ou Cartão).")
         if materializar:
             print("\n👉 Pressione ENTER após confirmar que o jogo foi feito para iniciar:")
