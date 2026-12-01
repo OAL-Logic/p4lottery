@@ -37,6 +37,7 @@ Pre-public internal releases (`1.0.0` through `11.13.0`) live in [docs/CHANGELOG
   - The dispatcher closes the tutorial dialog (`#abreTutorial`) that blocked the first clicks on the +Milionária page.
   - New game ids: `br/loteca`, `br/timemania`, `br/mais-milionaria`, `br/super-sete`. Tests: `tests/test_caixa_dispatch_loteca.py`, `tests/test_caixa_dispatch_timemania.py`, `tests/test_caixa_dispatch_milionaria_supersete.py`. The tests also cover Mega-Sena 6/60, Lotofácil 15/25, and Dia de Sorte 7/31 + month.
 - **PII blocklist maintenance rule (`c6cb3de`)**: Agents add every new real identifier to `.pii-blocklist.local` in the same turn. Then they run `scripts/check_no_pii.py` and report the hits without printing terms. See `AGENTS.md`, `.agents/rules/no-pii.md`, and `docs/agents/pii-policy.md` section 7.
+- **`LICENSE`, `CONTRIBUTING.md`, and `SECURITY.md` (`32f78a7`)**: Add the MIT license text, the contribution guide, and the security policy. The README states that the MIT license covers only the code, tests, and documentation that the project wrote. Third-party material keeps its own license or copyright.
 
 ### Changed
 
@@ -59,6 +60,8 @@ Pre-public internal releases (`1.0.0` through `11.13.0`) live in [docs/CHANGELOG
 - **Weak Lotofácil filter test**: `test_lotofacil_accepts_typical` passed even when the filter rejected the ticket. It now asserts acceptance.
 - **Windows PowerShell 5.1 installer extraction (`f73ed61`)**: Replaced `Expand-Archive` in `packaging/install.ps1` with `tar.exe` and `.NET ZipFile` fallback. Shortened the temporary extraction path to avoid Windows path-length errors.
 - **Commit-range PII scan counted removed lines**: `scan_blocklist_range` in `scripts/check_no_pii.py` matched removed and context lines of a diff. The `pre-push` hook then rejected a commit that deletes a blocklisted term. The scan now counts added lines only, as `docs/agents/pii-policy.md` states. File names in diff headers stay scanned. Tests: `tests/test_pii_blocklist.py`.
+- **API analysis, suggest, and gap endpoints returned HTTP 500 (`f716a91`)**: The handlers called `adapter.load_data()`, which no adapter defines. They now use `fetch()`. The analysis handler also read dict keys from the `FrequencyResult` dataclass. It now reads the attributes. `is_predictive` is true when the Chi-squared test rejects uniform draws at 0.05. It does not mean that a strategy can predict a draw. An unknown game now returns HTTP 404 instead of 500. `GET /games` still fails. Tests: `tests/test_api_analysis.py` and `tests/test_api_suggest_gap.py`.
+- **Blind baseline study overstated a Lotofácil lift (`ff7e99f`)**: The text claimed a "genuine, consistent positive lift" and named an optimal strategy per game. The tables show no strategy with a significant positive pooled lift. The text now states the result, the number of tests, and the limits. The tables are unchanged.
 
 ## [0.1.0] - 2026-11-27
 
