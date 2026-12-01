@@ -24,13 +24,6 @@ deferred:
       web/src/worker/host.ts
     severity: medium (unverified)
   - summary: >-
-      Matrix-era pool sizes are inconsistent across tools (Mega Millions era max 75 vs rules max 70; Powerball bonus up to 42): backtest sizing, importer range checks and wheel/ever-won grids use the active max.
-    evidence: |-
-      Reported by edge-case review (backtest.ts, importers.ts inRange, Wheels.tsx). Settle by running BACKTEST eraScope 'all' and importing a pre-2015 Powerball CSV.
-    location: >-
-      web/src/engine/backtest.ts, web/src/storage/importers.ts:37
-    severity: high (unverified)
-  - summary: >-
       Python parity is against an independent scipy/numpy re-implementation, not engine/; Dupla Sena, Dia de Sorte, Mais Milionaria, Mega Millions and EuroMillions have no golden master.
     evidence: |-
       Stated by the implementer and the intent-alignment and edge-case reviewers; spec AD-3 expects engine/ parity.
@@ -172,3 +165,9 @@ Review: 3 verified patches applied plus 1 design fix; remaining findings deferre
 Follow-up review recommended: true — a large share of edge-case findings (era sizing, uncancellable sync jobs, importer validation) were never individually verified.
 Verification: `npm run typecheck`, `npm test` (177 pass), `npm run build` with and without `SITE_ORIGIN` (56 routes), `check_no_pii.py` passed before the final patches.
 Residual risks: wheel data and Python parity deviate from the spec as listed in `deferred`; the app was only checked in headless Chromium; the Pages and sync workflows were never run.
+
+### 2026-12-01 — Follow-up: era findings
+- `[high]` `patch` importer rejected historic numbers above the current pool max (Powerball bonus 27-42) — reproduced by reading `inRange`; now uses `maxAcrossEras`; test added
+- `[high]` `patch` `analyze` with eraScope 'all' dropped values beyond the active era pool (Mega Millions 71-75) and biased chi-square — fixed with era-aware sizing and per-number expected counts; test added
+- `[medium]` `patch` `backtest` sized frequency arrays by the current max — sizing fixed, but the NaN failure the reviewer described did NOT reproduce in my test (it passes without the fix), so that claim is unconfirmed
+- not changed: Wheels/EverWon grid size — shipped rules already use the latest era max

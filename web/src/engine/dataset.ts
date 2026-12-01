@@ -1,3 +1,4 @@
+import { maxAcrossEras } from '../contracts';
 import type { CompactDraws, DrawRulesV1, EraScope, MatrixEra } from '../contracts';
 import { poolDrawCounts } from '../contracts';
 
@@ -89,6 +90,11 @@ export function poolMaxAt(ds: Dataset, e: number, p: number): number {
 /** Pool size under the active (latest) era. */
 export function activePoolSize(ds: Dataset, p: number): number {
   return poolMaxAt(ds, ds.activeEra, p) - poolDef(ds.rules, p).min + 1;
+}
+
+/** Pool size covering every era; use to size per-number arrays when scanning all eras. */
+export function poolCapacity(ds: Dataset, p: number): number {
+  return maxAcrossEras(ds.rules, p) - poolDef(ds.rules, p).min + 1;
 }
 
 export type OutcomeSel = number | 'combined';

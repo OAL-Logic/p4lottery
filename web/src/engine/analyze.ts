@@ -2,6 +2,8 @@ import type { EraScope } from '../contracts';
 import { chi2Sf, mean, percentile, sortedCopy, stdev } from './math';
 import {
   activePoolSize,
+  poolCapacity,
+  poolMaxAt,
   observations,
   outcomeValues,
   poolDef,
@@ -155,7 +157,9 @@ export function analyze(ds: Dataset, params: AnalyzeParams = {}): AnalysisResult
   const pools: PoolAnalysis[] = [];
   for (let p = 0; p < nPools; p++) {
     const def = poolDef(rules, p);
-    const size = activePoolSize(ds, p);
+    const activeSize = activePoolSize(ds, p);
+    // scanning every era: size arrays to the largest era so no historical value is silently dropped
+    const size = eraScope === 'all' ? Math.max(activeSize, poolCapacity(ds, p)) : activeSize;
     const freq = new Array<number>(size).fill(0);
     const last = new Array<number>(size).fill(-1);
     obs.forEach((ob, idx) => {
@@ -168,9 +172,16 @@ export function analyze(ds: Dataset, params: AnalyzeParams = {}): AnalysisResult
         }
       }
     });
+    // expected count per number: each draw contributes drawCount/size_of_its_own_era to numbers inside that era's range
+    const expArr = new Array<number>(size).fill(0);
+    for (const ob of obs) {
+      const e = ds.eraIdx[ob.i]!;
+      const eSize = eraScope === 'all' ? poolMaxAt(ds, e, p) - def.min + 1 : size;
+      for (let k = 0; k < Math.min(eSize, size); k++) expArr[k]! += def.drawCount / eSize;
+    }
     const expected = (nObs * def.drawCount) / size;
     let chi2 = 0;
-    if (expected > 0) for (const f of freq) chi2 += (f - expected) ** 2 / expected;
+    for (let k = 0; k < size; k++) if (expArr[k]! > 0) chi2 += (freq[k]! - expArr[k]!) ** 2 / expArr[k]!;
     const df = size - 1;
     const delay = last.map((l) => (l < 0 ? nObs : nObs - 1 - l));
     pools.push({
@@ -184,7 +195,7 @@ export function analyze(ds: Dataset, params: AnalyzeParams = {}): AnalysisResult
       df,
       pValue: nObs > 0 ? chi2Sf(chi2, df) : 1,
       delay,
-      delayZ: delay.map((d) => delayZ(d, def.drawCount, size)),
+      delayZ: delay.map((d) => delayZ(d, def.drawCount, activeSize)),
     });
   }
 

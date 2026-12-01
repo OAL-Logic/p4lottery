@@ -322,3 +322,13 @@ export function mirrorTicket(rules: DrawRulesV1, t: Ticket): Ticket {
   for (let v = rules.mainPool.min; v <= rules.mainPool.max; v++) if (!picked.has(v)) main.push(v);
   return { ...t, pools: [main, ...t.pools.slice(1)] };
 }
+
+/** Largest value pool `p` (0 = main, 1.. = bonus) ever had across all matrix eras and the current rules. */
+export function maxAcrossEras(rules: DrawRulesV1, p: number): number {
+  let m = p === 0 ? rules.mainPool.max : rules.bonusPools[p - 1]!.max;
+  for (const e of rules.matrixEras) {
+    const v = p === 0 ? e.mainMax : p === 1 ? e.bonusMax : undefined;
+    if (v !== undefined && v > m) m = v;
+  }
+  return m;
+}
