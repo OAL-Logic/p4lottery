@@ -1,6 +1,6 @@
 import type { EraScope } from '../contracts';
 import { delayZ } from './analyze';
-import { observations, outcomeValues, poolMaxAt, type Dataset } from './dataset';
+import { observations, outcomeValues, poolMaxAt, type Dataset, poolCapacity } from './dataset';
 
 export type BacktestStrategy = 'hot' | 'overdue';
 
@@ -39,7 +39,7 @@ export async function backtest(
   const n = obs.length;
   const pick = p.pickCount ?? main.drawCount;
   const W = Math.max(1, Math.floor(n * (p.warmup ?? 0.5)));
-  const maxSize = main.max - main.min + 1;
+  const maxSize = poolCapacity(ds, 0);
   const freq = new Array<number>(maxSize).fill(0);
   const last = new Array<number>(maxSize).fill(-1);
   const feed = (idx: number) => {

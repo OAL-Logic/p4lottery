@@ -1,5 +1,5 @@
 import type { Attributes, DrawOutcome, DrawRecord, DrawRulesV1 } from '../contracts';
-import { poolDrawCounts } from '../contracts';
+import { maxAcrossEras, poolDrawCounts } from '../contracts';
 
 export interface ImportResult {
   records: DrawRecord[];
@@ -36,7 +36,7 @@ const looksLikeDate = (s: string) => /^\d{4}-\d{1,2}-\d{1,2}/.test(s.trim()) || 
 
 function inRange(rules: DrawRulesV1, p: number, v: number): boolean {
   const def = p === 0 ? rules.mainPool : rules.bonusPools[p - 1]!;
-  return Number.isInteger(v) && v >= def.min && v <= def.max;
+  return Number.isInteger(v) && v >= def.min && v <= maxAcrossEras(rules, p);
 }
 
 /** Build an outcome list from a flat number row: outcome-major, pool-major, then category codes. */
