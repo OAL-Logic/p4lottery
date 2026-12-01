@@ -1,0 +1,115 @@
+import type { Ticket } from '../contracts';
+import { activePoolSize, outcomeValues, poolDef, poolMaxAt, type Dataset } from './dataset';
+import { tierOdds } from './odds';
+
+export interface EverWonParams {
+  ticket: Ticket;
+  /** Only evaluate draws with contestId greater than this (paper-trading). */
+  afterContestId?: number;
+  maxNotable?: number;
+}
+
+export interface Notable {
+  contestId: number;
+  date: string;
+  outcome: number;
+  main: number;
+  bonus: number;
+  cat: number;
+  key: string;
+}
+
+export interface EverWonResult {
+  drawsScanned: number;
+  eligibleDraws: number;
+  skippedByEra: number;
+  byOutcome: Record<string, number>[];
+  combined: Record<string, number>;
+  expected: Record<string, number>;
+  notable: Notable[];
+}
+
+function tierKey(main: number, bonus: number, cat: number, hasCat: boolean): string {
+  return hasCat ? `${main}+${bonus}+${cat}` : `${main}+${bonus}`;
+}
+
+/**
+ * Scan a ticket against every draw. Each draw is evaluated under its own matrix-era ruleset:
+ * a ticket holding numbers outside that era's range could not have been played, so the draw is skipped.
+ */
+export function everWon(ds: Dataset, params: EverWonParams, shouldStop?: () => boolean): EverWonResult {
+  const rules = ds.rules;
+  const t = params.ticket;
+  const hasCat = rules.categoricalPools.length > 0;
+  const nPools = 1 + rules.bonusPools.length;
+  const maxNotable = params.maxNotable ?? 25;
+  const byOutcome: Record<string, number>[] = Array.from({ length: rules.drawsPerEvent }, () => ({}));
+  const combined: Record<string, number> = {};
+  const notable: Notable[] = [];
+  let eligible = 0;
+  let skipped = 0;
+  let scanned = 0;
+
+  const sets = t.pools.map((pl) => new Set(pl));
+  for (let i = 0; i < ds.n; i++) {
+    if (params.afterContestId !== undefined && ds.contestIds[i]! <= params.afterContestId) continue;
+    scanned++;
+    if (shouldStop && (i & 1023) === 0 && shouldStop()) break;
+    const e = ds.eraIdx[i]!;
+    let ok = true;
+    for (let p = 0; p < nPools && ok; p++)
+      for (const v of t.pools[p] ?? []) if (v > poolMaxAt(ds, e, p) || v < poolDef(rules, p).min) ok = false;
+    if (!ok) {
+      skipped++;
+      continue;
+    }
+    eligible++;
+    for (let o = 0; o < rules.drawsPerEvent; o++) {
+      let main = 0;
+      let bonus = 0;
+      for (let p = 0; p < nPools; p++) {
+        const vals = outcomeValues(ds, i, o, p);
+        let h = 0;
+        for (let j = 0; j < vals.length; j++) if (sets[p]?.has(vals[j]!)) h++;
+        if (p === 0) main = h;
+        else bonus += h;
+      }
+      let cat = 0;
+      if (hasCat) {
+        const nCat = rules.categoricalPools.length;
+        rules.categoricalPools.forEach((cp, ci) => {
+          const drawn = ds.attrs[i * nCat * rules.drawsPerEvent + o * nCat + ci];
+          if (Number(t.attributes?.[cp.id]) === drawn) cat++;
+        });
+      }
+      const key = tierKey(main, bonus, cat, hasCat);
+      byOutcome[o]![key] = (byOutcome[o]![key] ?? 0) + 1;
+      combined[key] = (combined[key] ?? 0) + 1;
+      notable.push({
+        contestId: ds.contestIds[i]!,
+        date: new Date(ds.days[i]! * 86400000).toISOString().slice(0, 10),
+        outcome: o,
+        main,
+        bonus,
+        cat,
+        key,
+      });
+    }
+  }
+  notable.sort((a, b) => b.main - a.main || b.bonus - a.bonus || b.cat - a.cat || b.contestId - a.contestId);
+  // baseline expectation under the active ruleset
+  const picks = t.pools[0]?.length ?? rules.mainPool.minPick;
+  const bonusPicks = rules.bonusPools.map((_, i) => t.pools[i + 1]?.length ?? rules.bonusPools[i]!.minPick);
+  const expected: Record<string, number> = {};
+  void activePoolSize;
+  for (const tier of tierOdds(rules, picks, bonusPicks)) expected[tier.key] = tier.p * eligible * rules.drawsPerEvent;
+  return {
+    drawsScanned: scanned,
+    eligibleDraws: eligible,
+    skippedByEra: skipped,
+    byOutcome,
+    combined,
+    expected,
+    notable: notable.slice(0, maxNotable),
+  };
+}

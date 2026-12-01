@@ -1,0 +1,90 @@
+name: Web Edition - GitHub Pages
+
+# Static deploy of web/ with actions/deploy-pages. No publishing branch, no server, no custom headers.
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'web/**'
+      - 'scripts/export_web_data.py'
+      - '.github/workflows/web-pages.yml'
+  workflow_dispatch: {}
+  workflow_run:
+    workflows: [ "Web Edition - Data Sync" ]
+    types: [ completed ]
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+
+      - name: Checkout orphan data branch (draw snapshots)
+        uses: actions/checkout@v4
+        continue-on-error: true
+        with:
+          ref: data
+          path: .data-branch
+
+      - name: Ingest draw snapshots into web/public/data
+        run: |
+          if [ -d .data-branch/draws ]; then
+            mkdir -p web/public/data/draws
+            cp .data-branch/draws/*.json web/public/data/draws/
+            echo "Ingested $(ls .data-branch/draws | wc -l) snapshots from the data branch"
+          else
+            echo "No data branch yet. Using bundled snapshots."
+          fi
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: web/package-lock.json
+
+      - name: Configure Pages
+        id: pages
+        uses: actions/configure-pages@v5
+
+      - name: Install and test
+        working-directory: web
+        run: |
+          npm ci
+          npm run typecheck
+          npm test
+
+      - name: Build (BASE_URL from Pages)
+        working-directory: web
+        env:
+          VITE_BASE: ${{ steps.pages.outputs.base_path }}/
+          SITE_ORIGIN: ${{ steps.pages.outputs.origin }}
+        run: npm run build
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: web/dist
+          retention-days: 1
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

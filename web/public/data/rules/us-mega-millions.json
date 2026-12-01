@@ -1,0 +1,48 @@
+{
+  "slug": "us/mega-millions",
+  "jurisdiction": "us",
+  "displayName": "Mega Millions",
+  "mainPool": {
+    "min": 1,
+    "max": 70,
+    "drawCount": 5,
+    "minPick": 5,
+    "maxPick": 5
+  },
+  "bonusPools": [
+    {
+      "id": "megaball",
+      "min": 1,
+      "max": 25,
+      "drawCount": 1,
+      "minPick": 1,
+      "maxPick": 1,
+      "labelKey": "games.bonus.megaball"
+    }
+  ],
+  "drawsPerEvent": 1,
+  "categoricalPools": [],
+  "costMultiplier": "binomial",
+  "currency": "USD",
+  "ticketCost": 2.0,
+  "matrixEras": [
+    {
+      "id": "era-2013",
+      "effectiveFrom": "2013-10-19",
+      "mainMax": 75,
+      "bonusMax": 15
+    },
+    {
+      "id": "era-2017",
+      "effectiveFrom": "2017-10-28",
+      "mainMax": 70,
+      "bonusMax": 25
+    }
+  ],
+  "boardCols": 10,
+  "density": "sparse",
+  "drawDays": [
+    "Tuesday",
+    "Friday"
+  ]
+}

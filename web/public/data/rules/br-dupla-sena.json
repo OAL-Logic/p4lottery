@@ -1,0 +1,25 @@
+{
+  "slug": "br/dupla-sena",
+  "jurisdiction": "br",
+  "displayName": "Dupla Sena",
+  "mainPool": {
+    "min": 1,
+    "max": 50,
+    "drawCount": 6,
+    "minPick": 6,
+    "maxPick": 15
+  },
+  "bonusPools": [],
+  "drawsPerEvent": 2,
+  "categoricalPools": [],
+  "costMultiplier": "binomial",
+  "currency": "BRL",
+  "ticketCost": 3.0,
+  "matrixEras": [],
+  "boardCols": 10,
+  "density": "sparse",
+  "drawDays": [
+    "Wednesday",
+    "Saturday"
+  ]
+}

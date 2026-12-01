@@ -40,3 +40,56 @@ jobs:
       - name: Run Core Test Suite
         run: |
           pytest tests/test_popperian_governance.py tests/test_audit_fringe_theories.py tests/test_synthetic_multiverse.py tests/test_quantum_multiverse.py -v
+
+  web-edition:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: web/package-lock.json
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install web dependencies
+        run: npm ci
+
+      - name: Install Python export dependencies
+        working-directory: .
+        run: pip install pyyaml numpy scipy
+
+      - name: Python golden masters are current
+        working-directory: .
+        run: |
+          python3 scripts/export_web_data.py --out "$RUNNER_TEMP/web-data"
+          git diff --exit-code -- web/tests/fixtures
+
+      - name: Type check
+        run: npm run typecheck
+
+      - name: Unit, parity, PII, route and accessibility tests
+        run: npm test
+
+      - name: Build site (root base)
+        run: npm run build
+
+      - name: Build site (project base)
+        run: npm run build:project-site
+
+      - name: Guardrail - Zero PII Check
+        working-directory: .
+        env:
+          PII_BLOCKLIST: ${{ secrets.PII_BLOCKLIST }}
+        run: python3 scripts/check_no_pii.py

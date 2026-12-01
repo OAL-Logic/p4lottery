@@ -1,3 +1,18 @@
 {
-  "buildPath": "code"
+  "buildPath": "code",
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "side-tab",
+        "value": "*",
+        "files": [
+          "web/src/ui/ui.module.css"
+        ],
+        "createdAt": "2026-12-01T13:41:24.937Z",
+        "reason": "design contract: DESIGN.md line 351 mandates a 4px accent left rail on the Ticket X-Ray card (.xray); agent triage, not user confirmed"
+      }
+    ]
+  }
 }

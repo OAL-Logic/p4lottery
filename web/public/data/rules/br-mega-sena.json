@@ -1,0 +1,26 @@
+{
+  "slug": "br/mega-sena",
+  "jurisdiction": "br",
+  "displayName": "Mega-Sena",
+  "mainPool": {
+    "min": 1,
+    "max": 60,
+    "drawCount": 6,
+    "minPick": 6,
+    "maxPick": 20
+  },
+  "bonusPools": [],
+  "drawsPerEvent": 1,
+  "categoricalPools": [],
+  "costMultiplier": "binomial",
+  "currency": "BRL",
+  "ticketCost": 6.0,
+  "matrixEras": [],
+  "boardCols": 10,
+  "density": "sparse",
+  "drawDays": [
+    "Tuesday",
+    "Thursday",
+    "Saturday"
+  ]
+}

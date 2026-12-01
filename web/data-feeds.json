@@ -1,0 +1,26 @@
+{
+  "feeds": [
+    {
+      "slug": "us/powerball",
+      "adapter": "soda-powerball",
+      "url": "https://data.ny.gov/resource/d6yy-54nr.json",
+      "cadenceDays": 3,
+      "lock": true
+    },
+    {
+      "slug": "us/mega-millions",
+      "adapter": "soda-megamillions",
+      "url": "https://data.ny.gov/resource/5xaw-6ayf.json",
+      "cadenceDays": 4,
+      "lock": true
+    },
+    {
+      "slug": "br/mega-sena",
+      "adapter": "caixa-latest",
+      "url": "https://servicebus2.caixa.gov.br/portaldeloterias/api/megasena",
+      "cadenceDays": 3,
+      "lock": false,
+      "note": "Probe only. Caixa contest numbers need reconciliation with bundled ids before a lock."
+    }
+  ]
+}

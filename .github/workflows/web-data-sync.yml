@@ -1,0 +1,56 @@
+name: Web Edition - Data Sync
+
+# Probe feeds first, lock only verified feeds, then force-push ONE commit to the orphan `data` branch.
+# `workflow_dispatch` keeps the sync usable after GitHub disables idle scheduled workflows (60 days).
+on:
+  schedule:
+    - cron: '17 5 * * *'
+  workflow_dispatch: {}
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Export bundled snapshots
+        run: |
+          pip install pyyaml numpy scipy
+          python3 scripts/export_web_data.py --out "$RUNNER_TEMP/data" --fixtures "$RUNNER_TEMP/fixtures"
+
+      - name: Probe feeds (FeedProbeReportV1)
+        working-directory: web
+        run: node scripts/probe-feeds.mjs "$RUNNER_TEMP/data/feed-probe-report.json"
+
+      - name: Sync verified feeds (monotonic contestId guard)
+        working-directory: web
+        run: node scripts/sync-draws.mjs "$RUNNER_TEMP/data/feed-probe-report.json" "$RUNNER_TEMP/data"
+
+      - name: Force-push a single-commit orphan data branch
+        run: |
+          set -euo pipefail
+          out="$RUNNER_TEMP/orphan"
+          mkdir -p "$out/draws"
+          cp "$RUNNER_TEMP"/data/draws/*.json "$out/draws/"
+          cp "$RUNNER_TEMP/data/feed-probe-report.json" "$out/"
+          cd "$out"
+          git init -q -b data
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -q -m "data: draw snapshots $(date -u +%Y-%m-%d)"
+          git push --force "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" data

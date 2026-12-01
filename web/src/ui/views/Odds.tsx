@@ -1,0 +1,133 @@
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { useGame } from '../GameContext';
+import { Card, HonestyNotice, tierKeyLabel } from '../components';
+import { useOdds } from './hooks';
+import css from '../ui.module.css';
+
+/** Net lump sum and growing annuity for an advertised jackpot. Pure arithmetic on user-entered rates. */
+export function taxEstimate(p: { jackpot: number; cashShare: number; federal: number; state: number; years: number; growth: number }) {
+  const net = 1 - (p.federal + p.state) / 100;
+  const cashNet = p.jackpot * (p.cashShare / 100) * net;
+  const g = 1 + p.growth / 100;
+  const years = Math.max(1, Math.round(p.years));
+  const weights = Array.from({ length: years }, (_, i) => g ** i);
+  const first = p.jackpot / weights.reduce((a, b) => a + b, 0);
+  return { cashNet, annuityNet: p.jackpot * net, firstPaymentNet: first * net };
+}
+
+export default function Odds() {
+  const { t } = useTranslation();
+  const { rules, fmt, prizes, setPrizes } = useGame();
+  const rows = useOdds();
+  const [sel, setSel] = useState(rules.mainPool.minPick);
+  const [tax, setTax] = useState({ jackpot: 100000000, cashShare: 50, federal: 24, state: 0, years: 30, growth: 5 });
+  const row = rows?.find((r) => r.picks === sel) ?? rows?.[0];
+  const est = taxEstimate(tax);
+  const ev = row ? row.tiers.reduce((a, x) => a + x.p * (prizes[x.key] ?? 0), 0) - row.cost : 0;
+  const upd = (k: keyof typeof tax) => (e: { target: { value: string } }) => setTax((c) => ({ ...c, [k]: Number(e.target.value) || 0 }));
+  const N = rules.matrixEras.length ? (rules.matrixEras[rules.matrixEras.length - 1]!.mainMax - rules.mainPool.min + 1) : rules.mainPool.max - rules.mainPool.min + 1;
+
+  return (
+    <>
+      <Card title={t('odds.title')}>
+        <HonestyNotice kind="odds" />
+        {rows ? (
+          <div className={css.scroll}>
+            <table className={css.table}>
+              <thead>
+                <tr>
+                  <th scope="col">{t('odds.picks')}</th>
+                  <th scope="col" className="r">{t('odds.bets')}</th>
+                  <th scope="col" className="r">{t('odds.cost')}</th>
+                  <th scope="col" className="r">{t('odds.jackpot')}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {rows.map((r) => (
+                  <tr key={r.picks} aria-selected={r.picks === sel}>
+                    <td>
+                      <button type="button" className={css.btn} style={{ minBlockSize: 28, padding: '0 10px' }} aria-pressed={r.picks === sel} onClick={() => setSel(r.picks)}>
+                        {r.picks}
+                      </button>
+                    </td>
+                    <td className="r">{fmt.int(r.bets)}</td>
+                    <td className="r">{fmt.cur(r.cost)}</td>
+                    <td className="r">{t('odds.oneIn', { n: fmt.int(r.jackpot.oneIn) })}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <p className={css.muted}>{t('app.loading')}</p>
+        )}
+      </Card>
+
+      {row ? (
+        <Card title={t('odds.tiers', { n: row.picks })}>
+          <div className={css.scroll}>
+            <table className={css.table}>
+              <tbody>
+                {row.tiers.slice(0, 14).map((x) => (
+                  <tr key={x.key}>
+                    <td>{tierKeyLabel(x.key, t)}</td>
+                    <td className="r">{t('odds.oneIn', { n: fmt.int(x.oneIn) })}</td>
+                    <td className="r">{x.oneInExact}</td>
+                    <td className="r">
+                      <input
+                        className={css.input}
+                        style={{ inlineSize: '7rem' }}
+                        type="number"
+                        min={0}
+                        aria-label={`${t('odds.prize')} ${tierKeyLabel(x.key, t)}`}
+                        value={prizes[x.key] ?? ''}
+                        onChange={(e) => setPrizes({ ...prizes, [x.key]: Math.max(0, Number(e.target.value) || 0) })}
+                      />
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <details>
+            <summary>{t('odds.how')}</summary>
+            <p className={css.small}>{t('odds.formula', { N, d: rules.mainPool.drawCount })}</p>
+          </details>
+          <h3 className={css.h3}>{t('odds.evTitle')}</h3>
+          <p className={css.small}>{t('odds.evHint')}</p>
+          <p className={css.num} data-testid="ev">{t('odds.evBody', { ev: fmt.cur(ev) })}</p>
+          <p className={`${css.small} ${css.muted}`}>{t('odds.evNote')}</p>
+        </Card>
+      ) : null}
+
+      <Card title={t('odds.taxTitle')}>
+        <p className={`${css.small} ${css.muted}`}>{t('odds.taxNote')}</p>
+        <div className={css.row}>
+          {(
+            [
+              ['jackpot', 'odds.jackpotAmount'],
+              ['cashShare', 'odds.cashShare'],
+              ['federal', 'odds.federal'],
+              ['state', 'odds.state'],
+              ['years', 'odds.years'],
+              ['growth', 'odds.growth'],
+            ] as const
+          ).map(([k, label]) => (
+            <label key={k} className={css.field}>
+              <span className={css.label}>{t(label)}</span>
+              <input className={css.input} type="number" min={0} value={tax[k]} onChange={upd(k)} />
+            </label>
+          ))}
+        </div>
+        <table className={css.table}>
+          <tbody>
+            <tr><th scope="row">{t('odds.cashNet')}</th><td className="r">{fmt.cur(est.cashNet)}</td></tr>
+            <tr><th scope="row">{t('odds.annuityNet')}</th><td className="r">{fmt.cur(est.annuityNet)}</td></tr>
+            <tr><th scope="row">{t('odds.firstPayment')}</th><td className="r">{fmt.cur(est.firstPaymentNet)}</td></tr>
+          </tbody>
+        </table>
+      </Card>
+    </>
+  );
+}
