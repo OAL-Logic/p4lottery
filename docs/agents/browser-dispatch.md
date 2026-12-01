@@ -4,11 +4,30 @@ This document defines the rules and operational boundaries for browser-based bet
 
 ## 1. Browser Dispatchers (`engine/modules/dispatch/`)
 
-For Caixa Loterias (`br/*` in registry: Mega-Sena, Lotofácil, Quina, Dupla Sena, Dia de Sorte, Lotomania, etc.), the repository provides `./p4lottery dispatch` (module `engine/modules/dispatch/caixa.py`) as the canonical browser automation tool.
+For Caixa Loterias (`br/*`: Mega-Sena, Mega da Virada, Lotofácil, Quina, +Milionária, Dupla Sena, Dia de Sorte, Lotomania, Timemania, Super Sete, and Loteca), the repository provides `./p4lottery dispatch` (module `engine/modules/dispatch/caixa.py`) as the canonical browser automation tool.
 
 When a user requests browser-based bet injection or Playwright automation for Caixa games:
 - Use `./p4lottery dispatch`.
 - Feed generated bets either by preparing an `apostas.json` file (`--file apostas.json`) or using built-in presets (`--interactive`, `--preset`).
+
+### Game-specific JSON keys
+
+- `mes_de_sorte` (Dia de Sorte): month number or name for each ticket.
+- `especial` (Mega da Virada and other special draws): `true` selects the special draw tab.
+- `time_do_coracao` (Timemania): club name as Caixa lists it, for example `SAO PAULO/SP`. This key is mandatory. The dispatcher skips a Timemania ticket if the club is not selected.
+- `trevos` (+Milionária): the 2 trevos (1-6) of a simple bet. This key is mandatory. The dispatcher skips the ticket if a trevo is not selected.
+- Super Sete tickets are lists of 7 digits (0-9), one for each column. The dispatcher clicks cell `n{digit * 7 + column}`. It checks that the cell shows the expected digit, that the mark is selected, and that the bet value is R$ 3,00. `concurso` is optional.
+- Loteca tickets are lists of 14 marks, not numbers. A mark is `1`, `X`, or `2` for one column. Two symbols (`12`) make a double, and `1X2` makes a triple. The minimum bet is 13 simple marks and 1 double (R$ 4,00).
+- `concurso` and `partidas` (Loteca): the expected contest number and `[team 1, team 2]` for each match. The dispatcher compares them with the page and skips the ticket if they differ.
+
+Some pages open a tutorial dialog (`#abreTutorial`) on the first visit. The dialog blocks clicks on the bet slip. The dispatcher clicks its "Pular" button before it marks numbers.
+
+Before the dispatcher adds a Loteca ticket to the cart, it checks these items on the page:
+
+1. The contest number and the 14 team pairs.
+2. The selected state of each mark.
+3. The counters of simple, double, and triple marks.
+4. The bet value (`#valoraposta`).
 
 ## 2. Assisted (Human-in-the-Loop) Architecture
 

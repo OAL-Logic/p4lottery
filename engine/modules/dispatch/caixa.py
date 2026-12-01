@@ -2,7 +2,7 @@
 """
 🚀 Playwright Caixa Universal — Automação Completa de Apostas Loterias Caixa
 ===========================================================================
-Suporta todas as modalidades da Caixa (Mega-Sena, Lotofácil, Quina, Dupla Sena, etc.).
+Suporta as modalidades da Caixa (Mega-Sena, Lotofácil, Quina, Dupla Sena, +Milionária, Super Sete, Loteca, Timemania, etc.).
 
 Principais recursos:
 1. Sessão Persistente: Lembra o login Gov.br/Caixa (não precisa digitar senha toda vez).
@@ -18,11 +18,13 @@ Uso:
 
 import sys
 import os
+import re
 import json
 import time
 import argparse
+import unicodedata
 from pathlib import Path
-from typing import List, Dict, Any, Optional
+from typing import List, Dict, Any, Optional, Sequence, Tuple
 
 from engine.modules.dispatch.base import DispatchRequest, Dispatcher
 
@@ -38,7 +40,70 @@ URL_MODALIDADES = {
     "dupla-de-pascoa": "https://www.loteriasonline.caixa.gov.br/silce-web/#/dupla-sena/especial",
     "dia-de-sorte": "https://www.loteriasonline.caixa.gov.br/silce-web/#/dia-de-sorte",
     "lotomania": "https://www.loteriasonline.caixa.gov.br/silce-web/#/lotomania",
+    "loteca": "https://www.loteriasonline.caixa.gov.br/silce-web/#/loteca",
+    "timemania": "https://www.loteriasonline.caixa.gov.br/silce-web/#/timemania",
+    "mais-milionaria": "https://www.loteriasonline.caixa.gov.br/silce-web/#/mais-milionaria",
+    "super-sete": "https://www.loteriasonline.caixa.gov.br/silce-web/#/super-sete",
 }
+
+# Preço unitário por bilhete simples (Loteca é calculada por combinações em `custo_loteca`).
+CUSTOS_UNITARIOS: Dict[str, float] = {
+    "mega-sena": 6.00,
+    "mega-da-virada": 6.00,
+    "mega-sena-especial": 6.00,
+    "lotofacil": 3.50,
+    "lotofacil-da-independencia": 3.50,
+    "lotofacil-especial": 3.50,
+    "quina": 3.00,
+    "quina-de-sao-joao": 3.00,
+    "quina-especial": 3.00,
+    "dupla-sena": 3.00,
+    "dupla-de-pascoa": 3.00,
+    "dupla-sena-especial": 3.00,
+    "dia-de-sorte": 2.50,
+    "lotomania": 3.00,
+    "timemania": 3.50,
+    "mais-milionaria": 6.00,
+    "super-sete": 3.00,
+}
+
+# ── +Milionária: 6 números (1-50) + 2 trevos (1-6) na aposta simples ──
+MILIONARIA_TREVOS_SIMPLES = 2
+MILIONARIA_TREVO_FAIXA = (1, 6)
+
+# ── Super Sete: 7 colunas, 1 dígito (0-9) por coluna na aposta simples ──
+# Grade da página em ordem de linha: célula n{dígito * 7 + coluna}, coluna 1-7.
+SUPER_SETE_COLUNAS = 7
+
+# Modal de apresentação que algumas páginas abrem no primeiro acesso (ex.: +Milionária).
+# Ele intercepta os cliques no volante; o botão "Pular" o fecha sem iniciar o tour.
+SEL_TUTORIAL = "#abreTutorial"
+SEL_TUTORIAL_PULAR = "#abreTutorial a.btnPularApresentacao"
+
+# ── Timemania: 10 números (01-80) + Time do Coração obrigatório (carrossel com busca) ──
+SEL_TIME_BUSCA = "#txtTimeCoracao"
+SEL_TIME_ITENS = "#carrossel_timemania li"
+SEL_TIME_NOME = "span.nomeTime"
+SEL_TIME_IMG = "img.data-selecionar-time-do-coracao"
+
+# ── Loteca: 14 partidas, palpite 1 (coluna 1) / X (empate) / 2 (coluna 2) por partida ──
+# Volante: "Na aposta mínima, são 13 palpites simples e 1 duplo" = 2 combinações = R$ 4,00.
+# Cada duplo multiplica as combinações por 2 e cada triplo por 3. O valor exibido na página
+# (#valoraposta) é conferido antes de colocar no carrinho.
+LOTECA_PARTIDAS = 14
+LOTECA_PRECO_COMBINACAO = 2.00
+LOTECA_COMBINACOES_MINIMAS = 2
+LOTECA_COLUNAS = {"1": 0, "X": 1, "2": 2}
+LOTECA_SIMBOLOS = {0: "1", 1: "X", 2: "2"}
+SEL_LOTECA_LINHAS = "tr[ng-repeat^='partida in vm.partidas']"
+SEL_LOTECA_PALPITE = "a.loteca_palpite"
+CLASSE_LOTECA_SELECIONADO = "loteca_palpite_selecionado"
+SEL_LOTECA_SIMPLES = ".data-simples-loteca"
+SEL_LOTECA_DUPLOS = ".data-duplos-loteca"
+SEL_LOTECA_TRIPLOS = ".data-triplos-loteca"
+SEL_LOTECA_VALOR = "#valoraposta"
+SEL_LOTECA_LIMPAR = "#limparvolante"
+SEL_LOTECA_CARRINHO = "#colocarnocarrinho"
 
 # Templates neutros (sem jogos de sorteios passados não realizados).
 # Gere novos jogos para o próximo sorteio ativo via `./p4lottery suggest` e passe com `--file apostas.json`.
@@ -383,7 +448,380 @@ def selecionar_teimosinha(page, teimosinha_qtd: Optional[int], delay_click: floa
     print(f"    ⚠️ Não foi possível marcar Teimosinha ({t_str} concursos) automaticamente. Verifique no volante ou carrinho.")
     return False
 
-def preencher_modalidade(page, modalidade: str, jogos: List[List[int]], delay_click: float = 0.15, meses: Optional[Any] = None, especial: bool = False, teimosinha: Optional[int] = None) -> List[Any]:
+def normalizar_palpites_loteca(jogo: Sequence[Any]) -> Tuple[Tuple[int, ...], ...]:
+    """Converte 14 palpites ("1", "X", "2", "1X", "12", "X2", "1X2" ou listas) em índices de coluna.
+
+    Coluna 0 = coluna 1 (mandante), 1 = empate (X), 2 = coluna 2 (visitante).
+    Levanta ValueError para quantidade de partidas errada, coluna inválida, vazia ou repetida.
+    """
+    if len(jogo) != LOTECA_PARTIDAS:
+        raise ValueError(f"Loteca exige {LOTECA_PARTIDAS} palpites; recebido {len(jogo)}")
+    palpites: List[Tuple[int, ...]] = []
+    for i, palpite in enumerate(jogo, start=1):
+        texto = palpite if isinstance(palpite, str) else "".join(str(p) for p in palpite)
+        simbolos = [c for c in texto.upper() if not c.isspace()]
+        if not simbolos:
+            raise ValueError(f"partida {i:02d}: palpite vazio")
+        invalidos = [c for c in simbolos if c not in LOTECA_COLUNAS]
+        if invalidos:
+            raise ValueError(f"partida {i:02d}: palpite inválido {texto!r} (use 1, X ou 2)")
+        colunas = [LOTECA_COLUNAS[c] for c in simbolos]
+        if len(set(colunas)) != len(colunas):
+            raise ValueError(f"partida {i:02d}: coluna repetida em {texto!r}")
+        palpites.append(tuple(sorted(colunas)))
+    return tuple(palpites)
+
+
+def custo_loteca(palpites: Sequence[Sequence[int]]) -> float:
+    """Valor da aposta: combinações (2 por duplo, 3 por triplo) × R$ 2,00; mínimo 1 duplo."""
+    combinacoes = 1
+    for p in palpites:
+        combinacoes *= len(p)
+    if combinacoes < LOTECA_COMBINACOES_MINIMAS:
+        raise ValueError("Loteca: a aposta mínima exige 13 palpites simples e 1 duplo")
+    return round(combinacoes * LOTECA_PRECO_COMBINACAO, 2)
+
+
+def formatar_palpites_loteca(palpites: Sequence[Sequence[int]]) -> str:
+    return " ".join("".join(LOTECA_SIMBOLOS[c] for c in p) for p in palpites)
+
+
+def _texto_normalizado(texto: str) -> str:
+    sem_acento = unicodedata.normalize("NFKD", texto).encode("ascii", "ignore").decode("ascii")
+    return " ".join(re.sub(r"[^A-Z0-9]+", " ", sem_acento.upper()).split())
+
+
+def _ler_inteiro(page, seletor: str) -> Optional[int]:
+    m = re.search(r"(\d+)", page.locator(seletor).first.inner_text(timeout=2000))
+    return int(m.group(1)) if m else None
+
+
+def _ler_valor_reais(page, seletor: str) -> Optional[float]:
+    m = re.search(r"(\d{1,3}(?:\.\d{3})*,\d{2})", page.locator(seletor).first.inner_text(timeout=2000))
+    return float(m.group(1).replace(".", "").replace(",", ".")) if m else None
+
+
+def _fechar_tutorial(page) -> None:
+    """Fecha o modal de apresentação se estiver visível (botão "Pular"; Escape como reserva)."""
+    try:
+        if page.locator(SEL_TUTORIAL).first.is_visible(timeout=1000):
+            page.locator(SEL_TUTORIAL_PULAR).first.click(timeout=2000)
+            time.sleep(0.8)
+            print("  ℹ️ Apresentação da página fechada (Pular).")
+    except Exception:
+        try:
+            page.keyboard.press("Escape")
+            time.sleep(0.5)
+        except Exception:
+            pass
+
+
+def _conferir_concurso(page, concurso: Optional[int]) -> Optional[str]:
+    """Compara o número do concurso exibido na página com o esperado (se informado)."""
+    if not concurso:
+        return None
+    corpo = page.locator("body").inner_text(timeout=5000)
+    m = re.search(r"Concurso\s*n\S*\s*(\d+)", corpo)
+    na_pagina = int(m.group(1)) if m else None
+    if na_pagina != int(concurso):
+        return f"concurso na página: {na_pagina} (esperado {concurso})"
+    return None
+
+
+def _classe_tem(elemento, classe: str, tentativas: int = 5) -> bool:
+    for _ in range(tentativas):
+        if classe in (elemento.get_attribute("class") or "").split():
+            return True
+        time.sleep(0.2)
+    return False
+
+
+def _conferir_valor(page, esperado: float) -> Optional[str]:
+    valor = _ler_valor_reais(page, SEL_LOTECA_VALOR)
+    if valor is None or abs(valor - esperado) > 0.005:
+        return f"valor na página R$ {valor} ≠ esperado R$ {esperado:.2f}"
+    return None
+
+
+def _conferir_grade_loteca(page, partidas: Optional[Sequence[Sequence[str]]], concurso: Optional[int]) -> Optional[str]:
+    """Confere concurso e times na página. Retorna a mensagem de erro, ou None se a grade confere."""
+    erro = _conferir_concurso(page, concurso)
+    if erro:
+        return erro
+    linhas = page.locator(SEL_LOTECA_LINHAS)
+    n = linhas.count()
+    if n != LOTECA_PARTIDAS:
+        return f"volante com {n} partidas (esperado {LOTECA_PARTIDAS})"
+    for i, par in enumerate(partidas or [], start=1):
+        time1, time2 = (_texto_normalizado(t) for t in par)
+        texto = _texto_normalizado(linhas.nth(i - 1).inner_text(timeout=2000))
+        p1 = texto.find(time1)
+        if p1 < 0 or texto.find(time2, p1 + len(time1)) < 0:
+            return f"partida {i:02d}: esperado {par[0]} x {par[1]}, página mostra {texto!r}"
+    return None
+
+
+def _palpite_marcado(ancora, tentativas: int = 5) -> bool:
+    for _ in range(tentativas):
+        if CLASSE_LOTECA_SELECIONADO in (ancora.get_attribute("class") or ""):
+            return True
+        time.sleep(0.2)
+    return False
+
+
+def _limpar_volante_loteca(page) -> None:
+    try:
+        page.locator(SEL_LOTECA_LIMPAR).first.click(timeout=1500)
+        time.sleep(0.4)
+    except Exception:
+        pass
+
+
+def preencher_loteca(page, jogos: List[Sequence[Any]], partidas: Optional[Sequence[Sequence[str]]] = None,
+                     concurso: Optional[int] = None, delay_click: float = 0.15) -> List[Any]:
+    """Preenche bilhetes da Loteca. Qualquer divergência pula o bilhete: nunca vai ao carrinho incompleto.
+
+    Guardas: concurso e times da página (se informados), marcação confirmada pela classe do DOM,
+    contadores Simples/Duplos/Triplos e valor exibido iguais ao esperado.
+    """
+    pulados: List[Any] = []
+    validos = []
+    for idx, jogo in enumerate(jogos, start=1):
+        try:
+            palpites = normalizar_palpites_loteca(jogo)
+            validos.append((idx, palpites, custo_loteca(palpites)))
+        except ValueError as e:
+            print(f"    ⛔ Loteca jogo {idx:02d} PULADO: {e}")
+            pulados.append(("loteca", idx, str(e)))
+    if not validos:
+        return pulados
+
+    url = URL_MODALIDADES["loteca"]
+    print(f"\n🌐 Navegando para LOTECA: {url}")
+    page.goto(url)
+    page.wait_for_load_state("networkidle")
+    time.sleep(1.2)
+    _fechar_tutorial(page)
+
+    if not partidas:
+        print("  ⚠️ Sem 'partidas' no JSON: a grade de times não será conferida.")
+    erro = _conferir_grade_loteca(page, partidas, concurso)
+    if erro:
+        print(f"  ⛔ Grade da Loteca não confere ({erro}). Nenhum bilhete da Loteca foi ao carrinho.")
+        pulados.extend(("loteca", idx, erro) for idx, _, _ in validos)
+        return pulados
+
+    linhas = page.locator(SEL_LOTECA_LINHAS)
+    for idx, palpites, preco in validos:
+        print(f"  [Jogo {idx:02d}/{len(jogos):02d}] Palpites: {formatar_palpites_loteca(palpites)} (R$ {preco:.2f})")
+        _limpar_volante_loteca(page)
+        falhas: List[str] = []
+        for i, colunas in enumerate(palpites):
+            ancoras = linhas.nth(i).locator(SEL_LOTECA_PALPITE)
+            for c in colunas:
+                rotulo = f"{i + 1:02d}{LOTECA_SIMBOLOS[c]}"
+                try:
+                    ancora = ancoras.nth(c)
+                    ancora.click(timeout=1500)
+                    time.sleep(delay_click)
+                    if not _palpite_marcado(ancora):
+                        falhas.append(f"{rotulo} não marcou")
+                except Exception as e:
+                    falhas.append(f"{rotulo} clique falhou: {e}")
+
+        if not falhas:
+            esperado = tuple(sum(1 for p in palpites if len(p) == k) for k in (1, 2, 3))
+            lido = tuple(_ler_inteiro(page, s) for s in (SEL_LOTECA_SIMPLES, SEL_LOTECA_DUPLOS, SEL_LOTECA_TRIPLOS))
+            if lido != esperado:
+                falhas.append(f"contadores simples/duplos/triplos na página {lido} ≠ esperado {esperado}")
+            valor = _ler_valor_reais(page, SEL_LOTECA_VALOR)
+            if valor is None or abs(valor - preco) > 0.005:
+                falhas.append(f"valor na página R$ {valor} ≠ esperado R$ {preco:.2f}")
+
+        if falhas:
+            print(f"    ⛔ Jogo {idx:02d} PULADO: {falhas}. Não foi ao carrinho.")
+            _limpar_volante_loteca(page)
+            pulados.append(("loteca", idx, falhas))
+            continue
+
+        try:
+            page.locator(SEL_LOTECA_CARRINHO).first.click(timeout=2500)
+            print(f"    ✓ Jogo {idx:02d} adicionado ao carrinho com sucesso.")
+            time.sleep(1.0)
+        except Exception as e:
+            print(f"    ❌ Erro ao clicar no carrinho para o jogo {idx:02d}: {e}")
+            pulados.extend(("loteca", i, ["carrinho"]) for i, _, _ in validos if i >= idx)
+            break
+    return pulados
+
+
+def selecionar_time_do_coracao(page, nome: Optional[str], delay_click: float = 0.15) -> Optional[str]:
+    """Seleciona o Time do Coração da Timemania. Retorna a mensagem de erro, ou None se ficou selecionado.
+
+    Busca pelo nome antes da barra, exige exatamente 1 clube correspondente (nome/UF sem acento)
+    e confirma a seleção pela classe `active` do escudo.
+    """
+    if not nome:
+        return "Time do Coração não informado (campo 'time_do_coracao')"
+    alvo = _texto_normalizado(nome)
+    base = nome.split("/")[0].strip()
+    achados: List[Any] = []
+    for busca in dict.fromkeys([_texto_normalizado(base), base]):
+        try:
+            page.locator(SEL_TIME_BUSCA).first.fill(busca, timeout=2000)
+        except Exception as e:
+            return f"campo de busca do Time do Coração indisponível: {e}"
+        time.sleep(0.6)
+        itens = page.locator(SEL_TIME_ITENS)
+        achados = []
+        for i in range(itens.count()):
+            item = itens.nth(i)
+            texto = item.locator(SEL_TIME_NOME).first.inner_text(timeout=1500)
+            if _texto_normalizado(texto) == alvo or (
+                "/" not in nome and _texto_normalizado(texto.split("/")[0]) == alvo
+            ):
+                achados.append((item, texto))
+        if achados:
+            break
+    if len(achados) != 1:
+        return f"Time do Coração {nome!r}: {len(achados)} clube(s) correspondente(s) na página"
+    item, texto = achados[0]
+    escudo = item.locator(SEL_TIME_IMG).first
+    try:
+        escudo.click(timeout=2000)
+        time.sleep(delay_click)
+    except Exception as e:
+        return f"clique no Time do Coração {texto} falhou: {e}"
+    for _ in range(5):
+        if "active" in (escudo.get_attribute("class") or "").split():
+            print(f"    ✓ Time do Coração '{texto}' selecionado.")
+            return None
+        time.sleep(0.2)
+    return f"Time do Coração {texto} não ficou selecionado"
+
+
+def selecionar_trevos(page, trevos: Optional[Sequence[Any]], delay_click: float = 0.15) -> Optional[str]:
+    """+Milionária: marca os 2 trevos da aposta simples. Retorna a mensagem de erro, ou None."""
+    lo, hi = MILIONARIA_TREVO_FAIXA
+    try:
+        alvo = [int(t) for t in (trevos or [])]
+    except (TypeError, ValueError):
+        return f"trevos inválidos: {trevos!r}"
+    if len(alvo) != MILIONARIA_TREVOS_SIMPLES or len(set(alvo)) != len(alvo) or not all(lo <= t <= hi for t in alvo):
+        return f"trevos inválidos {trevos!r}: a aposta simples exige {MILIONARIA_TREVOS_SIMPLES} trevos distintos de {lo} a {hi}"
+    for t in alvo:
+        trevo = page.locator(f"#trevo{t}").first
+        try:
+            trevo.click(timeout=1500)
+            time.sleep(delay_click)
+        except Exception as e:
+            return f"clique no trevo {t} falhou: {e}"
+        if not _classe_tem(trevo, "selected"):
+            return f"trevo {t} não ficou marcado"
+    print(f"    ✓ Trevos {alvo} marcados.")
+    return None
+
+
+def normalizar_super_sete(jogo: Sequence[Any]) -> Tuple[int, ...]:
+    """Valida 7 colunas com 1 dígito (0-9) cada (aposta simples)."""
+    if len(jogo) != SUPER_SETE_COLUNAS:
+        raise ValueError(f"Super Sete exige {SUPER_SETE_COLUNAS} colunas; recebido {len(jogo)}")
+    digitos = []
+    for c, d in enumerate(jogo, start=1):
+        try:
+            v = int(d)
+        except (TypeError, ValueError):
+            raise ValueError(f"coluna {c}: dígito inválido {d!r}") from None
+        if not 0 <= v <= 9:
+            raise ValueError(f"coluna {c}: dígito {v} fora de 0-9")
+        digitos.append(v)
+    return tuple(digitos)
+
+
+def celula_super_sete(column: int, digit: int) -> int:
+    """Id numérico da célula na grade da Caixa (ordem de linha: 7 colunas por dígito)."""
+    return digit * SUPER_SETE_COLUNAS + column
+
+
+def preencher_super_sete(page, jogos: List[Sequence[Any]], concurso: Optional[int] = None,
+                         delay_click: float = 0.15) -> List[Any]:
+    """Preenche bilhetes simples do Super Sete. Confere concurso, dígito de cada célula, marcação e valor."""
+    pulados: List[Any] = []
+    validos = []
+    for idx, jogo in enumerate(jogos, start=1):
+        try:
+            validos.append((idx, normalizar_super_sete(jogo)))
+        except ValueError as e:
+            print(f"    ⛔ Super Sete jogo {idx:02d} PULADO: {e}")
+            pulados.append(("super-sete", idx, str(e)))
+    if not validos:
+        return pulados
+
+    url = URL_MODALIDADES["super-sete"]
+    print(f"\n🌐 Navegando para SUPER-SETE: {url}")
+    page.goto(url)
+    page.wait_for_load_state("networkidle")
+    time.sleep(1.2)
+    _fechar_tutorial(page)
+    erro = _conferir_concurso(page, concurso)
+    if erro:
+        print(f"  ⛔ Super Sete: {erro}. Nenhum bilhete do Super Sete foi ao carrinho.")
+        pulados.extend(("super-sete", idx, erro) for idx, _ in validos)
+        return pulados
+
+    for idx, digitos in validos:
+        print(f"  [Jogo {idx:02d}/{len(jogos):02d}] Colunas 1-7: {' '.join(map(str, digitos))}")
+        _limpar_volante_loteca(page)
+        falhas: List[str] = []
+        for coluna, d in enumerate(digitos, start=1):
+            celula = page.locator(f"#n{celula_super_sete(coluna, d)}").first
+            try:
+                texto = celula.inner_text(timeout=1500).strip()
+                if texto != str(d):
+                    falhas.append(f"coluna {coluna}: célula mostra {texto!r}, esperado {d}")
+                    continue
+                celula.click(timeout=1500)
+                time.sleep(delay_click)
+                if not _classe_tem(celula, "selected"):
+                    falhas.append(f"coluna {coluna}: dígito {d} não marcou")
+            except Exception as e:
+                falhas.append(f"coluna {coluna}: clique falhou: {e}")
+        if not falhas:
+            erro_valor = _conferir_valor(page, CUSTOS_UNITARIOS["super-sete"])
+            if erro_valor:
+                falhas.append(erro_valor)
+        if falhas:
+            print(f"    ⛔ Jogo {idx:02d} PULADO: {falhas}. Não foi ao carrinho.")
+            _limpar_volante_loteca(page)
+            pulados.append(("super-sete", idx, falhas))
+            continue
+        try:
+            page.locator(SEL_LOTECA_CARRINHO).first.click(timeout=2500)
+            print(f"    ✓ Jogo {idx:02d} adicionado ao carrinho com sucesso.")
+            time.sleep(1.0)
+        except Exception as e:
+            print(f"    ❌ Erro ao clicar no carrinho para o jogo {idx:02d}: {e}")
+            pulados.extend(("super-sete", i, ["carrinho"]) for i, _ in validos if i >= idx)
+            break
+    return pulados
+
+
+def preencher_item(page, item: Dict[str, Any]) -> List[Any]:
+    """Encaminha um item do pacote para o preenchedor da modalidade."""
+    modalidade = item["modalidade"]
+    jogos = item["jogos"]
+    if modalidade.lower().replace("_", "-") == "loteca":
+        return preencher_loteca(page, jogos, partidas=item.get("partidas"), concurso=item.get("concurso"))
+    if modalidade.lower().replace("_", "-") == "super-sete":
+        return preencher_super_sete(page, jogos, concurso=item.get("concurso"))
+    meses = item.get("mes_de_sorte") or item.get("meses") or item.get("mes")
+    especial = item.get("especial", False) or ("virada" in modalidade.lower()) or ("especial" in modalidade.lower())
+    teimosinha = item.get("teimosinha")
+    return preencher_modalidade(page, modalidade, jogos, meses=meses, especial=especial, teimosinha=teimosinha,
+                                time_do_coracao=item.get("time_do_coracao"), trevos=item.get("trevos"))
+
+
+def preencher_modalidade(page, modalidade: str, jogos: List[List[int]], delay_click: float = 0.15, meses: Optional[Any] = None, especial: bool = False, teimosinha: Optional[int] = None, time_do_coracao: Optional[str] = None, trevos: Optional[Sequence[Any]] = None) -> List[Any]:
     mod_norm = modalidade.lower().replace("_", "-")
     if especial:
         if mod_norm == "mega-sena":
@@ -412,7 +850,11 @@ def preencher_modalidade(page, modalidade: str, jogos: List[List[int]], delay_cl
         except Exception:
             pass
 
+    _fechar_tutorial(page)
+
     is_dia_de_sorte = mod_norm == "dia-de-sorte"
+    is_timemania = mod_norm == "timemania"
+    is_milionaria = mod_norm == "mais-milionaria"
     pulados: List[Any] = []
 
     for idx, jogo in enumerate(jogos, start=1):
@@ -456,6 +898,21 @@ def preencher_modalidade(page, modalidade: str, jogos: List[List[int]], delay_cl
             elif meses:
                 mes_alvo = meses
             selecionar_mes_de_sorte(page, mes_alvo, delay_click=delay_click)
+
+        # 2.1b Timemania: Time do Coração obrigatório. +Milionária: 2 trevos obrigatórios.
+        erro_time: Optional[str] = None
+        if is_timemania:
+            erro_time = selecionar_time_do_coracao(page, time_do_coracao, delay_click=delay_click)
+        elif is_milionaria:
+            erro_time = selecionar_trevos(page, trevos, delay_click=delay_click)
+        if erro_time:
+            print(f"    ⛔ Jogo {idx:02d} PULADO: {erro_time}. Não foi ao carrinho.")
+            try:
+                page.locator("#limparvolante, #limpar-volante, #btn-limpar").first.click(timeout=800)
+            except Exception:
+                pass
+            pulados.append((modalidade, idx, erro_time))
+            continue
 
         # 2.2 Seleciona Teimosinha se configurada
         if teimosinha and teimosinha > 1:
@@ -597,14 +1054,7 @@ def executar_automacao(pacote_jogos: List[Dict[str, Any]], user_data_dir: str = 
         # Itera por cada modalidade configurada
         todos_pulados: List[Any] = []
         for item in pacote_jogos:
-            modalidade = item["modalidade"]
-            jogos = item["jogos"]
-            meses = item.get("mes_de_sorte") or item.get("meses") or item.get("mes")
-            especial = item.get("especial", False) or ("virada" in modalidade.lower()) or ("especial" in modalidade.lower())
-            teimosinha = item.get("teimosinha")
-            todos_pulados.extend(
-                preencher_modalidade(page, modalidade, jogos, meses=meses, especial=especial, teimosinha=teimosinha)
-            )
+            todos_pulados.extend(preencher_item(page, item))
 
         # Ajusta as Teimosinhas diretamente no Carrinho
         ajustar_teimosinhas_no_carrinho(page, pacote_jogos)
@@ -650,31 +1100,27 @@ def executar_automacao(pacote_jogos: List[Dict[str, Any]], user_data_dir: str = 
         except Exception:
             pass
 
+def custo_jogo(modalidade: str, jogo: Sequence[Any], teimosinha: int = 1) -> float:
+    """Preço de um bilhete. Loteca: por combinações (levanta ValueError se o bilhete for inválido)."""
+    mod = modalidade.lower().replace("_", "-")
+    if mod == "loteca":
+        return custo_loteca(normalizar_palpites_loteca(jogo))
+    return CUSTOS_UNITARIOS.get(mod, 0.0) * teimosinha
+
+
 def aplicar_teto_orcamento(pacote: List[Dict[str, Any]], max_budget: float) -> List[Dict[str, Any]]:
-    custos_unitarios = {
-        "mega-sena": 6.00,
-        "mega-da-virada": 6.00,
-        "mega-sena-especial": 6.00,
-        "lotofacil": 3.50,
-        "lotofacil-da-independencia": 3.50,
-        "lotofacil-especial": 3.50,
-        "quina": 3.00,
-        "quina-de-sao-joao": 3.00,
-        "quina-especial": 3.00,
-        "dupla-sena": 3.00,
-        "dupla-de-pascoa": 3.00,
-        "dupla-sena-especial": 3.00,
-        "dia-de-sorte": 2.50,
-        "lotomania": 3.00,
-    }
     custo_acum = 0.0
     novo_pacote = []
     for item in pacote:
         mod = item["modalidade"].lower()
         teim = int(item.get("teimosinha") or 1)
-        preco = custos_unitarios.get(mod, 0.0) * teim
         jogos_validos = []
         for j in item["jogos"]:
+            try:
+                preco = custo_jogo(mod, j, teim)
+            except ValueError as e:
+                print(f"⛔ {mod} jogo removido do pacote: {e}")
+                continue
             if custo_acum + preco <= max_budget + 1e-6:
                 jogos_validos.append(j)
                 custo_acum += preco
@@ -686,22 +1132,6 @@ def aplicar_teto_orcamento(pacote: List[Dict[str, Any]], max_budget: float) -> L
 
 
 def exibir_resumo_pacote(pacote: List[Dict[str, Any]], max_budget: float = 80.0) -> None:
-    custos_unitarios = {
-        "mega-sena": 6.00,
-        "mega-da-virada": 6.00,
-        "mega-sena-especial": 6.00,
-        "lotofacil": 3.50,
-        "lotofacil-da-independencia": 3.50,
-        "lotofacil-especial": 3.50,
-        "quina": 3.00,
-        "quina-de-sao-joao": 3.00,
-        "quina-especial": 3.00,
-        "dupla-sena": 3.00,
-        "dupla-de-pascoa": 3.00,
-        "dupla-sena-especial": 3.00,
-        "dia-de-sorte": 2.50,
-        "lotomania": 3.00,
-    }
     total_jogos = 0
     custo_total = 0.0
     print("=" * 72)
@@ -712,8 +1142,12 @@ def exibir_resumo_pacote(pacote: List[Dict[str, Any]], max_budget: float = 80.0)
         jogos = item["jogos"]
         desc = item.get("descricao", "")
         teim = int(item.get("teimosinha") or 1)
-        preco_unit = custos_unitarios.get(mod, 0.0)
-        subtotal = len(jogos) * preco_unit * teim
+        subtotal = 0.0
+        for j in jogos:
+            try:
+                subtotal += custo_jogo(mod, j, teim)
+            except ValueError:
+                pass
         total_jogos += len(jogos)
         custo_total += subtotal
         teim_info = f" — Teimosinha {teim}x" if teim > 1 else ""
@@ -723,10 +1157,27 @@ def exibir_resumo_pacote(pacote: List[Dict[str, Any]], max_budget: float = 80.0)
         mes_info = item.get("mes_de_sorte") or item.get("meses") or item.get("mes")
         if mes_info:
             print(f"   📅 Mês de Sorte: {mes_info}")
+        if mod == "timemania":
+            print(f"   ⚽ Time do Coração: {item.get('time_do_coracao') or 'NÃO INFORMADO (o bilhete será pulado)'}")
+        if mod == "mais-milionaria":
+            trevos_txt = ", ".join(str(t) for t in item.get("trevos") or []) or "NÃO INFORMADOS (o bilhete será pulado)"
+            print(f"   🍀 Trevos: {trevos_txt}")
         rotulos = item.get("rotulos", [])
+        if mod == "loteca" and item.get("concurso"):
+            print(f"   🏟️ Concurso {item['concurso']} — grade de times conferida: {'sim' if item.get('partidas') else 'NÃO'}")
         for idx, j in enumerate(jogos, start=1):
-            fmt = " - ".join(f"{n:02d}" for n in j)
             rot = f"  [{rotulos[idx - 1]}]" if idx - 1 < len(rotulos) else ""
+            if mod == "loteca":
+                try:
+                    fmt = formatar_palpites_loteca(normalizar_palpites_loteca(j))
+                except ValueError as e:
+                    fmt = f"INVÁLIDO: {e}"
+                print(f"   Jogo {idx:02d}: [{fmt}]{rot}")
+                continue
+            if mod == "super-sete":
+                print(f"   Jogo {idx:02d}: Colunas 1-7: {' '.join(str(d) for d in j)}{rot}")
+                continue
+            fmt = " - ".join(f"{n:02d}" for n in j)
             print(f"   Jogo {idx:02d}: [{fmt}]  (soma={sum(j)}){rot}")
     print("\n" + "-" * 72)
     pct_uso = (custo_total / max_budget * 100.0) if max_budget > 0 else 0.0
@@ -816,11 +1267,19 @@ class CaixaDispatcher(Dispatcher):
         "br/dupla-sena",
         "br/dia-de-sorte",
         "br/lotomania",
+        "br/loteca",
+        "br/timemania",
+        "br/mais-milionaria",
+        "br/super-sete",
     )
     supported_options = {
         "mes_de_sorte": "Dia de Sorte: month name or number per ticket (default: October)",
         "teimosinha": "Number of consecutive draws to repeat the ticket (Teimosinha)",
         "especial": "true to use the special draw (Mega da Virada, Quina de São João, ...)",
+        "concurso": "Loteca: expected contest number; the ticket is skipped if the page shows another",
+        "partidas": "Loteca: expected [team 1, team 2] per match; the ticket is skipped if the grid differs",
+        "time_do_coracao": "Timemania: club as listed by Caixa (e.g. SAO PAULO/SP); required, else the ticket is skipped",
+        "trevos": "+Milionária: the 2 trevos (1-6) of a simple bet; required, else the ticket is skipped",
     }
 
     def run(self, request: DispatchRequest) -> int:

@@ -29,6 +29,13 @@ Pre-public internal releases (`1.0.0` through `11.13.0`) live in [docs/CHANGELOG
   - Tested on Mega-Sena 6/60, Lotofácil 15/25, Powerball 5/69+1/26, and Lotomania 00-99 (`tests/test_cycle.py`).
   - Result on real history: the walk-forward check found no edge (Mega-Sena $N$ = 2892, $z$ = -1.71; Lotofácil $N$ = 3642, $z$ = +0.80).
 - **Line-ending policy in `.gitattributes` (`65e9b6d`)**: Git stores text files with LF. Repository entrypoints and hooks (`p4lottery`, `.githooks/*`, `scripts/*.sh`, `packaging/*.sh`, `.devcontainer/*.sh`) stay LF. Windows `*.bat` files use CRLF. `data/drawings/**` keeps its exact bytes. The rule does not renormalize files that are already committed with CRLF. About 1,350 files (mostly third-party skill bundles) would change if someone renormalizes them.
+- **Loteca, Timemania, +Milionária, and Super Sete in the Caixa dispatcher**:
+  - `./p4lottery dispatch` fills Loteca tickets (14 marks of `1`, `X`, `2`, with doubles and triples). Before it adds a ticket to the cart, it checks the contest number, the team grid, each mark, the counters, and the bet value on the page. If one check fails, it skips the ticket.
+  - Timemania tickets select the mandatory Time do Coração (`time_do_coracao`). If the club is not selected, the dispatcher skips the ticket.
+  - The budget and the summary price Loteca by combinations (R$ 2,00 each, minimum 2). One price table (`CUSTOS_UNITARIOS`) replaces two copies.
+  - +Milionária tickets select the 2 mandatory trevos (`trevos`). Super Sete tickets mark 1 digit in each of the 7 columns. The dispatcher checks the digit of each cell, each mark, and the bet value.
+  - The dispatcher closes the tutorial dialog (`#abreTutorial`) that blocked the first clicks on the +Milionária page.
+  - New game ids: `br/loteca`, `br/timemania`, `br/mais-milionaria`, `br/super-sete`. Tests: `tests/test_caixa_dispatch_loteca.py`, `tests/test_caixa_dispatch_timemania.py`, `tests/test_caixa_dispatch_milionaria_supersete.py`. The tests also cover Mega-Sena 6/60, Lotofácil 15/25, and Dia de Sorte 7/31 + month.
 - **PII blocklist maintenance rule (`c6cb3de`)**: Agents add every new real identifier to `.pii-blocklist.local` in the same turn. Then they run `scripts/check_no_pii.py` and report the hits without printing terms. See `AGENTS.md`, `.agents/rules/no-pii.md`, and `docs/agents/pii-policy.md` section 7.
 
 ### Changed
