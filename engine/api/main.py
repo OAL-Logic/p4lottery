@@ -35,6 +35,21 @@ app = FastAPI(
 
 _APP_START_TIME = time.time()
 
+# Significance level of the Chi-squared uniformity test behind `is_predictive`.
+UNIFORMITY_ALPHA = 0.05
+
+
+def _adapter_or_404(name: str):
+    """Return the adapter for a game id. Map an unknown game to HTTP 404.
+
+    `get_adapter` is a CLI helper. For an unknown game it prints a message and
+    raises `typer.Exit`, which a handler does not catch, so the client got HTTP 500.
+    """
+    game = game_registry.get_game(name)
+    if not game or not game.data_available:
+        raise HTTPException(status_code=404, detail=f"Unknown or unavailable game: {name}")
+    return get_adapter(name)
+
 @app.middleware("http")
 async def timeout_middleware(request: Request, call_next):
     deadline_header = request.headers.get("X-Request-Deadline")
@@ -92,21 +107,23 @@ async def fetch_game_data(name: str, background_tasks: BackgroundTasks):
 @app.get("/games/{name:path}/analysis", response_model=AnalysisResultSchema)
 async def analyze_game(name: str):
     try:
-        adapter = get_adapter(name)
-        df = adapter.load_data()
+        adapter = _adapter_or_404(name)
+        df = adapter.fetch()
         if df.empty:
             raise HTTPException(status_code=400, detail="No data available for analysis. Run fetch first.")
-        
+
         freq = analyze_frequency(df, adapter.rules)
         return AnalysisResultSchema(
             game=name,
-            draw_count=len(df),
-            hot_numbers=freq["hot_numbers"],
-            cold_numbers=freq["cold_numbers"],
-            expected_frequency=freq["expected_frequency"],
-            chi_squared_p_value=freq["chi_squared_p_value"],
-            is_predictive=freq["is_predictive"],
-            summary=f"Analysis based on {len(df)} draws."
+            draw_count=freq.total_draws,
+            hot_numbers=freq.hot,
+            cold_numbers=freq.cold,
+            expected_frequency=float(freq.table["expected_freq"].iloc[0]),
+            chi_squared_p_value=freq.chi2_p_value,
+            # True when the Chi-squared test rejects uniform draws at UNIFORMITY_ALPHA.
+            # It does not mean that any strategy can predict a draw.
+            is_predictive=freq.chi2_p_value < UNIFORMITY_ALPHA,
+            summary=f"Analysis based on {freq.total_draws} draws."
         )
     except ValueError as e:
         raise HTTPException(status_code=404, detail=str(e))
@@ -114,8 +131,8 @@ async def analyze_game(name: str):
 @app.post("/games/{name:path}/suggest", response_model=SuggestionResponse)
 async def suggest_tickets(name: str, request: SuggestionRequest):
     try:
-        adapter = get_adapter(name)
-        df = adapter.load_data()
+        adapter = _adapter_or_404(name)
+        df = adapter.fetch()
         
         # Build strategy kwargs from request
         kwargs = {}
@@ -153,6 +170,8 @@ async def suggest_tickets(name: str, request: SuggestionRequest):
             metadata=result.metadata,
             strategy_used=request.strategy
         )
+    except HTTPException:
+        raise  # keep the status of an HTTP error, such as 404 for an unknown game
     except ValueError as e:
         raise HTTPException(status_code=404, detail=str(e))
     except Exception as e:
@@ -441,8 +460,8 @@ async def get_gap_analysis(name: str, number: int):
     """Per-number gap (recency / overdue) analysis."""
     try:
         from engine.modules.deviation import analyze as analyze_deviation
-        adapter = get_adapter(name)
-        df = adapter.load_data()
+        adapter = _adapter_or_404(name)
+        df = adapter.fetch()
         if df.empty:
             raise HTTPException(status_code=400, detail="No data available. Run fetch first.")
 
