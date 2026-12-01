@@ -341,8 +341,12 @@ def omni(
         tmp_json.write_text(json.dumps(pacote, indent=2, ensure_ascii=False), encoding="utf-8")
         from engine.cli.commands.dispatch import dispatch as run_dispatch
         console.print(f"[dim]Dispatching {tmp_json} (budget {budget})[/dim]")
-        run_dispatch(str(tmp_json), "variacoes", budget, target_date, target_time,
-                     False, materialize, None, ".scratch/browser_session", locale)
+        from engine.modules.dispatch import DispatchRequest
+        run_dispatch(DispatchRequest(
+            game=lottery, file=str(tmp_json), budget=budget,
+            target_date=target_date, target_time=target_time,
+            materialize=materialize, locale=locale,
+        ))
         return
 
     # 12. Drumroll & Materialization Session

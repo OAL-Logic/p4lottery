@@ -13,7 +13,7 @@ Principais recursos:
 
 Uso:
     ./p4lottery dispatch --file apostas.json
-    python3 -m engine.modules.caixa_dispatch --file apostas.json
+    python3 -m engine.modules.dispatch.caixa --file apostas.json
 """
 
 import sys
@@ -23,6 +23,8 @@ import time
 import argparse
 from pathlib import Path
 from typing import List, Dict, Any, Optional
+
+from engine.modules.dispatch.base import DispatchRequest, Dispatcher
 
 URL_MODALIDADES = {
     "mega-sena": "https://www.loteriasonline.caixa.gov.br/silce-web/#/mega-sena",
@@ -734,7 +736,7 @@ def exibir_resumo_pacote(pacote: List[Dict[str, Any]], max_budget: float = 80.0)
     print("=" * 72)
 
 
-def main():
+def main(argv: Optional[List[str]] = None):
     parser = argparse.ArgumentParser(description="Automação Playwright Universal para Loterias Caixa")
     parser.add_argument("--file", "-f", type=str, help="Caminho para arquivo JSON com as apostas")
     parser.add_argument("--interactive", "-i", action="store_true", help="Executa em modo interativo passo a passo")
@@ -757,7 +759,7 @@ def main():
     parser.add_argument("--dump-json", type=str, help="Exporta o pacote selecionado para um arquivo JSON")
     parser.add_argument("--profile-dir", type=str, default=".scratch/browser_session", help="Pasta do perfil persistente")
     parser.add_argument("--locale", "-l", type=str, default=None, help="Language/locale (en, pt_br)")
-    args = parser.parse_args()
+    args = parser.parse_args(argv)
 
     if args.file and os.path.exists(args.file):
         with open(args.file, "r", encoding="utf-8") as fp:
@@ -800,3 +802,44 @@ def main():
 
 if __name__ == "__main__":
     main()
+
+
+class CaixaDispatcher(Dispatcher):
+    """Caixa Econômica Federal (Brazil) — loteriasonline.caixa.gov.br."""
+
+    jurisdiction = "br"
+    operator = "Caixa Econômica Federal"
+    game_ids = (
+        "br/mega-sena",
+        "br/lotofacil",
+        "br/quina",
+        "br/dupla-sena",
+        "br/dia-de-sorte",
+        "br/lotomania",
+    )
+    supported_options = {
+        "mes_de_sorte": "Dia de Sorte: month name or number per ticket (default: October)",
+        "teimosinha": "Number of consecutive draws to repeat the ticket (Teimosinha)",
+        "especial": "true to use the special draw (Mega da Virada, Quina de São João, ...)",
+    }
+
+    def run(self, request: DispatchRequest) -> int:
+        argv = [
+            "--preset", request.preset,
+            "--budget", str(request.budget),
+            "--target-date", request.target_date,
+            "--target-time", request.target_time,
+            "--profile-dir", request.profile_dir,
+        ]
+        if request.file:
+            argv += ["--file", request.file]
+        if request.dry_run:
+            argv.append("--dry-run")
+        if request.materialize:
+            argv.append("--materialize")
+        if request.dump_json:
+            argv += ["--dump-json", request.dump_json]
+        if request.locale:
+            argv += ["--locale", request.locale]
+        main(argv)
+        return 0

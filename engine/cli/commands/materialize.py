@@ -289,7 +289,7 @@ def run_materialize(
     currency = "BRL" if loc == "pt_br" else "USD"
     curr_symbol = "R$" if loc == "pt_br" else "$"
 
-    from engine.modules.caixa_dispatch import (
+    from engine.modules.dispatch.caixa import (
         PACOTE_ENXUTO_4,
         PACOTE_ORCAMENTO_80,
         PACOTE_VARIACOES_CIRURGICO,

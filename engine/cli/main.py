@@ -2267,6 +2267,7 @@ def materialize(
 
 @app.command(name="dispatch", rich_help_panel=PANEL_BETTING)
 def dispatch(
+    game: Annotated[Optional[str], typer.Option("--game", "-g", help="Game id (e.g. br/mega-sena) or jurisdiction (br). Default: br")] = None,
     file: Annotated[Optional[str], typer.Option("--file", "-f", help="JSON file with bets (e.g. from `omni --export`)")] = None,
     preset: Annotated[str, typer.Option("--preset", help="Preset when no --file: variacoes | enxuto4 | budget80 | omni | wheel")] = "variacoes",
     budget: Annotated[float, typer.Option("--budget", "-b", help="Maximum cart budget in BRL")] = 80.0,
@@ -2277,11 +2278,20 @@ def dispatch(
     dump_json: Annotated[Optional[str], typer.Option("--dump-json", help="Export the selected bets to a JSON file")] = None,
     profile_dir: Annotated[str, typer.Option("--profile-dir", help="Persistent browser profile folder")] = ".scratch/browser_session",
     locale: Annotated[Optional[str], typer.Option("--locale", "-l", help="Language/locale (en, pt_br)")] = None,
+    list_only: Annotated[bool, typer.Option("--list", help="List available dispatchers, games, and game options")] = False,
 ):
-    """🛒 Stage bets in the Caixa cart with Playwright (assisted: you log in and pay)."""
+    """🛒 Stage bets in an operator's cart with Playwright (assisted: you log in and pay)."""
     from engine.cli.commands.dispatch import dispatch as impl
-    return impl(file, preset, budget, target_date, target_time, dry_run,
-                materialize, dump_json, profile_dir, locale)
+    from engine.modules.dispatch import DispatchRequest
+    return impl(
+        DispatchRequest(
+            game=game, file=file, preset=preset, budget=budget,
+            target_date=target_date, target_time=target_time, dry_run=dry_run,
+            materialize=materialize, dump_json=dump_json,
+            profile_dir=profile_dir, locale=locale,
+        ),
+        list_only=list_only,
+    )
 
 @app.command(name="omni", rich_help_panel=PANEL_PRIMARY)
 def omni(

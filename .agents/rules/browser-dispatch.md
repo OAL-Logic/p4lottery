@@ -11,4 +11,4 @@
    - It never cracks CAPTCHAs, bypasses anti-bot protections, or persists payment credentials.
    - Its primary role is mechanical accuracy: filling the bet slip and injecting chosen combinations into the cart.
 3. **Jurisdiction Isolation**:
-   - `./p4lottery dispatch` applies only to Brazilian Caixa games (`br/*`). Never use it for non-Caixa lotteries (`us/*`, `eu/*`).
+   - Each dispatcher serves one jurisdiction. The only one today is Caixa (`br/*`). Never point it at other lotteries (`us/*`, `eu/*`). Add a dedicated dispatcher instead.

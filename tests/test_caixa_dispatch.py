@@ -4,7 +4,7 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from engine.modules import caixa_dispatch as cd
+from engine.modules.dispatch import caixa as cd
 
 
 def _page(fail_numbers=()):
@@ -45,11 +45,27 @@ def test_all_clicks_ok_adds_all(monkeypatch):
 @pytest.mark.skipif(not hasattr(signal, "SIGALRM"), reason="POSIX only")
 def test_dispatch_disarms_alarm(monkeypatch):
     from engine.cli.commands import dispatch as d
+    from engine.modules.dispatch import DispatchRequest
 
-    monkeypatch.setattr(cd, "main", lambda: None)
+    monkeypatch.setattr(cd, "main", lambda argv=None: None)
     signal.alarm(1800)
     try:
-        d.dispatch(None, "variacoes", 80.0, "2026-10-29", "20:00", True, False, None, ".scratch/x", None)
+        d.dispatch(DispatchRequest(dry_run=True))
         assert signal.alarm(0) == 0  # already cancelled
     finally:
         signal.alarm(0)
+
+
+def test_registry_resolves_games_and_jurisdiction():
+    from engine.modules.dispatch import get_dispatcher
+
+    assert get_dispatcher("br/lotofacil").jurisdiction == "br"
+    assert get_dispatcher("br").operator.startswith("Caixa")
+    assert get_dispatcher(None).jurisdiction == "br"  # default
+
+
+def test_registry_rejects_unknown_game():
+    from engine.modules.dispatch import get_dispatcher
+
+    with pytest.raises(LookupError, match="us/powerball"):
+        get_dispatcher("us/powerball")
