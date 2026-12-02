@@ -524,6 +524,7 @@ def _make_dashboard_with_tickets(qapp, tmp_path, tickets):
     return dashboard
 
 
+@pytest.mark.usefixtures("close_dashboards")
 def test_export_tickets_txt(app, qtbot, tmp_path, monkeypatch):
     dashboard = _make_dashboard_with_tickets(app, tmp_path, [[1, 2, 3], [4, 5, 6]])
     out_file = tmp_path / "tickets.txt"
@@ -538,6 +539,7 @@ def test_export_tickets_txt(app, qtbot, tmp_path, monkeypatch):
     assert content == "01 02 03\n04 05 06"
 
 
+@pytest.mark.usefixtures("close_dashboards")
 def test_export_tickets_csv(app, qtbot, tmp_path, monkeypatch):
     dashboard = _make_dashboard_with_tickets(app, tmp_path, [[1, 2, 3], [4, 5, 6]])
     out_file = tmp_path / "tickets.csv"

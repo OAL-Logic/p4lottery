@@ -12,6 +12,7 @@ import pytest
 # The modules build these paths from `__file__`, so a test cannot redirect them
 # with one setting. The helpers below copy both folders before the session and
 # put them back after it, so a test run leaves no change in tracked files.
+_CLOSED_DASHBOARDS: list = []
 _RUNTIME_DIRS = ("data", "tuned")
 _RUNTIME_SKIP = ("data/model_cache",)  # large, git-ignored, and rebuilt on demand
 
@@ -56,6 +57,42 @@ def _restore_runtime_dirs(root: Path, snap: Path) -> None:
                     shutil.copy2(path, target)
             except OSError:
                 pass
+
+
+@pytest.fixture
+def close_dashboards(monkeypatch):
+    """Close every `ProphetDashboard` that a test creates.
+
+    The dashboard starts a telemetry QThread in its constructor and stops it in
+    `closeEvent`. A test that drops the window without closing it makes Qt abort
+    the whole process with "QThread: Destroyed while thread is still running".
+    """
+    from desktop.src.main import ProphetDashboard
+
+    created = []
+    original_init = ProphetDashboard.__init__
+
+    def tracking_init(self, *args, **kwargs):
+        original_init(self, *args, **kwargs)
+        created.append(self)
+
+    monkeypatch.setattr(ProphetDashboard, "__init__", tracking_init)
+    # Do not start the real telemetry thread: it connects to a gateway on port 8080.
+    monkeypatch.setattr("desktop.src.telemetry.client.TelemetryClient.start", lambda self, *a, **k: None)
+    # Skip the matplotlib chart and the statistics table of the analysis tab. With
+    # PySide6 6.12 and numpy 2.5, repeated AnalysisTab.update_chart calls corrupt the
+    # heap and the process dies (SIGSEGV or SIGABRT) after a few dashboards. The
+    # dashboard tests check the window wiring, not the chart. Tests that use an
+    # AnalysisTab on its own do not use this fixture and still draw the chart.
+    monkeypatch.setattr("desktop.src.tabs.analysis.AnalysisTab.update_chart", lambda self, *a, **k: None)
+    yield created
+
+    # Stop the telemetry thread of each window. Keep the windows alive until the end
+    # of the session, so that no C++ object is destroyed while a later test runs.
+    for window in created:
+        window.close()
+        window.telemetry_client.wait(5000)
+    _CLOSED_DASHBOARDS.extend(created)
 
 
 @pytest.fixture(scope="session", autouse=True)

@@ -75,6 +75,7 @@ Changelog = "https://github.com/OAL-Logic/p4lottery/blob/main/CHANGELOG.md"
 dev = [
     "pytest>=8",
     "pytest-asyncio>=0.23",
+    "pytest-qt>=4.4",  # the desktop tests use the qtbot fixture
     "ruff>=0.4",
     "mypy>=1.10",
 ]

@@ -226,6 +226,7 @@ def test_number_grid_set_range_zero_indexed(qapp):
     grid.select_numbers([0, 50, 99, 100])  # 100 is out of range for a 0-99 pool
     assert grid.selected_numbers == {0, 50, 99}
 
+@pytest.mark.usefixtures("close_dashboards")
 def test_prophet_dashboard_games_combo_and_default_sync(qapp):
     """Regression guard for two bugs introduced-then-fixed in the same change:
     the game pickers must list every available registry game (not a stale
@@ -252,6 +253,7 @@ def test_prophet_dashboard_games_combo_and_default_sync(qapp):
     assert dashboard.number_grid.min_number == 0
     assert dashboard.number_grid.max_number == 99
 
+@pytest.mark.usefixtures("close_dashboards")
 def test_prophet_dashboard_init(qapp):
     dashboard = ProphetDashboard()
     assert dashboard is not None
@@ -272,6 +274,7 @@ def test_prophet_dashboard_init(qapp):
     assert dashboard.wheeling_tab.active_lottery == "br/mega-sena"
     assert dashboard.verification_tab.active_lottery == "br/mega-sena"
 
+@pytest.mark.usefixtures("close_dashboards")
 def test_prophet_dashboard_push_to_pool_wiring(qapp):
     """End-to-end check of ticket #106's Predict Center -> NumberGrid signal
     chain: emitting PredictionTab.numbers_recommended must land in the main
@@ -281,6 +284,7 @@ def test_prophet_dashboard_push_to_pool_wiring(qapp):
     dashboard.predict_tab.numbers_recommended.emit([4, 8, 15, 16, 23, 42])
     assert dashboard.number_grid.selected_numbers == {4, 8, 15, 16, 23, 42}
 
+@pytest.mark.usefixtures("close_dashboards")
 def test_prophet_dashboard_drawings_trend_push_to_pool_wiring(qapp):
     """Same end-to-end signal chain as above, but for ticket #109's Drawings
     Trend manual checker (AnalysisTab.numbers_recommended) — both tabs share
@@ -290,6 +294,7 @@ def test_prophet_dashboard_drawings_trend_push_to_pool_wiring(qapp):
     dashboard.analysis_tab.numbers_recommended.emit([1, 2, 3])
     assert dashboard.number_grid.selected_numbers == {1, 2, 3}
 
+@pytest.mark.usefixtures("close_dashboards")
 def test_save_and_load_favorite_numbers_round_trip(qapp, tmp_path, monkeypatch):
     """Lottery Studio manual: 'Save and Load Your Own Favorite Number'."""
     dashboard = ProphetDashboard()
@@ -320,6 +325,7 @@ def test_save_and_load_favorite_numbers_round_trip(qapp, tmp_path, monkeypatch):
     dashboard.load_favorite_numbers()
     assert dashboard.number_grid.selected_numbers == {1, 7, 12, 23}
 
+@pytest.mark.usefixtures("close_dashboards")
 def test_load_favorite_numbers_rejects_malformed_file(qapp, tmp_path, monkeypatch):
     dashboard = ProphetDashboard()
     bad_path = tmp_path / "bad.json"
@@ -334,6 +340,7 @@ def test_load_favorite_numbers_rejects_malformed_file(qapp, tmp_path, monkeypatc
     dashboard.load_favorite_numbers()
     assert len(errors) == 1
 
+@pytest.mark.usefixtures("close_dashboards")
 def test_select_random_numbers_picks_valid_distinct_count(qapp):
     """Lottery Studio manual: 'Random Select Numbers'."""
     dashboard = ProphetDashboard()
@@ -352,6 +359,7 @@ def test_select_random_numbers_picks_valid_distinct_count(qapp):
     assert len(picked2) == 6
     assert all(1 <= n <= 60 for n in picked2)
 
+@pytest.mark.usefixtures("close_dashboards")
 def test_select_last_drawn_numbers(qapp, monkeypatch):
     """Lottery Studio manual: quick-pick 'Last x Drawings Numbers'."""
     dashboard = ProphetDashboard()
@@ -369,6 +377,7 @@ def test_select_last_drawn_numbers(qapp, monkeypatch):
     assert dashboard.number_grid.selected_numbers == expected
     assert len(expected) > 0
 
+@pytest.mark.usefixtures("close_dashboards")
 def test_select_last_drawn_numbers_cancelled(qapp, monkeypatch):
     """Dialog cancel (ok=False) must leave the pool untouched."""
     dashboard = ProphetDashboard()
