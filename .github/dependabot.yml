@@ -39,8 +39,12 @@ updates:
         update-types: ["minor", "patch"]
 
   # GitHub Actions used in .github/workflows
+  # One grouped PR per run: each Dependabot PR triggers a full CI run.
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
       interval: "quarterly"
+    groups:
+      github-actions:
+        patterns: ["*"]
 

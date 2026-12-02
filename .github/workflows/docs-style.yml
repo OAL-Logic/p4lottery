@@ -41,6 +41,10 @@ on:
       - '.github/workflows/docs-style.yml'
   workflow_dispatch: {}
 
+concurrency:
+  group: docs-style-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 jobs:
   vale-lint:
     runs-on: ubuntu-latest

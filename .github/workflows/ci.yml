@@ -7,42 +7,100 @@ on:
     branches: [ main ]
   workflow_dispatch: {}
 
+# A new push to the same PR or branch cancels the superseded run.
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
 jobs:
-  governance-and-tests:
+  # Decide which suites the change needs. Jobs skipped by `if:` report success,
+  # so required status checks still pass on docs-only changes.
+  changes:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      python: ${{ steps.filter.outputs.python }}
+      web: ${{ steps.filter.outputs.web }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 1
+
+      - name: Classify changed paths
+        id: filter
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          set -euo pipefail
+          all() { echo "python=true" >> "$GITHUB_OUTPUT"; echo "web=true" >> "$GITHUB_OUTPUT"; exit 0; }
+          [ "$EVENT" = "workflow_dispatch" ] && all
+          [ -z "${BASE:-}" ] && all
+          [ "$BASE" = "0000000000000000000000000000000000000000" ] && all
+          git fetch -q --depth=1 origin "$BASE" || all
+          files="$(git diff --name-only "$BASE" HEAD)"
+          printf '%s\n' "$files"
+          # Python suite: everything except docs, planning output, agent assets, and JS front ends.
+          py_ignore='^(docs/|_bmad-output/|\.agents/|\.claude/|web/|app/|tui/|[^/]+\.md$)'
+          # Web suite: the web app plus every input of the golden-master export.
+          web_match='^(web/|engine/|data/|scripts/export_web_data\.py|pyproject\.toml|\.github/workflows/ci\.yml)'
+          if printf '%s\n' "$files" | grep -Evq "$py_ignore"; then py=true; else py=false; fi
+          if printf '%s\n' "$files" | grep -Eq "$web_match"; then web=true; else web=false; fi
+          echo "python=$py" >> "$GITHUB_OUTPUT"
+          echo "web=$web" >> "$GITHUB_OUTPUT"
+          echo "python=$py web=$web"
+
+  # Stdlib only, so it runs on every change (docs can leak PII too).
+  pii-guardrail:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Guardrail 1 - Zero PII Check
+        env:
+          PII_BLOCKLIST: ${{ secrets.PII_BLOCKLIST }}
+        run: python3 scripts/check_no_pii.py
+
+  governance-and-tests:
+    needs: changes
+    if: needs.changes.outputs.python == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
 
       - name: Set up Python 3.12
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: "3.12"
           cache: "pip"
+          cache-dependency-path: pyproject.toml
 
+      # Core + `ml` is enough for these suites. `.[all]` pulled torch and PySide6
+      # (gigabytes of wheels) that no test in this job imports.
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install -e ".[all]" || pip install -e "."
-          pip install pytest pytest-asyncio
-
-      - name: Guardrail 1 - Zero PII Check
-        env:
-          PII_BLOCKLIST: ${{ secrets.PII_BLOCKLIST }}
-        run: |
-          python3 scripts/check_no_pii.py
+          pip install -e ".[ml]" pytest pytest-asyncio
 
       - name: Guardrail 2 - Popperian Strategy Governance Quality Gate
-        run: |
-          python3 scripts/check_popperian_governance.py
+        run: python3 scripts/check_popperian_governance.py
 
       - name: Run Core Test Suite
         run: |
           pytest tests/test_popperian_governance.py tests/test_audit_fringe_theories.py tests/test_synthetic_multiverse.py tests/test_quantum_multiverse.py -v
 
   web-edition:
+    needs: changes
+    if: needs.changes.outputs.web == 'true'
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     defaults:
       run:
         working-directory: web
@@ -52,14 +110,14 @@ jobs:
         uses: actions/checkout@v7
 
       - name: Set up Node.js 22
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: "22"
           cache: "npm"
           cache-dependency-path: web/package-lock.json
 
       - name: Set up Python 3.12
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: "3.12"
 
@@ -87,9 +145,3 @@ jobs:
 
       - name: Build site (project base)
         run: npm run build:project-site
-
-      - name: Guardrail - Zero PII Check
-        working-directory: .
-        env:
-          PII_BLOCKLIST: ${{ secrets.PII_BLOCKLIST }}
-        run: python3 scripts/check_no_pii.py

@@ -1,6 +1,7 @@
 name: Web Edition - Data Sync
 
 # Probe feeds first, lock only verified feeds, then force-push ONE commit to the orphan `data` branch.
+# The push and the Pages deploy run only when at least one draw snapshot changed.
 # `workflow_dispatch` keeps the sync usable after GitHub disables idle scheduled workflows (60 days).
 on:
   schedule:
@@ -17,19 +18,24 @@ concurrency:
 jobs:
   sync:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      changed: ${{ steps.push.outputs.changed }}
     steps:
       - name: Checkout main
         uses: actions/checkout@v7
 
       - name: Set up Node.js 22
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: "22"
 
       - name: Set up Python 3.12
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: "3.12"
+          cache: "pip"
+          cache-dependency-path: pyproject.toml
 
       - name: Export bundled snapshots
         run: |
@@ -44,17 +50,51 @@ jobs:
         working-directory: web
         run: node scripts/sync-draws.mjs "$RUNNER_TEMP/data/feed-probe-report.json" "$RUNNER_TEMP/data"
 
-      - name: Force-push a single-commit orphan data branch
+      - name: Force-push a single-commit orphan data branch (only on change)
+        id: push
+        env:
+          GH_REPO_URL: https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git
         run: |
           set -euo pipefail
           out="$RUNNER_TEMP/orphan"
           mkdir -p "$out/draws"
           cp "$RUNNER_TEMP"/data/draws/*.json "$out/draws/"
           cp "$RUNNER_TEMP/data/feed-probe-report.json" "$out/"
+
+          # Compare the draws (not the generatedAt stamps) with the current data branch.
+          prev="$RUNNER_TEMP/prev"
+          changed=true
+          if git clone -q --depth=1 --branch data "$GH_REPO_URL" "$prev" 2>/dev/null; then
+            changed=false
+            for f in "$out"/draws/*.json; do
+              old="$prev/draws/$(basename "$f")"
+              if [ ! -f "$old" ] || ! cmp -s <(jq -S 'del(.generatedAt)' "$f") <(jq -S 'del(.generatedAt)' "$old"); then
+                changed=true
+                break
+              fi
+            done
+          fi
+          echo "changed=$changed" >> "$GITHUB_OUTPUT"
+          if [ "$changed" != "true" ]; then
+            echo "No new draws. Skipping the push and the Pages deploy."
+            exit 0
+          fi
+
           cd "$out"
           git init -q -b data
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
           git commit -q -m "data: draw snapshots $(date -u +%Y-%m-%d)"
-          git push --force "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" data
+          git push --force "$GH_REPO_URL" data
+
+  deploy:
+    needs: sync
+    if: needs.sync.outputs.changed == 'true'
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/web-pages.yml
+    with:
+      skip-tests: true

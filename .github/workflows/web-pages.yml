@@ -1,6 +1,9 @@
 name: Web Edition - GitHub Pages
 
 # Static deploy of web/ with actions/deploy-pages. No publishing branch, no server, no custom headers.
+# Requires Settings > Pages > Source = "GitHub Actions". The "Deploy from a branch" source
+# makes GitHub run a Jekyll build of the whole repository on every push, and
+# configure-pages fails with "Get Pages site failed ... Not Found".
 on:
   push:
     branches: [ main ]
@@ -9,23 +12,26 @@ on:
       - 'scripts/export_web_data.py'
       - '.github/workflows/web-pages.yml'
   workflow_dispatch: {}
-  workflow_run:
-    workflows: [ "Web Edition - Data Sync" ]
-    types: [ completed ]
+  # Called by "Web Edition - Data Sync" only when the draw snapshots changed.
+  workflow_call:
+    inputs:
+      skip-tests:
+        description: "Skip typecheck and tests (data-only refresh)."
+        type: boolean
+        default: false
 
 permissions:
   contents: read
   pages: write
   id-token: write
 
-concurrency:
-  group: pages
-  cancel-in-progress: false
-
 jobs:
   build:
-    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+    concurrency:
+      group: pages-build
+      cancel-in-progress: true
     steps:
       - name: Checkout main
         uses: actions/checkout@v7
@@ -48,7 +54,7 @@ jobs:
           fi
 
       - name: Set up Node.js 22
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: "22"
           cache: "npm"
@@ -58,10 +64,15 @@ jobs:
         id: pages
         uses: actions/configure-pages@v6
 
-      - name: Install and test
+      - name: Install dependencies
+        working-directory: web
+        run: npm ci
+
+      # A data-only refresh does not change code, so the CI web-edition job already covers it.
+      - name: Type check and test
+        if: ${{ !inputs.skip-tests }}
         working-directory: web
         run: |
-          npm ci
           npm run typecheck
           npm test
 
@@ -81,10 +92,14 @@ jobs:
   deploy:
     needs: build
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency:
+      group: pages-deploy
+      cancel-in-progress: false
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
