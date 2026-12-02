@@ -1,7 +1,62 @@
-import pytest
-import time
+import filecmp
 import json
+import shutil
+import tempfile
+import time
 from pathlib import Path
+
+import pytest
+
+# Many engine modules write to the repository folders `data/` and `tuned/`
+# (draw log, ticket log, inspection files, the draw database, tuned presets).
+# The modules build these paths from `__file__`, so a test cannot redirect them
+# with one setting. The helpers below copy both folders before the session and
+# put them back after it, so a test run leaves no change in tracked files.
+_RUNTIME_DIRS = ("data", "tuned")
+_RUNTIME_SKIP = ("data/model_cache",)  # large, git-ignored, and rebuilt on demand
+
+
+def _is_skipped(root: Path, path: Path) -> bool:
+    rel = path.relative_to(root).as_posix()
+    return any(rel == s or rel.startswith(s + "/") for s in _RUNTIME_SKIP)
+
+
+def _snapshot_runtime_dirs(root: Path, dest: Path) -> None:
+    for name in _RUNTIME_DIRS:
+        src = root / name
+        if src.is_dir():
+            shutil.copytree(
+                src,
+                dest / name,
+                ignore=lambda d, names: [n for n in names if _is_skipped(root, Path(d) / n)],
+            )
+
+
+def _restore_runtime_dirs(root: Path, snap: Path) -> None:
+    for name in _RUNTIME_DIRS:
+        live, saved = root / name, snap / name
+        if not saved.is_dir():
+            continue
+        # 1. Remove files and folders that the session created.
+        for path in sorted(live.rglob("*"), key=lambda p: len(p.parts), reverse=True):
+            if _is_skipped(root, path) or (saved / path.relative_to(live)).exists():
+                continue
+            try:
+                shutil.rmtree(path) if path.is_dir() else path.unlink()
+            except OSError:
+                pass
+        # 2. Put back every file that the session changed.
+        for path in saved.rglob("*"):
+            if path.is_dir():
+                continue
+            target = live / path.relative_to(saved)
+            try:
+                if not target.exists() or not filecmp.cmp(path, target, shallow=False):
+                    target.parent.mkdir(parents=True, exist_ok=True)
+                    shutil.copy2(path, target)
+            except OSError:
+                pass
+
 
 @pytest.fixture(scope="session", autouse=True)
 def mock_fetch_cooldown():
@@ -19,6 +74,8 @@ def mock_fetch_cooldown():
 
     engine_dir = Path(engine.__file__).resolve().parent
     project_root = engine_dir.parent
+    snapshot_dir = Path(tempfile.mkdtemp(prefix="p4lottery-test-data-"))
+    _snapshot_runtime_dirs(project_root, snapshot_dir)
     data_dir = project_root / "data"
     cache_dir = data_dir / "cache"
     
@@ -67,4 +124,10 @@ def mock_fetch_cooldown():
             cache_file.unlink()
         except Exception:
             pass
+
+    # Undo every other change that the tests made to data/ and tuned/
+    try:
+        _restore_runtime_dirs(project_root, snapshot_dir)
+    finally:
+        shutil.rmtree(snapshot_dir, ignore_errors=True)
 
