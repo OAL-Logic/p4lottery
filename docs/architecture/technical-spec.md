@@ -172,7 +172,10 @@ The engine supports a local-only "Bring Your Own Data" (BYOD) model for personal
 | **`contagion`**       | Grid neighbor resonance           | Section 3           |
 | **`evt_extremes`**    | Extreme Value Theory              | — (`engine/strategies/`) |
 | **`nash_equilibrium`** | Game Theory (Equilibrium)        | Section 13          |
+| **`hazard_weibull`**  | Weibull survival and conditional hazard of the delay between hits | — (`engine/strategies/statistical/`) |
 | **`numerology`**      | Pythagorean date-based reduction  | Section 8           |
+| **`trevo_sorte`**     | Birth-day digit reduction and a master table of days, months, and weekdays | — (`engine/strategies/fun/`) |
+| **`sacred_manifold`** | Projection of the number grid onto a sphere, weighted by lunar and solar transit azimuths | — (`engine/strategies/fun/`) |
 | **`iching`**          | Yarrow stalk hexagram casting     | Section 6           |
 | **`kabbalistic`**     | Gematria × Arcanos                | Section 8           |
 | **`ley_lines`**       | Haversine distance × Earth Grid   | Section 12          |

@@ -278,10 +278,12 @@ The engine supports a vast library of analytical and esoteric strategies. You ca
 - **`contagion`**: Physical grid neighbor 'spark' resonance.
 - **`evt_extremes`**: Extreme Value Theory peaks.
 - **`nash_equilibrium`**: Game-theoretic Nash equilibrium.
+- **`hazard_weibull`**: Weibull survival model of the delay between hits. It scores numbers that are "due" under an aging or clustering pattern.
 - **`stefan_mandel`**: 💼 Stefan Mandel Combinatorial Condensation — mathematical arbitrage formula targeting jackpots that exceed total combination costs with optimal coverage density.
 
 ### Esoteric & Chaos Tier (Absurdity Engine)
 - **`numerology`**: Pythagorean date-based reduction.
+- **`trevo_sorte`**: Lucky number from the birth day, a master table of days and weekdays, and single-draw or multi-draw (Teimosinha) horizons.
 - **`iching`**: Yarrow stalk hexagram casting.
 - **`kabbalistic`**: Sephirot numerology and Triangle of Life.
 - **`ley_lines`**: Astro-cartography and Earth grid resonance.
