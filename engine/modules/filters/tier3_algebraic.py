@@ -1,7 +1,27 @@
 from __future__ import annotations
 import numpy as np
 from typing import TYPE_CHECKING, Any, Dict, Optional, Sequence
+from functools import lru_cache
+
 from engine.modules.filters import VectorizedFilter, FilterExplanation, format_gauge
+
+
+# Lookup tables for the digit filters. Each table holds the answer for every
+# possible number, so one table lookup replaces the division, the modulo, and
+# the membership test that the whole ticket array needed before.
+_DIGIT_SPACE_123_LIMIT = 40  # every number from 40 up has a tens digit above 3
+_DIGIT_SPACE_123 = np.zeros(_DIGIT_SPACE_123_LIMIT + 1, dtype=bool)
+_DIGIT_SPACE_123[[0, 1, 2, 3, 10, 11, 12, 13, 20, 21, 22, 23, 30, 31, 32, 33]] = True
+_DIGIT_SPACE_123.setflags(write=False)
+
+
+@lru_cache(maxsize=32)
+def _mixed_parity_digit_table(top: int) -> np.ndarray:
+    """Return, for 0..top, whether the tens digit and the units digit differ in parity."""
+    values = np.arange(top + 1)
+    table = ((values // 10) % 2) != ((values % 10) % 2)
+    table.setflags(write=False)
+    return table
 
 if TYPE_CHECKING:
     from engine.adapters import DrawRules
@@ -742,10 +762,9 @@ class RestrictedDigitSpace123Filter(VectorizedFilter):
     )
 
     def apply(self, combinations: np.ndarray, rules: DrawRules) -> np.ndarray:
-        d_tens = combinations // 10
-        d_units = combinations % 10
-        is_123 = np.isin(d_tens, [0, 1, 2, 3]) & np.isin(d_units, [0, 1, 2, 3])
-        counts = np.sum(is_123, axis=1)
+        # A negative number wraps to a large unsigned value, so it is never in the space.
+        indices = np.minimum(combinations.astype(np.uint32, copy=False), _DIGIT_SPACE_123_LIMIT)
+        counts = np.sum(_DIGIT_SPACE_123[indices], axis=1)
         k = combinations.shape[1]
         return counts < k
 
@@ -802,10 +821,13 @@ class MixedParityDigitsFilter(VectorizedFilter):
     def apply(self, combinations: np.ndarray, rules: DrawRules) -> np.ndarray:
         k = combinations.shape[1]
         min_required = 1 if k <= 6 else 3
-        d_tens_parity = (combinations // 10) % 2
-        d_units_parity = (combinations % 10) % 2
-        is_mixed = (d_tens_parity != d_units_parity)
-        mixed_counts = np.sum(is_mixed, axis=1)
+        if combinations.size and combinations.min() >= 0:
+            table = _mixed_parity_digit_table(int(combinations.max()))
+            mixed_counts = np.sum(table[combinations], axis=1)
+        else:  # empty input or a negative number: use the direct formula
+            d_tens_parity = (combinations // 10) % 2
+            d_units_parity = (combinations % 10) % 2
+            mixed_counts = np.sum(d_tens_parity != d_units_parity, axis=1)
         return mixed_counts >= min_required
 
     def explain(self, combination: Sequence[int] | np.ndarray, rules: Optional[DrawRules] = None) -> FilterExplanation:

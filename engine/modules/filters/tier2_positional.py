@@ -1,7 +1,34 @@
 from __future__ import annotations
 import numpy as np
 from typing import TYPE_CHECKING, Any, Dict, Optional, Sequence
+from functools import lru_cache
+
 from engine.modules.filters import VectorizedFilter, FilterExplanation, format_gauge
+
+
+# Lookup tables for the board geometry. A table lookup is much cheaper than the
+# integer division and modulo of the whole ticket array, and it gives the same
+# result: the table holds that division and modulo for each possible number.
+@lru_cache(maxsize=64)
+def _grid_position_tables(top: int, board_cols: int) -> tuple[np.ndarray, np.ndarray]:
+    """Return the (row, column) of the zero-based positions 0..top on the board."""
+    positions = np.arange(top + 1)
+    rows = (positions // board_cols).astype(np.int16)
+    cols = (positions % board_cols).astype(np.int16)
+    rows.setflags(write=False)
+    cols.setflags(write=False)
+    return rows, cols
+
+
+@lru_cache(maxsize=64)
+def _quadrant_bit_table(top: int, board_cols: int, mid_row: int, mid_col: int) -> np.ndarray:
+    """Return the quadrant bit (1, 2, 4, or 8) of the zero-based positions 0..top."""
+    rows, cols = _grid_position_tables(top, board_cols)
+    bottom = rows >= mid_row
+    right = cols >= mid_col
+    bits = (np.uint8(1) << (bottom * 2 + right)).astype(np.uint8)
+    bits.setflags(write=False)
+    return bits
 
 if TYPE_CHECKING:
     from engine.adapters import DrawRules
@@ -791,16 +818,12 @@ class QuadrantBalanceFilter(VectorizedFilter):
         mid_col = max(1, board_cols // 2)
 
         zero_based = np.maximum(0, combinations - lo)
-        row_idx = zero_based // board_cols
-        col_idx = zero_based % board_cols
+        if zero_based.size == 0:
+            return np.zeros(len(combinations), dtype=int)
 
-        q1 = (row_idx < mid_row) & (col_idx < mid_col)
-        q2 = (row_idx < mid_row) & (col_idx >= mid_col)
-        q3 = (row_idx >= mid_row) & (col_idx < mid_col)
-        q4 = (row_idx >= mid_row) & (col_idx >= mid_col)
-
-        # 4-bit mask for quadrants touched
-        q_mask = (q1.any(axis=1).astype(int)) | ((q2.any(axis=1).astype(int)) << 1) | ((q3.any(axis=1).astype(int)) << 2) | ((q4.any(axis=1).astype(int)) << 3)
+        # Bit 0: top-left, 1: top-right, 2: bottom-left, 3: bottom-right.
+        bits = _quadrant_bit_table(int(zero_based.max()), board_cols, mid_row, mid_col)
+        q_mask = np.bitwise_or.reduce(bits[zero_based], axis=1)
         # Count bits set
         from engine.modules.filters import BIT_COUNT_TABLE
         return BIT_COUNT_TABLE[q_mask]
@@ -870,15 +893,22 @@ class MatrixSpatialFilter(VectorizedFilter):
         max_allowed = self._compute_max_allowed(k)
 
         zero_based = np.maximum(0, combinations - lo)
-        row_indices = zero_based // board_cols
-        col_indices = zero_based % board_cols
-
-        # Vectorized check across rows and columns
         M = combinations.shape[0]
         exceeds = np.zeros(M, dtype=bool)
+        if zero_based.size == 0:
+            return ~exceeds
 
-        # Check maximum row frequency
-        sorted_rows = np.sort(row_indices, axis=1)
+        row_lut, col_lut = _grid_position_tables(int(zero_based.max()), board_cols)
+        row_indices = row_lut[zero_based]
+        col_indices = col_lut[zero_based]
+
+        # Vectorized check across rows and columns
+        # Check maximum row frequency. A ticket sorted from low to high has its rows
+        # in order already, so the sort is only needed for an unsorted ticket.
+        if np.all(combinations[:, 1:] >= combinations[:, :-1]):
+            sorted_rows = row_indices
+        else:
+            sorted_rows = np.sort(row_indices, axis=1)
         for i in range(k - max_allowed):
             exceeds |= (sorted_rows[:, i + max_allowed] == sorted_rows[:, i])
 
