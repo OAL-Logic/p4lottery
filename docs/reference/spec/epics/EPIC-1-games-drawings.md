@@ -1,6 +1,6 @@
 # EPIC 1 — Games & Drawings (data foundation)
 
-> **Navigation**: [🏠 Reference Hub](../../INDEX.md) · [📂 04. Clean-Room Engineering Epics](../INDEX.md) · [🌐 Dynamic Portal](../../dynamic-portal.html) · [⬅️ 99 — Weekly Maintenance Protocol](../99-maintenance-protocol.md) · [EPIC 2 — Statistical Analysis Engine ➡️](EPIC-2-statistics.md)
+> **Navigation**: [🏠 Reference Hub](../../INDEX.md) · [📂 04. Engineering Epics](../INDEX.md) · [🌐 Dynamic Portal](../../dynamic-portal.html) · [⬅️ 99 — Weekly Maintenance Protocol](../99-maintenance-protocol.md) · [EPIC 2 — Statistical Analysis Engine ➡️](EPIC-2-statistics.md)
 
 <!-- TOC_BLOCK_START -->
 <details open>
@@ -165,4 +165,4 @@ All F1.* quality gates green; `openGame` → analyze/generate screens have real 
 importing the Mega-Sena fixture and splitting to one weekday both verified in the UI.
 
 ---
-> **Next Steps**: [⬅️ 99 — Weekly Maintenance Protocol](../99-maintenance-protocol.md) · [🏠 Reference Hub](../../INDEX.md) · [📂 04. Clean-Room Engineering Epics](../INDEX.md) · [EPIC 2 — Statistical Analysis Engine ➡️](EPIC-2-statistics.md)
+> **Next Steps**: [⬅️ 99 — Weekly Maintenance Protocol](../99-maintenance-protocol.md) · [🏠 Reference Hub](../../INDEX.md) · [📂 04. Engineering Epics](../INDEX.md) · [EPIC 2 — Statistical Analysis Engine ➡️](EPIC-2-statistics.md)

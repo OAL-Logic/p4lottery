@@ -1,6 +1,6 @@
 # EPIC 7 — Tickets Lifecycle · Optimize · Search · Check-Win
 
-> **Navigation**: [🏠 Reference Hub](../../INDEX.md) · [📂 04. Clean-Room Engineering Epics](../INDEX.md) · [🌐 Dynamic Portal](../../dynamic-portal.html) · [⬅️ EPIC 6 — Prediction & Verification](EPIC-6-prediction.md) · [EPIC 8 — Shell · Settings · Entitlements · Reusable Components ➡️](EPIC-8-shell-settings-entitlements.md)
+> **Navigation**: [🏠 Reference Hub](../../INDEX.md) · [📂 04. Engineering Epics](../INDEX.md) · [🌐 Dynamic Portal](../../dynamic-portal.html) · [⬅️ EPIC 6 — Prediction & Verification](EPIC-6-prediction.md) · [EPIC 8 — Shell · Settings · Entitlements · Reusable Components ➡️](EPIC-8-shell-settings-entitlements.md)
 
 <!-- TOC_BLOCK_START -->
 <details open>
@@ -114,4 +114,4 @@ Store ops, both optimizers, search, win-check, and 3 export formats verified;
 Flow-7 and Flow-8 pass end-to-end.
 
 ---
-> **Next Steps**: [⬅️ EPIC 6 — Prediction & Verification](EPIC-6-prediction.md) · [🏠 Reference Hub](../../INDEX.md) · [📂 04. Clean-Room Engineering Epics](../INDEX.md) · [EPIC 8 — Shell · Settings · Entitlements · Reusable Components ➡️](EPIC-8-shell-settings-entitlements.md)
+> **Next Steps**: [⬅️ EPIC 6 — Prediction & Verification](EPIC-6-prediction.md) · [🏠 Reference Hub](../../INDEX.md) · [📂 04. Engineering Epics](../INDEX.md) · [EPIC 8 — Shell · Settings · Entitlements · Reusable Components ➡️](EPIC-8-shell-settings-entitlements.md)

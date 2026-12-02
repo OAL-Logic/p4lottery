@@ -1,6 +1,6 @@
 # 🔬 Research Library
 
-> **Navigation**: [🏠 Master Docs & Wiki Hub](../index.md) · [📚 Clean-Room Reference Hub](../reference/INDEX.md) · [🌐 Interactive Dynamic Portal](../reference/dynamic-portal.html)
+> **Navigation**: [🏠 Master Docs & Wiki Hub](../index.md) · [📚 Reference Hub](../reference/INDEX.md) · [🌐 Interactive Dynamic Portal](../reference/dynamic-portal.html)
 
 Research notes on lottery strategies, our analysis of an article on sum ranges, and own-words discovery notes on third-party sources. The repository does not store full-text copies of third-party pages.
 

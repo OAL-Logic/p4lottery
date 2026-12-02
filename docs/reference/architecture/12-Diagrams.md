@@ -1,6 +1,6 @@
 # 12 — Diagrams (ER · sequence · state · pipeline)
 
-> **Navigation**: [🏠 Reference Hub](../INDEX.md) · [📂 01. Architecture & Data Structures](INDEX.md) · [🌐 Dynamic Portal](../dynamic-portal.html) · [⬅️ 11 — Acceptance Criteria (black-box, per subsystem)](11-Acceptance-Criteria.md) · [13 — Distilled Algorithmic Specifications & Clean-Room Python Boilerplate ➡️](13-Distilled-Algorithms-and-Boilerplate.md)
+> **Navigation**: [🏠 Reference Hub](../INDEX.md) · [📂 01. Architecture & Data Structures](INDEX.md) · [🌐 Dynamic Portal](../dynamic-portal.html) · [⬅️ 11 — Acceptance Criteria (black-box, per subsystem)](11-Acceptance-Criteria.md) · [13 — Distilled Algorithmic Specifications & Python Reference Code ➡️](13-Distilled-Algorithms-and-Boilerplate.md)
 
 <!-- TOC_BLOCK_START -->
 <details open>
@@ -381,4 +381,4 @@ flowchart LR
 *Cross-referenced from doc 06 (flows), doc 07 (architecture), doc 09 (schema), and doc 15 (frontier mechanics).*
 
 ---
-> **Next Steps**: [⬅️ 11 — Acceptance Criteria (black-box, per subsystem)](11-Acceptance-Criteria.md) · [🏠 Reference Hub](../INDEX.md) · [📂 01. Architecture & Data Structures](INDEX.md) · [13 — Distilled Algorithmic Specifications & Clean-Room Python Boilerplate ➡️](13-Distilled-Algorithms-and-Boilerplate.md)
+> **Next Steps**: [⬅️ 11 — Acceptance Criteria (black-box, per subsystem)](11-Acceptance-Criteria.md) · [🏠 Reference Hub](../INDEX.md) · [📂 01. Architecture & Data Structures](INDEX.md) · [13 — Distilled Algorithmic Specifications & Python Reference Code ➡️](13-Distilled-Algorithms-and-Boilerplate.md)

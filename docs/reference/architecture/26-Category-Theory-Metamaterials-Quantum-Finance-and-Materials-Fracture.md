@@ -32,7 +32,7 @@ Combinatorial pipelines are formalized in a braided monoidal category $(\mathcal
 $$\beta_{A, B \otimes C} = (\operatorname{Id}_B \otimes \beta_{A, C}) \circ (\beta_{A, B} \otimes \operatorname{Id}_C)$$
 By the Tannaka-Krein Reconstruction Theorem, the underlying symmetry group $G_{\text{generator}}$ of the physical lottery machine is reconstructed from the fiber functor $\omega: \operatorname{Rep}(G) \to \mathbf{Vect}$:
 $$G \cong \operatorname{Aut}^\otimes(\omega)$$
-enabling exact clean-room architectural emulation of physical machines without access to source firmware.
+enabling exact architectural emulation of physical machines without access to source firmware.
 
 ---
 

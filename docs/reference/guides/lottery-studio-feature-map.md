@@ -18,7 +18,7 @@
   - [The Wheel Matrix Visualizer](#the-wheel-matrix-visualizer)
   - [The Oracle's Retina (Spatial Cartography)](#the-oracle-s-retina-spatial-cartography)
   - [Narrative Stream](#narrative-stream)
-- [Clean-Room Python Boilerplate](#clean-room-python-boilerplate)
+- [Python Reference Code](#python-reference-code)
 
 </details>
 <!-- TOC_BLOCK_END -->
@@ -97,7 +97,7 @@ _Formalized 2026-05-13 — Optimized for v10.0 Implementation_
 
 ---
 
-## Clean-Room Python Boilerplate
+## Python Reference Code
 
 ```python
 from dataclasses import dataclass

@@ -7,7 +7,7 @@
 <summary><strong>📑 On This Page (Table of Contents)</strong></summary>
 
 - [Creating Smart Number Tickets by Selecting a Wheeling System](#creating-smart-number-tickets-by-selecting-a-wheeling-system)
-- [Clean-Room Python Boilerplate](#clean-room-python-boilerplate)
+- [Python Reference Code](#python-reference-code)
 
 </details>
 <!-- TOC_BLOCK_END -->
@@ -62,7 +62,7 @@ the all tickes will be saved in the tickets panel.
 
 ---
 
-## Clean-Room Python Boilerplate
+## Python Reference Code
 
 ```python
 from itertools import combinations

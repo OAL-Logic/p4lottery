@@ -13,7 +13,7 @@
 - [Tickets (blocked)](#tickets-blocked)
 - [Not yet specified](#not-yet-specified)
 - [Out of scope](#out-of-scope)
-- [Clean-Room Python Boilerplate](#clean-room-python-boilerplate)
+- [Python Reference Code](#python-reference-code)
 
 </details>
 <!-- TOC_BLOCK_END -->
@@ -82,7 +82,7 @@ No open fog — #101-#115 closed every item this map had queued. New gaps get a 
 
 ---
 
-## Clean-Room Python Boilerplate
+## Python Reference Code
 
 ```python
 def compute_ac_value(ticket: list[int]) -> int:

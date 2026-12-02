@@ -7,7 +7,7 @@
 <summary><strong>📑 On This Page (Table of Contents)</strong></summary>
 
 - [Split Lottery Drawings](#split-lottery-drawings)
-- [Clean-Room Python Boilerplate](#clean-room-python-boilerplate)
+- [Python Reference Code](#python-reference-code)
 
 </details>
 <!-- TOC_BLOCK_END -->
@@ -36,7 +36,7 @@ For example, the following screenshot, The current lottery draws 5 times a week,
 
 ---
 
-## Clean-Room Python Boilerplate
+## Python Reference Code
 
 ```python
 from dataclasses import dataclass

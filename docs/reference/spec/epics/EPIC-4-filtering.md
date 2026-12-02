@@ -1,6 +1,6 @@
 # EPIC 4 — Filtering Engine (the core value)
 
-> **Navigation**: [🏠 Reference Hub](../../INDEX.md) · [📂 04. Clean-Room Engineering Epics](../INDEX.md) · [🌐 Dynamic Portal](../../dynamic-portal.html) · [⬅️ EPIC 3 — Ticket Generation](EPIC-3-generation.md) · [EPIC 5 — Wheeling Systems ➡️](EPIC-5-wheeling.md)
+> **Navigation**: [🏠 Reference Hub](../../INDEX.md) · [📂 04. Engineering Epics](../INDEX.md) · [🌐 Dynamic Portal](../../dynamic-portal.html) · [⬅️ EPIC 3 — Ticket Generation](EPIC-3-generation.md) · [EPIC 5 — Wheeling Systems ➡️](EPIC-5-wheeling.md)
 
 <!-- TOC_BLOCK_START -->
 <details open>
@@ -150,4 +150,4 @@ All 69 filters registered + tested; AND/OR/N-of-M correct; auto-params match Doc
 Flow-4 verified end-to-end with a reconciling report.
 
 ---
-> **Next Steps**: [⬅️ EPIC 3 — Ticket Generation](EPIC-3-generation.md) · [🏠 Reference Hub](../../INDEX.md) · [📂 04. Clean-Room Engineering Epics](../INDEX.md) · [EPIC 5 — Wheeling Systems ➡️](EPIC-5-wheeling.md)
+> **Next Steps**: [⬅️ EPIC 3 — Ticket Generation](EPIC-3-generation.md) · [🏠 Reference Hub](../../INDEX.md) · [📂 04. Engineering Epics](../INDEX.md) · [EPIC 5 — Wheeling Systems ➡️](EPIC-5-wheeling.md)

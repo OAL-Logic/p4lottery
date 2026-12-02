@@ -1,6 +1,6 @@
 # 14 — Comprehensive Data Structures & Storage Reference
 
-> **Navigation**: [🏠 Reference Hub](../INDEX.md) · [📂 01. Architecture & Data Structures](INDEX.md) · [🌐 Dynamic Portal](../dynamic-portal.html) · [⬅️ 13 — Distilled Algorithmic Specifications & Clean-Room Python Boilerplate](13-Distilled-Algorithms-and-Boilerplate.md) · [Glossary — Ubiquitous Language ➡️](glossary.md)
+> **Navigation**: [🏠 Reference Hub](../INDEX.md) · [📂 01. Architecture & Data Structures](INDEX.md) · [🌐 Dynamic Portal](../dynamic-portal.html) · [⬅️ 13 — Distilled Algorithmic Specifications & Python Reference Code](13-Distilled-Algorithms-and-Boilerplate.md) · [Glossary — Ubiquitous Language ➡️](glossary.md)
 
 <!-- TOC_BLOCK_START -->
 <details open>
@@ -24,7 +24,7 @@
 </details>
 <!-- TOC_BLOCK_END -->
 
-> **Purpose**: Complete clean-room reference mapping every data structure, on-disk file format, relational database table, serialized wire format, and in-memory analytical tensor used by a full-featured Lottery Analysis & Wheeling Studio.
+> **Purpose**: Complete reference mapping every data structure, on-disk file format, relational database table, serialized wire format, and in-memory analytical tensor used by a full-featured Lottery Analysis & Wheeling Studio.
 
 ---
 
@@ -88,7 +88,7 @@ erDiagram
 
 ## 2. File System & Directory Layout
 
-A clean-room Lottery Analysis Studio separates static game catalogs, public historical draw archives, relational databases, and user presets into distinct storage layers:
+A Lottery Analysis Studio separates static game catalogs, public historical draw archives, relational databases, and user presets into distinct storage layers:
 
 ```text
 lottery/
@@ -103,7 +103,7 @@ lottery/
 │   └── lottery.duckdb               # Embedded analytical columnar store (DuckDB)
 ├── engine/                          # Core Python analytical & combinatorial engine
 ├── cockpit/ & desktop/              # PySide6 / Qt6 multi-perspective desktop studio
-└── docs/reference/                  # Clean-room specifications, manual, & guides
+└── docs/reference/                  # Specifications, manual, & guides
     ├── dynamic-portal.html          # Interactive single-page reference & sandbox
     ├── architecture/                # 14 architectural & data-structure specs
     ├── manual/                      # 61 functional manual chapters + boilerplate
@@ -491,4 +491,4 @@ RecNo=1                              ; Cursor row in GameList table
 | `FiltersData.db` | `SavedFilterSets` | `SetID`, `LotteryName`, `SetName`, `SerializedRules` (`||$[[][][]]`) | User-saved filter configurations per lottery |
 
 ---
-> **Next Steps**: [⬅️ 13 — Distilled Algorithmic Specifications & Clean-Room Python Boilerplate](13-Distilled-Algorithms-and-Boilerplate.md) · [🏠 Reference Hub](../INDEX.md) · [📂 01. Architecture & Data Structures](INDEX.md) · [Glossary — Ubiquitous Language ➡️](glossary.md)
+> **Next Steps**: [⬅️ 13 — Distilled Algorithmic Specifications & Python Reference Code](13-Distilled-Algorithms-and-Boilerplate.md) · [🏠 Reference Hub](../INDEX.md) · [📂 01. Architecture & Data Structures](INDEX.md) · [Glossary — Ubiquitous Language ➡️](glossary.md)

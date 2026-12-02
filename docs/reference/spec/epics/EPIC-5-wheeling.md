@@ -1,6 +1,6 @@
 # EPIC 5 — Wheeling Systems
 
-> **Navigation**: [🏠 Reference Hub](../../INDEX.md) · [📂 04. Clean-Room Engineering Epics](../INDEX.md) · [🌐 Dynamic Portal](../../dynamic-portal.html) · [⬅️ EPIC 4 — Filtering Engine (the core value)](EPIC-4-filtering.md) · [EPIC 6 — Prediction & Verification ➡️](EPIC-6-prediction.md)
+> **Navigation**: [🏠 Reference Hub](../../INDEX.md) · [📂 04. Engineering Epics](../INDEX.md) · [🌐 Dynamic Portal](../../dynamic-portal.html) · [⬅️ EPIC 4 — Filtering Engine (the core value)](EPIC-4-filtering.md) · [EPIC 6 — Prediction & Verification ➡️](EPIC-6-prediction.md)
 
 <!-- TOC_BLOCK_START -->
 <details open>
@@ -87,4 +87,4 @@ Full counts exact; abbreviated wheels pass the brute-force cover check; guarante
 reports truthful; all tables self-generated (no proprietary `.Wheels`).
 
 ---
-> **Next Steps**: [⬅️ EPIC 4 — Filtering Engine (the core value)](EPIC-4-filtering.md) · [🏠 Reference Hub](../../INDEX.md) · [📂 04. Clean-Room Engineering Epics](../INDEX.md) · [EPIC 6 — Prediction & Verification ➡️](EPIC-6-prediction.md)
+> **Next Steps**: [⬅️ EPIC 4 — Filtering Engine (the core value)](EPIC-4-filtering.md) · [🏠 Reference Hub](../../INDEX.md) · [📂 04. Engineering Epics](../INDEX.md) · [EPIC 6 — Prediction & Verification ➡️](EPIC-6-prediction.md)

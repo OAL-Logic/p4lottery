@@ -7,7 +7,7 @@
 <summary><strong>📑 On This Page (Table of Contents)</strong></summary>
 
 - [Editing Tickets](#editing-tickets)
-- [Clean-Room Python Boilerplate](#clean-room-python-boilerplate)
+- [Python Reference Code](#python-reference-code)
 
 </details>
 <!-- TOC_BLOCK_END -->
@@ -104,7 +104,7 @@ Click Menu button or Right-click Pop-up  edit tickets menu:
 
 ---
 
-## Clean-Room Python Boilerplate
+## Python Reference Code
 
 ```python
 from dataclasses import dataclass

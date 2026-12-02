@@ -7,7 +7,7 @@
 <summary><strong>📑 On This Page (Table of Contents)</strong></summary>
 
 - [How Wheeling System works](#how-wheeling-system-works)
-- [Clean-Room Python Boilerplate](#clean-room-python-boilerplate)
+- [Python Reference Code](#python-reference-code)
 
 </details>
 <!-- TOC_BLOCK_END -->
@@ -730,7 +730,7 @@ Now, let's start making combinations. Make a chart for your numbers - placing   
 
 ---
 
-## Clean-Room Python Boilerplate
+## Python Reference Code
 
 ```python
 from itertools import combinations

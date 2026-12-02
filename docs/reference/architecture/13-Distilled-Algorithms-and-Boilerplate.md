@@ -1,4 +1,4 @@
-# 13 — Distilled Algorithmic Specifications & Clean-Room Python Boilerplate
+# 13 — Distilled Algorithmic Specifications & Python Reference Code
 
 > **Navigation**: [🏠 Reference Hub](../INDEX.md) · [📂 01. Architecture & Data Structures](INDEX.md) · [🌐 Dynamic Portal](../dynamic-portal.html) · [⬅️ 12 — Diagrams (ER · sequence · state)](12-Diagrams.md) · [14 — Comprehensive Data Structures & Storage Reference ➡️](14-Data-Structures-and-Storage-Reference.md)
 
@@ -15,7 +15,7 @@
 </details>
 <!-- TOC_BLOCK_END -->
 
-This document provides clean-room mathematical specifications and standalone Python reference implementations for the core engines of a classical desktop lottery analysis suite (69-filter evaluation engine, `||$[[][][]]` serialized condition parser, drawn-order statistical rollup, binary/text wheeling generator, 6-formula cyclic predictor, and greedy sub-tuple ticket optimizer).
+This document provides mathematical specifications and standalone Python reference implementations for the core engines of a classical desktop lottery analysis suite (69-filter evaluation engine, `||$[[][][]]` serialized condition parser, drawn-order statistical rollup, binary/text wheeling generator, 6-formula cyclic predictor, and greedy sub-tuple ticket optimizer).
 
 ---
 
@@ -45,7 +45,7 @@ def compute_28_base_metrics(
     prev_draw: list[int] | None = None,
 ) -> dict[str, int]:
     """
-    Clean-room implementation of the 28 core metrics validated at 100% parity:
+    Implementation of the 28 core metrics validated at 100% parity:
     - Adjacency metrics (Successive, Odd/Even Successive, Max/Avg/Diff Distance)
       operate on `line_in_draw_order` with the `run >= 2 else 0` rule.
     - Average Value uses integer floor division `sum(line) // k`.
@@ -135,7 +135,7 @@ def compute_28_base_metrics(
 
 ## 2. Advanced Filter Token Serializer & Evaluator
 
-Advanced set filters serialize multi-clause condition rows using a bracketed record delimiter (`||$[[field_1][field_2][field_3]]`). The clean-room parser below decodes and evaluates these records without any binary dependencies:
+Advanced set filters serialize multi-clause condition rows using a bracketed record delimiter (`||$[[field_1][field_2][field_3]]`). The parser below decodes and evaluates these records without any binary dependencies:
 
 ```python
 import re
@@ -180,7 +180,7 @@ def generate_greedy_abbreviated_wheel(
     guarantee: int = 4,
 ) -> list[list[int]]:
     """
-    Clean-room greedy set-cover wheel generator guaranteeing `guarantee`-of-`guarantee` coverage.
+    Greedy set-cover wheel generator guaranteeing `guarantee`-of-`guarantee` coverage.
     """
     sorted_pool = sorted(set(pool))
     uncovered = set(combinations(sorted_pool, guarantee))
@@ -212,7 +212,7 @@ def run_six_formula_predictors(
     offset: int = 0,
 ) -> dict[int, list[int]]:
     """
-    Clean-room implementation of the 6 deterministic formula predictors over a sliding draw window.
+    Implementation of the 6 deterministic formula predictors over a sliding draw window.
     """
     window = draws[max(0, len(draws) - depth - offset) : len(draws) - offset]
     if not window:

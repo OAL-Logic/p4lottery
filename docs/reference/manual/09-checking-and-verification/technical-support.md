@@ -7,7 +7,7 @@
 <summary><strong>📑 On This Page (Table of Contents)</strong></summary>
 
 - [Technical Support](#technical-support)
-- [Clean-Room Python Boilerplate](#clean-room-python-boilerplate)
+- [Python Reference Code](#python-reference-code)
 
 </details>
 <!-- TOC_BLOCK_END -->
@@ -30,7 +30,7 @@ If you cannot   find satisfactory answer there, feel free contact us .
 
 ---
 
-## Clean-Room Python Boilerplate
+## Python Reference Code
 
 ```python
 from dataclasses import dataclass

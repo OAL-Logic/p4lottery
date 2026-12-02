@@ -1,6 +1,6 @@
 # 99 — Weekly Maintenance Protocol
 
-> **Navigation**: [🏠 Reference Hub](../INDEX.md) · [📂 04. Clean-Room Engineering Epics](INDEX.md) · [🌐 Dynamic Portal](../dynamic-portal.html) · [⬅️ 90 — Build Order (start-to-finish sequence)](90-build-order.md) · [EPIC 1 — Games & Drawings (data foundation) ➡️](epics/EPIC-1-games-drawings.md)
+> **Navigation**: [🏠 Reference Hub](../INDEX.md) · [📂 04. Engineering Epics](INDEX.md) · [🌐 Dynamic Portal](../dynamic-portal.html) · [⬅️ 90 — Build Order (start-to-finish sequence)](90-build-order.md) · [EPIC 1 — Games & Drawings (data foundation) ➡️](epics/EPIC-1-games-drawings.md)
 
 <!-- TOC_BLOCK_START -->
 <details open>
@@ -91,4 +91,4 @@ Keep a one-row-per-week log:
 5. No proprietary assets copied (`.Wheels`, `.mdb`); regenerate/own everything.
 
 ---
-> **Next Steps**: [⬅️ 90 — Build Order (start-to-finish sequence)](90-build-order.md) · [🏠 Reference Hub](../INDEX.md) · [📂 04. Clean-Room Engineering Epics](INDEX.md) · [EPIC 1 — Games & Drawings (data foundation) ➡️](epics/EPIC-1-games-drawings.md)
+> **Next Steps**: [⬅️ 90 — Build Order (start-to-finish sequence)](90-build-order.md) · [🏠 Reference Hub](../INDEX.md) · [📂 04. Engineering Epics](INDEX.md) · [EPIC 1 — Games & Drawings (data foundation) ➡️](epics/EPIC-1-games-drawings.md)

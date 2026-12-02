@@ -1,4 +1,4 @@
-# 04. Clean-Room Engineering Epics
+# 04. Engineering Epics
 
 > **Navigation**: [🏠 Master Reference Hub](../INDEX.md) · [🌐 Interactive Dynamic Portal](../dynamic-portal.html)
 

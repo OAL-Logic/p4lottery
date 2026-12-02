@@ -1,6 +1,6 @@
 # EPIC 3 — Ticket Generation
 
-> **Navigation**: [🏠 Reference Hub](../../INDEX.md) · [📂 04. Clean-Room Engineering Epics](../INDEX.md) · [🌐 Dynamic Portal](../../dynamic-portal.html) · [⬅️ EPIC 2 — Statistical Analysis Engine](EPIC-2-statistics.md) · [EPIC 4 — Filtering Engine (the core value) ➡️](EPIC-4-filtering.md)
+> **Navigation**: [🏠 Reference Hub](../../INDEX.md) · [📂 04. Engineering Epics](../INDEX.md) · [🌐 Dynamic Portal](../../dynamic-portal.html) · [⬅️ EPIC 2 — Statistical Analysis Engine](EPIC-2-statistics.md) · [EPIC 4 — Filtering Engine (the core value) ➡️](EPIC-4-filtering.md)
 
 <!-- TOC_BLOCK_START -->
 <details open>
@@ -124,4 +124,4 @@ All four modes + quick-pick verified; generation fills the ticket store; free-ed
 cap enforced.
 
 ---
-> **Next Steps**: [⬅️ EPIC 2 — Statistical Analysis Engine](EPIC-2-statistics.md) · [🏠 Reference Hub](../../INDEX.md) · [📂 04. Clean-Room Engineering Epics](../INDEX.md) · [EPIC 4 — Filtering Engine (the core value) ➡️](EPIC-4-filtering.md)
+> **Next Steps**: [⬅️ EPIC 2 — Statistical Analysis Engine](EPIC-2-statistics.md) · [🏠 Reference Hub](../../INDEX.md) · [📂 04. Engineering Epics](../INDEX.md) · [EPIC 4 — Filtering Engine (the core value) ➡️](EPIC-4-filtering.md)

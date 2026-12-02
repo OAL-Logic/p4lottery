@@ -1,6 +1,6 @@
 # 🏛️ Architecture Decision Records (ADRs)
 
-> **Navigation**: [🏠 Master Docs & Wiki Hub](../index.md) · [📚 Clean-Room Reference Hub](../reference/INDEX.md) · [🌐 Interactive Dynamic Portal](../reference/dynamic-portal.html)
+> **Navigation**: [🏠 Master Docs & Wiki Hub](../index.md) · [📚 Reference Hub](../reference/INDEX.md) · [🌐 Interactive Dynamic Portal](../reference/dynamic-portal.html)
 
 Canonical architectural decisions governing the Prediction Engine, CLI, TUI, and Desktop Cockpit.
 

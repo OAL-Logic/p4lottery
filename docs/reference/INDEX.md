@@ -1,4 +1,4 @@
-# 📚 Lottery Analysis Studio — Master Clean-Room Reference Hub
+# 📚 Lottery Analysis Studio — Master Reference Hub
 
 > **Interactive Portal**: Open [`dynamic-portal.html`](./dynamic-portal.html) in any browser for live full-text search, collapsible tree navigation, 69-filter explorer, 222-game catalog, and real-time mathematical sandbox.
 
@@ -7,9 +7,9 @@
 | Section | Folder | Documents | Description |
 | :--- | :--- | :---: | :--- |
 | **[01. Architecture & Data Structures](./architecture/INDEX.md)** | `docs/reference/architecture/` | **31** | Complete system architecture, data structures & storage schemas (`14`), distilled algorithms (`13`), 69 filters, 28 metrics, 6 prediction formulas. |
-| **[02. Functional Studio Manual](./manual/INDEX.md)** | `docs/reference/manual/` | **58** | Step-by-step operational guide across 9 studio modules paired with clean-room Python boilerplate. |
+| **[02. Functional Studio Manual](./manual/INDEX.md)** | `docs/reference/manual/` | **58** | Step-by-step operational guide across 9 studio modules paired with Python reference code. |
 | **[03. Mathematical & Strategy Guides](./guides/INDEX.md)** | `docs/reference/guides/` | **11** | Applied tutorials on AC Value, Actual Skips, Wheeling Systems (WRG), Positional Generation, and Fault Tolerance. |
-| **[04. Clean-Room Engineering Epics](./spec/INDEX.md)** | `docs/reference/spec/` | **13** | Modular implementation roadmap (`EPIC-1` through `EPIC-8`), conventions, and verification protocols. |
+| **[04. Engineering Epics](./spec/INDEX.md)** | `docs/reference/spec/` | **13** | Modular implementation roadmap (`EPIC-1` through `EPIC-8`), conventions, and verification protocols. |
 
 ---
 
@@ -35,7 +35,7 @@
 - ⏱️ **[29 — Chronobiology, Quantum Darwinism & Multivariate Topology](./architecture/29-Chronobiology-Quantum-Darwinism-and-Multivariate-Topology.md)** — FitzHugh-Nagumo relaxation oscillators & refractory periods, Phase Response Curves (PRC), stochastic resonance SNR gain, Zurek pointer states & quantum Darwinism, 2D multidirectional bifiltrations, and cup product cohomological operations.
 - 🧪 **[Interactive Frontier Synthesis & Exploration Laboratory](./frontier-synthesis-lab.html)** — Browser-based interactive simulation workbench with all 2,360 theoretical wheels, empirical follower distribution matrix, Takens' attractor phase space reconstructor, Ising spin-glass annealer, Kuramoto oscillator synchronization network, Chladni acoustic cavity nodal viewer, Feynman stationary action minimizer, discrete Ricci flow surgery, and RMT Marchenko-Pastur eigenvalue spectral filter.
 - 🧱 **[14 — Comprehensive Data Structures & Storage Reference](./architecture/14-Data-Structures-and-Storage-Reference.md)** — ER diagrams, `.Txt`/`.slk`/`.ini`/`.Wheels` binary layouts, `||$[[][][]]` wire grammar, DuckDB/SQLite schemas, and `AnalyticalMatrixBundle` tensors.
-- ⚙️ **[13 — Distilled Algorithms & Clean-Room Python Boilerplate](./architecture/13-Distilled-Algorithms-and-Boilerplate.md)** — Standalone Python implementations of the 69-filter funnel, fault tolerance, positional generator, and 6-formula predictor.
+- ⚙️ **[13 — Distilled Algorithms & Python Reference Code](./architecture/13-Distilled-Algorithms-and-Boilerplate.md)** — Standalone Python implementations of the 69-filter funnel, fault tolerance, positional generator, and 6-formula predictor.
 - 📐 **[02 — Statistical Analysis Reference](./architecture/02-Statistical-Analysis-Reference.md)** & **[03 — Filters Reference (68 Filters)](./architecture/03-Filters-Reference.md)** — Exact formulas for AC Value, Actual Skips, Spread, Floor Average, Tail Groups, and Decade Distribution.
 - 📊 **[Filters Catalog CSV (69 Vectors)](./architecture/filters-catalog.csv)** · **[Global Games Catalog CSV (222 Lotteries)](./architecture/games-catalog.csv)** · **[Abbreviated Wheels Catalog CSV (2,360 Wheels)](./architecture/wheels-catalog.csv)**.
 
@@ -58,7 +58,7 @@ _Architectural specifications, reverse-engineered mathematical formulas, 69-filt
 | `11` | `Core` | **[10 — Validation Report (documented formulas vs the app's own computations)](./architecture/10-Validation-Report.md)** | `architecture/10-Validation-Report.md` |
 | `12` | `Core` | **[11 — Acceptance Criteria (black-box, per subsystem)](./architecture/11-Acceptance-Criteria.md)** | `architecture/11-Acceptance-Criteria.md` |
 | `13` | `Core` | **[12 — Diagrams (ER · sequence · state)](./architecture/12-Diagrams.md)** | `architecture/12-Diagrams.md` |
-| `14` | `Core` | **[13 — Distilled Algorithmic Specifications & Clean-Room Python Boilerplate](./architecture/13-Distilled-Algorithms-and-Boilerplate.md)** | `architecture/13-Distilled-Algorithms-and-Boilerplate.md` |
+| `14` | `Core` | **[13 — Distilled Algorithmic Specifications & Python Reference Code](./architecture/13-Distilled-Algorithms-and-Boilerplate.md)** | `architecture/13-Distilled-Algorithms-and-Boilerplate.md` |
 | `15` | `Core` | **[14 — Comprehensive Data Structures & Storage Reference](./architecture/14-Data-Structures-and-Storage-Reference.md)** | `architecture/14-Data-Structures-and-Storage-Reference.md` |
 | `16` | `Core` | **[15 — Multi-Modal Prediction Mechanics & Frontier Synthesis](./architecture/15-Multi-Modal-Prediction-Mechanics-and-Frontier-Synthesis.md)** | `architecture/15-Multi-Modal-Prediction-Mechanics-and-Frontier-Synthesis.md` |
 | `17` | `Core` | **[16 — Cross-Disciplinary Frontier Sciences & Complex Systems](./architecture/16-Cross-Disciplinary-Frontier-Sciences-and-Complex-Systems.md)** | `architecture/16-Cross-Disciplinary-Frontier-Sciences-and-Complex-Systems.md` |
@@ -79,7 +79,7 @@ _Architectural specifications, reverse-engineered mathematical formulas, 69-filt
 
 ## [02. Functional Studio Manual](./manual/INDEX.md)
 
-_Complete 61-chapter operational manual organized into 9 functional modules with clean-room Python boilerplate._
+_Complete 61-chapter operational manual organized into 9 functional modules with Python reference code._
 
 | # | Subgroup | Topic | Path |
 | :--- | :--- | :--- | :--- |
@@ -160,7 +160,7 @@ _33 in-depth guides on AC Value, Actual Skips, Wheeling Systems (WRG), Positiona
 | `10` | `Core` | **[Skips and Overdue Numbers](./guides/skips-and-overdue-numbers.md)** | `guides/skips-and-overdue-numbers.md` |
 | `11` | `Core` | **[Wheeling in Practice](./guides/wheeling-in-practice.md)** | `guides/wheeling-in-practice.md` |
 
-## [04. Clean-Room Engineering Epics](./spec/INDEX.md)
+## [04. Engineering Epics](./spec/INDEX.md)
 
 _13 modular engineering specifications and build-order roadmaps (EPIC-1 through EPIC-8)._
 

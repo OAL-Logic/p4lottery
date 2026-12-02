@@ -1,6 +1,6 @@
 # 🧠 Lottery Prediction Engine — Master Knowledge Base, Wiki & Reference Hub
 
-> **Quick Launch**: Open the interactive [**Dynamic Reference & Knowledge Portal (`docs/reference/dynamic-portal.html`)**](./reference/dynamic-portal.html) in your browser for full-text search across the Wiki, Public SamLotto Research, Clean-Room Manuals, 121 vectorized filters, 222 Lotteries, and the Live Mathematical Lab.
+> **Quick Launch**: Open the interactive [**Dynamic Reference & Knowledge Portal (`docs/reference/dynamic-portal.html`)**](./reference/dynamic-portal.html) in your browser for full-text search across the Wiki, Public SamLotto Research, Manuals, 121 vectorized filters, 222 Lotteries, and the Live Mathematical Lab.
 
 ---
 
@@ -8,7 +8,7 @@
 
 | Pillar | Index Hub | Files | Scope & Contents |
 | :--- | :--- | :---: | :--- |
-| **1. Clean-Room Studio Reference & Manual** | [**`docs/reference/INDEX.md`**](./reference/INDEX.md) | **121** | Architecture specs (`00`–`29`), data structures (`14`), distilled algorithms (`13`), 61-chapter operational manual, 33 strategy guides, and 13 engineering epics. |
+| **1. Studio Reference & Manual** | [**`docs/reference/INDEX.md`**](./reference/INDEX.md) | **121** | Architecture specs (`00`–`29`), data structures (`14`), distilled algorithms (`13`), 61-chapter operational manual, 33 strategy guides, and 13 engineering epics. |
 | **2. Project Knowledge Wiki** | [**`docs/wiki/INDEX.md`**](./wiki/INDEX.md) | **43** | Product & architecture specs (`01`), strategy & esoteric guides (`02`), sprint & backlog plans (`03`), and forecast/backtest reports (`04`). |
 | **3. Research Library** | [**`docs/research/INDEX.md`**](./research/INDEX.md) | **39** | Research notes on lottery strategies and own-words discovery notes on third-party sources. |
 | **4. Architecture Decision Records (ADR)** | [**`docs/adr/INDEX.md`**](./adr/INDEX.md) | **9** | ADR-0001 through ADR-0008 covering architecture evaluation, desktop cockpit, forecasting, game compatibility, Popperian governance, JEV routing, backtest services, and TUI framework. |

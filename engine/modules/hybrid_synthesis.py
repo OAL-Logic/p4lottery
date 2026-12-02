@@ -1,5 +1,5 @@
 """
-Hybrid Multi-Modal Synthesis Engine (Clean-Room Distillation & Elevation)
+Hybrid Multi-Modal Synthesis Engine (Distillation & Elevation)
 ========================================================================
 
 Unifies and elevates mathematical, statistical, physical, astronomical,
@@ -544,13 +544,13 @@ class TriModalWeightedEnsemble:
 
 
 # ============================================================================
-# 8. 2,360-Wheel Catalog Lookup & Clean-Room Covering Synthesizer
+# 8. 2,360-Wheel Catalog Lookup & Covering Synthesizer
 # ============================================================================
 
 class CoveringWheelCatalogAndSynthesizer:
     """
     Provides instant lookup into the 2,360 theoretical covering wheel specifications
-    (wheels-catalog.csv) and synthesizes clean-room C(V, K, T, M) abbreviated wheels.
+    (wheels-catalog.csv) and synthesizes abbreviated C(V, K, T, M) wheels.
     """
 
     DEFAULT_CSV = Path(__file__).resolve().parents[2] / "docs" / "reference" / "architecture" / "wheels-catalog.csv"
@@ -590,7 +590,7 @@ class CoveringWheelCatalogAndSynthesizer:
         seed: int = 42,
     ) -> List[Tuple[int, ...]]:
         """
-        Clean-room greedy bitmask set-cover synthesizer for C(V, K, T, M) wheels.
+        Greedy bitmask set-cover synthesizer for C(V, K, T, M) wheels.
         Guarantees that any M-subset of `pool_numbers` shares at least `guarantee_t`
         numbers with at least one generated K-ticket.
         """

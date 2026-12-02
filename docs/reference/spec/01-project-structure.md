@@ -1,6 +1,6 @@
 # 01 — Project Structure & Function Context
 
-> **Navigation**: [🏠 Reference Hub](../INDEX.md) · [📂 04. Clean-Room Engineering Epics](INDEX.md) · [🌐 Dynamic Portal](../dynamic-portal.html) · [⬅️ Lottery Studio Rebuild — Build-Ready Specification](00-INDEX.md) · [02 — Conventions: the Prompt Template, Quality Gate & Definition of Done ➡️](02-conventions.md)
+> **Navigation**: [🏠 Reference Hub](../INDEX.md) · [📂 04. Engineering Epics](INDEX.md) · [🌐 Dynamic Portal](../dynamic-portal.html) · [⬅️ Lottery Studio Rebuild — Build-Ready Specification](00-INDEX.md) · [02 — Conventions: the Prompt Template, Quality Gate & Definition of Done ➡️](02-conventions.md)
 
 <!-- TOC_BLOCK_START -->
 <details open>
@@ -124,4 +124,4 @@ interface Ctx { history: Draw[]; range: Range; positions: number[]; M: number; k
 > build it once per screen and thread it everywhere (Doc 02, Doc 03 contract).
 
 ---
-> **Next Steps**: [⬅️ Lottery Studio Rebuild — Build-Ready Specification](00-INDEX.md) · [🏠 Reference Hub](../INDEX.md) · [📂 04. Clean-Room Engineering Epics](INDEX.md) · [02 — Conventions: the Prompt Template, Quality Gate & Definition of Done ➡️](02-conventions.md)
+> **Next Steps**: [⬅️ Lottery Studio Rebuild — Build-Ready Specification](00-INDEX.md) · [🏠 Reference Hub](../INDEX.md) · [📂 04. Engineering Epics](INDEX.md) · [02 — Conventions: the Prompt Template, Quality Gate & Definition of Done ➡️](02-conventions.md)

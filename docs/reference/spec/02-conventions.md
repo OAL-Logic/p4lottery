@@ -1,6 +1,6 @@
 # 02 — Conventions: the Prompt Template, Quality Gate & Definition of Done
 
-> **Navigation**: [🏠 Reference Hub](../INDEX.md) · [📂 04. Clean-Room Engineering Epics](INDEX.md) · [🌐 Dynamic Portal](../dynamic-portal.html) · [⬅️ 01 — Project Structure & Function Context](01-project-structure.md) · [90 — Build Order (start-to-finish sequence) ➡️](90-build-order.md)
+> **Navigation**: [🏠 Reference Hub](../INDEX.md) · [📂 04. Engineering Epics](INDEX.md) · [🌐 Dynamic Portal](../dynamic-portal.html) · [⬅️ 01 — Project Structure & Function Context](01-project-structure.md) · [90 — Build Order (start-to-finish sequence) ➡️](90-build-order.md)
 
 <!-- TOC_BLOCK_START -->
 <details open>
@@ -169,4 +169,4 @@ Report the gate as a checked list with the command output that proves each item.
 4. Merge. Update CONTEXT.md if needed. Next feature.
 
 ---
-> **Next Steps**: [⬅️ 01 — Project Structure & Function Context](01-project-structure.md) · [🏠 Reference Hub](../INDEX.md) · [📂 04. Clean-Room Engineering Epics](INDEX.md) · [90 — Build Order (start-to-finish sequence) ➡️](90-build-order.md)
+> **Next Steps**: [⬅️ 01 — Project Structure & Function Context](01-project-structure.md) · [🏠 Reference Hub](../INDEX.md) · [📂 04. Engineering Epics](INDEX.md) · [90 — Build Order (start-to-finish sequence) ➡️](90-build-order.md)

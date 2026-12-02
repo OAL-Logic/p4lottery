@@ -1,6 +1,6 @@
 # 📖 Project Knowledge Wiki
 
-> **Navigation**: [🏠 Master Docs & Wiki Hub](../index.md) · [📚 Clean-Room Reference Hub](../reference/INDEX.md) · [🌐 Interactive Dynamic Portal](../reference/dynamic-portal.html)
+> **Navigation**: [🏠 Master Docs & Wiki Hub](../index.md) · [📚 Reference Hub](../reference/INDEX.md) · [🌐 Interactive Dynamic Portal](../reference/dynamic-portal.html)
 
 Centralized product specifications, architecture synthesis, mathematical & esoteric strategy guides, sprint roadmaps, and analytical reports.
 

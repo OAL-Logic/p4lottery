@@ -1,6 +1,6 @@
 # EPIC 8 — Shell · Settings · Entitlements · Reusable Components
 
-> **Navigation**: [🏠 Reference Hub](../../INDEX.md) · [📂 04. Clean-Room Engineering Epics](../INDEX.md) · [🌐 Dynamic Portal](../../dynamic-portal.html) · [⬅️ EPIC 7 — Tickets Lifecycle · Optimize · Search · Check-Win](EPIC-7-tickets-lifecycle.md) · End
+> **Navigation**: [🏠 Reference Hub](../../INDEX.md) · [📂 04. Engineering Epics](../INDEX.md) · [🌐 Dynamic Portal](../../dynamic-portal.html) · [⬅️ EPIC 7 — Tickets Lifecycle · Optimize · Search · Check-Win](EPIC-7-tickets-lifecycle.md) · End
 
 <!-- TOC_BLOCK_START -->
 <details open>
@@ -108,4 +108,4 @@ Shell navigates all screens; settings persist per-game + global; the Free/Pro ma
 is fully enforced; shared components + charts back every screen.
 
 ---
-> **Next Steps**: [⬅️ EPIC 7 — Tickets Lifecycle · Optimize · Search · Check-Win](EPIC-7-tickets-lifecycle.md) · [🏠 Reference Hub](../../INDEX.md) · [📂 04. Clean-Room Engineering Epics](../INDEX.md) · End
+> **Next Steps**: [⬅️ EPIC 7 — Tickets Lifecycle · Optimize · Search · Check-Win](EPIC-7-tickets-lifecycle.md) · [🏠 Reference Hub](../../INDEX.md) · [📂 04. Engineering Epics](../INDEX.md) · End

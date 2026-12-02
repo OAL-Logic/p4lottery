@@ -1,6 +1,6 @@
 # EPIC 2 — Statistical Analysis Engine
 
-> **Navigation**: [🏠 Reference Hub](../../INDEX.md) · [📂 04. Clean-Room Engineering Epics](../INDEX.md) · [🌐 Dynamic Portal](../../dynamic-portal.html) · [⬅️ EPIC 1 — Games & Drawings (data foundation)](EPIC-1-games-drawings.md) · [EPIC 3 — Ticket Generation ➡️](EPIC-3-generation.md)
+> **Navigation**: [🏠 Reference Hub](../../INDEX.md) · [📂 04. Engineering Epics](../INDEX.md) · [🌐 Dynamic Portal](../../dynamic-portal.html) · [⬅️ EPIC 1 — Games & Drawings (data foundation)](EPIC-1-games-drawings.md) · [EPIC 3 — Ticket Generation ➡️](EPIC-3-generation.md)
 
 <!-- TOC_BLOCK_START -->
 <details open>
@@ -187,4 +187,4 @@ all methods with range/position/skips; `10-Validation-Report.md` fixtures are gr
 in CI.
 
 ---
-> **Next Steps**: [⬅️ EPIC 1 — Games & Drawings (data foundation)](EPIC-1-games-drawings.md) · [🏠 Reference Hub](../../INDEX.md) · [📂 04. Clean-Room Engineering Epics](../INDEX.md) · [EPIC 3 — Ticket Generation ➡️](EPIC-3-generation.md)
+> **Next Steps**: [⬅️ EPIC 1 — Games & Drawings (data foundation)](EPIC-1-games-drawings.md) · [🏠 Reference Hub](../../INDEX.md) · [📂 04. Engineering Epics](../INDEX.md) · [EPIC 3 — Ticket Generation ➡️](EPIC-3-generation.md)

@@ -79,7 +79,7 @@ flowchart LR
 
 ---
 
-## Clean-Room Python Boilerplate
+## Python Reference Code
 
 The following reference pattern illustrates the range-filter evaluation contract (`AND`, `OR`, and $N$-of-$M$ fault tolerance):
 

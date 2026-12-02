@@ -1,6 +1,6 @@
 # EPIC 6 — Prediction & Verification
 
-> **Navigation**: [🏠 Reference Hub](../../INDEX.md) · [📂 04. Clean-Room Engineering Epics](../INDEX.md) · [🌐 Dynamic Portal](../../dynamic-portal.html) · [⬅️ EPIC 5 — Wheeling Systems](EPIC-5-wheeling.md) · [EPIC 7 — Tickets Lifecycle · Optimize · Search · Check-Win ➡️](EPIC-7-tickets-lifecycle.md)
+> **Navigation**: [🏠 Reference Hub](../../INDEX.md) · [📂 04. Engineering Epics](../INDEX.md) · [🌐 Dynamic Portal](../../dynamic-portal.html) · [⬅️ EPIC 5 — Wheeling Systems](EPIC-5-wheeling.md) · [EPIC 7 — Tickets Lifecycle · Optimize · Search · Check-Win ➡️](EPIC-7-tickets-lifecycle.md)
 
 <!-- TOC_BLOCK_START -->
 <details open>
@@ -99,4 +99,4 @@ Predictor outputs a deterministic pool; 6 formulas distinct; verifier reproduces
 `Validation`-table hit-rate semantics; nothing claims to be the original's secret math.
 
 ---
-> **Next Steps**: [⬅️ EPIC 5 — Wheeling Systems](EPIC-5-wheeling.md) · [🏠 Reference Hub](../../INDEX.md) · [📂 04. Clean-Room Engineering Epics](../INDEX.md) · [EPIC 7 — Tickets Lifecycle · Optimize · Search · Check-Win ➡️](EPIC-7-tickets-lifecycle.md)
+> **Next Steps**: [⬅️ EPIC 5 — Wheeling Systems](EPIC-5-wheeling.md) · [🏠 Reference Hub](../../INDEX.md) · [📂 04. Engineering Epics](../INDEX.md) · [EPIC 7 — Tickets Lifecycle · Optimize · Search · Check-Win ➡️](EPIC-7-tickets-lifecycle.md)

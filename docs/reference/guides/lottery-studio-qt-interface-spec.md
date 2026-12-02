@@ -25,7 +25,7 @@
   - [2. Module Test Coverage](#2-module-test-coverage)
 - [Out of Scope](#out-of-scope)
 - [Further Notes](#further-notes)
-- [Clean-Room Python Boilerplate](#clean-room-python-boilerplate)
+- [Python Reference Code](#python-reference-code)
 
 </details>
 <!-- TOC_BLOCK_END -->
@@ -172,7 +172,7 @@ Build a modern PySide6 desktop cockpit that wraps our core Python lottery engine
 
 ---
 
-## Clean-Room Python Boilerplate
+## Python Reference Code
 
 ```python
 def compute_ac_value(ticket: list[int]) -> int:
