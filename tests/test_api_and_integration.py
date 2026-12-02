@@ -229,13 +229,45 @@ class TestOddsComparator:
         assert results[0].jackpot_odds == 50063860
         assert results[0].name == "Test Lottery"
 
-    def test_compare_lotteries_skips_games_with_no_odds_modeled(self, mock_draw_rules):
+    def test_compare_lotteries_falls_back_to_combinatorial_odds(self, mock_draw_rules):
+        """A game with no tabulated odds is ranked by C(N, k), not skipped.
+
+        `DrawRules.jackpot_odds` computes the jackpot odds of a pick-k game from
+        its pool when `odds` is empty. The comparator must keep such a game.
+        """
         from dataclasses import replace
+        from math import comb
         from engine.odds.comparator import compare_lotteries
 
-        unmodeled = replace(mock_draw_rules, name="Unmodeled Game", odds={})
-        results = compare_lotteries([unmodeled, mock_draw_rules])
-        assert [r.name for r in results] == ["Test Lottery"]
+        cases = [
+            # (name, pick, (lo, hi), bonus_count, bonus_range, expected odds)
+            ("Mega-Sena 6/60", 6, (1, 60), 0, None, comb(60, 6)),
+            ("Lotofacil 15/25 (dense)", 15, (1, 25), 0, None, comb(25, 15)),
+            ("Powerball 5/69 + 1/26 (bonus pool)", 5, (1, 69), 1, (1, 26), comb(69, 5) * 26),
+            ("Lotomania 20 of 00-99 (zero-indexed)", 20, (0, 99), 0, None, comb(100, 20)),
+        ]
+        unmodeled = [
+            replace(
+                mock_draw_rules,
+                name=name,
+                pick_count=pick,
+                number_range=rng,
+                bonus_count=bonus,
+                bonus_range=bonus_rng,
+                odds={},
+            )
+            for name, pick, rng, bonus, bonus_rng, _ in cases
+        ]
+        results = compare_lotteries(unmodeled + [mock_draw_rules])
+
+        assert len(results) == len(cases) + 1
+        by_name = {r.name: r for r in results}
+        for name, *_, expected in cases:
+            assert by_name[name].jackpot_odds == expected, name
+        # The tabulated game keeps its own table value, and the list is sorted.
+        assert by_name["Test Lottery"].jackpot_odds == 50063860
+        odds = [r.jackpot_odds for r in results]
+        assert odds == sorted(odds)
 
 
 # ---------------------------------------------------------------------------
