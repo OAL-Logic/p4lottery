@@ -41,7 +41,7 @@ try:
     from desktop.src.telemetry.client import TelemetryClient
     from desktop.src.widgets.number_grid import NumberGrid
 except ImportError as e:
-    logging.debug("Legacy desktop tab import deferred: %s", e)
+    logging.getLogger(__name__).warning("Desktop tab import failed: %s", e)
 
 # Pre-import heavy engine modules on the main thread to prevent PySide6/Shiboken import deadlocks in background QThreads
 try:
