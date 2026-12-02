@@ -41,11 +41,11 @@
 
 ## [01. Architecture & Data Structures](./architecture/INDEX.md)
 
-_Architectural specifications, reverse-engineered mathematical formulas, 69-filter engine schemas, and data structures._
+_Architectural specifications, mathematical formulas, 69-filter engine schemas, and data structures._
 
 | # | Subgroup | Topic | Path |
 | :--- | :--- | :--- | :--- |
-| `01` | `Core` | **[Lottery Studio — Complete Feature Extraction & Rebuild Plan](./architecture/00-README-and-Build-Plan.md)** | `architecture/00-README-and-Build-Plan.md` |
+| `01` | `Core` | **[Lottery Studio — Feature Inventory and Build Plan](./architecture/00-README-and-Build-Plan.md)** | `architecture/00-README-and-Build-Plan.md` |
 | `02` | `Core` | **[01 — Complete Feature Inventory](./architecture/01-Feature-Inventory.md)** | `architecture/01-Feature-Inventory.md` |
 | `03` | `Core` | **[02 — Statistical Analysis Reference (every method + exact math)](./architecture/02-Statistical-Analysis-Reference.md)** | `architecture/02-Statistical-Analysis-Reference.md` |
 | `04` | `Core` | **[03 — Filters Reference (68 filters: 50 base + 18 advanced)](./architecture/03-Filters-Reference.md)** | `architecture/03-Filters-Reference.md` |

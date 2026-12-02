@@ -1,4 +1,4 @@
-# Lottery Studio — Complete Feature Extraction & Rebuild Plan
+# Lottery Studio — Feature Inventory and Build Plan
 
 > **Navigation**: [🏠 Reference Hub](../INDEX.md) · [📂 01. Architecture & Data Structures](INDEX.md) · [🌐 Dynamic Portal](../dynamic-portal.html) · Start · [01 — Complete Feature Inventory ➡️](01-Feature-Inventory.md)
 
@@ -9,7 +9,7 @@
 - [Document set](#document-set)
 - [Product editions (feature gates)](#product-editions-feature-gates)
 - [The app at a glance (6 subsystems)](#the-app-at-a-glance-6-subsystems)
-- [Phased rebuild plan](#phased-rebuild-plan)
+- [Phased build plan](#phased-build-plan)
   - [Phase 1 — Data foundation (game model + results store)](#phase-1-data-foundation-game-model-results-store)
   - [Phase 2 — Statistical analysis engine](#phase-2-statistical-analysis-engine)
   - [Phase 3 — Ticket generation](#phase-3-ticket-generation)
@@ -32,7 +32,7 @@
 > **Sources used** (all local, non-circumventing):
 > - `studio_manual_ archive` — the official help manual (63 HTML topics, decompiled to text).
 > - `studio_app.bin` — surface string inspection (UI labels, form names, edition gates).
-> - `Data/`, `Drawings/`, `Formula/`, `*.ini` — real data files (formats reverse-engineered from samples).
+> - `Data/`, `Drawings/`, `Formula/`, `*.ini` — real data files (formats documented from sample files).
 >
 > **What Lottery Studio is.** A Windows desktop lottery-analysis toolkit for
 > *number-draw* ("lotto-type") games. It maintains a historical results database
@@ -47,7 +47,7 @@
 
 | File | Contents |
 |---|---|
-| `00-README-and-Build-Plan.md` | This file: overview + phased rebuild plan + edition matrix |
+| `00-README-and-Build-Plan.md` | This file: overview + phased build plan + edition matrix |
 | `01-Feature-Inventory.md` | Every user-visible feature, grouped by subsystem, with evidence |
 | `02-Statistical-Analysis-Reference.md` | Every analysis method + exact math/definitions |
 | `03-Filters-Reference.md` | All 50 base + 18 advanced filters, with algorithms & examples |
@@ -110,7 +110,7 @@ Extracted verbatim from `studio_app.bin` ("Upgrade to Lottery Studio Full to unl
 
 ---
 
-## Phased rebuild plan
+## Phased build plan
 
 A clone reaching feature parity can be built in 7 phases. Each phase is
 independently shippable and testable against the real app's behavior.

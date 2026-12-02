@@ -482,7 +482,7 @@ The repository hosts an authoritative, mathematically rigorous **30-part archite
 
 | # | Specification Document | Key Theoretical & Algorithmic Horizons |
 |---|---|---|
-| `00`–`14` | **Core Architecture & Functional Parity** | Rebuild plan, 69-filter specification, data models, wire grammar, database schemas, validation fixtures. |
+| `00`–`14` | **Core Architecture & Functional Parity** | Build plan, 69-filter specification, data models, wire grammar, database schemas, validation fixtures. |
 | `15` | **[Multi-Modal Prediction & Frontier Synthesis](docs/reference/architecture/15-Multi-Modal-Prediction-Mechanics-and-Frontier-Synthesis.md)** | Tri-modal convex fusion, Gaussian orbital harmonics, Laplace posterior decay, Boundary-Swap sum balancer, 2,360-wheel catalog. |
 | `16` | **[Cross-Disciplinary Frontiers & Complex Systems](docs/reference/architecture/16-Cross-Disciplinary-Frontier-Sciences-and-Complex-Systems.md)** | Ising spin-glass annealing, Takens' phase space reconstructor, persistent homology TDA, continuous-time quantum walks, Kolmogorov NCD. |
 | `17` | **[Universal Scientific Frontiers & Cybernetic Synthesis](docs/reference/architecture/17-Universal-Scientific-Frontiers-and-Cybernetic-Synthesis.md)** | Chladni acoustic cavity nodal lines, solar S2 barometric tides, E8 quasicrystal lattices, Poincaré hyperbolic disk, Kuramoto synchronizers. |

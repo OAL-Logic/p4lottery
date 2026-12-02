@@ -1,6 +1,6 @@
 # 01 — Complete Feature Inventory
 
-> **Navigation**: [🏠 Reference Hub](../INDEX.md) · [📂 01. Architecture & Data Structures](INDEX.md) · [🌐 Dynamic Portal](../dynamic-portal.html) · [⬅️ Lottery Studio — Complete Feature Extraction & Rebuild Plan](00-README-and-Build-Plan.md) · [02 — Statistical Analysis Reference (every method + exact math) ➡️](02-Statistical-Analysis-Reference.md)
+> **Navigation**: [🏠 Reference Hub](../INDEX.md) · [📂 01. Architecture & Data Structures](INDEX.md) · [🌐 Dynamic Portal](../dynamic-portal.html) · [⬅️ Lottery Studio — Feature Inventory and Build Plan](00-README-and-Build-Plan.md) · [02 — Statistical Analysis Reference (every method + exact math) ➡️](02-Statistical-Analysis-Reference.md)
 
 <!-- TOC_BLOCK_START -->
 <details open>
@@ -144,4 +144,4 @@ Actual/Average/Now Skips.
 | G6 | Progress dialog for long ops | `TprogresForm` |
 
 ---
-> **Next Steps**: [⬅️ Lottery Studio — Complete Feature Extraction & Rebuild Plan](00-README-and-Build-Plan.md) · [🏠 Reference Hub](../INDEX.md) · [📂 01. Architecture & Data Structures](INDEX.md) · [02 — Statistical Analysis Reference (every method + exact math) ➡️](02-Statistical-Analysis-Reference.md)
+> **Next Steps**: [⬅️ Lottery Studio — Feature Inventory and Build Plan](00-README-and-Build-Plan.md) · [🏠 Reference Hub](../INDEX.md) · [📂 01. Architecture & Data Structures](INDEX.md) · [02 — Statistical Analysis Reference (every method + exact math) ➡️](02-Statistical-Analysis-Reference.md)

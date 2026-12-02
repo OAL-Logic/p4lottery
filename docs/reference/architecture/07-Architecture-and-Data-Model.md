@@ -9,7 +9,7 @@
 - [1. As-built technology (evidence)](#1-as-built-technology-evidence)
 - [2. Layered reference architecture (for rebuild)](#2-layered-reference-architecture-for-rebuild)
 - [3. Domain model](#3-domain-model)
-- [4. On-disk file formats (reverse-engineered)](#4-on-disk-file-formats-reverse-engineered)
+- [4. On-disk file formats](#4-on-disk-file-formats)
   - [4.1 Drawing results  `Drawings/<GameFile>.Txt`](#4-1-drawing-results-drawings-gamefile-txt)
   - [4.2 Current lottery pointer  `Lottery_Set.ini`](#4-2-current-lottery-pointer-lottery-set-ini)
   - [4.3 Per-game + global state  `Current_Set.ini` (root and per-game folder)](#4-3-per-game-global-state-current-set-ini-root-and-per-game-folder)
@@ -114,7 +114,7 @@ Verification { formulaId, range } -> { perDraw[], accuracy, skips }
 
 ---
 
-## 4. On-disk file formats (reverse-engineered)
+## 4. On-disk file formats
 
 ### 4.1 Drawing results  `Drawings/<GameFile>.Txt`
 ```

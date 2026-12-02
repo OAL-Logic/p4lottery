@@ -2,13 +2,13 @@
 
 > **Navigation**: [🏠 Master Reference Hub](../INDEX.md) · [🌐 Interactive Dynamic Portal](../dynamic-portal.html)
 
-Architectural specifications, reverse-engineered mathematical formulas, 69-filter engine schemas, and data structures.
+Architectural specifications, mathematical formulas, 69-filter engine schemas, and data structures.
 
 ## Contents
 
 | # | Module / Subgroup | Document | Key Sections |
 | :--- | :--- | :--- | :--- |
-| `01` | `Core` | [Lottery Studio — Complete Feature Extraction & Rebuild Plan](./00-README-and-Build-Plan.md) | Document set, Product editions (feature gates), The app at a glance (6 subsystems) |
+| `01` | `Core` | [Lottery Studio — Feature Inventory and Build Plan](./00-README-and-Build-Plan.md) | Document set, Product editions (feature gates), The app at a glance (6 subsystems) |
 | `02` | `Core` | [01 — Complete Feature Inventory](./01-Feature-Inventory.md) | A. Lottery / Drawings management  `[CHM: Working with Lottery Drawing Files]`, B. Statistical analysis  `[CHM: Interpreting the Statistical]` · `TstatisticForm`, C. Ticket generation  `[CHM: Creating and Edit Your Lottery Tickets]` |
 | `03` | `Core` | [02 — Statistical Analysis Reference (every method + exact math)](./02-Statistical-Analysis-Reference.md) | Skips — the backbone concept (used everywhere), 1. AC — Arithmetic Complexity  `acTabSheet`, 2. Sum family  `sumtabSheet` |
 | `04` | `Core` | [03 — Filters Reference (68 filters: 50 base + 18 advanced)](./03-Filters-Reference.md) | How filters work (shared mechanics), Base filters (50), Count filters |

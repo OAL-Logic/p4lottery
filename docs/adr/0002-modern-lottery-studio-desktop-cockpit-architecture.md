@@ -10,7 +10,7 @@ Accepted
 
 Standard Lottery Studio is an aging 32-bit Delphi/Win32 desktop application. Its layout includes a Drawings Table, Number Grid, Filter Sliders, Wheel Generator, and Ticket Verifier. However, commercial limits restrict candidate pools to $\le 10$ numbers, lock abbreviated wheels, and paywall filters. It also relies on an obsolete 1990s Windows 98 aesthetic.
 
-The modern `lottery-engine` project reverse-engineered every core formula, including integer floor averages, consecutive run distance, digital root sums, and decades. It implements these features with Python, DuckDB, NumPy, and CLI commands.
+The modern `lottery-engine` project implemented every core formula, including integer floor averages, consecutive run distance, digital root sums, and decades. It implements these features with Python, DuckDB, NumPy, and CLI commands.
 
 However, users need:
 1. **Familiarity & Simplicity**: A user experience that preserves the frictionless, instant workflow of Lottery Studio for casual play ("Simple Mode").

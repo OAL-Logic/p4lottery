@@ -17,7 +17,7 @@
 </details>
 <!-- TOC_BLOCK_END -->
 
-**Wayfinder ticket T1.** This turns the reverse-engineered math from
+**Wayfinder ticket T1.** This turns the math from
 `02-Statistical-Analysis-Reference.md` and `03-Filters-Reference.md` from
 *inferred* into *proven* — or corrects it — by recomputing each metric and
 comparing against the values the app itself stored in its
