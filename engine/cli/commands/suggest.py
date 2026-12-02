@@ -729,15 +729,10 @@ data-payload: {json.dumps(serializable_results)}
     with open(p, "w", encoding="utf-8") as f:
         f.write(content)
 
-    # STORY 3.2: Update central index (aggregate)
-    index_path = p.parent.parent / "docs" / "analysis-index.md"
-    index_path.parent.mkdir(parents=True, exist_ok=True)
-    if not index_path.exists():
-        with open(index_path, "w", encoding="utf-8") as f:
-            f.write("# Lottery Analysis Index\n\n| Date | Game | Analysis File |\n| :--- | :--- | :--- |\n")
-    
-    with open(index_path, "a", encoding="utf-8") as f:
-        f.write(f"| {timestamp} | {game_name} | [[{p.name}]] |\n")
+    # STORY 3.2: Update central index (aggregate), best effort
+    from engine.cli.utils import append_analysis_index
+
+    append_analysis_index(p, timestamp, game_name)
 
 def _print_single_result(
     result,

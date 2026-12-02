@@ -158,6 +158,32 @@ def select_lottery_ui(console: Console, prompt: str = "Select a lottery") -> str
     return games[0].id
 
 
+def append_analysis_index(export_path: str | Path, stamp: Any, game_name: str) -> Path | None:
+    """Add one line for an exported analysis file to the central index.
+
+    The index is `docs/analysis-index.md` next to the folder of the export. The
+    update is best effort: the export file is already written, so a folder that
+    the user cannot write (for example `/docs` when the export is in `/tmp`)
+    must not fail the command. Return the index path, or None when the index
+    could not be updated.
+    """
+    p = Path(export_path)
+    index_path = p.parent.parent / "docs" / "analysis-index.md"
+    try:
+        index_path.parent.mkdir(parents=True, exist_ok=True)
+        if not index_path.exists():
+            index_path.write_text(
+                "# Lottery Analysis Index\n\n| Date | Game | Analysis File |\n| :--- | :--- | :--- |\n",
+                encoding="utf-8",
+            )
+        with open(index_path, "a", encoding="utf-8") as f:
+            f.write(f"| {stamp} | {game_name} | [[{p.name}]] |\n")
+    except OSError as exc:
+        Console(stderr=True).print(f"[yellow]⚠ Analysis index not updated ({index_path}): {exc.strerror or exc}[/yellow]")
+        return None
+    return index_path
+
+
 def print_command_summary(command: str, lottery: str, **params: Any) -> None:
     """Print a summary of the command parameters at the start."""
     game = registry.get_game(lottery)

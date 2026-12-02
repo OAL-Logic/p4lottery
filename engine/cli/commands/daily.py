@@ -40,7 +40,7 @@ from rich.panel import Panel
 from rich.rule import Rule
 from rich.table import Table
 
-from engine.cli.utils import get_adapter, print_command_summary
+from engine.cli.utils import append_analysis_index, get_adapter, print_command_summary
 
 console = Console()
 
@@ -521,13 +521,5 @@ data-payload: {json.dumps(results)}
     with open(p, "w", encoding="utf-8") as f:
         f.write(content)
 
-    # STORY 3.2: Update central index (docs/analysis-index.md)
-    index_path = p.parent.parent / "docs" / "analysis-index.md"
-    # Ensure index exists
-    index_path.parent.mkdir(parents=True, exist_ok=True)
-    if not index_path.exists():
-        with open(index_path, "w", encoding="utf-8") as f:
-            f.write("# Lottery Analysis Index\n\n| Date | Game | Analysis File |\n| :--- | :--- | :--- |\n")
-    
-    with open(index_path, "a", encoding="utf-8") as f:
-        f.write(f"| {today} | {game_name} | [[{p.name}]] |\n")
+    # STORY 3.2: Update central index (docs/analysis-index.md), best effort
+    append_analysis_index(p, today, game_name)
