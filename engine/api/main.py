@@ -22,6 +22,7 @@ from engine.strategies import get_strategy, list_strategies
 import engine.strategies.statistical # Trigger registration
 import engine.strategies.fun         # Trigger registration
 
+import logging
 import time
 import asyncio
 from fastapi import FastAPI, HTTPException, BackgroundTasks, Request
@@ -74,30 +75,35 @@ async def root():
     return {"message": "Prediction Engine Sidecar is active", "status": "online"}
 
 @app.get("/games", response_model=List[GameSummary])
-async def list_games():
-    # In a real scenario, we'd list all registered adapters
-    # For now, we'll hardcode the known ones or use the registry if it supports listing
-    from engine.adapters.registry import ADAPTERS
-    results = []
-    for name, adapter_cls in ADAPTERS.items():
-        adapter = adapter_cls()
-        df = adapter.load_data()
-        last_draw = df.iloc[-1] if not df.empty else None
-        
-        results.append(GameSummary(
-            name=name,
-            last_draw_id=int(last_draw["draw_id"]) if last_draw is not None else None,
-            last_draw_date=last_draw["date"].date() if last_draw is not None else None,
-            total_draws=len(df)
-        ))
-    return results
+async def list_games(details: bool = False):
+    """List the games of the registry that have data.
 
+    By default the list holds only the registry fields, so the call is fast and
+    never touches the network. Pass `details=true` to add the last draw and the
+    draw count. That option loads the draws of every game, and one game that
+    fails to load keeps its registry fields only.
+    """
+    results = []
+    for game in game_registry.list_games(only_available=True):
+        summary = GameSummary(name=game.id, description=game.name)
+        if details:
+            try:
+                df = get_adapter(game.id).fetch()
+                summary.total_draws = len(df)
+                if not df.empty:
+                    last_draw = df.iloc[-1]
+                    summary.last_draw_id = int(last_draw["draw_id"])
+                    summary.last_draw_date = pd.to_datetime(last_draw["date"]).date()
+            except Exception as exc:  # one broken game must not fail the whole list
+                logging.getLogger(__name__).warning("Skip details for %s: %s", game.id, exc)
+        results.append(summary)
+    return results
 
 
 @app.post("/games/{name:path}/fetch")
 async def fetch_game_data(name: str, background_tasks: BackgroundTasks):
     try:
-        adapter = get_adapter(name)
+        adapter = _adapter_or_404(name)
         # Run fetch in background as it might be slow
         background_tasks.add_task(adapter.fetch_data)
         return {"message": f"Fetch started for {name}"}
@@ -172,6 +178,8 @@ async def suggest_tickets(name: str, request: SuggestionRequest):
         )
     except HTTPException:
         raise  # keep the status of an HTTP error, such as 404 for an unknown game
+    except HTTPException:
+        raise
     except ValueError as e:
         raise HTTPException(status_code=404, detail=str(e))
     except Exception as e:
@@ -194,6 +202,8 @@ async def backtest_strategy(name: str, request: BacktestRequest):
         return BacktestResponse.model_validate(result)
     except UnknownStrategyError as e:
         raise HTTPException(status_code=400, detail=str(e))
+    except HTTPException:
+        raise
     except ValueError as e:
         raise HTTPException(status_code=404, detail=str(e))
     except Exception as e:
@@ -203,7 +213,7 @@ async def backtest_strategy(name: str, request: BacktestRequest):
 async def check_ticket(name: str, request: CheckRequest):
     try:
         from engine.modules.filters import get_root_sum, get_odd_count, get_decade_metrics
-        adapter = get_adapter(name)
+        adapter = _adapter_or_404(name)
         
         # Basic check logic
         res = {
@@ -222,7 +232,7 @@ async def check_ticket(name: str, request: CheckRequest):
 async def get_odds(name: str):
     try:
         from math import comb
-        adapter = get_adapter(name)
+        adapter = _adapter_or_404(name)
         rules = adapter.rules
         
         def _hyp_prob(pool, pick, match):
@@ -255,7 +265,7 @@ async def get_odds(name: str):
 async def prune_strategies(name: str, window: int = 30, threshold: float = 0.02):
     try:
         from engine.modules.pruning import run_pruning_audit
-        adapter = get_adapter(name)
+        adapter = _adapter_or_404(name)
         
         # Use default strategies for API pruning
         from engine.strategies import CURATED_PRESETS
@@ -331,7 +341,7 @@ async def get_strategies():
 async def get_sacred_manifold(name: str, request: SacredManifoldRequest):
     try:
         from engine.modules.geometry import get_manifold_coords, calculate_symmetry_metrics
-        adapter = get_adapter(name)
+        adapter = _adapter_or_404(name)
         rules = adapter.rules
         
         coords = {}
@@ -352,6 +362,8 @@ async def get_sacred_manifold(name: str, request: SacredManifoldRequest):
             reflection_v=metrics["reflection_v"],
             symmetry_grade=metrics["symmetry_grade"]
         )
+    except HTTPException:
+        raise
     except ValueError as e:
         raise HTTPException(status_code=404, detail=str(e))
     except Exception as e:
@@ -392,6 +404,8 @@ async def api_expert_suggest(name: str, request: APIExpertSuggestRequest, backgr
             None
         )
         return {"message": f"Expert Suggestion & Portfolio Simulation started for {name}"}
+    except HTTPException:
+        raise
     except ValueError as e:
         raise HTTPException(status_code=404, detail=str(e))
     except Exception as e:
@@ -426,7 +440,7 @@ async def get_sum_distribution(name: str, coverage: float = 0.70):
     """Sum probability distribution (PMF) with 70% most-probable range."""
     try:
         from engine.modules.sum_range import most_probable_range, pmf, moments
-        adapter = get_adapter(name)
+        adapter = _adapter_or_404(name)
         rules = adapter.rules
 
         lo_sum, hi_sum, midpoint, sigma = most_probable_range(rules, coverage=coverage)
@@ -449,6 +463,8 @@ async def get_sum_distribution(name: str, coverage: float = 0.70):
             coverage=coverage,
             pmf=sum_pmf
         )
+    except HTTPException:
+        raise
     except ValueError as e:
         raise HTTPException(status_code=404, detail=str(e))
     except Exception as e:
@@ -535,7 +551,7 @@ async def generate_wheel(name: str, request: WheelRequest):
     """Generate a covering-design wheel for the given pool of numbers."""
     try:
         from engine.wheels import generate_full_wheel, generate_key_wheel, generate_abbreviated_wheel
-        adapter = get_adapter(name)
+        adapter = _adapter_or_404(name)
         rules = adapter.rules
 
         pool = sorted(request.pool)
@@ -572,7 +588,7 @@ async def grade_ticket(name: str, request: TicketGradeRequest):
         from engine.modules.filters import get_root_sum, get_odd_count, get_decade_metrics
         from engine.modules.sum_range import most_probable_range, classify
 
-        adapter = get_adapter(name)
+        adapter = _adapter_or_404(name)
         rules = adapter.rules
         numbers = sorted(request.numbers)
 
@@ -678,7 +694,7 @@ async def grade_ticket(name: str, request: TicketGradeRequest):
 @app.get("/games/{name:path}", response_model=GameRulesSchema)
 async def get_game_rules(name: str):
     try:
-        adapter = get_adapter(name)
+        adapter = _adapter_or_404(name)
         rules = adapter.rules
         return GameRulesSchema(
             name=rules.name,
