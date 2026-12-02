@@ -69,6 +69,13 @@ a = Analysis(
     hooksconfig={},
     runtime_hooks=[],
     excludes=[
+        # Qt modules that the app does not import. Excluding them keeps the Chromium-based
+        # WebEngine and the PDF module out of the bundle (large, with extra third-party licenses).
+        "PySide6.QtWebEngineCore",
+        "PySide6.QtWebEngineWidgets",
+        "PySide6.QtWebEngineQuick",
+        "PySide6.QtPdf",
+        "PySide6.QtPdfWidgets",
         "torch",
         "torchvision",
         "torchaudio",
@@ -82,6 +89,19 @@ a = Analysis(
     cipher=block_cipher,
     noarchive=False,
 )
+# The Qt image-format plugin `libqpdf` links to libQt6Pdf, so a plain module exclude
+# is not enough: PyInstaller still copies the libraries and a symbolic link to them.
+# Drop every matching entry from the binaries and from the data files.
+_QT_SKIP = ("qt6pdf", "libqpdf", "qt6webengine", "qtwebengine")
+
+
+def _without_skipped_qt(entries):
+    return [entry for entry in entries if not any(s in entry[0].lower() for s in _QT_SKIP)]
+
+
+a.binaries = _without_skipped_qt(a.binaries)
+a.datas = _without_skipped_qt(a.datas)
+
 pyz = PYZ(a.pure, a.zipped_data, cipher=block_cipher)
 
 exe = EXE(

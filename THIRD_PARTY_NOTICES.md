@@ -10,7 +10,7 @@ p4lottery is licensed under the [MIT license](LICENSE). That license covers only
 - The app imports only `QtCore`, `QtGui`, `QtWidgets`, and `QtPrintSupport` (and `QtSvg` and `QtOpenGL` as hidden imports). It does not import Qt WebEngine or Qt PDF.
 - Qt license texts and sources: <https://www.qt.io/licensing>. The PySide6 source for each version is on <https://pypi.org/project/PySide6/>.
 
-**Open items for a release that bundles Qt**: add the LGPL-3.0 and GPL-3.0 texts to the archive, and exclude `PySide6.QtWebEngine*` and `PySide6.QtPdf*` in `packaging/lottery-desktop.spec` so that the bundle cannot pick them up.
+**Release bundle**: The desktop release archive holds `LICENSE`, `THIRD_PARTY_NOTICES.md`, and a `licenses/` folder with the full texts of the LGPL-3.0 and the GPL-3.0. `licenses/GPL-3.0.txt` and `licenses/LGPL-3.0.txt` are verbatim copies of the Free Software Foundation texts, from the Debian `base-files` package (`/usr/share/common-licenses/`). The spec `packaging/lottery-desktop.spec` excludes `PySide6.QtWebEngine*` and `PySide6.QtPdf*`. It also drops the `libQt6Pdf` library that the `libqpdf` image plugin pulls in. A local Linux build with PyInstaller 6.22.3 on 2026-12-01 gave a bundle with no Qt WebEngine or Qt PDF file, and the app started. No CI build of the spec has run yet. Check the archive of the first release.
 
 ## Python Dependencies
 

@@ -111,6 +111,7 @@ jobs:
         run: |
           cd dist
           cp ../LICENSE ../THIRD_PARTY_NOTICES.md p4lottery/
+          cp -r ../licenses p4lottery/licenses
           if [ "${{ matrix.os }}" = "windows-latest" ]; then
             7z a -tzip "../${{ matrix.artifact-name }}.zip" p4lottery
           else
