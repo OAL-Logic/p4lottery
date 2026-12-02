@@ -33,14 +33,15 @@ We read the license metadata of the transitive closure of the declared packages 
 
 ## Agent Skills (`.agents/skills/`)
 
-The folder holds 307 skills. Nine are project skills (`lottery-*`). The others come from third parties and keep their own terms.
+The folder holds 289 skills. Nine are project skills (`lottery-*`). The others come from third parties and keep their own terms.
 
 - 13 skills have their own `LICENSE` file.
-- In the `SKILL.md` files, the `license:` field is: MIT (59), Apache-2.0 (30), BSD-3-Clause (16), BSD-2-Clause (2), GPL (5), `Unknown` (13), another value (14), and missing (168).
+- In the `SKILL.md` files, the `license:` field is: MIT (59), Apache-2.0 (30), BSD-3-Clause (16), BSD-2-Clause (2), another value (14), and missing (168).
 - **Other values**: Variants of BSD, links to the upstream license file, `depmap` (CC-BY-4.0), `fluidsim` (CeCILL), `imaging-data-commons` (MIT for the skill, with separate terms for the data), `matlab` (MATLAB is proprietary, Octave is GPL), and `rowan` ("Proprietary (API key required)").
-- **GPL skills**: `bioservices` (GPLv3), `cobrapy` (GPL-2.0), `etetoolkit` (GPL-3.0), `pathml` (GPL-2.0), and `scikit-survival` (GPL-3.0). In each case the `license:` field names the license of the Python library that the skill documents. The skill is a usage guide. It holds none of the library code, and the project does not depend on these libraries. The skill text has no license file of its own.
-- **`Unknown` license**: `benchling-integration`, `biopython`, `cellxgene-census`, `dnanexus-integration`, `glycoengineering`, `gtars`, `labarchive-integration`, `latchbio-integration`, `omero-integration`, `opentrons-integration`, `phylogenetics`, `primekg`, and `protocolsio-integration`.
-- **Not included**: The `docx`, `pdf`, `pptx`, and `xlsx` skills of Anthropic. Their license is "All rights reserved" and does not allow redistribution. The repository ignores them. Install them from the original source.
+- **Not included (22 skills)**: The repository ignores them. They stay on disk for local use.
+  - `docx`, `pdf`, `pptx`, and `xlsx` of Anthropic. Their license is "All rights reserved" and does not allow redistribution. Install them from the original source.
+  - Five skills whose `license:` field names a GPL license: `bioservices`, `cobrapy`, `etetoolkit`, `pathml`, and `scikit-survival`. The field names the license of the Python library that the skill documents. The skill holds none of the library code.
+  - Thirteen skills whose `license:` field says `Unknown`: `benchling-integration`, `biopython`, `cellxgene-census`, `dnanexus-integration`, `glycoengineering`, `gtars`, `labarchive-integration`, `latchbio-integration`, `omero-integration`, `opentrons-integration`, `phylogenetics`, `primekg`, and `protocolsio-integration`.
 
 Read the license of a skill before you copy it out of this repository.
 

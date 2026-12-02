@@ -305,3 +305,24 @@ web/dist-ssr-project/
 .claude/skills/pdf
 .claude/skills/pptx
 .claude/skills/xlsx
+
+# Skills with a GPL or an unknown license field (SKILL.md `license:`). They are guides for
+# third-party libraries and have no relation to this project. They stay on disk for local use.
+.agents/skills/bioservices/
+.agents/skills/cobrapy/
+.agents/skills/etetoolkit/
+.agents/skills/pathml/
+.agents/skills/scikit-survival/
+.agents/skills/benchling-integration/
+.agents/skills/biopython/
+.agents/skills/cellxgene-census/
+.agents/skills/dnanexus-integration/
+.agents/skills/glycoengineering/
+.agents/skills/gtars/
+.agents/skills/labarchive-integration/
+.agents/skills/latchbio-integration/
+.agents/skills/omero-integration/
+.agents/skills/opentrons-integration/
+.agents/skills/phylogenetics/
+.agents/skills/primekg/
+.agents/skills/protocolsio-integration/
