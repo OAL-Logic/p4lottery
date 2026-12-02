@@ -26,8 +26,7 @@ A ticket of six consecutive numbers has only the differences 1 to 5, so its AC i
 
 ## In p4lottery
 
-- **Desktop**: Analysis tab, view "Arithmetic Complexity (AC) Distribution". It marks a draw as low when its AC is below half of $\binom{k}{2} - (k - 1)$.
-- **Known limit of the view**: In a dense game such as Lotofácil, this threshold is 45.5, and no ticket can reach it. The view then marks almost every draw as low. Read the histogram, not the flag, for dense games.
+- **Desktop**: Analysis tab, view "Arithmetic Complexity (AC) Distribution". It marks a draw as low when its AC is below half of the largest possible value, `get_max_ac_value(k, N)`. The threshold is 5 in both Mega-Sena and Lotofácil, because the largest value is 10 in both.
 - **Filters**: `structural_ac_value` and `historical_ac_range`. Inspect them with `./p4lottery docs --filter structural_ac_value --ticket 4,11,23,35,48,59`.
 
 ## How to read it
@@ -36,4 +35,4 @@ In a simulation of 40,000 random Mega-Sena tickets, 31% reached the maximum of 1
 
 ## Code
 
-`get_ac_value` in `engine/modules/filters/__init__.py`.
+`get_ac_value` and `get_max_ac_value` in `engine/modules/filters/__init__.py`.

@@ -15,7 +15,7 @@ from matplotlib.figure import Figure
 from engine.modules.storage import storage
 from engine.cli.utils import get_adapter
 from engine.modules.filters import (
-    PRIMES, get_odd_count, get_high_low_counts, get_ac_value, get_root_sum,
+    PRIMES, get_odd_count, get_high_low_counts, get_ac_value, get_max_ac_value, get_root_sum,
     get_decade_metrics, get_successive_metrics, get_prime_count,
     get_composite_count, get_unit_metrics, get_distance_metrics, get_multiples_count,
 )
@@ -534,7 +534,8 @@ class AnalysisTab(QWidget):
         elif view_type == "Arithmetic Complexity (AC) Distribution":
             ac_values = [get_ac_value(r["numbers"]) for _, r in self.df_draws.iterrows()]
             mean_ac = float(np.mean(ac_values)) if ac_values else 0.0
-            max_possible_ac = (pick_k * (pick_k - 1)) // 2 - (pick_k - 1)
+            # The pool limits the AC value too: a dense game such as Lotofácil cannot reach C(k, 2) - (k - 1).
+            max_possible_ac = get_max_ac_value(pick_k, max_n - min_n + 1)
             n_bins = max(1, min(20, len(set(ac_values))))
 
             self.ax.hist(ac_values, bins=n_bins, color=self.colors["primary"], alpha=0.6, edgecolor=self.colors["border"])

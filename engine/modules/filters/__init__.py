@@ -390,6 +390,21 @@ def get_ac_value(nums: List[int]) -> int:
             diffs.add(sorted_nums[j] - sorted_nums[i])
     return len(diffs) - (len(nums) - 1)
 
+def get_max_ac_value(pick_count: int, pool_size: int) -> int:
+    """Upper bound of the AC value for tickets of ``pick_count`` numbers from a pool of ``pool_size`` numbers.
+
+    A ticket of k numbers has at most C(k, 2) distinct differences. A pool of N consecutive
+    numbers has only N - 1 possible differences. So d <= min(C(k, 2), N - 1), and
+    AC = d - (k - 1) <= min(C(k, 2) - (k - 1), N - k).
+
+    The bound is never exceeded. It is exact for the common games (Mega-Sena 6/60,
+    Lotofácil 15/25, Powerball 5/69). It can be 1 too high when C(k, 2) is close to N - 1 and
+    no ruler with k marks has that many distinct differences (for example k=5, N=11).
+    """
+    if pick_count < 2 or pool_size < pick_count:
+        return 0
+    return max(0, min(pick_count * (pick_count - 1) // 2, pool_size - 1) - (pick_count - 1))
+
 def get_prime_count(nums: List[int]) -> int:
     return sum(1 for n in nums if n in PRIMES)
 
