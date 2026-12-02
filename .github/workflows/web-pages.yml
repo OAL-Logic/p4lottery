@@ -36,15 +36,15 @@ jobs:
       - name: Checkout main
         uses: actions/checkout@v7
 
-      - name: Checkout orphan data branch (draw snapshots)
-        uses: actions/checkout@v7
-        continue-on-error: true
-        with:
-          ref: data
-          path: .data-branch
-
+      # The data branch appears after the first sync with new draws. Check that it exists
+      # first: a failed checkout leaves a red error annotation even with continue-on-error.
       - name: Ingest draw snapshots into web/public/data
         run: |
+          if git ls-remote --exit-code --heads origin data >/dev/null 2>&1; then
+            git fetch -q --depth=1 origin data
+            mkdir -p .data-branch
+            git --work-tree=.data-branch checkout FETCH_HEAD -- draws
+          fi
           if [ -d .data-branch/draws ]; then
             mkdir -p web/public/data/draws
             cp .data-branch/draws/*.json web/public/data/draws/
