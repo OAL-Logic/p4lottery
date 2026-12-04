@@ -222,8 +222,14 @@ for (const d of designs.sort((a, b) => a.k - b.k || a.v - b.v || a.t - b.t || a.
   byK.get(d.k).push(full);
   index.push({ v: d.v, k: d.k, t: d.t, m: d.m, size: d.blocks.length, source: d.source, ...(rec ? { recordSize: rec } : {}) });
 }
-for (const [k, list] of byK) writeFileSync(join(OUT, `k${k}.json`), JSON.stringify({ designs: list }));
-writeFileSync(join(OUT, 'index.json'), JSON.stringify({ version: 1, designs: index }));
+// `hashes[k]` versions each table URL (`k<k>.json?v=<hash>`), so the CacheFirst tier never serves a stale table.
+const hashes = {};
+for (const [k, list] of byK) {
+  const text = JSON.stringify({ designs: list });
+  writeFileSync(join(OUT, `k${k}.json`), text);
+  hashes[String(k)] = createHash('sha256').update(text).digest('hex').slice(0, 16);
+}
+writeFileSync(join(OUT, 'index.json'), JSON.stringify({ version: 1, designs: index, hashes }));
 writeFileSync(
   join(OUT, 'NOTICE.txt'),
   'Record sizes in recordSize come from WynandVStaden/covering-design-records (MIT License, Copyright (c) 2026 Wynand van Staden).\n' +

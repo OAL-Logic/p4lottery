@@ -12,6 +12,14 @@ Pre-public internal releases (`1.0.0` through `11.13.0`) live in [docs/CHANGELOG
 
 ### Added
 
+- **PWA caching tiers, `hreflang` and monotonic Pages ingest (Story 6.4)**:
+  - Moved the Workbox precache globs and runtime tiers into `web/scripts/pwa-caching.mjs`. The Vite config, `verify-dist` and the tests use this one module.
+  - Limited the precache to the JS/CSS shell, `.woff2` fonts, `DrawRulesV1` and `manifest.webmanifest`. Manifest icons are no longer precached.
+  - Added content hashes to `web/public/data/covering/index.json` (`hashes`). The Wheels view fetches `k<k>.json?v=<hash>`. Only versioned tables use `CacheFirst`; `index.json` and unversioned tables use `NetworkFirst`.
+  - Added the 5 locale `hreflang` alternates and `x-default` to the root route.
+  - Added `web/scripts/ingest-draws.mjs`. The Pages workflow copies a data-branch snapshot only when its last contest id is not lower than the bundled value. A missing or corrupt file keeps the bundled snapshot.
+  - Added `verify-dist` gates for the precache list, and the `hreflang` set on all 56 routes. The Pages artifact is the whole published site, so the 50 MB gate also keeps the site below 1 GB. Added a PII guardrail step to the Pages workflow.
+  - Tested on Mega-Sena 6/60, Lotofácil 15/25 and Powerball 5/69+1/26 (`web/tests/feeds.test.ts`, `web/tests/pwa.test.ts`, `web/tests/engine.test.ts`).
 - **Feed probe, monotonic draw archive and CSV/JSON import bounds (Story 6.3)**:
   - Changed `web/scripts/probe-feeds.mjs` to write a `FeedProbeReportV1` report. Each endpoint records its HTTP status, latency, WAF signature, latest draw and verdict.
   - Set the verdict order to WAF block, then HTTP or payload error, then probe-only feed, then stale data. The rule is in `web/scripts/feeds-lib.mjs` and has unit tests.

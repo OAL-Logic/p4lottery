@@ -39,17 +39,12 @@ jobs:
 
       # The data branch appears after the first sync with new draws. Check that it exists
       # first: a failed checkout leaves a red error annotation even with continue-on-error.
-      - name: Ingest draw snapshots into web/public/data
+      - name: Fetch draw snapshots from the data branch
         run: |
           if git ls-remote --exit-code --heads origin data >/dev/null 2>&1; then
             git fetch -q --depth=1 origin data
             mkdir -p .data-branch
             git --work-tree=.data-branch checkout FETCH_HEAD -- draws
-          fi
-          if [ -d .data-branch/draws ]; then
-            mkdir -p web/public/data/draws
-            cp .data-branch/draws/*.json web/public/data/draws/
-            echo "Ingested $(ls .data-branch/draws | wc -l) snapshots from the data branch"
           else
             echo "No data branch yet. Using bundled snapshots."
           fi
@@ -60,6 +55,12 @@ jobs:
           node-version: "22"
           cache: "npm"
           cache-dependency-path: web/package-lock.json
+
+      # Monotonic per file: a data-branch snapshot replaces the bundled one only when its
+      # last contest id is >= the bundled value. A missing or corrupt file keeps the bundled one.
+      - name: Ingest draw snapshots into web/public/data
+        working-directory: web
+        run: node --experimental-strip-types scripts/ingest-draws.mjs ../.data-branch/draws public/data/draws
 
       - name: Configure Pages
         id: pages
@@ -76,6 +77,10 @@ jobs:
         run: |
           npm run typecheck
           npm test
+
+      - name: PII guardrail
+        if: ${{ !inputs.skip-tests }}
+        run: python3 scripts/check_no_pii.py
 
       - name: Build (BASE_URL from Pages)
         working-directory: web

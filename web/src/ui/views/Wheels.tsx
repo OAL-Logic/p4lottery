@@ -15,6 +15,7 @@ export default function Wheels() {
   const sel = useStates();
   const bonus = [useStates(), useStates(), useStates()].slice(0, rules.bonusPools.length);
   const [index, setIndex] = useState<CoveringIndexEntry[] | null>(null);
+  const [hashes, setHashes] = useState<Record<string, string>>({});
   const [keys, setKeys] = useState<number[]>([]);
   const [preset, setPreset] = useState('');
   const [budget, setBudget] = useState('');
@@ -30,7 +31,10 @@ export default function Wheels() {
 
   useEffect(() => {
     fetchCoveringIndex()
-      .then((r) => setIndex(r.designs))
+      .then((r) => {
+        setIndex(r.designs);
+        setHashes(r.hashes ?? {});
+      })
       .catch(() => setIndex([]));
   }, []);
 
@@ -91,7 +95,7 @@ export default function Wheels() {
     if (!rpc || !chosen?.entry) return;
     setError('');
     try {
-      const file = await fetchCoveringDesigns(kPrime);
+      const file = await fetchCoveringDesigns(kPrime, hashes[String(kPrime)]);
       const design = file.designs.find((d) => d.v === vPrime && d.t === chosen.t && d.m === chosen.m);
       if (!design) throw Object.assign(new Error('unavailable'), { code: 'WHEEL_DESIGN_UNAVAILABLE' });
       const b = Number(budget);

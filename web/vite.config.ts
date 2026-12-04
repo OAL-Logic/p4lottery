@@ -1,6 +1,7 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
+import { PRECACHE_GLOBS, runtimeCaching } from './scripts/pwa-caching.mjs';
 
 // `VITE_BASE` supports root sites ("/") and project sites ("/<repo>/").
 const base = (process.env.VITE_BASE ?? '/').replace(/\/?$/, '/');
@@ -27,31 +28,13 @@ export default defineConfig(({ isSsrBuild }) => ({
           { src: 'icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
         ],
       },
+      // Precache only the app shell, fonts and DrawRulesV1 (no manifest icons).
+      includeManifestIcons: false,
       workbox: {
-        // Tier 1: precache only the shared app shell (JS, CSS), self-hosted fonts and DrawRulesV1.
-        globPatterns: ['assets/**/*.{js,css,woff2}', 'data/rules/*.json'],
+        globPatterns: PRECACHE_GLOBS,
         navigateFallback: null,
         cleanupOutdatedCaches: true,
-        runtimeCaching: [
-          // Tier 2: mutable draw snapshots. Network first, then cache.
-          {
-            urlPattern: ({ url }) => url.pathname.includes('/data/draws/'),
-            handler: 'NetworkFirst',
-            options: { cacheName: 'p4-draws', networkTimeoutSeconds: 4 },
-          },
-          // Tier 3: immutable covering-design tables. Cache first.
-          {
-            urlPattern: ({ url }) => url.pathname.includes('/data/covering/'),
-            handler: 'CacheFirst',
-            options: { cacheName: 'p4-covering', expiration: { maxEntries: 24 } },
-          },
-          // Prerendered routes keep working offline after the first visit.
-          {
-            urlPattern: ({ request }) => request.mode === 'navigate',
-            handler: 'NetworkFirst',
-            options: { cacheName: 'p4-pages', networkTimeoutSeconds: 3, expiration: { maxEntries: 60 }, matchOptions: { ignoreSearch: true } },
-          },
-        ],
+        runtimeCaching,
       },
     })]),
   ],

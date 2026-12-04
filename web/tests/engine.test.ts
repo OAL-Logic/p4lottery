@@ -1,3 +1,7 @@
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import {
   analyze,
@@ -18,6 +22,8 @@ import {
 } from '../src/engine';
 import { packDraws, type CoveringDesignV1 } from '../src/contracts';
 import { ARCHETYPES, fixtureDataset, loadFixture, publicJson } from './helpers';
+
+const webDir = join(dirname(fileURLToPath(import.meta.url)), '..');
 
 describe('math primitives', () => {
   it('chi-square survival function matches reference values', () => {
@@ -167,6 +173,16 @@ describe('covering wheels', () => {
       n++;
     }
     expect(n).toBe(index.length);
+  });
+
+  it('index.json hashes version every table by content (sha256 prefix)', () => {
+    const { hashes } = publicJson<{ hashes: Record<string, string> }>('covering/index.json');
+    const ks = [...new Set(index.map((e) => e.k))];
+    for (const k of ks) expect(hashes[String(k)], `k${k}`).toMatch(/^[a-f0-9]{16}$/);
+    for (const [k, h] of Object.entries(hashes)) {
+      const text = readFileSync(join(webDir, 'public/data/covering', `k${k}.json`));
+      expect(createHash('sha256').update(text).digest('hex').slice(0, 16), `k${k}`).toBe(h);
+    }
   });
 
   it('verifier rejects a broken design (no unverified closures)', () => {

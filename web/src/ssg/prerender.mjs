@@ -31,10 +31,16 @@ for (const route of listRoutes()) {
   const r = render(route, rulesBySlug);
   const self = `${SITE}${base}${route.path}`;
   const alternates = [];
-  if (route.kind !== 'root') {
+  if (route.kind === 'root') {
+    // The root page links each locale hub; it is the x-default itself.
+    for (const l of LOCALES) alternates.push(`<link rel="alternate" hreflang="${l}" href="${SITE}${base}${l}/" />`);
+    alternates.push(`<link rel="alternate" hreflang="x-default" href="${SITE}${base}" />`);
+  } else {
     const tail = route.slug ? `${toUrlSlug(route.slug)}/` : '';
     for (const l of LOCALES) alternates.push(`<link rel="alternate" hreflang="${l}" href="${SITE}${base}${l}/${tail}" />`);
-    alternates.push(`<link rel="alternate" hreflang="x-default" href="${SITE}${base}en-US/${tail}" />`);
+    // Hubs share the root's cluster (x-default = root locale chooser); game routes default to en-US.
+    const xDefault = route.kind === 'hub' ? `${SITE}${base}` : `${SITE}${base}en-US/${tail}`;
+    alternates.push(`<link rel="alternate" hreflang="x-default" href="${xDefault}" />`);
   }
   const head = [
     `<title>${esc(r.title)}</title>`,

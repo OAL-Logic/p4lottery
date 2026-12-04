@@ -39,5 +39,13 @@ export interface CoveringIndexEntry {
   recordSize?: number;
 }
 
-export const fetchCoveringIndex = () => getJson<{ designs: CoveringIndexEntry[] }>('data/covering/index.json');
-export const fetchCoveringDesigns = (k: number) => getJson<{ designs: CoveringDesignV1[] }>(`data/covering/k${k}.json`);
+export interface CoveringIndex {
+  designs: CoveringIndexEntry[];
+  /** Content hash per `k` (sha256 prefix of `k<k>.json`); versions the CacheFirst table URL. */
+  hashes?: Record<string, string>;
+}
+
+export const fetchCoveringIndex = () => getJson<CoveringIndex>('data/covering/index.json');
+/** With `hash`, the URL is `k<k>.json?v=<hash>` (CacheFirst tier); without it, the NetworkFirst tier serves it. */
+export const fetchCoveringDesigns = (k: number, hash?: string) =>
+  getJson<{ designs: CoveringDesignV1[] }>(`data/covering/k${k}.json${hash ? `?v=${encodeURIComponent(hash)}` : ''}`);

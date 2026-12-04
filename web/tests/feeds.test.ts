@@ -286,6 +286,90 @@ describe('sync-draws script (AD-6)', () => {
   });
 });
 
+describe('ingest-draws script (Story 6.4)', () => {
+  const run = (args: string[]) =>
+    spawnSync(process.execPath, ['--experimental-strip-types', 'scripts/ingest-draws.mjs', ...args], { cwd: webDir, encoding: 'utf-8', timeout: 30000 });
+  const pbName = `${toUrlSlug('us/powerball')}.json`;
+  const msName = `${toUrlSlug('br/mega-sena')}.json`;
+  const lfName = `${toUrlSlug('br/lotofacil')}.json`;
+  const pb = publicJson<WireSnapshot>('draws/us-powerball.json');
+  const ms = publicJson<WireSnapshot>('draws/br-mega-sena.json');
+  const lf = publicJson<WireSnapshot>('draws/br-lotofacil.json');
+  const dirs = () => {
+    const tmp = mkdtempSync(join(tmpdir(), 'p4-ingest-'));
+    const branch = join(tmp, 'branch');
+    const pub = join(tmp, 'public');
+    mkdirSync(branch, { recursive: true });
+    mkdirSync(pub, { recursive: true });
+    return { tmp, branch, pub };
+  };
+  const read = (f: string) => JSON.parse(readFileSync(f, 'utf-8')) as WireSnapshot;
+
+  it('requires <data-branch-draws-dir> and <public-draws-dir>', () => {
+    expect(run([]).status).toBe(2);
+    expect(run(['only-one']).status).toBe(2);
+    expect(run([]).stderr).toContain('usage');
+  });
+
+  it('missing data-branch directory keeps the bundled files (exit 0)', () => {
+    const { tmp, pub } = dirs();
+    writeFileSync(join(pub, pbName), JSON.stringify(pb));
+    const r = run([join(tmp, 'nope'), pub]);
+    expect(r.status, r.stderr).toBe(0);
+    expect(r.stdout).toContain('no data-branch directory');
+    expect(read(join(pub, pbName)).draws).toEqual(pb.draws);
+  });
+
+  it('newer data-branch snapshot replaces the bundled one; older one is ignored', () => {
+    const { branch, pub } = dirs();
+    // Powerball: data branch newer (full) vs bundled older (trimmed)
+    writeFileSync(join(pub, pbName), JSON.stringify({ ...pb, draws: pb.draws.slice(0, -8) }));
+    const branchPb = JSON.stringify({ ...pb, freshness: { lastSyncedAt: '2026-11-01T00:00:00.000Z' } });
+    writeFileSync(join(branch, pbName), branchPb);
+    // Mega-Sena: data branch older (trimmed) vs bundled newer (full)
+    writeFileSync(join(pub, msName), JSON.stringify(ms));
+    writeFileSync(join(branch, msName), JSON.stringify({ ...ms, draws: ms.draws.slice(0, -3) }));
+    const r = run([branch, pub]);
+    expect(r.status, r.stderr).toBe(0);
+    expect(readFileSync(join(pub, pbName), 'utf-8')).toBe(branchPb);
+    expect(lastContestId(read(join(pub, msName)))).toBe(lastContestId(ms));
+    expect(read(join(pub, msName)).draws).toEqual(ms.draws);
+    expect(r.stdout).toContain(`keep ${msName}`);
+    expect(r.stdout).toContain('ingested 1, kept bundled 1, skipped 0');
+  });
+
+  it('a tie keeps the data-branch file (its freshness stamps win)', () => {
+    const { branch, pub } = dirs();
+    writeFileSync(join(pub, msName), JSON.stringify(ms));
+    writeFileSync(join(branch, msName), JSON.stringify({ ...ms, freshness: { lastSyncedAt: '2026-12-01T00:00:00.000Z' } }));
+    expect(run([branch, pub]).status).toBe(0);
+    expect((read(join(pub, msName)) as WireSnapshot & { freshness?: unknown }).freshness).toEqual({ lastSyncedAt: '2026-12-01T00:00:00.000Z' });
+  });
+
+  it('corrupt data-branch file keeps the bundled file and logs it', () => {
+    const { branch, pub } = dirs();
+    writeFileSync(join(pub, pbName), JSON.stringify(pb));
+    writeFileSync(join(branch, pbName), '{"draws": [oops');
+    writeFileSync(join(branch, msName), JSON.stringify({ no: 'draws' }));
+    const r = run([branch, pub]);
+    expect(r.status, r.stderr).toBe(0);
+    expect(read(join(pub, pbName)).draws).toEqual(pb.draws);
+    expect(r.stdout).toContain(`skip ${pbName}`);
+    expect(r.stdout).toContain('skipped 2');
+  });
+
+  it('copies a data-branch file that is not bundled; ignores unregistered names', () => {
+    const { branch, pub } = dirs();
+    writeFileSync(join(branch, lfName), JSON.stringify(lf));
+    writeFileSync(join(branch, 'xx-unknown.json'), JSON.stringify(lf));
+    const r = run([branch, pub]);
+    expect(r.status, r.stderr).toBe(0);
+    expect(read(join(pub, lfName)).draws).toEqual(lf.draws);
+    expect(r.stdout).toContain('skip xx-unknown.json');
+    expect(readFileSync(join(pub, lfName), 'utf-8')).toBe(JSON.stringify(lf));
+  });
+});
+
 describe('feed sync helpers (AD-6)', () => {
   it('maps Powerball and Mega Millions rows', () => {
     expect(sodaRow('soda-powerball', { draw_date: '2026-11-30T00:00:00.000', winning_numbers: '01 04 32 51 68 23' })).toEqual({ date: '2026-11-30', pools: [[1, 4, 32, 51, 68], [23]] });
