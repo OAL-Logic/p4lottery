@@ -79,12 +79,6 @@ def close_dashboards(monkeypatch):
     monkeypatch.setattr(ProphetDashboard, "__init__", tracking_init)
     # Do not start the real telemetry thread: it connects to a gateway on port 8080.
     monkeypatch.setattr("desktop.src.telemetry.client.TelemetryClient.start", lambda self, *a, **k: None)
-    # Skip the matplotlib chart and the statistics table of the analysis tab. With
-    # PySide6 6.12 and numpy 2.5, repeated AnalysisTab.update_chart calls corrupt the
-    # heap and the process dies (SIGSEGV or SIGABRT) after a few dashboards. The
-    # dashboard tests check the window wiring, not the chart. Tests that use an
-    # AnalysisTab on its own do not use this fixture and still draw the chart.
-    monkeypatch.setattr("desktop.src.tabs.analysis.AnalysisTab.update_chart", lambda self, *a, **k: None)
     yield created
 
     # Stop the telemetry thread of each window. Keep the windows alive until the end

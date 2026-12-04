@@ -22,6 +22,7 @@ from engine.modules.filters import (
 from engine.modules.patterns import get_repeated_count
 from desktop.src.telemetry.manager import SkipsJob
 from desktop.src.widgets.number_grid import NumberGrid
+from desktop.src.widgets.stats_table import StatsTable
 from desktop.src.theme.manager import THEMES, DEFAULT_THEME
 
 logger = logging.getLogger(__name__)
@@ -91,7 +92,7 @@ class AnalysisTab(QWidget):
         upper_splitter = QSplitter(Qt.Horizontal)
 
         # 2.1 QTableWidget for Statistics Data
-        self.stats_table = QTableWidget()
+        self.stats_table = StatsTable()
         self.stats_table.setSelectionBehavior(QTableWidget.SelectRows)
         self.stats_table.setSelectionMode(QTableWidget.SingleSelection)
         self.stats_table.setEditTriggers(QTableWidget.NoEditTriggers)
@@ -169,8 +170,8 @@ class AnalysisTab(QWidget):
         new theme too."""
         self.colors = colors
         self.stats_table.setStyleSheet(
-            f"QTableWidget {{ background-color: {colors['panel']}; border: 1px solid {colors['border']}; font-family: 'JetBrains Mono'; font-size: 11px; color: {colors['text']}; }}"
-            f"QTableWidget::item:selected {{ background-color: {colors['primary']}; color: {colors['background']}; }}"
+            f"QTableView {{ background-color: {colors['panel']}; border: 1px solid {colors['border']}; font-family: 'JetBrains Mono'; font-size: 11px; color: {colors['text']}; }}"
+            f"QTableView::item:selected {{ background-color: {colors['primary']}; color: {colors['background']}; }}"
             f"QHeaderView::section {{ background-color: {colors['border']}; color: {colors['text_dim']}; border: none; padding: 4px; }}"
         )
         self.summary_label.setStyleSheet(f"font-family: 'JetBrains Mono'; font-size: 12px; color: {colors['success']};")
