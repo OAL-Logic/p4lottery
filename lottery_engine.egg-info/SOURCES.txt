@@ -1,3 +1,4 @@
+LICENSE
 README.md
 pyproject.toml
 desktop/__init__.py
@@ -100,6 +101,7 @@ engine/cli/commands/compare_draws.py
 engine/cli/commands/compare_strategies.py
 engine/cli/commands/config_check.py
 engine/cli/commands/coverage_check.py
+engine/cli/commands/cycle.py
 engine/cli/commands/daemon.py
 engine/cli/commands/daily.py
 engine/cli/commands/dashboard.py
@@ -107,6 +109,7 @@ engine/cli/commands/data_status.py
 engine/cli/commands/deliberate.py
 engine/cli/commands/detect_patterns.py
 engine/cli/commands/discrete_math.py
+engine/cli/commands/dispatch.py
 engine/cli/commands/docs.py
 engine/cli/commands/draw_anniversary.py
 engine/cli/commands/draw_clock.py
@@ -222,6 +225,7 @@ engine/i18n/locales/pt_br.yaml
 engine/modules/__init__.py
 engine/modules/correlation.py
 engine/modules/cosmic.py
+engine/modules/cycle.py
 engine/modules/decision_matrix.py
 engine/modules/deviation.py
 engine/modules/discrete_math.py
@@ -264,6 +268,9 @@ engine/modules/ticket_optimizer.py
 engine/modules/unfolded_bets.py
 engine/modules/weekday.py
 engine/modules/wheels_wrg.py
+engine/modules/dispatch/__init__.py
+engine/modules/dispatch/base.py
+engine/modules/dispatch/caixa.py
 engine/modules/filters/__init__.py
 engine/modules/filters/tier1_structural.py
 engine/modules/filters/tier2_positional.py
@@ -348,6 +355,7 @@ engine/strategies/statistical/contagion.py
 engine/strategies/statistical/copairs.py
 engine/strategies/statistical/crowd_avoidance.py
 engine/strategies/statistical/cycle.py
+engine/strategies/statistical/cycle_completion.py
 engine/strategies/statistical/dual_core.py
 engine/strategies/statistical/evt_extremes.py
 engine/strategies/statistical/expected_value.py
@@ -404,13 +412,19 @@ lottery_engine.egg-info/entry_points.txt
 lottery_engine.egg-info/requires.txt
 lottery_engine.egg-info/top_level.txt
 tests/test_adapters_registry_consistency.py
+tests/test_api_analysis.py
 tests/test_api_and_integration.py
 tests/test_api_backtest.py
+tests/test_api_suggest_gap.py
 tests/test_architect_compliance.py
 tests/test_audit_fringe_theories.py
 tests/test_base_strategy_filters.py
 tests/test_batch_grade.py
 tests/test_bridge_timeout.py
+tests/test_caixa_dispatch.py
+tests/test_caixa_dispatch_loteca.py
+tests/test_caixa_dispatch_milionaria_supersete.py
+tests/test_caixa_dispatch_timemania.py
 tests/test_calendar_export.py
 tests/test_cli_analyze.py
 tests/test_cli_backtest.py
@@ -428,6 +442,7 @@ tests/test_combo_diff.py
 tests/test_config_check.py
 tests/test_cosmic.py
 tests/test_cosmic_quantum.py
+tests/test_cycle.py
 tests/test_daemon.py
 tests/test_daily_ritual.py
 tests/test_data_status.py
@@ -471,6 +486,7 @@ tests/test_i18n.py
 tests/test_installers.py
 tests/test_kabbalistic.py
 tests/test_kelly_and_watch.py
+tests/test_known_covers.py
 tests/test_lazy_filters.py
 tests/test_modules_filters.py
 tests/test_modules_patterns.py
@@ -487,6 +503,7 @@ tests/test_pair_graph_export.py
 tests/test_pair_trend.py
 tests/test_pattern_search.py
 tests/test_pattern_search_dialog.py
+tests/test_pii_blocklist.py
 tests/test_planetary_transits.py
 tests/test_pool_optimizer.py
 tests/test_popperian_governance.py
