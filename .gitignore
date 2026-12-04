@@ -326,3 +326,6 @@ web/dist-ssr-project/
 .agents/skills/phylogenetics/
 .agents/skills/primekg/
 .agents/skills/protocolsio-integration/
+
+# CatBoost training artifacts
+catboost_info/
