@@ -1,12 +1,14 @@
 #!/usr/bin/env node
 /**
  * Append newer draws from probe-verified feeds to the draw snapshots.
- * Usage: node scripts/sync-draws.mjs <report.json> <data-dir>
+ * Usage: node --experimental-strip-types scripts/sync-draws.mjs <report.json> <data-dir>
+ * The flag lets Node load the slug helpers from `src/contracts/index.ts` (default on from Node 22.18).
  * Only feeds with `lock: true` that passed the probe are used.
  */
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { toUrlSlug } from '../src/contracts/index.ts';
 import { mergeDraws } from './feeds-lib.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -20,7 +22,7 @@ for (const f of cfg.feeds) {
     console.log(`skip ${f.slug} (lock=${f.lock}, probe ok=${probe?.ok ?? false})`);
     continue;
   }
-  const file = join(dataDir, 'draws', `${f.slug.replace('/', '-')}.json`);
+  const file = join(dataDir, 'draws', `${toUrlSlug(f.slug)}.json`);
   if (!existsSync(file)) continue;
   const snap = JSON.parse(readFileSync(file, 'utf-8'));
   const last = snap.draws.length ? snap.draws[snap.draws.length - 1][1] : '1990-01-01';

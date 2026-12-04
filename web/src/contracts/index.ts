@@ -1,3 +1,4 @@
+// Keep this file import-free and use only erasable TypeScript syntax: Node loads it directly (sync-draws.mjs).
 /**
  * Single typed contract shared by UI, worker, storage and tests.
  * Every game is described by `DrawRulesV1`. Pool values use their real number
@@ -184,15 +185,99 @@ export interface Fence {
 // Slug helpers
 // ---------------------------------------------------------------------------
 
-/** `us/powerball` -> `us-powerball` (URL segments and flat filenames only). */
-export function toUrlSlug(slug: string): string {
-  return slug.replace('/', '-');
+/** True when `x` is a registered canonical `<cc>/<game>` slug. */
+export function isGameSlug(x: unknown): x is GameSlug {
+  return typeof x === 'string' && (LAUNCH_SLUGS as readonly string[]).includes(x);
 }
 
-/** `us-powerball` -> `us/powerball`, matched against the registered adapter list. */
+/** Lookup table built once from the registered list: `<cc>/<game>` -> `<cc>-<game>`. */
+const URL_SLUGS: ReadonlyMap<string, string> = new Map(
+  LAUNCH_SLUGS.map((s) => {
+    const i = s.indexOf('/');
+    return [s, `${s.slice(0, i)}-${s.slice(i + 1)}`] as const;
+  }),
+);
+
+/**
+ * `us/powerball` -> `us-powerball` (URL segments and flat filenames only).
+ * Throws an `Error` that names the slug when the slug is not registered.
+ */
+export function toUrlSlug(slug: string): string {
+  const u = URL_SLUGS.get(slug);
+  if (u === undefined) throw new Error(`Unregistered game slug: ${JSON.stringify(slug)}`);
+  return u;
+}
+
+/** `us-powerball` -> `us/powerball`, matched against the registered adapter list. Unknown input -> `null`. */
 export function fromUrlSlug(urlSlug: string): GameSlug | null {
-  for (const s of LAUNCH_SLUGS) if (toUrlSlug(s) === urlSlug) return s;
+  for (const s of LAUNCH_SLUGS) if (URL_SLUGS.get(s) === urlSlug) return s;
   return null;
+}
+
+const isInt = (v: unknown): v is number => typeof v === 'number' && Number.isInteger(v);
+
+function checkPool(label: string, p: unknown, errors: string[]): void {
+  if (typeof p !== 'object' || p === null) {
+    errors.push(`${label}: missing pool object`);
+    return;
+  }
+  const { min, max, drawCount, minPick, maxPick } = p as Record<string, unknown>;
+  for (const [k, v] of Object.entries({ min, max, drawCount, minPick, maxPick })) {
+    if (!isInt(v)) errors.push(`${label}.${k}: expected an integer`);
+  }
+  if (!isInt(min) || !isInt(max) || !isInt(drawCount) || !isInt(minPick) || !isInt(maxPick)) return;
+  if (min < 0) errors.push(`${label}: min ${min} < 0`);
+  if (min > max) {
+    errors.push(`${label}: min ${min} > max ${max}`);
+    return;
+  }
+  const size = max - min + 1;
+  if (drawCount < 1) errors.push(`${label}: drawCount ${drawCount} < 1`);
+  if (drawCount > size) errors.push(`${label}: drawCount ${drawCount} > pool size ${size}`);
+  if (minPick < 1) errors.push(`${label}: minPick ${minPick} < 1`);
+  if (minPick > maxPick) errors.push(`${label}: minPick ${minPick} > maxPick ${maxPick}`);
+  if (maxPick > size) errors.push(`${label}: maxPick ${maxPick} > pool size ${size}`);
+}
+
+/**
+ * Structural check of a `DrawRulesV1` value. Returns a list of error strings (empty when valid).
+ * It never throws. It checks the slug registration, the pool bounds, `drawCount <= pool size`,
+ * `minPick <= maxPick`, `drawsPerEvent >= 1` and unique categorical codes.
+ */
+export function validateDrawRules(x: unknown): string[] {
+  const errors: string[] = [];
+  if (typeof x !== 'object' || x === null || Array.isArray(x)) return ['rules: expected an object'];
+  const r = x as Record<string, unknown>;
+  if (!isGameSlug(r.slug)) errors.push(`slug: ${JSON.stringify(r.slug)} is not a registered game slug`);
+  else if (r.jurisdiction !== r.slug.slice(0, r.slug.indexOf('/'))) {
+    errors.push(`jurisdiction: ${JSON.stringify(r.jurisdiction)} does not match slug ${r.slug}`);
+  }
+  checkPool('mainPool', r.mainPool, errors);
+  if (!Array.isArray(r.bonusPools)) errors.push('bonusPools: expected an array');
+  else r.bonusPools.forEach((p, i) => checkPool(`bonusPools[${i}]`, p, errors));
+  if (!isInt(r.drawsPerEvent) || r.drawsPerEvent < 1) {
+    errors.push(`drawsPerEvent: ${JSON.stringify(r.drawsPerEvent)} must be an integer >= 1`);
+  }
+  if (!Array.isArray(r.categoricalPools)) errors.push('categoricalPools: expected an array');
+  else {
+    r.categoricalPools.forEach((cp, i) => {
+      const values = (cp as { values?: unknown } | null)?.values;
+      if (!Array.isArray(values) || values.length === 0) {
+        errors.push(`categoricalPools[${i}].values: expected a non-empty array`);
+        return;
+      }
+      const seen = new Set<unknown>();
+      for (const v of values) {
+        const code = (v as { code?: unknown } | null)?.code;
+        if (!isInt(code)) errors.push(`categoricalPools[${i}]: code ${JSON.stringify(code)} is not an integer`);
+        else if (seen.has(code)) errors.push(`categoricalPools[${i}]: duplicate code ${code}`);
+        seen.add(code);
+      }
+    });
+  }
+  if (typeof r.ticketCost !== 'number' || !(r.ticketCost >= 0)) errors.push('ticketCost: expected a number >= 0');
+  if (!Array.isArray(r.matrixEras)) errors.push('matrixEras: expected an array');
+  return errors;
 }
 
 export function isLaunchLocale(x: string): x is LaunchLocale {

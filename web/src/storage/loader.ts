@@ -13,7 +13,7 @@ async function getJson<T>(path: string): Promise<T> {
   return (await res.json()) as T;
 }
 
-export const fetchRules = (slug: string) => getJson<DrawRulesV1>(`data/rules/${toUrlSlug(slug)}.json`);
+export const fetchRules = async (slug: string) => getJson<DrawRulesV1>(`data/rules/${toUrlSlug(slug)}.json`);
 
 export interface DrawFeed {
   slug: string;

@@ -126,13 +126,18 @@ jobs:
 
       - name: Install Python export dependencies
         working-directory: .
-        run: pip install pyyaml numpy scipy
+        run: pip install pyyaml numpy scipy pytest
 
       - name: Python golden masters are current
         working-directory: .
         run: |
           python3 scripts/export_web_data.py --out "$RUNNER_TEMP/web-data"
           git diff --exit-code -- web/tests/fixtures
+          diff -r "$RUNNER_TEMP/web-data/rules" web/public/data/rules
+
+      - name: Rules exporter entry point
+        working-directory: .
+        run: python3 -m pytest tests/test_web_export_draw_rules.py -q
 
       - name: Type check
         run: npm run typecheck

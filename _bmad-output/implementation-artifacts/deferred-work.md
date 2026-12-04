@@ -109,3 +109,11 @@ source_spec: `spec-4-4-intelligence-narrative-obsidian-export.md`
 severity: medium
 reason: The spec's Never section excluded CLI/API/gateway edits, and no vault output path is configured, so out_dir is caller-supplied. Callers must also supply the v11 narrative text (NarrativeGenerator.generate_story_v11).
 status: open
+
+### DW-15: Exporter override tables (MAX_PICK, ERAS, BONUS_IDS, Lotomania drawCount 20 / pick 50) are not cross-checked against the engine's own DrawRules/GameDefinition behavior.
+origin: spec-deferred 1616243634ae
+location: web/scripts/export-draw-rules.py
+source_spec: `spec-6-1-monorepo-web-starter-drawrulesv1-and-tokens.md`
+severity: low
+reason: The tables moved unchanged from scripts/export_web_data.py. Tests pin the output to the committed JSON and check a few archetype fields only. A divergence from engine/ rules would go unnoticed.
+status: open

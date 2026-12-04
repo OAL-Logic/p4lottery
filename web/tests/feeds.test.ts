@@ -1,5 +1,32 @@
+import { spawnSync } from 'node:child_process';
+import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
+import { isGameSlug } from '../src/contracts';
 import { classifyProbe, isStale, mergeDraws, sodaRow } from '../scripts/feeds-lib.mjs';
+
+const webDir = join(dirname(fileURLToPath(import.meta.url)), '..');
+const feeds = JSON.parse(readFileSync(join(webDir, 'data-feeds.json'), 'utf-8')).feeds as { slug: string }[];
+
+describe('sync-draws script (AD-6)', () => {
+  it('lists only registered game slugs in data-feeds.json', () => {
+    for (const f of feeds) expect(isGameSlug(f.slug), f.slug).toBe(true);
+  });
+  it('loads the .ts contract under type stripping and runs offline on an empty data dir', () => {
+    const tmp = mkdtempSync(join(tmpdir(), 'p4-sync-'));
+    const report = join(tmp, 'report.json');
+    writeFileSync(report, JSON.stringify({ feeds: feeds.map((f) => ({ slug: f.slug, ok: true })) }));
+    const r = spawnSync(process.execPath, ['--experimental-strip-types', 'scripts/sync-draws.mjs', report, tmp], {
+      cwd: webDir,
+      encoding: 'utf-8',
+      timeout: 30000,
+    });
+    expect(r.status, r.stderr).toBe(0);
+    expect(r.stdout).toContain('synced 0 new draws');
+  });
+});
 
 describe('feed probe and sync helpers (AD-6)', () => {
   it('classifies WAF blocks and healthy feeds', () => {

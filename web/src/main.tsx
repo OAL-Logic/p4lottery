@@ -3,6 +3,7 @@ import { hydrateRoot, createRoot } from 'react-dom/client';
 import { I18nextProvider } from 'react-i18next';
 import { createI18n } from './i18n';
 import { AppRoot, type Boot } from './ui/App';
+import './styles/tokens.css';
 import './styles/global.css';
 
 const el = document.getElementById('root')!;

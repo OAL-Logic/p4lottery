@@ -48,7 +48,7 @@ jobs:
 
       - name: Sync verified feeds (monotonic contestId guard)
         working-directory: web
-        run: node scripts/sync-draws.mjs "$RUNNER_TEMP/data/feed-probe-report.json" "$RUNNER_TEMP/data"
+        run: node --experimental-strip-types scripts/sync-draws.mjs "$RUNNER_TEMP/data/feed-probe-report.json" "$RUNNER_TEMP/data"
 
       - name: Force-push a single-commit orphan data branch (only on change)
         id: push

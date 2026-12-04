@@ -6,8 +6,8 @@ This script is a data exporter only. It reads `engine/adapters/registry.py` and 
 files. It does not change engine behavior and it is not a CLI product. `./p4lottery` stays the only CLI.
 
 Outputs (default paths):
-    web/public/data/rules/<cc>-<game>.json      DrawRulesV1 per launch adapter
-    web/public/data/rules/index.json            list of launch slugs
+    web/public/data/rules/<cc>-<game>.json      DrawRulesV1 per launch adapter (via web/scripts/export-draw-rules.py)
+    web/public/data/rules/index.json            list of launch slugs (via web/scripts/export-draw-rules.py)
     web/public/data/draws/<cc>-<game>.json      compact draw snapshots (wire format)
     web/tests/fixtures/<cc>-<game>.json         rules + draws + golden values for the parity suite
 
@@ -22,6 +22,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import importlib.util
 import json
 import math
 import re
@@ -33,48 +34,19 @@ from typing import Any
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from engine.adapters.registry import registry  # noqa: E402
+# DrawRulesV1 lives in web/scripts/export-draw-rules.py (single rules source). The file name has a
+# hyphen, so load it by path.
+_spec = importlib.util.spec_from_file_location("export_draw_rules", ROOT / "web/scripts/export-draw-rules.py")
+assert _spec is not None and _spec.loader is not None
+_rules_mod = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(_rules_mod)
 
-LAUNCH_SLUGS = [
-    "br/mega-sena",
-    "br/lotofacil",
-    "br/quina",
-    "br/lotomania",
-    "br/dupla-sena",
-    "br/dia-de-sorte",
-    "br/mais-milionaria",
-    "us/powerball",
-    "us/mega-millions",
-    "eu/euro-millions",
-]
+LAUNCH_SLUGS = _rules_mod.LAUNCH_SLUGS
+build_rules = _rules_mod.build_rules
+url_slug = _rules_mod.url_slug
+export_rules = _rules_mod.export_rules
+
 PARITY_SLUGS = ["br/mega-sena", "br/lotofacil", "us/powerball", "br/lotomania"]
-
-# Facts that the registry does not hold: multi-pick limits, matrix eras, categorical pools.
-MAX_PICK = {"br/dupla-sena": 15, "br/dia-de-sorte": 15}
-ERAS: dict[str, list[dict[str, Any]]] = {
-    "us/powerball": [
-        {"id": "era-2002", "effectiveFrom": "2002-10-09", "mainMax": 53, "bonusMax": 42},
-        {"id": "era-2009", "effectiveFrom": "2009-01-07", "mainMax": 59, "bonusMax": 39},
-        {"id": "era-2012", "effectiveFrom": "2012-01-15", "mainMax": 59, "bonusMax": 35},
-        {"id": "era-2015", "effectiveFrom": "2015-10-07", "mainMax": 69, "bonusMax": 26},
-    ],
-    "us/mega-millions": [
-        {"id": "era-2013", "effectiveFrom": "2013-10-19", "mainMax": 75, "bonusMax": 15},
-        {"id": "era-2017", "effectiveFrom": "2017-10-28", "mainMax": 70, "bonusMax": 25},
-    ],
-    "eu/euro-millions": [
-        {"id": "era-2004", "effectiveFrom": "2004-02-13", "mainMax": 50, "bonusMax": 9},
-        {"id": "era-2011", "effectiveFrom": "2011-05-10", "mainMax": 50, "bonusMax": 11},
-        {"id": "era-2016", "effectiveFrom": "2016-09-24", "mainMax": 50, "bonusMax": 12},
-    ],
-}
-BONUS_IDS = {
-    "us/powerball": "powerball",
-    "us/mega-millions": "megaball",
-    "eu/euro-millions": "stars",
-    "br/mais-milionaria": "trevos",
-}
-MONTHS = [{"code": i, "i18nKey": f"months.{i}"} for i in range(1, 13)]
 
 DRAW_FILES = {
     "br/mega-sena": "data/drawings/BrazilMegaSenaBR660.Txt",
@@ -83,73 +55,6 @@ DRAW_FILES = {
     "us/mega-millions": "data/drawings/MegaMillionsMM570.Txt",
     "eu/euro-millions": "data/drawings/EuroMillionsEURO550.Txt",
 }
-
-
-def url_slug(slug: str) -> str:
-    return slug.replace("/", "-")
-
-
-# ---------------------------------------------------------------------------
-# DrawRulesV1
-# ---------------------------------------------------------------------------
-
-
-def build_rules(slug: str) -> dict[str, Any]:
-    g = registry.get_game(slug)
-    if g is None:
-        raise SystemExit(f"Unknown slug {slug}")
-    cc = slug.split("/")[0]
-    lo = g.number_range_min
-    hi = lo + g.pool_size - 1
-    max_pick = MAX_PICK.get(slug, g.max_picks or g.pick_count)
-    draw_count = g.pick_count
-    min_pick = g.pick_count
-    main: dict[str, Any] = {"min": lo, "max": hi, "drawCount": draw_count, "minPick": min_pick, "maxPick": max_pick}
-    bonus_pools: list[dict[str, Any]] = []
-    categorical: list[dict[str, Any]] = []
-    draws_per_event = 1
-    extra: dict[str, Any] = {}
-
-    if slug == "br/lotomania":
-        main.update({"drawCount": 20, "minPick": 50, "maxPick": 50, "zeroPad": 2})
-        extra["supportsZeroMatchPrize"] = True
-    elif slug == "br/dupla-sena":
-        draws_per_event = 2
-    elif slug == "br/dia-de-sorte":
-        categorical.append({"id": "month", "labelKey": "games.diaDeSorte.month", "values": MONTHS})
-    elif g.bonus_count and g.bonus_pool:
-        bid = BONUS_IDS.get(slug, "bonus")
-        bonus_pools.append(
-            {
-                "id": bid,
-                "min": 1,
-                "max": g.bonus_pool,
-                "drawCount": g.bonus_count,
-                "minPick": g.bonus_count,
-                "maxPick": g.bonus_count,
-                "labelKey": f"games.bonus.{bid}",
-            }
-        )
-
-    density = "high" if main["drawCount"] / g.pool_size > 0.3 else "sparse"
-    rules: dict[str, Any] = {
-        "slug": slug,
-        "jurisdiction": cc,
-        "displayName": g.name,
-        "mainPool": main,
-        "bonusPools": bonus_pools,
-        "drawsPerEvent": draws_per_event,
-        "categoricalPools": categorical,
-        "costMultiplier": "binomial",
-        "currency": g.currency,
-        "ticketCost": g.ticket_price,
-        "matrixEras": ERAS.get(slug, []),
-        "boardCols": g.board_cols,
-        "density": density,
-        "drawDays": g.draw_days,
-    }
-    rules.update(extra)
-    return rules
 
 
 # ---------------------------------------------------------------------------
@@ -690,13 +595,12 @@ def main() -> None:
     fx = Path(args.fixtures)
     generated = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
+    export_rules(out)
     for slug in LAUNCH_SLUGS:
         rules = build_rules(slug)
         wire, source = build_wire(slug, rules)
-        write_json(out / "rules" / f"{url_slug(slug)}.json", rules, compact=False)
         write_json(out / "draws" / f"{url_slug(slug)}.json", {"slug": slug, "source": source, "generatedAt": generated, "draws": wire})
         print(f"{slug}: {len(wire)} draws")
-    write_json(out / "rules" / "index.json", {"slugs": LAUNCH_SLUGS}, compact=False)
 
     for slug in PARITY_SLUGS:
         rules = build_rules(slug)

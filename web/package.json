@@ -11,6 +11,7 @@
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test": "vitest run",
     "data": "python3 ../scripts/export_web_data.py && node scripts/build-covering-designs.mjs",
+    "rules": "python3 scripts/export-draw-rules.py",
     "fonts": "node scripts/copy-fonts.mjs",
     "build": "vite build && vite build --ssr src/ssg/entry-server.tsx --outDir dist-ssr && node src/ssg/prerender.mjs && node scripts/verify-dist.mjs",
     "build:project-site": "VITE_BASE=/p4lottery/ DIST_DIR=dist-project vite build --outDir dist-project && VITE_BASE=/p4lottery/ vite build --ssr src/ssg/entry-server.tsx --outDir dist-ssr-project && VITE_BASE=/p4lottery/ DIST_DIR=dist-project SSR_DIR=dist-ssr-project node src/ssg/prerender.mjs && VITE_BASE=/p4lottery/ DIST_DIR=dist-project node scripts/verify-dist.mjs"
@@ -31,10 +32,10 @@
     "@types/react-dom": "^19.2.0",
     "@vitejs/plugin-react": "6.3.0",
     "fake-indexeddb": "^6.0.0",
-    "typescript": "~7.0.2",
+    "typescript": "~5.9.3",
     "vite": "8.4.0",
     "vite-plugin-pwa": "2.0.0",
-    "vitest": "^5.1.2",
+    "vitest": "^4.1.12",
     "workbox-build": "^7.4.1",
     "workbox-window": "^7.4.1"
   }

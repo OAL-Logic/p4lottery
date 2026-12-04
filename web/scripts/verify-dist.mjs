@@ -56,10 +56,14 @@ for (const r of routes) {
 }
 // assets referenced from the home route must resolve under the base
 const home = await (await fetch(`http://127.0.0.1:${port}${base}en-US/us-powerball/`)).text();
+let homeCss = '';
 for (const m of home.matchAll(/(?:href|src)="(\/[^"#?]*\.(?:js|css|png|svg))"/g)) {
   const res = await fetch(`http://127.0.0.1:${port}${m[1]}`);
   if (res.status !== 200) problems.push(`asset ${m[1]} returned ${res.status}`);
+  else if (m[1].endsWith('.css')) homeCss += await res.text();
 }
+// tokens.css must reach the shipped bundle: design tokens and self-hosted fonts
+for (const needle of ['--surface-base:', '@font-face']) if (!homeCss.includes(needle)) problems.push(`home CSS is missing ${needle}`);
 server.close();
 console.log(`verify-dist: ${routes.length} routes, ${(total / 1048576).toFixed(2)} MB, base ${base}`);
 if (problems.length) {

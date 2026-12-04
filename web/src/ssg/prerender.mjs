@@ -15,12 +15,12 @@ const base = (process.env.VITE_BASE ?? '/').replace(/\/?$/, '/');
 const SITE = process.env.SITE_ORIGIN ?? '';
 
 const ssrFile = readdirSync(ssrDir).find((f) => /^entry-server\.(m?js)$/.test(f));
-const { render, listRoutes } = await import(pathToFileURL(join(ssrDir, ssrFile)).href);
+const { render, listRoutes, toUrlSlug } = await import(pathToFileURL(join(ssrDir, ssrFile)).href);
 const template = readFileSync(join(dist, 'index.html'), 'utf-8');
 
 const slugs = JSON.parse(readFileSync(join(root, 'public/data/rules/index.json'), 'utf-8')).slugs;
 const rulesBySlug = Object.fromEntries(
-  slugs.map((s) => [s, JSON.parse(readFileSync(join(root, 'public/data/rules', `${s.replace('/', '-')}.json`), 'utf-8'))]),
+  slugs.map((s) => [s, JSON.parse(readFileSync(join(root, 'public/data/rules', `${toUrlSlug(s)}.json`), 'utf-8'))]),
 );
 
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
@@ -32,7 +32,7 @@ for (const route of listRoutes()) {
   const self = `${SITE}${base}${route.path}`;
   const alternates = [];
   if (route.kind !== 'root') {
-    const tail = route.slug ? `${route.slug.replace('/', '-')}/` : '';
+    const tail = route.slug ? `${toUrlSlug(route.slug)}/` : '';
     for (const l of LOCALES) alternates.push(`<link rel="alternate" hreflang="${l}" href="${SITE}${base}${l}/${tail}" />`);
     alternates.push(`<link rel="alternate" hreflang="x-default" href="${SITE}${base}en-US/${tail}" />`);
   }

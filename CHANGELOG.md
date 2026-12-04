@@ -48,6 +48,12 @@ Pre-public internal releases (`1.0.0` through `11.13.0`) live in [docs/CHANGELOG
 
 ### Changed
 
+- **Web Edition Story 6.1 contract and token alignment**:
+  - Moved the `DrawRulesV1` exporter to `web/scripts/export-draw-rules.py`. Run it with `npm run rules`. `scripts/export_web_data.py` calls it.
+  - `toUrlSlug()` now throws an error on an unregistered slug. Added `isGameSlug()` and `validateDrawRules()`.
+  - Moved the fonts and color tokens to `web/src/styles/tokens.css`. Set the Light `--accent-tint` to `#fceae2` to match `DESIGN.md`.
+  - Restored the TypeScript 5.x and Vitest 4.x pins. Dependabot ignores the next major versions.
+
 - **Canonical CLI standardization (`36297b2`)**: Standardized `pyproject.toml`, `engine/cli/main.py`, `packaging/install.sh`, `README.md`, and installer tests on `p4lottery`.
 - **Dependency lockfile and metadata (`7126cc7`)**: Updated `uv.lock` and `lottery_engine.egg-info` metadata.
 - **`geo_sync` strategy uses the official draw venue (`57a5437`)**: The strategy no longer hardcodes a personal location. It now uses the coordinates of Caixa Espaço da Sorte in São Paulo (`DRAW_VENUE_LATITUDE`, `DRAW_VENUE_LONGITUDE`). Scores of `geo_sync` change as a result. The strategy list entry and the PDF report text no longer name a city.

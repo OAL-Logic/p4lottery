@@ -2,10 +2,10 @@ import { renderToString } from 'react-dom/server';
 import { I18nextProvider } from 'react-i18next';
 import { createI18n, LOCALE_META } from '../i18n';
 import { AppRoot, poolSignature, type Boot, type CatalogEntry } from '../ui/App';
-import type { DrawRulesV1 } from '../contracts';
+import { toUrlSlug, type DrawRulesV1 } from '../contracts';
 import { listRoutes, type Route } from './routes';
 
-export { listRoutes };
+export { listRoutes, toUrlSlug };
 
 export function buildCatalog(rules: DrawRulesV1[]): CatalogEntry[] {
   return rules.map((r) => ({ slug: r.slug, name: r.displayName, jurisdiction: r.jurisdiction, signature: poolSignature(r) }));

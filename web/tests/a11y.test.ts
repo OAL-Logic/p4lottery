@@ -3,7 +3,9 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 
-const css = readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', 'src', 'styles', 'global.css'), 'utf-8');
+const styles = join(dirname(fileURLToPath(import.meta.url)), '..', 'src', 'styles');
+// tokens.css (palette + fonts) first, then global.css (base styles), in import order.
+const css = ['tokens.css', 'global.css'].map((f) => readFileSync(join(styles, f), 'utf-8')).join('\n');
 
 /** Extract `--token: #hex;` declarations of a block that starts at `marker`. */
 function tokens(marker: string): Record<string, string> {

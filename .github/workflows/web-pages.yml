@@ -10,6 +10,7 @@ on:
     paths:
       - 'web/**'
       - 'scripts/export_web_data.py'
+      - 'web/scripts/export-draw-rules.py'
       - '.github/workflows/web-pages.yml'
   workflow_dispatch: {}
   # Called by "Web Edition - Data Sync" only when the draw snapshots changed.
