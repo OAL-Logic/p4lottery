@@ -72,6 +72,9 @@ const PAIRS: [string, string, number, string][] = [
   ['primary', 'surface-panel', 3, 'focus ring on panel'],
   ['error', 'surface-panel', 3, 'excluded cell border'],
   ['pass', 'surface-panel', 3, 'honesty rail'],
+  // freshness status dots (UI graphics)
+  ['warning', 'surface-panel', 3, 'stale status dot'],
+  ['primary', 'surface-panel', 3, 'offline status dot'],
 ];
 
 describe.each([

@@ -27,7 +27,10 @@
     "theme": "Design",
     "light": "Hell",
     "dark": "Dunkel",
-    "system": "System"
+    "system": "System",
+    "menu": "Menü",
+    "close": "Schließen",
+    "preferences": "Einstellungen"
   },
   "fresh": {
     "lastSynced": "Zuletzt synchronisiert: Ziehung Nr. {{id}} ({{date}})",
@@ -35,7 +38,12 @@
     "stale": "Die letzte Ziehung fehlt möglicherweise. Automatische Quellen können blockiert oder verzögert sein.",
     "importCta": "CSV/JSON importieren",
     "synthetic": "Synthetische Beispieldaten (keine offizielle Ziehungshistorie).",
-    "rejectedStale": "Daten abgelehnt: Ziehung Nr. {{incoming}} ist älter als die gespeicherte Ziehung Nr. {{stored}}. Die gespeicherten Daten bleiben erhalten."
+    "rejectedStale": "Daten abgelehnt: Ziehung Nr. {{incoming}} ist älter als die gespeicherte Ziehung Nr. {{stored}}. Die gespeicherten Daten bleiben erhalten.",
+    "state": {
+      "fresh": "Aktuell",
+      "stale": "Veraltet",
+      "offline": "Offline · zwischengespeichert"
+    }
   },
   "honesty": {
     "equal": "Alle Kombinationen sind gleich wahrscheinlich. Filter prägen Ihren Spielstil; sie sagen die Ziehung nie voraus.",

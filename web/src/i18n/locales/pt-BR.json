@@ -27,7 +27,10 @@
     "theme": "Tema",
     "light": "Claro",
     "dark": "Escuro",
-    "system": "Sistema"
+    "system": "Sistema",
+    "menu": "Menu",
+    "close": "Fechar",
+    "preferences": "Preferências"
   },
   "fresh": {
     "lastSynced": "Última sincronização: concurso nº {{id}} ({{date}})",
@@ -35,7 +38,12 @@
     "stale": "O último sorteio pode estar ausente. Fontes automáticas podem ser bloqueadas ou atrasadas.",
     "importCta": "Importar CSV/JSON",
     "synthetic": "Dados sintéticos de exemplo (não são um histórico oficial).",
-    "rejectedStale": "Carga rejeitada: o concurso nº {{incoming}} é anterior ao concurso nº {{stored}} já guardado. Os dados guardados foram mantidos."
+    "rejectedStale": "Carga rejeitada: o concurso nº {{incoming}} é anterior ao concurso nº {{stored}} já guardado. Os dados guardados foram mantidos.",
+    "state": {
+      "fresh": "Atualizado",
+      "stale": "Desatualizado",
+      "offline": "Offline · em cache"
+    }
   },
   "honesty": {
     "equal": "Todas as combinações têm a mesma probabilidade. Os filtros moldam seu estilo de jogo; eles nunca preveem o sorteio.",

@@ -1,15 +1,14 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   LAUNCH_LOCALES,
   TOOL_VIEWS,
-  toUrlSlug,
   type DrawRulesV1,
   type Ticket,
   type ToolView,
   type UrlPackPayloadV1,
 } from '../contracts';
-import { LOCALE_META, disclaimerKeys } from '../i18n';
+import { LOCALE_META, disclaimerKeys, type Formatter } from '../i18n';
 import { decodeUrlPack, SchemaError } from '../storage';
 import { baseUrl } from '../storage/loader';
 import { GameProvider, useGame, parseView } from './GameContext';
@@ -21,6 +20,7 @@ import EverWon from './views/EverWon';
 import Odds from './views/Odds';
 import Vault from './views/Vault';
 import Settings from './views/Settings';
+import { MOBILE_NAV, drawerControls, freshnessState, gameSwitchHref, groupCatalog, localeSwitchHref, routeHref, type Freshness } from './shell';
 import css from './ui.module.css';
 
 export interface CatalogEntry {
@@ -51,7 +51,7 @@ export function AppRoot({ boot }: { boot: Boot }) {
   return <Root boot={boot} />;
 }
 
-const href = (locale: string, slug?: string) => `${baseUrl()}${locale}/${slug ? `${toUrlSlug(slug)}/` : ''}`;
+const href = (locale: string, slug?: string) => routeHref(baseUrl(), locale, slug);
 
 function Root({ boot }: { boot: Boot }) {
   const { t } = useTranslation();
@@ -124,14 +124,43 @@ function GamePage({ boot }: { boot: Boot }) {
   );
 }
 
-const CADENCE_MS = 86400000;
+const MARK = '\u0000';
 
-function staleInfo(rules: DrawRulesV1, lastDate: string | null): boolean {
-  if (!lastDate) return false;
-  const perWeek = Math.max(1, rules.drawDays?.length ?? 1);
-  const gapDays = 7 / perWeek;
-  const age = (Date.now() - Date.parse(`${lastDate}T00:00:00Z`)) / CADENCE_MS;
-  return age > Math.max(7, gapDays * 3);
+/**
+ * Freshness pill: status dot + `sr-only` state text (meaning never by color alone)
+ * and draw metadata with numerals isolated in `dir="ltr"`.
+ */
+export function FreshnessPill({ state, id, date, fmt }: { state: Freshness; id: number | string; date: string | null; fmt: Formatter }) {
+  const { t } = useTranslation();
+  const parts = t('fresh.lastSynced', { id: `${MARK}id${MARK}`, date: `${MARK}date${MARK}` }).split(MARK);
+  const dotClass = state === 'fresh' ? css.dotFresh : state === 'offline' ? css.dotOffline : css.dotStale;
+  return (
+    <span className={css.pill} data-testid="freshness" data-state={state}>
+      <span className={`${css.dot} ${dotClass}`} aria-hidden="true" />
+      <span className="sr-only">{t(`fresh.state.${state}`)}</span>
+      {parts.map((p, i) => {
+        if (i % 2 === 0) return p ? <span key={i} className={css.pillProse}>{p}</span> : null;
+        if (p === 'id')
+          return (
+            <span key={i} dir="ltr" className={`${css.num} ${css.pillProse}`}>
+              {id}
+            </span>
+          );
+        return date ? (
+          <time key={i} dir="ltr" className={css.num} dateTime={date} title={fmt.date(date)}>
+            {date}
+          </time>
+        ) : null;
+      })}
+    </span>
+  );
+}
+
+function currentDark(): boolean {
+  const ds = document.documentElement.dataset.theme;
+  if (ds === 'dark') return true;
+  if (ds === 'light') return false;
+  return typeof window.matchMedia === 'function' && window.matchMedia('(prefers-color-scheme: dark)').matches;
 }
 
 function Shell({ boot }: { boot: Boot }) {
@@ -140,6 +169,11 @@ function Shell({ boot }: { boot: Boot }) {
   const { rules, fmt, locale } = g;
   const [swUpdate, setSwUpdate] = useState(false);
   const [pack, setPack] = useState<{ ok: true; value: UrlPackPayloadV1 } | { ok: false; message: string } | null>(null);
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  // unknown on the server and the first client render; resolved in an effect
+  const [dark, setDark] = useState<boolean | undefined>(undefined);
+  const drawerRef = useRef<HTMLDialogElement>(null);
+  const menuRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     const on = () => setSwUpdate(true);
@@ -169,18 +203,40 @@ function Shell({ boot }: { boot: Boot }) {
     }
   }, [locale]);
 
-  const stale = g.status === 'ready' && g.game ? staleInfo(rules, g.game.lastDate) : false;
+  useEffect(() => {
+    setDark(currentDark());
+  }, [g.settings.theme]);
+
+  const drawer = drawerControls(() => drawerRef.current, () => menuRef.current, setDrawerOpen);
+  const openDrawer = () => drawer.open();
+  const closeDrawer = () => drawer.close();
+  // fires for close() and Esc (native cancel -> close)
+  const onDrawerClose = () => drawer.onClose();
+
+  const toggleTheme = () => {
+    const next = currentDark() ? 'light' : 'dark';
+    void g.setSettings({ theme: next }).then(() => setDark(currentDark()));
+  };
+  const switchLocale = (l: string) =>
+    window.location.assign(localeSwitchHref(baseUrl(), l, rules.slug, window.location.search, window.location.hash));
+
+  const freshness = g.status === 'ready' && g.game ? freshnessState(rules, g.game.lastDate, g.online) : null;
+  // the stale banner follows draw cadence only (offline has its own banner)
+  const stale = g.status === 'ready' && g.game ? freshnessState(rules, g.game.lastDate, true) === 'stale' : false;
   const nav = (v: ToolView) => `?view=${v}`;
   const sig = poolSignature(rules);
-  const NavLinks = ({ extra }: { extra?: string }) => (
-    <nav className={`${css.nav} ${extra ?? ''}`} aria-label={t('nav.label')}>
-      {TOOL_VIEWS.map((v) => (
+  const groups = groupCatalog(boot.catalog, locale);
+
+  const navLinks = (views: readonly ToolView[], extra: string, label: string, onPick?: () => void) => (
+    <nav className={`${css.nav} ${extra}`} aria-label={label}>
+      {views.map((v) => (
         <a
           key={v}
           href={v === 'dashboard' ? '?' : nav(v)}
           className={`${css.navLink} ${g.view === v ? css.navLinkActive : ''}`}
           aria-current={g.view === v ? 'page' : undefined}
           onClick={(e) => {
+            onPick?.();
             if (!g.mounted) return;
             e.preventDefault();
             g.setView(v);
@@ -191,6 +247,25 @@ function Shell({ boot }: { boot: Boot }) {
       ))}
     </nav>
   );
+
+  const themeButton = (extra = '') => (
+    <button
+      type="button"
+      className={`${css.btn} ${extra}`}
+      style={{ minInlineSize: 36, padding: '0 8px' }}
+      aria-label={t('top.theme')}
+      aria-pressed={dark}
+      onClick={toggleTheme}
+    >
+      ◐
+    </button>
+  );
+
+  const localeOptions = LAUNCH_LOCALES.map((l) => (
+    <option key={l} value={l} lang={l}>
+      {LOCALE_META[l]!.label}
+    </option>
+  ));
 
   let view: ReactNode;
   switch (g.view) {
@@ -222,6 +297,18 @@ function Shell({ boot }: { boot: Boot }) {
         {t('app.skip')}
       </a>
       <header className={css.topbar}>
+        <button
+          ref={menuRef}
+          type="button"
+          className={`${css.btn} ${css.menuBtn}`}
+          aria-label={t('top.menu')}
+          aria-haspopup="dialog"
+          aria-controls="nav-drawer"
+          aria-expanded={drawerOpen}
+          onClick={openDrawer}
+        >
+          <span aria-hidden="true">☰</span>
+        </button>
         <a className={css.brand} href={href(locale)}>
           p4lottery
         </a>
@@ -233,12 +320,16 @@ function Shell({ boot }: { boot: Boot }) {
             id="game-switcher"
             className={css.select}
             value={rules.slug}
-            onChange={(e) => window.location.assign(href(locale, e.target.value))}
+            onChange={(e) => window.location.assign(gameSwitchHref(baseUrl(), locale, e.target.value, window.location.search))}
           >
-            {boot.catalog.map((c) => (
-              <option key={c.slug} value={c.slug}>
-                {c.name} · {c.signature}
-              </option>
+            {groups.map((grp) => (
+              <optgroup key={grp.code} label={grp.label}>
+                {grp.entries.map((c) => (
+                  <option key={c.slug} value={c.slug}>
+                    {c.name} · {c.signature}
+                  </option>
+                ))}
+              </optgroup>
             ))}
           </select>
           <label className="sr-only" htmlFor="locale-switcher">
@@ -248,43 +339,59 @@ function Shell({ boot }: { boot: Boot }) {
             id="locale-switcher"
             className={`${css.select} ${css.hideSm}`}
             value={locale}
-            onChange={(e) => window.location.assign(`${href(e.target.value, rules.slug)}${window.location.search}`)}
+            onChange={(e) => switchLocale(e.target.value)}
           >
-            {LAUNCH_LOCALES.map((l) => (
-              <option key={l} value={l} lang={l}>
-                {LOCALE_META[l]!.label}
-              </option>
-            ))}
+            {localeOptions}
           </select>
-          {g.status === 'ready' && g.game ? (
-            <span className={`${css.pill} ${css.hideSm}`} data-testid="freshness">
-              {t('fresh.lastSynced', { id: g.game.lastContestId, date: g.game.lastDate ?? '' })}
-            </span>
-          ) : null}
-          <button
-            type="button"
-            className={css.btn}
-            style={{ minInlineSize: 36, padding: '0 8px' }}
-            aria-label={t('top.theme')}
-            onClick={() => {
-              const dark = document.documentElement.dataset.theme === 'dark' || (!document.documentElement.dataset.theme && window.matchMedia('(prefers-color-scheme: dark)').matches);
-              void g.setSettings({ theme: dark ? 'light' : 'dark' });
-            }}
-          >
-            ◐
-          </button>
+          {freshness && g.game ? <FreshnessPill state={freshness} id={g.game.lastContestId} date={g.game.lastDate} fmt={fmt} /> : null}
+          {themeButton(css.hideSm)}
         </div>
       </header>
 
+      <dialog
+        ref={drawerRef}
+        id="nav-drawer"
+        className={css.drawer}
+        aria-labelledby="nav-drawer-title"
+        onClose={onDrawerClose}
+        onClick={(e) => {
+          // a backdrop click targets the dialog itself, outside its box
+          if (e.target !== e.currentTarget) return;
+          const r = e.currentTarget.getBoundingClientRect();
+          if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) closeDrawer();
+        }}
+      >
+        <div className={css.drawerHead}>
+          <h2 id="nav-drawer-title" className={css.h2}>
+            {t('top.menu')}
+          </h2>
+          <button type="button" className={css.btn} onClick={closeDrawer}>
+            {t('top.close')}
+          </button>
+        </div>
+        {navLinks(TOOL_VIEWS, '', t('nav.label'), closeDrawer)}
+        <section className={css.drawerPrefs} aria-labelledby="nav-drawer-prefs">
+          <h3 id="nav-drawer-prefs" className={css.h3}>
+            {t('top.preferences')}
+          </h3>
+          <label htmlFor="locale-switcher-drawer">{t('top.language')}</label>
+          <select id="locale-switcher-drawer" className={css.select} value={locale} onChange={(e) => switchLocale(e.target.value)}>
+            {localeOptions}
+          </select>
+          <div className={css.drawerTheme}>
+            <span>{t('top.theme')}</span>
+            {themeButton()}
+          </div>
+        </section>
+      </dialog>
+
       <div className={css.body}>
-        <aside className={css.sidebar}>
-          <NavLinks />
-        </aside>
+        <aside className={css.sidebar}>{navLinks(TOOL_VIEWS, '', t('nav.label'))}</aside>
         <main id="main" className={css.main} lang={locale}>
           <header>
             <h1 className={css.h1}>{rules.displayName}</h1>
-            <p className={`${css.muted} ${css.num}`}>
-              {sig} · {fmt.cur(rules.ticketCost)}
+            <p className={`${css.muted} ${css.num}`} data-testid="signature">
+              <span dir="ltr">{sig}</span> · <span dir="ltr">{fmt.cur(rules.ticketCost)}</span>
             </p>
           </header>
           {!g.online ? <div className={css.banner} role="status">{t('app.offline')}</div> : null}
@@ -355,7 +462,7 @@ function Shell({ boot }: { boot: Boot }) {
           )}
         </main>
       </div>
-      <NavLinks extra={css.bottomNav} />
+      {navLinks(MOBILE_NAV, css.bottomNav, t('nav.label'))}
       <Footer jurisdiction={rules.jurisdiction} />
       <span className="sr-only">{i18n.language}</span>
     </div>

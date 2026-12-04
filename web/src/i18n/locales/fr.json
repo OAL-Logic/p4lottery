@@ -27,7 +27,10 @@
     "theme": "Thème",
     "light": "Clair",
     "dark": "Sombre",
-    "system": "Système"
+    "system": "Système",
+    "menu": "Menu",
+    "close": "Fermer",
+    "preferences": "Préférences"
   },
   "fresh": {
     "lastSynced": "Dernière synchronisation : tirage n° {{id}} ({{date}})",
@@ -35,7 +38,12 @@
     "stale": "Le dernier tirage peut manquer. Les flux automatiques peuvent être bloqués ou retardés.",
     "importCta": "Importer CSV/JSON",
     "synthetic": "Données synthétiques d'exemple (pas un historique officiel).",
-    "rejectedStale": "Charge rejetée : le tirage n° {{incoming}} est antérieur au tirage n° {{stored}} déjà stocké. Les données stockées sont conservées."
+    "rejectedStale": "Charge rejetée : le tirage n° {{incoming}} est antérieur au tirage n° {{stored}} déjà stocké. Les données stockées sont conservées.",
+    "state": {
+      "fresh": "À jour",
+      "stale": "Pas à jour",
+      "offline": "Hors ligne · en cache"
+    }
   },
   "honesty": {
     "equal": "Toutes les combinaisons ont la même probabilité. Les filtres façonnent votre style de jeu ; ils ne prédisent jamais le tirage.",

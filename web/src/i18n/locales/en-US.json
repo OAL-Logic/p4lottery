@@ -29,7 +29,10 @@
     "theme": "Theme",
     "light": "Light",
     "dark": "Dark",
-    "system": "System"
+    "system": "System",
+    "menu": "Menu",
+    "close": "Close",
+    "preferences": "Preferences"
   },
   "fresh": {
     "lastSynced": "Last Synced: Draw #{{id}} ({{date}})",
@@ -37,7 +40,12 @@
     "stale": "The latest draw may be missing. Automated feeds can be blocked or delayed.",
     "importCta": "Import CSV/JSON",
     "synthetic": "Synthetic sample data (not an official draw history).",
-    "rejectedStale": "Payload rejected: contest #{{incoming}} is older than stored contest #{{stored}}. Stored data was kept."
+    "rejectedStale": "Payload rejected: contest #{{incoming}} is older than stored contest #{{stored}}. Stored data was kept.",
+    "state": {
+      "fresh": "Fresh",
+      "stale": "Stale",
+      "offline": "Offline · cached"
+    }
   },
   "honesty": {
     "equal": "All combinations have equal probability. Filters shape your play style; they never predict the drum.",

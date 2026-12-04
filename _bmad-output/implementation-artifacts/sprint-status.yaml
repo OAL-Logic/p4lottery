@@ -81,7 +81,7 @@ development_status:
 
   epic-6: backlog
   6-1-monorepo-web-starter-drawrulesv1-and-tokens: done
-  6-2-responsive-pwa-shell-game-switcher-and-i18n-rtl: backlog
+  6-2-responsive-pwa-shell-game-switcher-and-i18n-rtl: done
   6-3-live-feed-probe-draw-archive-and-csv-json-import: backlog
   6-4-build-time-50-route-ssg-and-github-pages-ci: backlog
   epic-6-retrospective: optional

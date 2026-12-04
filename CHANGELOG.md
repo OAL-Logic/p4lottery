@@ -12,6 +12,13 @@ Pre-public internal releases (`1.0.0` through `11.13.0`) live in [docs/CHANGELOG
 
 ### Added
 
+- **Web shell layout, Game Switcher groups and freshness pill (Story 6.2)**:
+  - Added a navigation drawer below `1024px`. It uses a native modal `<dialog>` that holds all 7 tool links. On Mobile it also holds the locale and theme controls.
+  - Limited the Mobile (`< 768px`) bottom bar to `Dashboard | X-Ray | Wheels | Vault`. Tablet no longer shows a bottom bar.
+  - Grouped the Game Switcher by jurisdiction with `<optgroup>` labels from `Intl.DisplayNames`.
+  - Added a fresh, stale or offline status dot with screen-reader text to the freshness pill. The pill now shows at all widths.
+  - Put shell numerals in `dir="ltr"` spans and added pure helpers in `web/src/ui/shell.ts`.
+  - Tested on Mega-Sena 6/60, Lotofácil 15/25 and Powerball 5/69+1/26 (`web/tests/shell.test.tsx`).
 - **ASD-STE100 style policy and offline Vale linting (`e8d5538`)**:
   - Added the ASD-STE100 and Scientific Rigor guide (`docs/agents/documentation-style.md`) and agent rule (`.agents/rules/documentation-style.md`).
   - Linked the style policy from `AGENTS.md` and `README.md`.

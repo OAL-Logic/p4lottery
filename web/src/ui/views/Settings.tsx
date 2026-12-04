@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { LAUNCH_LOCALES, toUrlSlug } from '../../contracts';
+import { LAUNCH_LOCALES } from '../../contracts';
 import { LOCALE_META } from '../../i18n';
 import { baseUrl } from '../../storage/loader';
 import { useGame } from '../GameContext';
+import { localeSwitchHref } from '../shell';
 import { Card } from '../components';
 import { isIosSafari } from './Vault';
 import css from '../ui.module.css';
@@ -33,7 +34,7 @@ export default function Settings() {
         <div className={css.row}>
           <label className={css.field}>
             <span className={css.label}>{t('settings.language')}</span>
-            <select className={css.select} value={locale} onChange={(e) => window.location.assign(`${baseUrl()}${e.target.value}/${toUrlSlug(rules.slug)}/${window.location.search}`)}>
+            <select className={css.select} value={locale} onChange={(e) => window.location.assign(localeSwitchHref(baseUrl(), e.target.value, rules.slug, window.location.search, window.location.hash))}>
               {LAUNCH_LOCALES.map((l) => (
                 <option key={l} value={l} lang={l}>
                   {LOCALE_META[l]!.label}
