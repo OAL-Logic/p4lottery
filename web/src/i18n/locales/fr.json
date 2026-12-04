@@ -211,6 +211,15 @@
     "theme": "Thème",
     "importTitle": "Importer l'historique des tirages",
     "importFile": "Choisissez un fichier CSV ou JSON",
+    "importError": {
+      "TOO_LARGE": "Ce fichier dépasse {{max}} Mio. Choisissez un fichier plus petit.",
+      "TOO_MANY_ROWS": "Ce fichier contient plus de {{max}} lignes. Divisez-le en fichiers plus petits.",
+      "NO_DRAWS": "Aucun tirage valide dans ce fichier. Rien n’a été importé.",
+      "STALE_CONTEST": "Le fichier est plus ancien que les tirages enregistrés. Rien n’a été importé.",
+      "NOT_READY": "Le stockage local n’est pas encore prêt. Réessayez dans un instant."
+    },
+    "importRejected": "Lignes rejetées : {{n}}",
+    "importMore": "et {{n}} de plus",
     "storage": "Stockage local"
   },
   "print": {

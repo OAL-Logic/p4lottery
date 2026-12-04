@@ -211,6 +211,15 @@
     "theme": "Design",
     "importTitle": "Ziehungshistorie importieren",
     "importFile": "CSV- oder JSON-Datei wählen",
+    "importError": {
+      "TOO_LARGE": "Diese Datei ist größer als {{max}} MiB. Wählen Sie eine kleinere Datei.",
+      "TOO_MANY_ROWS": "Diese Datei hat mehr als {{max}} Zeilen. Teilen Sie sie in kleinere Dateien auf.",
+      "NO_DRAWS": "In dieser Datei wurden keine gültigen Ziehungen gefunden. Nichts wurde importiert.",
+      "STALE_CONTEST": "Die Datei ist älter als die gespeicherten Ziehungen. Nichts wurde importiert.",
+      "NOT_READY": "Der lokale Speicher ist noch nicht bereit. Versuchen Sie es gleich noch einmal."
+    },
+    "importRejected": "Abgelehnte Zeilen: {{n}}",
+    "importMore": "und {{n}} weitere",
     "storage": "Lokaler Speicher"
   },
   "print": {

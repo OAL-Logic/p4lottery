@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import type { TFunction } from 'i18next';
 import { LAUNCH_LOCALES } from '../../contracts';
-import { LOCALE_META } from '../../i18n';
+import { LOCALE_META, type Formatter } from '../../i18n';
+import { MAX_IMPORT_BYTES, MAX_IMPORT_ROWS, type ImportOutcome } from '../../storage';
 import { baseUrl } from '../../storage/loader';
 import { useGame } from '../GameContext';
 import { localeSwitchHref } from '../shell';
@@ -9,23 +11,58 @@ import { Card } from '../components';
 import { isIosSafari } from './Vault';
 import css from '../ui.module.css';
 
+/** Row errors shown under the import: the first `limit`, plus how many more exist. */
+export function errorPreview(errors: readonly string[], limit = 5): { shown: string[]; more: number } {
+  return { shown: errors.slice(0, limit), more: Math.max(0, errors.length - limit) };
+}
+
+/** True when the file must be refused before it is read (`File.size` bound). */
+export const exceedsImportBytes = (size: number): boolean => size > MAX_IMPORT_BYTES;
+
+export interface ImportFeedback {
+  msg: string;
+  failure: string;
+  rejected: number;
+  errors: string[];
+}
+
+/** Map an `ImportOutcome` to the visible Settings feedback (localized message, rejected count, row errors). */
+export function importFeedback(r: ImportOutcome, t: TFunction, fmt: Formatter): ImportFeedback {
+  if (r.ok) return { msg: t('settings.importOk', { n: fmt.n(r.n), id: r.lastId }), failure: '', rejected: r.rejected, errors: r.errors };
+  const max = r.code === 'TOO_LARGE' ? fmt.n(MAX_IMPORT_BYTES / (1024 * 1024)) : fmt.n(MAX_IMPORT_ROWS);
+  return {
+    msg: '',
+    failure: t(`settings.importError.${r.code}`, { max }),
+    rejected: r.code === 'NO_DRAWS' ? (r.rows ?? 0) : 0,
+    errors: r.errors,
+  };
+}
+
 export default function Settings() {
   const { t } = useTranslation();
   const g = useGame();
   const { rules, fmt, locale } = g;
   const [msg, setMsg] = useState('');
+  const [failure, setFailure] = useState('');
+  const [rejected, setRejected] = useState(0);
   const [errors, setErrors] = useState<string[]>([]);
+
+  const show = (r: ImportOutcome) => {
+    const fb = importFeedback(r, t, fmt);
+    setMsg(fb.msg);
+    setFailure(fb.failure);
+    setRejected(fb.rejected);
+    setErrors(fb.errors);
+  };
 
   const onFile = async (f: File | undefined) => {
     if (!f) return;
-    const r = await g.importText(await f.text(), f.name);
-    if (r.ok) {
-      setMsg(t('settings.importOk', { n: fmt.n(r.n ?? 0), id: r.lastId ?? 0 }));
-      setErrors(r.errors ?? []);
-    } else {
-      setMsg('');
-      setErrors(r.errors ?? []);
+    // size bound first: an over-size file is never read into memory
+    if (exceedsImportBytes(f.size)) {
+      show({ ok: false, code: 'TOO_LARGE', errors: [], bytes: f.size });
+      return;
     }
+    show(await g.importText(await f.text(), f.name, f.size));
   };
 
   return (
@@ -72,8 +109,17 @@ export default function Settings() {
           <input type="file" accept=".csv,.json,text/csv,application/json" className="sr-only" onChange={(e) => void onFile(e.target.files?.[0])} />
         </label>
         {msg ? <p role="status">{msg}</p> : null}
+        {failure ? <p role="alert">{failure}</p> : null}
         {errors.length ? (
-          <p role="alert">{t('settings.importErrors', { n: errors.length, first: errors[0] })}</p>
+          <div data-testid="import-errors">
+            {rejected ? <p className={css.small}>{t('settings.importRejected', { n: fmt.n(rejected) })}</p> : null}
+            <ul className={`${css.small} ${css.muted}`}>
+              {errorPreview(errors).shown.map((e, i) => (
+                <li key={i}>{e}</li>
+              ))}
+              {errorPreview(errors).more ? <li>{t('settings.importMore', { n: fmt.n(errorPreview(errors).more) })}</li> : null}
+            </ul>
+          </div>
         ) : null}
       </Card>
 

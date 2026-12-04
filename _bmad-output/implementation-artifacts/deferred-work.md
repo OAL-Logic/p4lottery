@@ -117,3 +117,35 @@ source_spec: `spec-6-1-monorepo-web-starter-drawrulesv1-and-tokens.md`
 severity: low
 reason: The tables moved unchanged from scripts/export_web_data.py. Tests pin the output to the committed JSON and check a few archetype fields only. A divergence from engine/ rules would go unnoticed.
 status: open
+
+### DW-16: Per-row import errors are English strings shown inside localized Settings UI.
+origin: spec-deferred 63c8f3b52383
+location: web/src/storage/importers.ts
+source_spec: `spec-6-3-live-feed-probe-draw-archive-and-csv-json-import.md`
+severity: low
+reason: importers.ts builds row errors as English text ("line 4: invalid date") since before Story 6.3; ImportOutcome.errors passes them through. Localizing needs error codes with parameters.
+status: open
+
+### DW-17: settings.importOk, importHelp and importOverride exist only in en-US; the other 4 locales fall back to English.
+origin: spec-deferred 910cf5d9faf9
+location: web/src/i18n/locales/pt-BR.json
+source_spec: `spec-6-3-live-feed-probe-draw-archive-and-csv-json-import.md`
+severity: low
+reason: Baseline pt-BR settings section held only importFile and importTitle; the gap predates Story 6.3.
+status: open
+
+### DW-18: Imported files with duplicate contest ids keep both records; checkDuplicates only warns.
+origin: spec-deferred 5f23a919eefa
+location: web/src/storage/importers.ts
+source_spec: `spec-6-3-live-feed-probe-draw-archive-and-csv-json-import.md`
+severity: low
+reason: checkDuplicates in importers.ts pushes an error but leaves the record in parsed.records; behavior predates Story 6.3.
+status: open
+
+### DW-19: loadGame swallows acceptSnapshot errors (pack or backend failure) as if the feed were offline.
+origin: spec-deferred 2b11a0d10526
+location: web/src/storage/index.ts (loadGame)
+source_spec: `spec-6-3-live-feed-probe-draw-archive-and-csv-json-import.md`
+severity: low
+reason: The try block wraps fetchDraws and acceptSnapshot together; the same structure existed inline in GameContext before Story 6.3.
+status: open

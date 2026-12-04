@@ -1,0 +1,14 @@
+{
+  "actions": [
+    "Push main to GitHub so the updated Web Edition - Data Sync workflow is on the default branch.",
+    "Run the Web Edition - Data Sync workflow once from the Actions tab (workflow_dispatch) to execute the pre-lock probe on a GitHub-hosted runner.",
+    "Open the run's step summary or feed-probe-report.json on the data branch and confirm us/powerball and us/mega-millions report LOCKED_AUTOMATED from the runner IP.",
+    "If a locked feed reports MANUAL_IMPORT_ONLY (WAF block) on the runner, set its lock to false in web/data-feeds.json and commit.",
+    "Confirm the run created the orphan data branch with one commit and that the chained Pages deploy finished."
+  ],
+  "followup_review_recommended": true,
+  "parked_at": "2026-12-04",
+  "run_id": "20261204-184305-29ca",
+  "spec_file": "_bmad-output/implementation-artifacts/spec-6-3-live-feed-probe-draw-archive-and-csv-json-import.md",
+  "story_key": "6-3-live-feed-probe-draw-archive-and-csv-json-import"
+}

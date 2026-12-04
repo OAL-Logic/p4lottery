@@ -167,11 +167,51 @@ export interface RpcError {
   recoverable: boolean;
 }
 
+export type ProbeVerdict = 'LOCKED_AUTOMATED' | 'MANUAL_IMPORT_ONLY' | 'DEGRADED';
+
+/** One probed endpoint (contracts §5.2). */
+export interface FeedProbeEndpointResult {
+  gameSlug: string;
+  provider: string;
+  url: string;
+  httpStatus: number | null;
+  latencyMs: number | null;
+  wafBlocked: boolean;
+  /** Detected WAF signature (`akamai-403`, `http-429`, `timeout`, `network`) or `null`. */
+  wafSignature: string | null;
+  parseValid: boolean;
+  latestContestId: number | null;
+  latestDrawDate: string | null;
+  verdict: ProbeVerdict;
+  notes: string;
+}
+
+/** Pre-lock feed probe report written by `web/scripts/probe-feeds.mjs` (contracts §5.2). */
 export interface FeedProbeReportV1 {
-  schema: 'p4lottery.feed-probe';
-  version: 1;
+  schemaVersion: 'feed-probe-report.v1';
+  runId: string;
   probedAt: string;
-  feeds: { slug: string; url: string; status: number; ok: boolean; wafBlocked: boolean }[];
+  runnerOs: string;
+  summary: { totalProbed: number; lockedAutomated: number; manualImportOnly: number; degraded: number };
+  endpoints: FeedProbeEndpointResult[];
+}
+
+/** `freshness` metadata stamped on draw snapshots by `sync-draws.mjs` (contracts §5.1). */
+export interface SnapshotFreshness {
+  lastSyncedAt: string;
+  latestContestId: number;
+  latestDrawDate: string | null;
+  totalDraws: number;
+  staleThresholdDays: number;
+}
+
+/** `integrity` metadata stamped on draw snapshots by `sync-draws.mjs` (contracts §5.1). */
+export interface SnapshotIntegrity {
+  sha256: string;
+  monotonicVerified: boolean;
+  minContestId: number;
+  maxContestId: number;
+  gapCount: number;
 }
 
 /** Fence carried by every request and response. */

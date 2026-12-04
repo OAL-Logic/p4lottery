@@ -1,8 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { TOOL_VIEWS, packDraws, type DrawRulesV1, type EraScope, type Ticket, type ToolView, type VaultSettings } from '../contracts';
 import { makeFormatter, type Formatter } from '../i18n';
-import { P4Storage, parseDrawFile, type StoredGame } from '../storage';
-import { fetchDraws } from '../storage/loader';
+import { P4Storage, type ImportOutcome, type StoredGame } from '../storage';
 import { RpcClient } from '../worker/rpcClient';
 import type { AnalysisResult } from '../engine/analyze';
 
@@ -40,7 +39,8 @@ export interface GameCtx {
   setView: (v: ToolView) => void;
   settings: VaultSettings;
   setSettings: (p: VaultSettings) => Promise<void>;
-  importText: (text: string, filename: string) => Promise<{ ok: boolean; n?: number; lastId?: number; errors?: string[] }>;
+  /** Explicit CSV/JSON import through `P4Storage.importDrawFile`; `byteSize` comes from `File.size`. */
+  importText: (text: string, filename: string, byteSize?: number) => Promise<ImportOutcome>;
   tickets: Ticket[];
   setTickets: (t: Ticket[]) => void;
   /** Prize per tier key (`main+bonus`) typed by the user for honest EV. */
@@ -134,18 +134,8 @@ export function GameProvider({ rules, locale, children }: { rules: DrawRulesV1; 
       try {
         setStatus('loading');
         const notes: Notice[] = [];
-        let stored = (await storage.getGame(rules.slug)) ?? null;
-        try {
-          const feed = await fetchDraws(rules.slug);
-          if (feed.records.length) {
-            const r = await storage.acceptSnapshot(rules, feed.records, feed.source);
-            if (r.accepted) stored = r.game;
-            else if (r.reason === 'STALE_CONTEST')
-              notes.push({ id: 'stale-contest', kind: 'stale', key: 'fresh.rejectedStale', params: { incoming: r.incomingLast, stored: r.storedLast } });
-          }
-        } catch {
-          /* offline or feed blocked: continue with stored data */
-        }
+        const { game: stored, rejected } = await storage.loadGame(rules);
+        if (rejected) notes.push({ id: 'stale-contest', kind: 'stale', key: 'fresh.rejectedStale', params: { incoming: rejected.incoming, stored: rejected.stored } });
         if (!alive) return;
         setNotices(notes);
         setGame(stored);
@@ -227,14 +217,11 @@ export function GameProvider({ rules, locale, children }: { rules: DrawRulesV1; 
   );
 
   const importText = useCallback(
-    async (text: string, filename: string) => {
-      if (!storage) return { ok: false, errors: ['Storage not ready'] };
-      const parsed = parseDrawFile(text, filename, rules);
-      if (!parsed.records.length) return { ok: false, errors: parsed.errors.length ? parsed.errors : ['No draws found'] };
-      const r = await storage.acceptSnapshot(rules, parsed.records, 'import', { override: true });
-      if (!r.accepted) return { ok: false, errors: [r.reason] };
-      setReload((x) => x + 1);
-      return { ok: true, n: parsed.records.length, lastId: r.game.lastContestId, errors: parsed.errors };
+    async (text: string, filename: string, byteSize?: number): Promise<ImportOutcome> => {
+      if (!storage) return { ok: false, code: 'NOT_READY', errors: [] };
+      const r = await storage.importDrawFile(rules, text, filename, byteSize);
+      if (r.ok) setReload((x) => x + 1);
+      return r;
     },
     [storage, rules],
   );

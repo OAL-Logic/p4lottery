@@ -2,6 +2,7 @@
   "feeds": [
     {
       "slug": "us/powerball",
+      "provider": "NY Open Data (Socrata SODA)",
       "adapter": "soda-powerball",
       "url": "https://data.ny.gov/resource/d6yy-54nr.json",
       "cadenceDays": 3,
@@ -9,6 +10,7 @@
     },
     {
       "slug": "us/mega-millions",
+      "provider": "NY Open Data (Socrata SODA)",
       "adapter": "soda-megamillions",
       "url": "https://data.ny.gov/resource/5xaw-6ayf.json",
       "cadenceDays": 4,
@@ -16,11 +18,75 @@
     },
     {
       "slug": "br/mega-sena",
+      "provider": "CAIXA Loterias",
       "adapter": "caixa-latest",
       "url": "https://servicebus2.caixa.gov.br/portaldeloterias/api/megasena",
       "cadenceDays": 3,
       "lock": false,
       "note": "Probe only. Caixa contest numbers need reconciliation with bundled ids before a lock."
+    },
+    {
+      "slug": "br/lotofacil",
+      "provider": "CAIXA Loterias",
+      "adapter": "caixa-latest",
+      "url": "https://servicebus2.caixa.gov.br/portaldeloterias/api/lotofacil",
+      "cadenceDays": 2,
+      "lock": false,
+      "note": "Probe only. Caixa contest numbers need reconciliation with bundled ids before a lock."
+    },
+    {
+      "slug": "br/quina",
+      "provider": "CAIXA Loterias",
+      "adapter": "caixa-latest",
+      "url": "https://servicebus2.caixa.gov.br/portaldeloterias/api/quina",
+      "cadenceDays": 2,
+      "lock": false,
+      "note": "Probe only. Caixa contest numbers need reconciliation with bundled ids before a lock."
+    },
+    {
+      "slug": "br/lotomania",
+      "provider": "CAIXA Loterias",
+      "adapter": "caixa-latest",
+      "url": "https://servicebus2.caixa.gov.br/portaldeloterias/api/lotomania",
+      "cadenceDays": 3,
+      "lock": false,
+      "note": "Probe only. Caixa contest numbers need reconciliation with bundled ids before a lock."
+    },
+    {
+      "slug": "br/dupla-sena",
+      "provider": "CAIXA Loterias",
+      "adapter": "caixa-latest",
+      "url": "https://servicebus2.caixa.gov.br/portaldeloterias/api/duplasena",
+      "cadenceDays": 4,
+      "lock": false,
+      "note": "Probe only. Caixa contest numbers need reconciliation with bundled ids before a lock."
+    },
+    {
+      "slug": "br/dia-de-sorte",
+      "provider": "CAIXA Loterias",
+      "adapter": "caixa-latest",
+      "url": "https://servicebus2.caixa.gov.br/portaldeloterias/api/diadesorte",
+      "cadenceDays": 3,
+      "lock": false,
+      "note": "Probe only. Caixa contest numbers need reconciliation with bundled ids before a lock."
+    },
+    {
+      "slug": "br/mais-milionaria",
+      "provider": "CAIXA Loterias",
+      "adapter": "caixa-latest",
+      "url": "https://servicebus2.caixa.gov.br/portaldeloterias/api/maismilionaria",
+      "cadenceDays": 4,
+      "lock": false,
+      "note": "Probe only. Caixa contest numbers need reconciliation with bundled ids before a lock."
+    },
+    {
+      "slug": "eu/euro-millions",
+      "provider": "UK National Lottery",
+      "adapter": "csv-draw-history",
+      "url": "https://www.national-lottery.co.uk/results/euromillions/draw-history/csv",
+      "cadenceDays": 4,
+      "lock": false,
+      "note": "Probe only. Operator draw numbers need reconciliation with bundled ids before a lock."
     }
   ]
 }

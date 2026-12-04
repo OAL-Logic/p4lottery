@@ -17,6 +17,8 @@ import {
 } from '../contracts';
 import { memoryBackend, openBackend, type Backend, type Row } from './backends';
 import { SchemaError, sanitizePresetData, scanPii } from './pii';
+import { parseDrawFile } from './importers';
+import { fetchDraws } from './loader';
 
 export { SchemaError } from './pii';
 export * from './urlpack';
@@ -37,6 +39,24 @@ export interface StoredGame {
 export type AcceptResult =
   | { accepted: true; game: StoredGame }
   | { accepted: false; reason: 'STALE_CONTEST' | 'EMPTY'; storedLast: number; incomingLast: number };
+
+/** Largest draw-history file the import accepts (5 MiB). */
+export const MAX_IMPORT_BYTES = 5 * 1024 * 1024;
+/** Most data rows (CSV lines after the header, JSON items) the import accepts. */
+export const MAX_IMPORT_ROWS = 50_000;
+
+export type ImportErrorCode = 'TOO_LARGE' | 'TOO_MANY_ROWS' | 'NO_DRAWS' | 'STALE_CONTEST' | 'NOT_READY';
+
+/** Result of `P4Storage.importDrawFile`. `errors` holds per-row English detail strings from the parser. */
+export type ImportOutcome =
+  | { ok: true; n: number; rejected: number; lastId: number; errors: string[] }
+  | { ok: false; code: ImportErrorCode; errors: string[]; bytes?: number; rows?: number };
+
+export interface LoadGameResult {
+  game: StoredGame | null;
+  /** Set when the bundled feed was older than the stored data (monotonic guard). */
+  rejected?: { incoming: number; stored: number };
+}
 
 const THEME_KEY = 'p4_theme';
 
@@ -135,6 +155,48 @@ export class P4Storage {
     if (stored && stored.datasetRevision !== revision) await this.invalidateAnalyses(rules.slug);
     this.notify('games');
     return { accepted: true, game };
+  }
+
+  /**
+   * Sole draw loader: returns the stored game after offering it the bundled static snapshot.
+   * The monotonic guard keeps newer stored data; fetch errors fall back to stored data.
+   */
+  async loadGame(rules: DrawRulesV1): Promise<LoadGameResult> {
+    let game = (await this.getGame(rules.slug)) ?? null;
+    let rejected: LoadGameResult['rejected'];
+    try {
+      const feed = await fetchDraws(rules.slug);
+      if (feed.records.length) {
+        const r = await this.acceptSnapshot(rules, feed.records, feed.source);
+        if (r.accepted) game = r.game;
+        else if (r.reason === 'STALE_CONTEST') rejected = { incoming: r.incomingLast, stored: r.storedLast };
+      }
+    } catch {
+      /* offline or feed blocked: continue with stored data */
+    }
+    return rejected ? { game, rejected } : { game };
+  }
+
+  /**
+   * Explicit user CSV/JSON import (the only override of the monotonic guard).
+   * Bounds: `MAX_IMPORT_BYTES` and `MAX_IMPORT_ROWS`. Valid rows are stored; invalid rows are counted and listed.
+   */
+  async importDrawFile(rules: DrawRulesV1, text: string, filename: string, byteSize?: number): Promise<ImportOutcome> {
+    const bytes = byteSize ?? new TextEncoder().encode(text).length;
+    if (bytes > MAX_IMPORT_BYTES) return { ok: false, code: 'TOO_LARGE', errors: [], bytes };
+    const parsed = parseDrawFile(text, filename, rules);
+    if (parsed.rows > MAX_IMPORT_ROWS) return { ok: false, code: 'TOO_MANY_ROWS', errors: [], rows: parsed.rows };
+    if (!parsed.records.length)
+      return { ok: false, code: 'NO_DRAWS', errors: parsed.errors.length ? parsed.errors : ['No draws found'], rows: parsed.rows };
+    const r = await this.acceptSnapshot(rules, parsed.records, 'import', { override: true });
+    if (!r.accepted) return { ok: false, code: r.reason === 'EMPTY' ? 'NO_DRAWS' : 'STALE_CONTEST', errors: parsed.errors };
+    return {
+      ok: true,
+      n: parsed.records.length,
+      rejected: Math.max(0, parsed.rows - parsed.records.length),
+      lastId: r.game.lastContestId,
+      errors: parsed.errors,
+    };
   }
 
   unpack(rules: DrawRulesV1, g: StoredGame): DrawRecord[] {

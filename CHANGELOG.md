@@ -12,6 +12,16 @@ Pre-public internal releases (`1.0.0` through `11.13.0`) live in [docs/CHANGELOG
 
 ### Added
 
+- **Feed probe, monotonic draw archive and CSV/JSON import bounds (Story 6.3)**:
+  - Changed `web/scripts/probe-feeds.mjs` to write a `FeedProbeReportV1` report. Each endpoint records its HTTP status, latency, WAF signature, latest draw and verdict.
+  - Set the verdict order to WAF block, then HTTP or payload error, then probe-only feed, then stale data. The rule is in `web/scripts/feeds-lib.mjs` and has unit tests.
+  - Extended `web/data-feeds.json` to all 10 adapters. Only the 2 SODA feeds have `lock: true`. The Caixa and EuroMillions feeds stay probe-only until contest ids are reconciled.
+  - Changed `sync-draws.mjs` to fetch only `LOCKED_AUTOMATED` feeds. Each run starts from the newer of the bundled snapshot and the previous `data` branch snapshot. A feed rollback cannot lower the last contest id.
+  - Added `freshness` and `integrity` metadata (SHA-256, monotonic check, gap count) to each written snapshot. The `web-data-sync` workflow clones the previous `data` branch before the sync.
+  - Added `P4Storage.loadGame` and `P4Storage.importDrawFile`. The UI no longer fetches or parses draw files itself.
+  - Added import bounds: 5 MiB and 50,000 rows. The import returns the codes `TOO_LARGE`, `TOO_MANY_ROWS` and `NO_DRAWS`.
+  - Settings shows a localized message, the rejected row count and the first 5 row errors. The strings are in all 5 locales.
+  - Tested on Mega-Sena 6/60, Lotofácil 15/25 and Powerball 5/69+1/26 (`web/tests/feeds.test.ts`, `web/tests/storage.test.ts`).
 - **Web shell layout, Game Switcher groups and freshness pill (Story 6.2)**:
   - Added a navigation drawer below `1024px`. It uses a native modal `<dialog>` that holds all 7 tool links. On Mobile it also holds the locale and theme controls.
   - Limited the Mobile (`< 768px`) bottom bar to `Dashboard | X-Ray | Wheels | Vault`. Tablet no longer shows a bottom bar.

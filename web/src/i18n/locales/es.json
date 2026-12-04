@@ -211,6 +211,15 @@
     "theme": "Tema",
     "importTitle": "Importar historial de sorteos",
     "importFile": "Elige un archivo CSV o JSON",
+    "importError": {
+      "TOO_LARGE": "Este archivo supera los {{max}} MiB. Elige un archivo más pequeño.",
+      "TOO_MANY_ROWS": "Este archivo tiene más de {{max}} filas. Divídelo en archivos más pequeños.",
+      "NO_DRAWS": "No se encontraron sorteos válidos en este archivo. No se importó nada.",
+      "STALE_CONTEST": "El archivo es más antiguo que los sorteos guardados. No se importó nada.",
+      "NOT_READY": "El almacenamiento local aún no está listo. Inténtalo de nuevo en un momento."
+    },
+    "importRejected": "Filas rechazadas: {{n}}",
+    "importMore": "y {{n}} más",
     "storage": "Almacenamiento local"
   },
   "print": {

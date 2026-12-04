@@ -6,6 +6,8 @@ export interface ImportResult {
   errors: string[];
   /** True when contest ids were generated because the file had none. */
   autoIds: boolean;
+  /** Data rows (CSV lines after the header, JSON items) the parser examined. */
+  rows: number;
 }
 
 const ID_KEYS = ['contestid', 'contest', 'concurso', 'draw_id', 'drawid', 'id'];
@@ -92,7 +94,7 @@ function fromFlat(rules: DrawRulesV1, nums: number[], label: string, errors: str
 export function parseCsv(text: string, rules: DrawRulesV1): ImportResult {
   const errors: string[] = [];
   const lines = text.replace(/^﻿/, '').split(/\r?\n/).filter((l) => l.trim() !== '');
-  if (!lines.length) return { records: [], errors: ['File is empty'], autoIds: false };
+  if (!lines.length) return { records: [], errors: ['File is empty'], autoIds: false, rows: 0 };
   const delim = [';', '\t', ','].find((d) => lines[0]!.includes(d)) ?? ',';
   const split = (l: string) => l.split(delim).map((c) => c.trim().replace(/^"|"$/g, ''));
   const order: 'DMY' | 'MDY' = rules.jurisdiction === 'us' ? 'MDY' : 'DMY';
@@ -111,7 +113,7 @@ export function parseCsv(text: string, rules: DrawRulesV1): ImportResult {
     idCol = 0;
     dateCol = 1;
   }
-  if (dateCol < 0) return { records: [], errors: ['No date column found (expected YYYY-MM-DD or DD/MM/YYYY)'], autoIds: false };
+  if (dateCol < 0) return { records: [], errors: ['No date column found (expected YYYY-MM-DD or DD/MM/YYYY)'], autoIds: false, rows: lines.length - start };
   const autoIds = idCol < 0;
   const records: DrawRecord[] = [];
   for (let li = start; li < lines.length; li++) {
@@ -141,7 +143,7 @@ export function parseCsv(text: string, rules: DrawRulesV1): ImportResult {
     records.forEach((r, i) => (r.contestId = i + 1));
   } else records.sort((a, b) => a.contestId - b.contestId);
   checkDuplicates(records, errors);
-  return { records, errors, autoIds };
+  return { records, errors, autoIds, rows: lines.length - start };
 }
 
 function checkDuplicates(records: DrawRecord[], errors: string[]): void {
@@ -158,10 +160,10 @@ export function parseJson(text: string, rules: DrawRulesV1): ImportResult {
   try {
     data = JSON.parse(text);
   } catch {
-    return { records: [], errors: ['Invalid JSON'], autoIds: false };
+    return { records: [], errors: ['Invalid JSON'], autoIds: false, rows: 0 };
   }
   const arr = Array.isArray(data) ? data : Array.isArray((data as { draws?: unknown })?.draws) ? (data as { draws: unknown[] }).draws : null;
-  if (!arr) return { records: [], errors: ['Expected an array of draws'], autoIds: false };
+  if (!arr) return { records: [], errors: ['Expected an array of draws'], autoIds: false, rows: 0 };
   const order: 'DMY' | 'MDY' = rules.jurisdiction === 'us' ? 'MDY' : 'DMY';
   const records: DrawRecord[] = [];
   arr.forEach((item, i) => {
@@ -200,7 +202,7 @@ export function parseJson(text: string, rules: DrawRulesV1): ImportResult {
   });
   records.sort((a, b) => a.contestId - b.contestId);
   checkDuplicates(records, errors);
-  return { records, errors, autoIds: false };
+  return { records, errors, autoIds: false, rows: arr.length };
 }
 
 export function parseDrawFile(text: string, filename: string, rules: DrawRulesV1): ImportResult {

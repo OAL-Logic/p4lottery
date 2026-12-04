@@ -42,18 +42,43 @@ jobs:
           pip install pyyaml numpy scipy
           python3 scripts/export_web_data.py --out "$RUNNER_TEMP/data" --fixtures "$RUNNER_TEMP/fixtures"
 
+      - name: Clone the previous data branch (monotonic base)
+        id: prev
+        env:
+          GH_REPO_URL: https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git
+        run: |
+          set -euo pipefail
+          prev="$RUNNER_TEMP/prev"
+          set +e
+          git ls-remote --exit-code --heads "$GH_REPO_URL" data >/dev/null
+          rc=$?
+          set -e
+          if [ "$rc" -eq 0 ]; then
+            # the branch exists: a failed clone fails the job (never re-seed from older bundled data)
+            git clone -q --depth=1 --branch data "$GH_REPO_URL" "$prev"
+            echo "found=true" >> "$GITHUB_OUTPUT"
+          elif [ "$rc" -eq 2 ]; then
+            echo "No data branch yet. Sync starts from the bundled snapshots."
+            mkdir -p "$prev"
+            echo "found=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "git ls-remote failed (exit $rc). Stopping so the data branch is not overwritten." >&2
+            exit "$rc"
+          fi
+
       - name: Probe feeds (FeedProbeReportV1)
         working-directory: web
         run: node scripts/probe-feeds.mjs "$RUNNER_TEMP/data/feed-probe-report.json"
 
       - name: Sync verified feeds (monotonic contestId guard)
         working-directory: web
-        run: node --experimental-strip-types scripts/sync-draws.mjs "$RUNNER_TEMP/data/feed-probe-report.json" "$RUNNER_TEMP/data"
+        run: node --experimental-strip-types scripts/sync-draws.mjs "$RUNNER_TEMP/data/feed-probe-report.json" "$RUNNER_TEMP/data" "$RUNNER_TEMP/prev"
 
       - name: Force-push a single-commit orphan data branch (only on change)
         id: push
         env:
           GH_REPO_URL: https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git
+          PREV_FOUND: ${{ steps.prev.outputs.found }}
         run: |
           set -euo pipefail
           out="$RUNNER_TEMP/orphan"
@@ -61,14 +86,14 @@ jobs:
           cp "$RUNNER_TEMP"/data/draws/*.json "$out/draws/"
           cp "$RUNNER_TEMP/data/feed-probe-report.json" "$out/"
 
-          # Compare the draws (not the generatedAt stamps) with the current data branch.
+          # Compare the draws and metadata (not the run stamps) with the current data branch.
           prev="$RUNNER_TEMP/prev"
           changed=true
-          if git clone -q --depth=1 --branch data "$GH_REPO_URL" "$prev" 2>/dev/null; then
+          if [ "$PREV_FOUND" = "true" ]; then
             changed=false
             for f in "$out"/draws/*.json; do
               old="$prev/draws/$(basename "$f")"
-              if [ ! -f "$old" ] || ! cmp -s <(jq -S 'del(.generatedAt)' "$f") <(jq -S 'del(.generatedAt)' "$old"); then
+              if [ ! -f "$old" ] || ! cmp -s <(jq -S 'del(.generatedAt, .freshness.lastSyncedAt)' "$f") <(jq -S 'del(.generatedAt, .freshness.lastSyncedAt)' "$old"); then
                 changed=true
                 break
               fi

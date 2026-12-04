@@ -1,6 +1,8 @@
 import 'fake-indexeddb/auto';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
+  MAX_IMPORT_BYTES,
+  MAX_IMPORT_ROWS,
   P4Storage,
   SchemaError,
   decodeUrlPack,
@@ -184,3 +186,156 @@ import { fileURLToPath } from 'node:url';
 function readRules(n: string) {
   return readFileSync(join(dirname(fileURLToPath(import.meta.url)), '..', 'public', 'data', 'rules', `${n}.json`), 'utf-8');
 }
+
+describe('P4Storage draw import (bounds, partial rows, codes)', () => {
+  const ms = loadFixture('br-mega-sena').rules;
+  const lf = loadFixture('br-lotofacil').rules;
+  const pb = loadFixture('us-powerball').rules;
+  const msRow = (i: number) => `${i},2024-01-${String((i % 28) + 1).padStart(2, '0')},1,2,3,4,5,${6 + (i % 50)}`;
+  const lfRow = (i: number) => `${i};${String((i % 28) + 1).padStart(2, '0')}/02/2024;${Array.from({ length: 15 }, (_, j) => j + 1).join(';')}`;
+  const pbItem = (i: number) => ({ contestId: i, date: `2024-03-${String((i % 28) + 1).padStart(2, '0')}`, numbers: [1, 2, 3, 4, 5], bonus: [(i % 26) + 1] });
+
+  it.each([
+    ['Mega-Sena CSV', ms, 'h.csv', 'contest,date,a,b,c,d,e,f\n' + 'x'.repeat(10)],
+    ['Lotofácil CSV', lf, 'h.csv', 'x'],
+    ['Powerball JSON', pb, 'h.json', '[]'],
+  ])('%s: over MAX_IMPORT_BYTES -> TOO_LARGE (declared or measured size)', async (_n, rules, name, text) => {
+    const s = P4Storage.memory();
+    expect(await s.importDrawFile(rules, text, name, MAX_IMPORT_BYTES + 1)).toMatchObject({ ok: false, code: 'TOO_LARGE' });
+    expect(await s.getGame(rules.slug)).toBeUndefined();
+  });
+  it('measures the byte size when none is given', async () => {
+    const s = P4Storage.memory();
+    const big = 'é'.repeat(MAX_IMPORT_BYTES / 2 + 1); // 2 bytes each in UTF-8
+    expect(await s.importDrawFile(ms, big, 'big.csv')).toMatchObject({ ok: false, code: 'TOO_LARGE' });
+  });
+
+  it('too many rows -> TOO_MANY_ROWS for CSV lines and JSON items; the header does not count', async () => {
+    const s = P4Storage.memory();
+    const header = 'contest,date,a,b,c,d,e,f';
+    const atLimit = [header, ...Array.from({ length: MAX_IMPORT_ROWS }, (_, i) => msRow(i + 1))].join('\n');
+    expect(await s.importDrawFile(ms, atLimit, 'limit.csv')).toMatchObject({ ok: true, n: MAX_IMPORT_ROWS });
+    const csv = [header, ...Array.from({ length: MAX_IMPORT_ROWS + 1 }, (_, i) => msRow(i + 1))].join('\n');
+    expect(await s.importDrawFile(ms, csv, 'many.csv')).toMatchObject({ ok: false, code: 'TOO_MANY_ROWS', rows: MAX_IMPORT_ROWS + 1 });
+    const json = JSON.stringify(Array.from({ length: MAX_IMPORT_ROWS + 1 }, () => 0));
+    expect(await s.importDrawFile(pb, json, 'many.json')).toMatchObject({ ok: false, code: 'TOO_MANY_ROWS' });
+    expect(await s.getGame(pb.slug)).toBeUndefined();
+  });
+
+  it.each([
+    ['Mega-Sena', ms, 'p.csv', () => ['contest,date,a,b,c,d,e,f', ...Array.from({ length: 8 }, (_, i) => msRow(i + 1)), '9,2024-02-01,1,2,3,4,5,99', '10,not-a-date,1,2,3,4,5,6'].join('\n')],
+    ['Lotofácil', lf, 'p.csv', () => [...Array.from({ length: 8 }, (_, i) => lfRow(i + 1)), '9;10/03/2024;1;2;3', '10;11/03/2024;' + Array.from({ length: 15 }, (_, j) => j + 20).join(';')].join('\n')],
+    ['Powerball', pb, 'p.json', () => JSON.stringify([...Array.from({ length: 8 }, (_, i) => pbItem(i + 1)), { ...pbItem(9), bonus: [99] }, { contestId: 10, date: 'x', numbers: [1, 2, 3, 4, 5], bonus: [1] }])],
+  ])('%s: 10 rows, 2 invalid -> stores 8 and lists the errors', async (_n, rules, name, make) => {
+    const s = P4Storage.memory();
+    const r = await s.importDrawFile(rules, make(), name);
+    expect(r).toMatchObject({ ok: true, n: 8, rejected: 2, lastId: 8 });
+    expect(r.errors.length).toBe(2);
+    expect((await s.getGame(rules.slug))!).toMatchObject({ lastContestId: 8, source: 'import' });
+  });
+
+  it.each([
+    ['Mega-Sena', ms, 'bad.csv', 'contest,date,a,b,c,d,e,f\n1,2024-01-01,1,2,3\n2,2024-01-02,1,1,1,1,1,1\n'],
+    ['Lotofácil', lf, 'empty.csv', ''],
+    ['Powerball', pb, 'bad.json', '{"draws":[{"contestId":1,"date":"2024-01-01","numbers":[99,1,2,3,4],"bonus":[1]}]}'],
+  ])('%s: nothing valid -> NO_DRAWS with errors', async (_n, rules, name, text) => {
+    const s = P4Storage.memory();
+    const r = await s.importDrawFile(rules, text, name);
+    expect(r).toMatchObject({ ok: false, code: 'NO_DRAWS' });
+    expect(r.errors.length).toBeGreaterThan(0);
+    expect(await s.getGame(rules.slug)).toBeUndefined();
+  });
+
+  it('import overrides newer stored data (explicit user override)', async () => {
+    const s = P4Storage.memory();
+    await s.acceptSnapshot(f.rules, records, 'official');
+    const r = await s.importDrawFile(ms, ['contest,date,a,b,c,d,e,f', msRow(1), msRow(2)].join('\n'), 'old.csv');
+    expect(r).toMatchObject({ ok: true, n: 2, lastId: 2 });
+    expect((await s.getGame(ms.slug))!.lastContestId).toBe(2);
+  });
+});
+
+describe('P4Storage.loadGame (sole draw loader)', () => {
+  afterEach(() => vi.unstubAllGlobals());
+  const wire = (recs: typeof records) => ({ slug: f.rules.slug, source: 'official', generatedAt: '2026-12-01T00:00:00Z', draws: recs.map((r) => [r.contestId, r.date, r.draws.map((d) => d.pools)]) });
+  const stubFetch = (body: unknown, ok = true) => {
+    const fn = vi.fn(async () => ({ ok, status: ok ? 200 : 503, json: async () => body }));
+    vi.stubGlobal('fetch', fn);
+    return fn;
+  };
+
+  it('accepts the bundled snapshot on first load', async () => {
+    const fn = stubFetch(wire(records));
+    const s = P4Storage.memory();
+    const r = await s.loadGame(f.rules);
+    expect(fn).toHaveBeenCalledWith(expect.stringMatching(/data\/draws\/br-mega-sena\.json$/));
+    expect(r.rejected).toBeUndefined();
+    expect(r.game!.lastContestId).toBe(3003);
+  });
+  it('rejects an older bundled snapshot and keeps stored data', async () => {
+    const s = P4Storage.memory();
+    await s.acceptSnapshot(f.rules, records, 'official');
+    stubFetch(wire(records.slice(0, 50)));
+    const r = await s.loadGame(f.rules);
+    expect(r.rejected).toEqual({ incoming: records[49]!.contestId, stored: 3003 });
+    expect(r.game!.lastContestId).toBe(3003);
+  });
+  it('falls back to stored data when the feed fails', async () => {
+    const s = P4Storage.memory();
+    stubFetch(null, false);
+    expect(await s.loadGame(f.rules)).toEqual({ game: null });
+  });
+});
+
+describe('layering: UI never loads draws itself', () => {
+  it('no file under src/ui references fetchDraws, parseDrawFile, parseCsv, parseJson or fetch(', async () => {
+    const { readdirSync, statSync } = await import('node:fs');
+    const uiDir = join(dirname(fileURLToPath(import.meta.url)), '..', 'src', 'ui');
+    const walk = (d: string): string[] => readdirSync(d).flatMap((n) => (statSync(join(d, n)).isDirectory() ? walk(join(d, n)) : [join(d, n)]));
+    const files = walk(uiDir).filter((p) => /\.(ts|tsx)$/.test(p));
+    expect(files.length).toBeGreaterThan(0);
+    for (const p of files) {
+      const src = readFileSync(p, 'utf-8');
+      for (const banned of ['fetchDraws', 'parseDrawFile', 'parseCsv', 'parseJson']) expect(src.includes(banned), `${p} uses ${banned}`).toBe(false);
+      expect(/\bfetch\(/.test(src), `${p} calls fetch(`).toBe(false);
+    }
+  });
+});
+
+describe('Settings import feedback helpers', () => {
+  it('lists the first 5 row errors plus the remaining count', async () => {
+    const { errorPreview } = await import('../src/ui/views/Settings');
+    const errs = Array.from({ length: 8 }, (_, i) => `line ${i + 2}: invalid date`);
+    expect(errorPreview(errs)).toEqual({ shown: errs.slice(0, 5), more: 3 });
+    expect(errorPreview(errs.slice(0, 2))).toEqual({ shown: errs.slice(0, 2), more: 0 });
+  });
+  it('refuses an over-size file before it is read', async () => {
+    const { exceedsImportBytes } = await import('../src/ui/views/Settings');
+    expect(exceedsImportBytes(MAX_IMPORT_BYTES)).toBe(false);
+    expect(exceedsImportBytes(MAX_IMPORT_BYTES + 1)).toBe(true);
+  });
+});
+
+describe('Settings import feedback mapping', () => {
+  it('maps every outcome code and a success to localized text, never a raw key', async () => {
+    const { importFeedback } = await import('../src/ui/views/Settings');
+    const { createI18n, makeFormatter } = await import('../src/i18n');
+    const t = createI18n('en-US').t;
+    const fmt = makeFormatter('en-US', 'USD');
+    const codes = ['TOO_LARGE', 'TOO_MANY_ROWS', 'NO_DRAWS', 'STALE_CONTEST', 'NOT_READY'] as const;
+    for (const code of codes) {
+      const fb = importFeedback({ ok: false, code, errors: code === 'NO_DRAWS' ? ['line 2: invalid date'] : [], rows: code === 'NO_DRAWS' ? 3 : undefined }, t, fmt);
+      expect(fb.failure, code).toBeTruthy();
+      expect(fb.failure, code).not.toContain('settings.');
+      expect(fb.failure, code).not.toContain('{{');
+      expect(fb.msg).toBe('');
+      expect(fb.rejected).toBe(code === 'NO_DRAWS' ? 3 : 0);
+    }
+    expect(importFeedback({ ok: false, code: 'TOO_LARGE', errors: [] }, t, fmt).failure).toContain('5 MiB');
+    expect(importFeedback({ ok: false, code: 'TOO_MANY_ROWS', errors: [] }, t, fmt).failure).toContain('50,000');
+    const ok = importFeedback({ ok: true, n: 1234, rejected: 2, lastId: 3003, errors: ['line 4: invalid date', 'line 9: invalid date'] }, t, fmt);
+    expect(ok).toEqual({ msg: 'Imported 1,234 draws. Last contest #3003.', failure: '', rejected: 2, errors: ['line 4: invalid date', 'line 9: invalid date'] });
+    expect(t('settings.importRejected', { n: '1' })).toBe('Rejected rows: 1');
+    expect(t('settings.importMore', { n: '3' })).not.toContain('settings.');
+  });
+});

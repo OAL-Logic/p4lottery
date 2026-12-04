@@ -1,4 +1,4 @@
-import type { CoveringDesignV1, DrawRecord, DrawRulesV1 } from '../contracts';
+import type { CoveringDesignV1, DrawRecord, DrawRulesV1, SnapshotFreshness, SnapshotIntegrity } from '../contracts';
 import { toUrlSlug } from '../contracts';
 import { wireToRecords, type DrawWireV1 } from './importers';
 
@@ -19,6 +19,9 @@ export interface DrawFeed {
   slug: string;
   source: 'official' | 'synthetic';
   generatedAt: string;
+  /** Stamped by `scripts/sync-draws.mjs`; absent on snapshots exported before Story 6.3. */
+  freshness?: SnapshotFreshness;
+  integrity?: SnapshotIntegrity;
   draws: DrawWireV1[];
 }
 
