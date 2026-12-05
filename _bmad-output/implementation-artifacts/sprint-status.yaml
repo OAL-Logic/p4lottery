@@ -84,7 +84,7 @@ development_status:
   6-2-responsive-observatory-pwa-shell-global-game-switcher-5-loca: done
   6-3-pre-lock-live-feed-probe-monotonic-draw-archive-first-class: done
   6-4-build-time-56-route-vite-8-ssg-pre-rendering-zero-bloat-gith: done
-  epic-6-retrospective: optional
+  epic-6-retrospective: done
 
   epic-7: in-progress
   7-1-zero-dependency-typed-postmessage-worker-rpc-mainthreadchunk: done
@@ -339,6 +339,56 @@ action_items:
       clauses forbid modifying shared seams (API, gateway, CLI, store)"
     owner: "Winston"
     status: open
+    ref: "_bmad-output/implementation-artifacts/epic-4-retro-2026-12-05.md"
+  - id: "epic-6-retro-item-28-align-github-workflows-web-pages-yml-44"
+    epic: 6
+    action: "Align .github/workflows/web-pages.yml:44-50 with web-data-sync.yml:53-67
+      by pinning refs/heads/data in git ls-remote, failing on non-2 exit codes, and
+      removing redundant web/scripts/export-draw-rules.py path filter"
+    owner: "Amelia"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-6-retro-2026-12-05.md"
+  - id: "epic-6-retro-item-29-preserve-explicit-user-csv-json-imports"
+    epic: 6
+    action: "Preserve explicit user CSV/JSON imports (source=import) with lastContestId
+      < bundledLast across P4Storage.loadGame() reloads in web/src/storage/index.ts
+      and add a regression test in web/tests/storage.test.ts"
+    owner: "Amelia"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-6-retro-2026-12-05.md"
+  - id: "epic-6-retro-item-30-translate-missing-epic-6-settings-storag"
+    epic: 6
+    action: "Translate missing Epic 6 Settings, Storage, Game, and Month i18n keys
+      in web/src/i18n/locales/{pt-BR,es,fr,de}.json and strengthen web/tests/site.test.tsx
+      to catch untranslated en-US.json key drift"
+    owner: "Amelia"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-6-retro-2026-12-05.md"
+  - id: "epic-6-retro-item-31-add-an-automated-architecture-boundary-c"
+    epic: 6
+    action: "Add an automated architecture-boundary check in web/scripts/verify-dist.mjs
+      (or Vitest) enforcing zero runtime web/src/ui -> web/src/engine imports and
+      engine-free entry chunks (DW-22)"
+    owner: "Murat"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-6-retro-2026-12-05.md"
+  - id: "epic-6-retro-item-32-reconcile-web-pwa-architecture-md-and-we"
+    epic: 6
+    action: "Reconcile web-pwa-architecture.md and web-pwa-contracts.md against Epic
+      6 contracts (56 routes with ?view=, web/scripts/, 6 Dexie stores, draws[].pools[][],
+      latestContestId 0 for empty snapshots) and archive/remove obsolete v10 6-1..6-4
+      stubs"
+    owner: "John"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-6-retro-2026-12-05.md"
+  - id: "epic-6-retro-item-33-keep-bmad-loop-story-specs-below-the-ove"
+    epic: 6
+    action: "Keep bmad-loop story specs below the oversized threshold (splitting CI/script
+      and UI/storage seams) and run recommended follow-up review passes immediately
+      upon bmad-loop confirm before starting the next epic"
+    owner: "Winston"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-6-retro-2026-12-05.md"
   - id: "epic-5-retro-item-34-wire-value_dist-even_odd_ratio-high_low_"
     epic: 5
     action: "Wire value_dist (even_odd_ratio, high_low_ratio, sum_range, span_range,

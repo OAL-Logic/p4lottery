@@ -1,0 +1,47 @@
+- id: "1"
+  title: Harden Pages data-branch lookup and UI/engine build guardrails
+  description: >-
+    Pin refs/heads/data with fail-closed git ls-remote handling (exit 2 only fallback)
+    and remove the redundant path filter in web-pages.yml (CAP-1). Add automated
+    verification in verify-dist.mjs and site.test.tsx blocking runtime ui-to-engine
+    imports and engine code in the main entry chunk (CAP-4, DW-22).
+  spec_checkpoint: false
+  done_checkpoint: false
+- id: "2"
+  title: Preserve explicit user draw imports across reloads and fix JSON BOM
+  description: >-
+    Keep source === 'import' datasets sticky across P4Storage.loadGame() reloads
+    regardless of contest ID, add an active-import indicator and Reset to official
+    archive control in Settings that invalidates cached analyses, and strip leading
+    UTF-8 BOM in parseJson (CAP-2). Add regression tests in storage.test.ts while
+    keeping DW-16, DW-18, and DW-19 deferred.
+  spec_checkpoint: false
+  done_checkpoint: false
+  invoke_dev_with: >-
+    Keep Dexie schema version and 6-store list unchanged; keep DW-16, DW-18, and
+    DW-19 deferred.
+- id: "3"
+  title: Complete 5-locale translation parity and enforce full-key CI gate
+  description: >-
+    Translate all 121 missing keys plus Story 2's new Settings reset keys across
+    pt-BR.json, es.json, fr.json, and de.json (CAP-3). Replace the manual REQUIRED
+    allow-list in web/tests/site.test.tsx with strict full-key parity against
+    en-US.json.
+  spec_checkpoint: false
+  done_checkpoint: false
+  invoke_dev_with: >-
+    Keep all {{placeholder}} tokens identical to en-US.json and avoid hype copy
+    banned by site.test.tsx.
+- id: "4"
+  title: Reconcile Epic 6 contract docs, remove legacy v10 stubs, and retire action items
+  description: >-
+    Reconcile web-pwa-architecture.md and web-pwa-contracts.md in place against
+    shipped Epic 6 contracts and delete the four obsolete v10 6-1..6-4 stubs while
+    keeping spec-6-4's filename intact (CAP-5). Retire completed Epic 6 retro action
+    items 1-5 via sprint_status.py --set-action-status.
+  spec_checkpoint: false
+  done_checkpoint: false
+  invoke_dev_with: >-
+    Keep spec-6-4-build-time-50-route-ssg-and-github-pages-ci.md filename unchanged;
+    retire Epic 6 retro items 1-5 exclusively via sprint_status.py update
+    --set-action-status (never hand-edit sprint-status.yaml).
