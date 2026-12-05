@@ -788,3 +788,61 @@ So that every release meets WCAG 2.2 AA+, multi-archetype accuracy, RTL parity, 
 - **When** the Playwright E2E and accessibility suite runs in CI
 - **Then** it executes Elena's Flow 3 end-to-end (`/pt-BR/br-mega-sena/` → `/en-US/us-powerball/` matrix-era → `?view=xray` 3-state grid + `Recommended` slider → `?view=wheels` live guarantee proof → `?view=ever-won` → A4 print CSS → `?view=vault` `VaultExportV1` JSON / `#v1=` URL-hash round-trip & offline reload) across Desktop and Mobile viewports
 - **And** automated checks verify Light & Dark WCAG 2.2 AA+ contrast, LTR & RTL logical-property mirroring, responsible-play disclaimers resolved by `(game.jurisdiction, active locale)` with universal baseline (including Brazil Law 14,790/2023 SPA/MF & UKGC/ASA), strictly zero ads, zero affiliate/operator links, zero wager/payment facilitation, zero external telemetry or external font CDNs, zero user accounts, and `python3 scripts/check_no_pii.py` exit `0` (`AD-8`, `AD-10`).
+
+---
+
+## Epic 10: CLI Internationalization & Multilingual Repository Documentation
+
+**Goal:** Enable international users to operate the `./p4lottery` CLI in English, Portuguese (`pt_br`), Simplified Chinese (`zh_cn`), Spanish (`es`), French (`fr`), and German (`de`) via a global `--locale` / `P4_LOCALE` mechanism backed by parity-tested YAML catalogs, and provide a Simplified Chinese `README.zh-CN.md` with a GitHub-standard language switcher.
+
+### Story 10.1: Expand `engine/i18n` Locale Catalogs (`zh_cn`, `es`, `fr`, `de`) & Parity Test Suite
+
+As an international CLI user,
+I want `engine/i18n` to ship complete, validated translation catalogs for `zh_cn`, `es`, `fr`, and `de` alongside `en` and `pt_br`,
+So that localized CLI output and reports work reliably in my language without missing keys or broken placeholders.
+
+**Acceptance Criteria:**
+- **Given** `engine/i18n/__init__.py` and `engine/i18n/locales/`
+- **When** `normalize_locale()` receives BCP-47 or short tags (e.g., `zh`, `zh-CN`, `zh-Hans`, `pt-BR`, `es-ES`, `fr-FR`, `de-DE`, `en-US`)
+- **Then** `SUPPORTED_LOCALES` includes `("en", "pt_br", "zh_cn", "es", "fr", "de")` and maps each variant to its canonical locale key (falling back to `"en"` for unknown tags)
+- **And** `engine/i18n/locales/{zh_cn,es,fr,de}.yaml` define every key present in `en.yaml` with matching `{placeholder}` variables and zero orphan keys
+- **And** an automated `pytest` test suite asserts key parity, placeholder parity, non-empty values, and fallback behavior across all 6 locales.
+
+### Story 10.2: Global `--locale` / `-l` Flag & `P4_LOCALE` Environment Fallback on `./p4lottery`
+
+As a CLI operator,
+I want to pass `--locale` / `-l` once at the root `./p4lottery` command or set `P4_LOCALE` in my shell,
+So that every subcommand respects my preferred language without repeating flags on every invocation.
+
+**Acceptance Criteria:**
+- **Given** the root Typer CLI app in `engine/cli/main.py`
+- **When** a user runs `./p4lottery --locale zh-CN <command>` or sets `P4_LOCALE=zh_cn`
+- **Then** the root callback resolves and activates the locale via `set_locale(resolve_locale(...))` before command execution
+- **And** existing per-command `--locale` / `-l` options (e.g., `detect-patterns`, `materialize`) remain backward-compatible and take precedence over the global option and `P4_LOCALE`
+- **And** no new CLI entrypoint is created (`./p4lottery` remains the sole CLI) and existing CLI tests pass unchanged.
+
+### Story 10.3: Core CLI Output, Tables & Report Translation Rollout
+
+As a non-English CLI user,
+I want core CLI commands, Rich tables, and generated report headings to render in my active locale while keeping machine-readable JSON output stable,
+So that daily workflows (diagnostics, prediction, filtering, wheels, backtesting, reports) are readable in my language without breaking scripts.
+
+**Acceptance Criteria:**
+- **Given** core CLI commands and shared Rich formatting helpers under `engine/cli/`
+- **When** a user runs core commands with `--locale zh_cn`, `--locale pt_br`, or `--locale en`
+- **Then** human-facing headings, table column labels, status banners, and report titles render via `engine.i18n.t()` in the active locale
+- **And** machine-readable `--json` output keys remain stable in English across all locales
+- **And** automated tests verify localized output across at least 3 game types (e.g., `br/mega-sena`, `br/lotofacil`, `us/powerball`) and `python3 scripts/check_no_pii.py` and `python3 scripts/check_popperian_governance.py` pass.
+
+### Story 10.4: Simplified Chinese `README.zh-CN.md` & Language Switcher
+
+As a Chinese-speaking developer or researcher discovering the repository on GitHub,
+I want a Simplified Chinese `README.zh-CN.md` linked from the top of `README.md`,
+So that I can understand the project's scientific evidence status, architecture, CLI, Web Edition, and orphan `data`-branch policy in Chinese.
+
+**Acceptance Criteria:**
+- **Given** the repository root containing `README.md`
+- **When** a user opens the repository on GitHub
+- **Then** `README.md` displays a top language switcher (`English | [简体中文](README.zh-CN.md)`) and `README.zh-CN.md` displays the reciprocal switcher (`[English](README.md) | 简体中文`)
+- **And** `README.zh-CN.md` accurately covers the project overview, empirical evidence status, system architecture, quick install/start, CLI i18n usage (`--locale` / `P4_LOCALE`), Web Edition + orphan `data` branch policy, and links to full English documentation
+- **And** `vale README.md`, `python3 scripts/check_no_pii.py`, and `python3 scripts/check_popperian_governance.py` all exit `0`.
