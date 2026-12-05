@@ -35,7 +35,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 
 generated: '2026-05-14'
-last_updated: 2026-12-05
+last_updated: '12-05-2026 16:45'
 project: lottery-engine
 project_key: NOKEY
 tracking_system: file-system
@@ -53,8 +53,8 @@ development_status:
   2-1-the-spatial-retina-riemannian-manifold: done
   2-2-the-resonance-intersection-sigil: done
   2-3-the-distillation-waterfall-ui: done
-  2-4-muon-strike-simulation-cosmic-ray: review
-  epic-2-retrospective: optional
+  2-4-muon-strike-simulation-cosmic-ray: done
+  epic-2-retrospective: done
 
   epic-3: done
   3-1-distributed-marl-swarm-orchestrator: done
@@ -79,30 +79,93 @@ development_status:
   5-5-real-time-telemetry-websocket: done
   epic-5-retrospective: optional
 
-  epic-6: backlog
-  6-1-monorepo-web-starter-drawrulesv1-and-tokens: done
-  6-2-responsive-pwa-shell-game-switcher-and-i18n-rtl: done
-  6-3-live-feed-probe-draw-archive-and-csv-json-import: done
-  6-4-build-time-50-route-ssg-and-github-pages-ci: done
+  epic-6: done
+  6-1-monorepo-web-starter-drawrulesv1-contract-export-adaptive-ob: done
+  6-2-responsive-observatory-pwa-shell-global-game-switcher-5-loca: done
+  6-3-pre-lock-live-feed-probe-monotonic-draw-archive-first-class: done
+  6-4-build-time-56-route-vite-8-ssg-pre-rendering-zero-bloat-gith: done
   epic-6-retrospective: optional
 
-  epic-7: backlog
-  7-1-typed-worker-rpc-fallback-and-universal-bitmasks: done
-  7-2-exact-statistical-diagnostics-and-python-parity-ci: done
-  7-3-observatory-dashboard-svg-charts-and-data-tables: done
-  7-4-3-state-bet-slip-xray-filters-scorer-and-ranking: backlog
+  epic-7: in-progress
+  7-1-zero-dependency-typed-postmessage-worker-rpc-mainthreadchunk: done
+  7-2-exact-statistical-diagnostics-regional-slices-python-vs-ts-g: done
+  7-3-observatory-dashboard-with-zero-dependency-inline-svg-charts: done
+  7-4-interactive-3-state-bet-slip-x-ray-histogram-overlaid-filter: backlog
   epic-7-retrospective: optional
 
   epic-8: backlog
-  8-1-mit-covering-design-compiler-and-wheel-engine: backlog
-  8-2-3-step-covering-wheel-lab-and-guarantee-simulator: backlog
-  8-3-have-my-numbers-ever-won-full-history-checker: backlog
-  8-4-historical-backtester-and-jetsam-safe-monte-carlo: backlog
+  8-1-mit-covering-design-records-build-time-compiler-verified-c-v: backlog
+  8-2-3-step-interactive-covering-wheel-lab-live-conditional-guara: backlog
+  8-3-1-click-have-my-numbers-ever-won-full-history-checker: backlog
+  8-4-historical-strategy-backtester-jetsam-safe-monte-carlo-ev-si: backlog
   epic-8-retrospective: optional
 
   epic-9: backlog
-  9-1-hypergeometric-odds-cost-table-and-tax-calculator: backlog
-  9-2-paper-trading-ledger-and-pii-free-syndicate-splits: backlog
-  9-3-offline-pwa-safari-itp-portability-and-a4-print-slips: backlog
-  9-4-cross-archetype-e2e-wcag-aa-and-compliance-gate: backlog
+  9-1-interactive-hypergeometric-multi-pick-odds-cost-table-formul: backlog
+  9-2-zero-money-paper-trading-ledger-pii-free-syndicate-split-she: backlog
+  9-3-offline-pwa-resilience-safari-7-day-itp-vault-portability-pl: backlog
+  9-4-cross-archetype-e2e-validation-elena-s-flow-3-wcag-2-2-aa-re: backlog
   epic-9-retrospective: optional
+
+  epic-10: backlog
+  10-1-expand-engine-i18n-locale-catalogs-zh_cn-es-fr-de-parity-tes: backlog
+  10-2-global-locale-l-flag-p4_locale-environment-fallback-on-p4lot: backlog
+  10-3-core-cli-output-tables-report-translation-rollout: backlog
+  10-4-simplified-chinese-readme-zh-cn-md-language-switcher: backlog
+  epic-10-retrospective: optional
+action_items:
+  - id: "epic-2-retro-item-1-fix-github-workflows-ci-yml-90-to-instal"
+    epic: 2
+    action: "Fix .github/workflows/ci.yml:90 to install .[ml,api] for fastapi in tests/test_cosmic.py
+      and commit Story 2.4 working-tree remediation"
+    owner: "Amelia"
+    status: done
+    ref: "_bmad-output/implementation-artifacts/epic-2-retro-2026-12-05.md"
+  - id: "epic-2-retro-item-2-exempt-telemetry-and-upgrade-websocket-f"
+    epic: 2
+    action: "Exempt /telemetry and Upgrade: websocket from CacheMiddleware and middleware.Timeout(60s)
+      in gateway/main.go, add sync.RWMutex on cache, and add a router-level go test
+      -race WebSocket test in CI"
+    owner: "Amelia"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-2-retro-2026-12-05.md"
+  - id: "epic-2-retro-item-3-redact-pii-parameters-in-basestrategy-su"
+    epic: 2
+    action: "Redact PII parameters in BaseStrategy.suggest metadata.parameters, stop
+      sending raw full_name/birth_date from app/App.tsx (wire intentional_hash), and
+      replace Operator X fallback with GEMINI ENGINE"
+    owner: "Amelia"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-2-retro-2026-12-05.md"
+  - id: "epic-2-retro-item-4-gate-simulate_muon_strike_detailed-and-g"
+    epic: 2
+    action: "Gate simulate_muon_strike_detailed and get_solar_kp() in engine/strategies/__init__.py
+      behind an explicit chaos/muon flag and add unmocked BaseStrategy.suggest muon
+      boundary tests in tests/test_cosmic.py"
+    owner: "Amelia"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-2-retro-2026-12-05.md"
+  - id: "epic-2-retro-item-5-fix-post-games-br-lotomania-suggest-http"
+    epic: 2
+    action: "Fix POST /games/br/lotomania/suggest HTTP 500, expose bonus_tickets on
+      SuggestionResponse, and fix eu/euro-millions slug typo plus full-pool guard
+      in app/utils/muon-strike.ts"
+    owner: "Amelia"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-2-retro-2026-12-05.md"
+  - id: "epic-2-retro-item-6-reconcile-epics-md-stories-2-1-2-4-and-2"
+    epic: 2
+    action: "Reconcile epics.md (Stories 2.1-2.4) and 2-1 story status against as-built
+      reality and formally archive or scope legacy Forensic Neon app/tui vs Epics
+      6-9 Web PWA"
+    owner: "John"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-2-retro-2026-12-05.md"
+  - id: "epic-2-retro-item-7-enforce-boundary-verification-gate-befor"
+    epic: 2
+    action: "Enforce boundary verification gate before done: code review, on-disk
+      test verification, full-middleware/unmocked boundary smoke tests in CI, and
+      committed code before updating sprint-status.yaml"
+    owner: "Murat"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-2-retro-2026-12-05.md"
