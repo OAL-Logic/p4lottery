@@ -47,6 +47,8 @@ export interface MuonStrikeDetails {
   mutatedTicket: number[];
   mutatedIndex: number;
   bitFlipValue: number;
+  originalValue?: number;
+  mutatedValue?: number;
   timestamp: string;
 }
 

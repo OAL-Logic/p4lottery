@@ -437,7 +437,14 @@ class BaseStrategy(ABC):
         max_attempts = max(200, count * 80)
         attempts = 0
         
+        from engine.modules.cosmic import get_solar_kp, simulate_muon_strike_detailed
+
+        solar_kp = 3.0 if seed is not None else get_solar_kp()
+        allowed_pool = active_numbers if pool else None
+        protected_keys = set(mandatory_keys)
+
         muon_strike_occurred = False
+        last_muon_strike: dict[str, Any] | None = None
         filters_were_relaxed = False
         achieved_k = 0
 
@@ -479,10 +486,14 @@ class BaseStrategy(ABC):
                 ticket = sorted(mandatory_keys)
             
             # (v10.0) Atmospheric Muon Flux: Simulate a Single-Event Upset (bit flip)
-            from engine.modules.cosmic import simulate_muon_strike
-            ticket, struck = simulate_muon_strike(ticket, rules, local_rng)
-            if struck:
-                muon_strike_occurred = True
+            ticket, strike_details = simulate_muon_strike_detailed(
+                ticket,
+                rules,
+                local_rng,
+                kp=solar_kp,
+                allowed_pool=allowed_pool,
+                protected_keys=protected_keys,
+            )
             
             # If we already have this ticket, skip
             if ticket in tickets:
@@ -498,6 +509,9 @@ class BaseStrategy(ABC):
 
             if not filters_active:
                 tickets.append(ticket)
+                if strike_details is not None:
+                    muon_strike_occurred = True
+                    last_muon_strike = {**strike_details, "ticket_index": len(tickets) - 1}
             else:
                 # Gradual K-of-N relaxation when candidate pool is constrained
                 if strict_filters:
@@ -519,6 +533,9 @@ class BaseStrategy(ABC):
                 )
                 if passes:
                     tickets.append(ticket)
+                    if strike_details is not None:
+                        muon_strike_occurred = True
+                        last_muon_strike = {**strike_details, "ticket_index": len(tickets) - 1}
 
         if strict_filters and len(tickets) < count:
             raise ValueError(
@@ -585,8 +602,11 @@ class BaseStrategy(ABC):
             bonus_tickets=bonus_tickets,
         )
         
-        if muon_strike_occurred:
+        if muon_strike_occurred and last_muon_strike is not None:
             result.metadata["muon_strike"] = True
+            result.metadata["cosmic_ray_detected"] = True
+            result.metadata["original_ticket"] = list(last_muon_strike["original_ticket"])
+            result.metadata["_last_muon_strike"] = last_muon_strike
             
         if filters_were_relaxed:
             result.metadata["filters_relaxed"] = True

@@ -10,6 +10,7 @@ import {
 } from 'react-native';
 import { useResonanceStore, TelemetryMessage } from '../stores/useResonanceStore';
 import { applyManifoldMessage } from '../utils/manifold-telemetry';
+import { buildSimulatedMuonStrike, formatMuonStrikeBanner } from '../utils/muon-strike';
 
 interface TelemetryWaterfallProps {
   gatewayUrl?: string;
@@ -17,6 +18,7 @@ interface TelemetryWaterfallProps {
 
 export function TelemetryWaterfall({ gatewayUrl = 'http://localhost:8080' }: TelemetryWaterfallProps) {
   const {
+    activeGame,
     telemetryLogs,
     isTelemetryConnected,
     isTelemetryPaused,
@@ -180,28 +182,18 @@ export function TelemetryWaterfall({ gatewayUrl = 'http://localhost:8080' }: Tel
     return () => clearInterval(interval);
   }, [mockActive, isTelemetryPaused]);
 
-  // Simulate a Cosmic Ray Single-Event Upset (XOR bit-flip)
+  // Simulate a Cosmic Ray Single-Event Upset (XOR bit-flip) respecting active game rules
   const simulateCosmicStrike = () => {
-    const originalTicket = [4, 8, 15, 16, 23, 42];
-    const mutatedIndex = Math.floor(Math.random() * 6);
-    const bitFlip = 1 << (Math.floor(Math.random() * 5) + 1); // bitwise shifts 2, 4, 8, 16, 32
-    const mutatedTicket = [...originalTicket];
-    mutatedTicket[mutatedIndex] = originalTicket[mutatedIndex] ^ bitFlip;
-    mutatedTicket.sort((a, b) => a - b);
+    const strike = buildSimulatedMuonStrike(activeGame);
+    const banner = formatMuonStrikeBanner(strike);
 
-    triggerMuonStrike({
-      originalTicket,
-      mutatedTicket,
-      mutatedIndex,
-      bitFlipValue: bitFlip,
-      timestamp: new Date().toISOString()
-    });
+    triggerMuonStrike(strike);
 
     addTelemetryLog({
       source: 'sidecar',
       level: 'DECOHERENCE',
-      message: `⚡ COSMIC MUON STRIKE: Single-Event Upset caused bit-flip at index ${mutatedIndex} [XOR ^ ${bitFlip}]`,
-      timestamp: new Date().toISOString()
+      message: banner.fullText,
+      timestamp: strike.timestamp
     });
   };
 
@@ -260,101 +252,124 @@ export function TelemetryWaterfall({ gatewayUrl = 'http://localhost:8080' }: Tel
   };
 
   return (
-    <View style={styles.consoleContainer}>
-      {/* Console Header */}
-      <View style={styles.header}>
-        <View style={styles.titleContainer}>
-          <Animated.View 
-            style={[
-              styles.statusDot, 
-              { 
-                backgroundColor: isTelemetryConnected ? '#00FF66' : isConnecting ? '#8A2BE2' : '#FF3333',
-                opacity: pulseAnim
-              }
-            ]} 
-          />
-          <Text style={styles.title}>SWARM TELEMETRY CONSOLE</Text>
+    <View style={styles.wrapper}>
+      <View style={styles.consoleContainer}>
+        {/* Console Header */}
+        <View style={styles.header}>
+          <View style={styles.titleContainer}>
+            <Animated.View 
+              style={[
+                styles.statusDot, 
+                { 
+                  backgroundColor: isTelemetryConnected ? '#00FF66' : isConnecting ? '#8A2BE2' : '#FF3333',
+                  opacity: pulseAnim
+                }
+              ]} 
+            />
+            <Text style={styles.title}>SWARM TELEMETRY CONSOLE</Text>
+          </View>
+          
+          {/* Controls */}
+          <View style={styles.controlsRow}>
+            <TouchableOpacity 
+              style={[styles.btn, mockActive && styles.btnActive]} 
+              onPress={() => setMockActive(!mockActive)}
+            >
+              <Text style={[styles.btnText, mockActive && styles.btnTextActive]}>
+                {mockActive ? 'MOCK: ON' : 'MOCK'}
+              </Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity 
+              style={[styles.btn, isTelemetryPaused && styles.btnPaused]} 
+              onPress={() => setTelemetryPaused(!isTelemetryPaused)}
+            >
+              <Text style={styles.btnText}>{isTelemetryPaused ? 'RESUME' : 'PAUSE'}</Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity style={styles.btn} onPress={clearTelemetryLogs}>
+              <Text style={styles.btnText}>CLEAR</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+
+        {/* Stream Viewport */}
+        <View style={styles.viewport}>
+          {telemetryLogs.length === 0 ? (
+            <View style={styles.emptyContainer}>
+              {isConnecting ? (
+                <ActivityIndicator color="#8A2BE2" size="small" />
+              ) : (
+                <Text style={styles.emptyText}>
+                  {isTelemetryPaused 
+                    ? 'CONSOLE INGESTION PAUSED'
+                    : 'AWAITING TELEMETRY PULSE FROM SWARM...'}
+                </Text>
+              )}
+            </View>
+          ) : (
+            <FlatList
+              ref={flatListRef}
+              data={telemetryLogs}
+              renderItem={renderItem}
+              keyExtractor={(item, index) => `${item.timestamp}-${index}`}
+              onScroll={handleScroll}
+              scrollEventThrottle={16}
+              initialNumToRender={30}
+              maxToRenderPerBatch={30}
+              removeClippedSubviews={true}
+              contentContainerStyle={styles.listContainer}
+            />
+          )}
         </View>
         
-        {/* Controls */}
-        <View style={styles.controlsRow}>
-          <TouchableOpacity 
-            style={[styles.btn, styles.btnStrike]} 
-            onPress={simulateCosmicStrike}
-          >
-            <Text style={styles.btnTextStrike}>⚡ COSMIC</Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity 
-            style={[styles.btn, mockActive && styles.btnActive]} 
-            onPress={() => setMockActive(!mockActive)}
-          >
-            <Text style={[styles.btnText, mockActive && styles.btnTextActive]}>
-              {mockActive ? 'MOCK: ON' : 'MOCK'}
-            </Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity 
-            style={[styles.btn, isTelemetryPaused && styles.btnPaused]} 
-            onPress={() => setTelemetryPaused(!isTelemetryPaused)}
-          >
-            <Text style={styles.btnText}>{isTelemetryPaused ? 'RESUME' : 'PAUSE'}</Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity style={styles.btn} onPress={clearTelemetryLogs}>
-            <Text style={styles.btnText}>CLEAR</Text>
-          </TouchableOpacity>
+        {/* Console Status Footer */}
+        <View style={styles.footer}>
+          <Text style={styles.footerText}>
+            Buffer size: {telemetryLogs.length}/500 logs • Auto-scroll: {shouldAutoScroll ? 'ACTIVE' : 'LOCKED'}
+          </Text>
         </View>
       </View>
 
-      {/* Stream Viewport */}
-      <View style={styles.viewport}>
-        {telemetryLogs.length === 0 ? (
-          <View style={styles.emptyContainer}>
-            {isConnecting ? (
-              <ActivityIndicator color="#8A2BE2" size="small" />
-            ) : (
-              <Text style={styles.emptyText}>
-                {isTelemetryPaused 
-                  ? 'CONSOLE INGESTION PAUSED'
-                  : 'AWAITING TELEMETRY PULSE FROM SWARM...'}
-              </Text>
-            )}
-          </View>
-        ) : (
-          <FlatList
-            ref={flatListRef}
-            data={telemetryLogs}
-            renderItem={renderItem}
-            keyExtractor={(item, index) => `${item.timestamp}-${index}`}
-            onScroll={handleScroll}
-            scrollEventThrottle={16}
-            initialNumToRender={30}
-            maxToRenderPerBatch={30}
-            removeClippedSubviews={true}
-            contentContainerStyle={styles.listContainer}
-          />
-        )}
-      </View>
-      
-      {/* Console Status Footer */}
-      <View style={styles.footer}>
-        <Text style={styles.footerText}>
-          Buffer size: {telemetryLogs.length}/500 logs • Auto-scroll: {shouldAutoScroll ? 'ACTIVE' : 'LOCKED'}
-        </Text>
-      </View>
+      {/* Story 2.4 Dedicated Manual Chaos Trigger under Telemetry Console */}
+      <TouchableOpacity
+        style={styles.simulateStrikeBtn}
+        onPress={simulateCosmicStrike}
+        activeOpacity={0.8}
+      >
+        <Text style={styles.simulateStrikeBtnText}>⚡ SIMULATE COSMIC STRIKE</Text>
+      </TouchableOpacity>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
+  wrapper: {
+    marginBottom: 25,
+  },
   consoleContainer: {
     backgroundColor: '#050505',
     borderRadius: 16,
     borderWidth: 1,
     borderColor: '#333',
     overflow: 'hidden',
-    marginBottom: 25,
+  },
+  simulateStrikeBtn: {
+    marginTop: 10,
+    backgroundColor: '#2A0808',
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: '#FF3333',
+    paddingVertical: 11,
+    paddingHorizontal: 16,
+    alignItems: 'center',
+  },
+  simulateStrikeBtnText: {
+    color: '#FF3333',
+    fontSize: 12,
+    fontFamily: 'monospace',
+    fontWeight: '900',
+    letterSpacing: 1.5,
   },
   header: {
     flexDirection: 'row',

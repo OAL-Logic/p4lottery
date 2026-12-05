@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { useResonanceStore } from '../stores/useResonanceStore';
 import { RIPPLE_DURATION_S, rippleOrigin } from '../utils/equalizer';
 import { alphasFromProgress, ghostGeometry, stepFadeProgress } from '../utils/ghost';
+import { MAX_FRAME_DELTA_S, muonStrikeOrigin, stepMuonShockwave } from '../utils/muon-strike';
 
 // Custom shaders for high-performance GPU-driven Riemannian Manifold morphing
 const ManifoldShader = {
@@ -70,12 +71,9 @@ const ManifoldShader = {
       float shockwave = 0.0;
       if (uMuonStrikeActive > 0.5) {
         float waveRadius = uMuonStrikeTime * 15.0; // Wave expands radially
-        float width = 2.0;
-        float waveDist = abs(dist - waveRadius);
-        if (waveDist < width) {
-          // Dynamic sine ripple that decays in time and distance
-          shockwave = cos(waveDist * (3.14159 / width)) * (1.0 - waveDist / width) * exp(-uMuonStrikeTime * 1.8);
-        }
+        float envelope = exp(-abs(dist - waveRadius) * 0.55);
+        float wave = sin(dist * 3.0 - uMuonStrikeTime * 8.0) * exp(-uMuonStrikeTime * 1.5);
+        shockwave = wave * envelope;
       }
 
       // Perturb local position outward along standard normal
@@ -87,7 +85,7 @@ const ManifoldShader = {
       vPosition = localPosWithShock;
       vIsGold = aIsGold;
       vIsRed = aIsRed;
-      vShockwaveColorFactor = shockwave;
+      vShockwaveColorFactor = clamp(abs(shockwave), 0.0, 1.0);
       gl_Position = projectionMatrix * modelViewMatrix * vec4(transformed, 1.0);
     }
   `,
@@ -127,11 +125,12 @@ const ManifoldShader = {
         }
       }
 
-      // Blend color to shockwave Red on the wavefront path
+      // Blend color to shockwave Red (#FF3333) on the wavefront path
       if (vShockwaveColorFactor > 0.05) {
-        vec3 shockwaveColor = vec3(1.0, 0.1, 0.1); // Bright red (#FF1A1A)
-        finalColor = mix(finalColor, shockwaveColor, vShockwaveColorFactor * 1.3);
-        finalAlpha = mix(finalAlpha, 1.0, vShockwaveColorFactor);
+        vec3 shockwaveColor = vec3(1.0, 0.2, 0.2); // Bright red (#FF3333)
+        float shockBlend = clamp(vShockwaveColorFactor * 1.3, 0.0, 1.0);
+        finalColor = mix(finalColor, shockwaveColor, shockBlend);
+        finalAlpha = mix(finalAlpha, 1.0, clamp(vShockwaveColorFactor, 0.0, 1.0));
       }
 
       // Riemannian Ripple: colour-only wave (no displacement) expanding from the origin
@@ -166,6 +165,7 @@ export const SpatialRetina = () => {
   const negativeSequences = useResonanceStore((state) => state.negativeSequences);
   const currentArcano = useResonanceStore((state) => state.currentArcano);
   const lastMuonStrike = useResonanceStore((state) => state.lastMuonStrike);
+  const muonStrikeCount = useResonanceStore((state) => state.muonStrikeCount);
   const ripple = useResonanceStore((state) => state.ripple);
   const replay = useResonanceStore((state) => state.replay);
   const replayActive = useResonanceStore((state) => state.replayActive);
@@ -212,7 +212,7 @@ export const SpatialRetina = () => {
   const rotationSpeeds = useRef({ x: 0.15, y: 0.3 });
 
   // Refs for tracking cosmic ray muon strikes shockwave animation
-  const lastStrikeRef = useRef<string | null>(null);
+  const lastStrikeCountRef = useRef<number>(0);
   const strikeTimeRef = useRef<number>(0);
   const strikeOriginRef = useRef<THREE.Vector3>(new THREE.Vector3(0, 0, 0));
 
@@ -343,31 +343,26 @@ export const SpatialRetina = () => {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, []);
 
-  useFrame((state) => {
+  useFrame((state, rawDelta) => {
     const t = state.clock.getElapsedTime();
+    const delta = Number.isFinite(rawDelta) && rawDelta > 0 ? Math.min(rawDelta, MAX_FRAME_DELTA_S) : 0;
 
-    // 0. Cosmic Ray Muon Strike trigger check
-    if (lastMuonStrike && lastMuonStrike.timestamp !== lastStrikeRef.current) {
-      lastStrikeRef.current = lastMuonStrike.timestamp;
+    // 0. Cosmic Ray Muon Strike trigger check (keyed on monotonic strike counter)
+    if (lastMuonStrike && muonStrikeCount !== lastStrikeCountRef.current) {
+      lastStrikeCountRef.current = muonStrikeCount;
       strikeTimeRef.current = 0.001; // start shockwave delta timer
 
-      // Resolve golden spiral coordinates on Fibonacci sphere matching mutated index
-      const idx = lastMuonStrike.mutatedIndex % particleCount;
-      const phi = Math.acos(-1 + (2 * idx) / particleCount);
-      const theta = Math.sqrt(particleCount * Math.PI) * phi;
-      const R = 7.0; // base radius
-      strikeOriginRef.current.set(
-        R * Math.sin(phi) * Math.cos(theta),
-        R * Math.sin(phi) * Math.sin(theta),
-        R * Math.cos(phi)
+      // Resolve distributed golden spiral coordinates on Fibonacci sphere
+      const [ox, oy, oz] = muonStrikeOrigin(
+        lastMuonStrike.mutatedIndex,
+        lastMuonStrike.mutatedValue,
+        particleCount,
       );
+      strikeOriginRef.current.set(ox, oy, oz);
     }
 
     if (strikeTimeRef.current > 0.0) {
-      strikeTimeRef.current += state.delta;
-      if (strikeTimeRef.current > 1.5) {
-        strikeTimeRef.current = 0.0; // end animation after 1.5s
-      }
+      strikeTimeRef.current = stepMuonShockwave(strikeTimeRef.current, delta);
     }
 
     // 0b. Riemannian Ripple trigger / advance
@@ -380,7 +375,7 @@ export const SpatialRetina = () => {
       }
     }
     if (rippleTimeRef.current > 0.0) {
-      rippleTimeRef.current += state.delta;
+      rippleTimeRef.current += delta;
       if (rippleTimeRef.current > RIPPLE_DURATION_S) {
         rippleTimeRef.current = 0.0;
       }
@@ -388,7 +383,7 @@ export const SpatialRetina = () => {
 
     // 0c. Forensic replay fade (time-based, clamped); no ghost to show -> stay on current
     const showGhost = replayActive && !!ghostGeom;
-    fadeProgressRef.current = stepFadeProgress(fadeProgressRef.current, state.delta, showGhost);
+    fadeProgressRef.current = stepFadeProgress(fadeProgressRef.current, delta, showGhost);
     const fade = alphasFromProgress(fadeProgressRef.current);
     ghostMaterial.opacity = 0.55 * fade.ghost;
     if (ghostRef.current) ghostRef.current.visible = fade.ghost > 0;
@@ -415,12 +410,12 @@ export const SpatialRetina = () => {
 
     // 2. Slow spin with keyboard-induced inertia
     if (groupRef.current) {
-      groupRef.current.rotation.y += state.delta * rotationSpeeds.current.y;
-      groupRef.current.rotation.x += state.delta * rotationSpeeds.current.x;
+      groupRef.current.rotation.y += delta * rotationSpeeds.current.y;
+      groupRef.current.rotation.x += delta * rotationSpeeds.current.x;
 
       // Smooth decay of user input torque towards base automatic rotation
-      rotationSpeeds.current.y += (0.2 - rotationSpeeds.current.y) * state.delta;
-      rotationSpeeds.current.x += (0.08 - rotationSpeeds.current.x) * state.delta;
+      rotationSpeeds.current.y += (0.2 - rotationSpeeds.current.y) * delta;
+      rotationSpeeds.current.x += (0.08 - rotationSpeeds.current.x) * delta;
     }
 
     // 3. Dynamically deform Geodesic Great Circles on CPU to match shader coordinates

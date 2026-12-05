@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { 
   StyleSheet, 
   Text, 
@@ -9,7 +9,8 @@ import {
   TextInput,
   SafeAreaView,
   StatusBar,
-  Dimensions
+  Dimensions,
+  Animated
 } from 'react-native';
 import { Canvas } from '@react-three/fiber';
 import { SpatialRetina } from './components/SpatialRetina';
@@ -19,6 +20,7 @@ import { SwarmEqualizer } from './components/SwarmEqualizer';
 import { generateIntentionalHash } from './utils/sovereign-hash';
 import { useResonanceStore } from './stores/useResonanceStore';
 import { confidenceLeverage } from './utils/kelly';
+import { formatMuonStrikeBanner, parseMuonStrikeFromSuggestResponse } from './utils/muon-strike';
 
 const GATEWAY_URL = 'http://localhost:8080'; // Update this for real device testing
 const API_KEY = 'lottery-secret-key';
@@ -65,6 +67,30 @@ export default function App() {
   // Intentional Seeding (Chaos Mode)
   const [fullName, setFullName] = useState('');
   const [birthDate, setBirthDate] = useState('1990-01-01');
+  const muonPulseAnim = useRef(new Animated.Value(0.75)).current;
+
+  useEffect(() => {
+    if (!lastMuonStrike) {
+      muonPulseAnim.setValue(0.75);
+      return;
+    }
+    const anim = Animated.loop(
+      Animated.sequence([
+        Animated.timing(muonPulseAnim, {
+          toValue: 1,
+          duration: 450,
+          useNativeDriver: true,
+        }),
+        Animated.timing(muonPulseAnim, {
+          toValue: 0.65,
+          duration: 450,
+          useNativeDriver: true,
+        }),
+      ])
+    );
+    anim.start();
+    return () => anim.stop();
+  }, [lastMuonStrike, muonPulseAnim]);
 
   useEffect(() => {
     fetchGames();
@@ -129,30 +155,9 @@ export default function App() {
       setResult(data);
 
       // Check for Cosmic Ray Muon Strike bit-flip mutation in metadata
-      if (data.metadata && (data.metadata.cosmic_ray_detected || data.metadata.muon_strike || data.metadata._last_muon_strike)) {
-        const originalTicket = data.metadata.original_ticket || data.tickets[0] || [];
-        const mutatedTicket = data.tickets[0] || [];
-        
-        // Compute mutated index and bitwise flip value by comparing numbers
-        let mutatedIndex = 0;
-        let originalVal = 0;
-        let mutatedVal = 0;
-        for (let i = 0; i < Math.min(originalTicket.length, mutatedTicket.length); i++) {
-          if (originalTicket[i] !== mutatedTicket[i]) {
-            mutatedIndex = i;
-            originalVal = originalTicket[i];
-            mutatedVal = mutatedTicket[i];
-            break;
-          }
-        }
-
-        triggerMuonStrike({
-          originalTicket,
-          mutatedTicket,
-          mutatedIndex,
-          bitFlipValue: originalVal ^ mutatedVal,
-          timestamp: new Date().toISOString()
-        });
+      const parsedStrike = parseMuonStrikeFromSuggestResponse(data);
+      if (parsedStrike) {
+        triggerMuonStrike(parsedStrike);
       }
 
       if (mode === 'chaos' && data.metadata) {
@@ -187,23 +192,24 @@ export default function App() {
         </View>
 
         {/* Story 2.4 Cosmic Ray Muon Strike Warning Alert Banner */}
-        {lastMuonStrike && (
-          <TouchableOpacity 
-            style={styles.muonBanner} 
-            onPress={resetMuonStrike}
-            activeOpacity={0.8}
-          >
-            <Text style={styles.muonBannerText}>
-              ⚡ COSMIC RAY DETECTED: SINGLE-EVENT UPSET (BIT-FLIP)
-            </Text>
-            <Text style={styles.muonBannerDetail}>
-              Mutated ticket at index {lastMuonStrike.mutatedIndex} [XOR ^ {lastMuonStrike.bitFlipValue}]
-            </Text>
-            <Text style={styles.muonBannerSubtext}>
-              Tap to dismiss warning • Manifold shockwave warp active
-            </Text>
-          </TouchableOpacity>
-        )}
+        {lastMuonStrike && (() => {
+          const banner = formatMuonStrikeBanner(lastMuonStrike);
+          return (
+            <Animated.View style={[styles.muonBannerGlow, { opacity: muonPulseAnim }]}>
+              <TouchableOpacity
+                style={styles.muonBanner}
+                onPress={resetMuonStrike}
+                activeOpacity={0.85}
+              >
+                <Text style={styles.muonBannerText}>{banner.headline}</Text>
+                <Text style={styles.muonBannerDetail}>{banner.detail}</Text>
+                <Text style={styles.muonBannerSubtext}>
+                  Tap to dismiss warning • Manifold shockwave warp active
+                </Text>
+              </TouchableOpacity>
+            </Animated.View>
+          );
+        })()}
 
         <ScrollView style={styles.scroll}>
           {/* 3D Retina Visualization (v11.1 Prophet Synthesis) */}
@@ -630,19 +636,22 @@ const styles = StyleSheet.create({
     fontFamily: 'monospace',
     lineHeight: 14,
   },
+  muonBannerGlow: {
+    marginBottom: 20,
+    borderRadius: 12,
+    shadowColor: '#FF3333',
+    shadowOffset: { width: 0, height: 0 },
+    shadowOpacity: 0.85,
+    shadowRadius: 14,
+    elevation: 8,
+  },
   muonBanner: {
     backgroundColor: '#2A0808',
     borderRadius: 12,
-    borderWidth: 1,
+    borderWidth: 1.5,
     borderColor: '#FF3333',
     padding: 12,
-    marginBottom: 20,
     alignItems: 'center',
-    shadowColor: '#FF3333',
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.5,
-    shadowRadius: 8,
-    elevation: 4,
   },
   muonBannerText: {
     color: '#FF3333',
