@@ -35,7 +35,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 
 generated: '2026-05-14'
-last_updated: '12-05-2026 18:00'
+last_updated: '12-05-2026 19:07'
 project: lottery-engine
 project_key: NOKEY
 tracking_system: file-system
@@ -113,6 +113,15 @@ development_status:
   10-3-core-cli-output-tables-report-translation-rollout: backlog
   10-4-simplified-chinese-readme-zh-cn-md-language-switcher: backlog
   epic-10-retrospective: optional
+
+  epic-11: backlog
+  11-1-redact-pii-in-strategy-suggestion-metadata-stop-raw-pii-tran: backlog
+  11-2-gateway-websocket-telemetry-through-the-real-router-stack: backlog
+  11-3-gate-muon-strikes-live-solar-kp-behind-an-explicit-opt-in: backlog
+  11-4-multi-archetype-suggest-api-contract-lotomania-500-bonus-tic: backlog
+  11-5-move-generated-data-out-of-main-and-isolate-tests-from-data: backlog
+  11-6-harden-quantumsidecar-fallback-environmentalservice-client-l: backlog
+  epic-11-retrospective: optional
 action_items:
   - id: "epic-2-retro-item-1-fix-github-workflows-ci-yml-90-to-instal"
     epic: 2
