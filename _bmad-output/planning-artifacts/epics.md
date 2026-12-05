@@ -846,3 +846,67 @@ So that I can understand the project's scientific evidence status, architecture,
 - **Then** `README.md` displays a top language switcher (`English | [简体中文](README.zh-CN.md)`) and `README.zh-CN.md` displays the reciprocal switcher (`[English](README.md) | 简体中文`)
 - **And** `README.zh-CN.md` accurately covers the project overview, empirical evidence status, system architecture, quick install/start, CLI i18n usage (`--locale` / `P4_LOCALE`), Web Edition + orphan `data` branch policy, and links to full English documentation
 - **And** `vale README.md`, `python3 scripts/check_no_pii.py`, and `python3 scripts/check_popperian_governance.py` all exit `0`.
+
+## Epic 11: Shared-Core Remediation from the Epic 2 Retrospective
+
+**Goal:** Close the live shared-core defects that the Epic 2 retrospective (`_bmad-output/implementation-artifacts/epic-2-retro-2026-12-05.md`, verdict `rejected`) marked **Fix now**: raw PII in strategy metadata, the gateway WebSocket path, unconditional muon/Kp side effects, and multi-archetype API contract gaps. Each story adds boundary tests that exercise the real call path (no stubs at the boundary under test), so the fix cannot regress silently.
+**Source:** Epic 2 retrospective action items 2, 3, 4 and 5 (findings F-01, F-03, F-04, F-07, F-11). Action item 1 is done (`de79f8e`). Action item 6 (legacy `app/`/`tui/` scope) and action item 7 (verification gate) are process decisions outside this epic.
+**Cross-cutting requirements:** No-PII policy (`AGENTS.md`, `docs/agents/pii-policy.md`) and game compatibility policy (`docs/agents/game-compatibility.md`): validate every change across at least 3 archetypes (`br/mega-sena` 6/60, `br/lotofacil` 15/25, `us/powerball` 5/69+1/26), plus `br/lotomania` (zero-indexed pool) where the story touches pool indexing.
+
+### Story 11.1: Redact PII in Strategy Suggestion Metadata & Stop Raw PII Transmission
+
+As a user who enters a name and birth date for esoteric strategies,
+I want the engine and the API to never echo or transmit my raw personal data,
+So that suggestion results, exports, and logs comply with the project No-PII policy.
+
+**Acceptance Criteria:**
+- **Given** `BaseStrategy.suggest()` in `engine/strategies/__init__.py`, which copies `__init__` attributes into `result.metadata["parameters"]`
+- **When** a strategy is constructed with `full_name` and `birth_date` (for example `"JANE DOE"` and `"1990-01-01"`)
+- **Then** `metadata["parameters"]` contains `"[REDACTED PII]"` for every PII field through one central redaction denylist, and never the raw values
+- **And** an API contract test posts to the suggest endpoint for `br/mega-sena`, `br/lotofacil`, and `us/powerball`, and asserts that the raw input values appear nowhere in the serialized `SuggestionResponse`
+- **And** `app/App.tsx` sends the local BLAKE2b fingerprint (`intentional_hash`) instead of raw `full_name`/`birth_date`, `SuggestionRequest` in `engine/api/models.py` accepts `intentional_hash`, and strategies that need numerology inputs derive them without returning raw values
+- **And** the unapproved fallback name `'Operator X'` in `app/App.tsx` is replaced with `"GEMINI ENGINE"`
+- **And** `python3 scripts/check_no_pii.py` exits `0`.
+
+### Story 11.2: Gateway WebSocket `/telemetry` Through the Real Router Stack
+
+As a user of the Distillation Waterfall telemetry view,
+I want `GET /telemetry` to upgrade to a WebSocket through the production gateway router,
+So that live telemetry works instead of failing with HTTP 501.
+
+**Acceptance Criteria:**
+- **Given** `gateway/main.go`, where `CacheMiddleware` and `middleware.Timeout(60s)` wrap every route
+- **When** a client sends a WebSocket upgrade request (`Upgrade: websocket`) to `/telemetry` through the full router built by `main.go`
+- **Then** the handshake succeeds (HTTP 101) and messages flow, because `/telemetry` and all upgrade requests bypass `CacheMiddleware` and the 60 s timeout (or the response recorder implements `http.Hijacker` and `Unwrap()`)
+- **And** the package-level `cache` map is guarded by a `sync.RWMutex`
+- **And** a router-level test builds the same router and middleware stack as `main.go` (not a bare `httptest.NewServer` around `hub.Subscribe`) and passes under `go test -race ./...` in `gateway/`
+- **And** `.github/workflows/ci.yml` runs `go test -race ./...` for changes under `gateway/`.
+
+### Story 11.3: Gate Muon Strikes & Live Solar Kp Behind an Explicit Opt-In
+
+As an analyst running deterministic strategies and historical backtests,
+I want muon-strike mutation and live Solar Kp fetches to run only when I opt in,
+So that deterministic results stay reproducible and the API event loop never blocks on hidden network I/O.
+
+**Acceptance Criteria:**
+- **Given** `BaseStrategy.suggest()` in `engine/strategies/__init__.py`, which calls `simulate_muon_strike_detailed` and `get_solar_kp()` on every unseeded call
+- **When** a strategy runs without an explicit opt-in (for example `chaos=False`, the default)
+- **Then** no muon strike mutates tickets and no live Kp request is made, so two runs with the same seed and inputs return identical tickets
+- **And** with the opt-in enabled (for example `chaos=True` or `enable_muon=True`), muon strikes apply within the game's allowed pool and protected keys, and `KabbalisticStrategy` no longer pins `solar_kp = 3.0` through its forced seed
+- **And** new tests in `tests/test_cosmic.py` call `BaseStrategy.suggest()` without stubbing `simulate_muon_strike_detailed` (Kp fetch replaced by a local fake, no network), for `br/mega-sena`, `br/lotofacil`, and `us/powerball`, covering both the off and on paths
+- **And** `tests/test_kabbalistic.py` calls `suggest()` and runs in the CI core test suite
+- **And** `python3 scripts/check_popperian_governance.py` exits `0`.
+
+### Story 11.4: Multi-Archetype Suggest API Contract (Lotomania 500, Bonus Tickets, Slug & Full-Pool Guard)
+
+As a user of games with zero-indexed pools, bonus pools, or full-pool picks,
+I want the suggest API and the muon client utility to handle every archetype correctly,
+So that Lotomania, Powerball, and EuroMillions requests return complete, valid results instead of errors or silent data loss.
+
+**Acceptance Criteria:**
+- **Given** `POST /games/br/lotomania/suggest`, which fails with HTTP 500 (`index 20 is out of bounds for axis 1 with size 20`)
+- **When** the endpoint is called for `br/lotomania`
+- **Then** it returns HTTP 200 with tickets that respect the 00–99 zero-indexed pool and the game's pick count
+- **And** `SuggestionResponse` in `engine/api/models.py` exposes `bonus_tickets`, so `us/powerball` and `eu/euro-millions` responses include their secondary-pool numbers
+- **And** `app/utils/muon-strike.ts` uses the registry slug `'eu/euro-millions'` (not `'eu/euromillions'`) and skips the strike when the pick equals the full pool, with unit tests for both cases
+- **And** an API contract test runs suggest for `br/mega-sena`, `br/lotofacil`, `br/lotomania`, and `us/powerball`, and checks pool bounds, pick count, uniqueness, and bonus presence against each game's `DrawRules`.
