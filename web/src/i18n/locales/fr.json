@@ -106,14 +106,34 @@
     "combined": "Combiné",
     "cycleBody": "Cycle en cours : {{length}} tirages, {{seen}} numéros vus sur {{size}}. Cycles terminés : {{completed}}.",
     "mcBody": "Simulez des tirages aléatoires contre un ticket fixe. Cela montre la distribution des bons numéros à long terme. Cela ne révèle aucun avantage.",
-    "btBody": "Rejouez une règle simple sur les tirages passés. Chaque ticket n'utilise que des tirages antérieurs."
+    "btBody": "Rejouez une règle simple sur les tirages passés. Chaque ticket n'utilise que des tirages antérieurs.",
+    "freqTitle": "Fréquence par numéro",
+    "freqDesc": "Nombre de sorties de chaque numéro sur {{draws}} tirages. La ligne en pointillés est l’effectif attendu de {{expected}} si tous les numéros étaient équiprobables.",
+    "weekday": "Jour de la semaine",
+    "weekdayAll": "Tous les jours",
+    "weekdayHint": "La répartition par jour de la semaine est active, donc la fenêtre glissante est en pause.",
+    "weekdayEmpty": "Aucun tirage ce jour de la semaine dans le périmètre choisi.",
+    "root": "Racine numérique de la somme",
+    "matrixTitle": "Matrice de cooccurrence des paires",
+    "matrixDesc": "Grille de la fréquence à laquelle chaque paire de numéros est sortie dans le même tirage. Le plus grand effectif d’une paire est {{max}}. Elle décrit uniquement les tirages passés.",
+    "heatLegend": "Niveaux de chaleur",
+    "heatDesc": "Grille du plateau de {{metric}}. Chaque cellule affiche un glyphe de niveau, le numéro et sa valeur.",
+    "delayNote": "Le Z de retard couvre toujours tout le périmètre choisi ; la répartition par jour de la semaine ne s’applique pas."
   },
   "chart": {
     "viewTable": "Voir le tableau de données",
     "hideTable": "Masquer le tableau de données",
     "number": "Numéro",
     "count": "Effectif",
-    "value": "Valeur"
+    "value": "Valeur",
+    "level": "Niveau",
+    "levelLow": "Faible",
+    "levelMid": "Moyen",
+    "levelHigh": "Élevé",
+    "pair": "Paire",
+    "reference": "Attendu sous H₀",
+    "stage": "Cinquième",
+    "share": "Part de nouveaux"
   },
   "xray": {
     "title": "Radiographie du bulletin",

@@ -181,3 +181,19 @@ source_spec: `spec-7-2-exact-statistical-diagnostics-and-python-parity-ci.md`
 severity: medium
 reason: In web/src/engine/analyze.ts:190 (pre-existing before Story 7.2) and mirrored in scripts/export_web_data.py:632, df is hardcoded to size - 1 instead of (count of cells with expArr[k] > 0) - 1. On us-powerball.json, era-2002 (bonusMax 42) has 0 draws so cells 40..42 have zero expected count, inflating df from 38 to 41 and shifting all-scope bonus pValue from 0.6591 to 0.7758. Story 7.2's intent contract forbids changing existing analyze outputs.
 status: open
+
+### DW-24: Verify heatmap/matrix text contrast and legibility in Light and Dark in a real browser
+origin: spec-deferred 09fe091324dd
+location: web/src/ui/components.tsx
+source_spec: `spec-7-3-observatory-dashboard-svg-charts-and-data-tables.md`
+severity: medium
+reason: Only SSR string tests exist (no jsdom or browser harness). Contrast of --ink-primary on --heatmap-low/mid/high and the new .chartScroll regions were never viewed. (declared severity: medium (unverified))
+status: open
+
+### DW-25: Add a client-render test for the Delay Z heat toggle and the dash.delayNote hint
+origin: spec-deferred 92efaf90a785
+location: web/src/ui/views/Dashboard.tsx
+source_spec: `spec-7-3-observatory-dashboard-svg-charts-and-data-tables.md`
+severity: low
+reason: SSR cannot click the mode toggle; swapping delayZ for freq in HeatCard would pass the suite.
+status: open

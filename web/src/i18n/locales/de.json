@@ -106,14 +106,34 @@
     "combined": "Kombiniert",
     "cycleBody": "Aktueller Zyklus: {{length}} Ziehungen, {{seen}} von {{size}} Zahlen gesehen. Abgeschlossene Zyklen: {{completed}}.",
     "mcBody": "Simulieren Sie Zufallsziehungen gegen einen festen Schein. Das zeigt die langfristige Trefferverteilung. Es findet keinen Vorteil.",
-    "btBody": "Spielen Sie eine einfache Regel auf vergangenen Ziehungen nach. Jeder Schein nutzt nur frühere Ziehungen."
+    "btBody": "Spielen Sie eine einfache Regel auf vergangenen Ziehungen nach. Jeder Schein nutzt nur frühere Ziehungen.",
+    "freqTitle": "Häufigkeit pro Zahl",
+    "freqDesc": "Anzahl jeder Zahl in {{draws}} Ziehungen. Die gestrichelte Linie ist die erwartete Anzahl von {{expected}}, wenn jede Zahl gleich wahrscheinlich wäre.",
+    "weekday": "Wochentag",
+    "weekdayAll": "Alle Tage",
+    "weekdayHint": "Die Wochentagsaufteilung ist aktiv, daher pausiert das gleitende Fenster.",
+    "weekdayEmpty": "Keine Ziehungen an diesem Wochentag im gewählten Bereich.",
+    "root": "Quersumme der Summe (Wurzel)",
+    "matrixTitle": "Paar-Kookkurrenzmatrix",
+    "matrixDesc": "Raster, wie oft jedes Zahlenpaar in derselben Ziehung vorkam. Die höchste Paarzahl ist {{max}}. Sie beschreibt nur vergangene Ziehungen.",
+    "heatLegend": "Wärmestufen",
+    "heatDesc": "Spielfeldraster für {{metric}}. Jede Zelle zeigt ein Stufensymbol, die Zahl und ihren Wert.",
+    "delayNote": "Der Verzögerungs-Z-Wert deckt immer den gesamten gewählten Bereich ab; die Wochentagsaufteilung gilt hier nicht."
   },
   "chart": {
     "viewTable": "Datentabelle anzeigen",
     "hideTable": "Datentabelle ausblenden",
     "number": "Zahl",
     "count": "Anzahl",
-    "value": "Wert"
+    "value": "Wert",
+    "level": "Stufe",
+    "levelLow": "Niedrig",
+    "levelMid": "Mittel",
+    "levelHigh": "Hoch",
+    "pair": "Paar",
+    "reference": "Erwartet unter H₀",
+    "stage": "Fünftel",
+    "share": "Anteil neuer"
   },
   "xray": {
     "title": "Spielschein-Röntgen",

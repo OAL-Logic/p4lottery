@@ -635,6 +635,59 @@
   stroke-width: 1.5;
 }
 
+.chartScroll {
+  overflow-inline: auto;
+  max-inline-size: 100%;
+}
+.chartTable {
+  max-block-size: 18rem;
+  overflow: auto;
+}
+.cellHeat0 {
+  fill: var(--heatmap-low);
+}
+.cellHeat1 {
+  fill: var(--heatmap-mid);
+}
+.cellHeat2 {
+  fill: var(--heatmap-high);
+}
+.cellGlyph,
+.cellNum,
+.cellSub {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  fill: var(--ink-primary);
+}
+.cellGlyph {
+  font-size: 9px;
+}
+.cellNum {
+  font-size: 12px;
+  font-weight: 700;
+}
+.cellSub {
+  font-size: 9px;
+}
+.matrixCell {
+  stroke: var(--chart-grid);
+  stroke-width: 0.5;
+}
+.matrixHi {
+  stroke: var(--ink-primary);
+  stroke-width: 1;
+}
+.matrixPat1 {
+  stroke: var(--ink-muted);
+  stroke-width: 0.6;
+  fill: none;
+}
+.matrixPat2 {
+  stroke: var(--ink-primary);
+  stroke-width: 0.6;
+  fill: none;
+}
+
 /* progress */
 .progress {
   display: flex;

@@ -119,7 +119,19 @@
     "btResult": "Tested {{tested}} draws: mean {{mean}} hits, expected {{expected}} (z = {{z}}).",
     "btNote": "Results near z = 0 match pure chance. A single z-score is not evidence of an edge.",
     "digit": "Digit sum",
-    "mcNet": "Mean net result per ticket: {{net}} (± {{se}}) against {{ev}} computed exactly."
+    "mcNet": "Mean net result per ticket: {{net}} (± {{se}}) against {{ev}} computed exactly.",
+    "freqTitle": "Frequency per number",
+    "freqDesc": "Draw count for each number across {{draws}} draws. The dashed line is the expected count of {{expected}} if every number is equally likely.",
+    "weekday": "Weekday",
+    "weekdayAll": "All days",
+    "weekdayHint": "Weekday split is active, so the rolling window is paused.",
+    "weekdayEmpty": "No draws on this weekday in the selected scope.",
+    "root": "Digit root of sum",
+    "matrixTitle": "Pair co-occurrence matrix",
+    "matrixDesc": "Grid of how often each pair of numbers appeared in the same draw. The highest pair count is {{max}}. This describes past draws only.",
+    "heatLegend": "Heat levels",
+    "heatDesc": "Board grid of {{metric}}. Each cell shows a level glyph, the number and its value.",
+    "delayNote": "Delay Z always covers the whole selected scope; the weekday split does not apply."
   },
   "chart": {
     "viewTable": "View Data Table",
@@ -127,7 +139,15 @@
     "number": "Number",
     "count": "Count",
     "value": "Value",
-    "band": "p10–p90 band: {{lo}}–{{hi}}"
+    "band": "p10–p90 band: {{lo}}–{{hi}}",
+    "level": "Level",
+    "levelLow": "Low",
+    "levelMid": "Mid",
+    "levelHigh": "High",
+    "pair": "Pair",
+    "reference": "Expected under H₀",
+    "stage": "Fifth",
+    "share": "Fresh share"
   },
   "xray": {
     "title": "Bet-Slip X-Ray",

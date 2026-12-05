@@ -74,7 +74,7 @@ export interface AnalysisResult {
   weekdayCounts: number[];
   weekdayFreq: number[][];
   windowFreq: number[];
-  cooccurrence: { depth: number; pairs: CoItem[]; triples: CoItem[]; quads: CoItem[] };
+  cooccurrence: { depth: number; pairs: CoItem[]; triples: CoItem[]; quads: CoItem[]; pairMatrix: number[] };
   /** Raw per-observation series: removed by `trimAnalysis()` before `postMessage`. */
   series?: { sums: number[] };
 }
@@ -82,6 +82,14 @@ export interface AnalysisResult {
 export interface CoItem {
   numbers: number[];
   count: number;
+}
+
+/**
+ * Index of the pair `(a, b)` with `0 <= a < b < size` in a packed upper triangle (row-major).
+ * `a` and `b` are 0-based pool offsets (`value - pool.min`). The triangle holds `size * (size - 1) / 2` cells.
+ */
+export function pairIndex(a: number, b: number, size: number): number {
+  return a * size - (a * (a + 1)) / 2 + (b - a - 1);
 }
 
 export function acValue(sortedVals: ArrayLike<number>): number {
@@ -301,7 +309,7 @@ export function analyze(ds: Dataset, params: AnalyzeParams = {}): AnalysisResult
     weekdayCounts,
     weekdayFreq,
     windowFreq,
-    cooccurrence: params.cooccurrence === false ? { depth: 0, pairs: [], triples: [], quads: [] } : cooccurrence(ds, obs, sizeMain),
+    cooccurrence: params.cooccurrence === false ? { depth: 0, pairs: [], triples: [], quads: [], pairMatrix: [] } : cooccurrence(ds, obs, sizeMain),
     series: { sums: m.sum },
   };
 }
@@ -380,7 +388,13 @@ function cooccurrence(ds: Dataset, obs: Obs[], size: number) {
         }
         return { numbers: nums, count };
       });
-  return { depth, pairs: top(maps[0]!, 2), triples: depth >= 3 ? top(maps[1]!, 3) : [], quads: depth >= 4 ? top(maps[2]!, 4) : [] };
+  const pairMatrix = new Array<number>((size * (size - 1)) / 2).fill(0);
+  for (const [key, count] of maps[0]!) {
+    const a = Math.floor(key / size);
+    const b = key % size;
+    if (a < b) pairMatrix[pairIndex(a, b, size)] = count;
+  }
+  return { depth, pairs: top(maps[0]!, 2), triples: depth >= 3 ? top(maps[1]!, 3) : [], quads: depth >= 4 ? top(maps[2]!, 4) : [], pairMatrix };
 }
 
 /** Strip raw per-observation series before the result crosses `postMessage` or is stored. */

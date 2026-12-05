@@ -59,56 +59,127 @@ export function Progress({ fraction, onCancel, label }: { fraction: number; onCa
   );
 }
 
+export type ChartUnit = 'count' | 'percent' | 'z' | 'number' | 'id';
+
+/**
+ * The one formatting path for chart ticks, bands, legends and data-table cells.
+ * `id` values are pool numbers: zero-padded when `pad` is set, otherwise plain locale numerals.
+ */
+export function formatUnit(fmt: Formatter, unit: ChartUnit, v: number, pad = 0): string {
+  switch (unit) {
+    case 'count':
+      return fmt.n(v, { maximumFractionDigits: 0 });
+    case 'percent':
+      return fmt.pct(v, 1);
+    case 'z':
+      return fmt.n(v, { maximumFractionDigits: 2, signDisplay: 'exceptZero' });
+    case 'id':
+      return pad ? fmt.pad(v, pad) : fmt.n(v);
+    default:
+      return fmt.n(v);
+  }
+}
+
+export type HeatLevel = 0 | 1 | 2;
+export const HEAT_GLYPHS = ['▢', '▤', '▦'] as const;
+
+/**
+ * Heat levels from approximate terciles; ties fall to the lower level.
+ * Level `0` is `v <= low`, level `1` is `v <= high`, level `2` is above.
+ * Flat data gives level `0` everywhere. Non-finite values count as level `0`.
+ */
+export function heatLevels(values: ArrayLike<number>): { levels: HeatLevel[]; low: number; high: number } {
+  const n = values.length;
+  const sorted = Array.from(values)
+    .filter((x) => Number.isFinite(x))
+    .sort((x, y) => x - y);
+  const m = sorted.length;
+  const low = sorted[Math.floor(m / 3)] ?? 0;
+  const high = sorted[Math.floor((2 * m) / 3)] ?? 0;
+  const levels: HeatLevel[] = [];
+  for (let i = 0; i < n; i++) {
+    const x = values[i]!;
+    levels.push(!Number.isFinite(x) || x <= low ? 0 : x <= high ? 1 : 2);
+  }
+  return { levels, low, high };
+}
+
 /** Accessible inline SVG chart wrapper with a keyboard-accessible data table toggle. */
 function ChartFrame({
   title,
   desc,
+  viewBox,
   head,
   rows,
+  tableOpen = false,
+  scroll = false,
+  maxWidth,
   children,
 }: {
   title: string;
   desc: string;
-  head: [string, string];
-  rows: [string, string][];
+  viewBox: string;
+  /** Wrap the svg in a keyboard-focusable horizontal scroll region so small screens keep readable text. */
+  scroll?: boolean;
+  /** Cap the SVG's rendered width so compact grids do not stretch across wide cards. */
+  maxWidth?: number;
+  head: string[];
+  rows: string[][];
+  /** Initial state of the data table toggle. */
+  tableOpen?: boolean;
   children: ReactNode;
 }) {
   const { t } = useTranslation();
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(tableOpen);
   const id = useId();
+  const vbWidth = Number(viewBox.split(/\s+/)[2]) || 0;
+  const svgStyle =
+    (scroll && vbWidth) || maxWidth
+      ? {
+          ...(scroll && vbWidth ? { minInlineSize: vbWidth } : {}),
+          ...(maxWidth ? { maxInlineSize: maxWidth } : {}),
+        }
+      : undefined;
+  const svg = (
+    <svg className={css.chart} viewBox={viewBox} role="img" aria-labelledby={`${id}-t`} aria-describedby={`${id}-d`} focusable="false" style={svgStyle}>
+      <title id={`${id}-t`}>{title}</title>
+      <desc id={`${id}-d`}>{desc}</desc>
+      {children}
+    </svg>
+  );
   return (
     <figure style={{ margin: 0 }}>
-      <div role="img" aria-labelledby={`${id}-t`} aria-describedby={`${id}-d`}>
-        <span id={`${id}-t`} className="sr-only">
-          {title}
-        </span>
-        <span id={`${id}-d`} className="sr-only">
-          {desc}
-        </span>
-        {children}
-      </div>
+      {scroll ? (
+        <div className={css.chartScroll} tabIndex={0} role="region" aria-label={title}>
+          {svg}
+        </div>
+      ) : (
+        svg
+      )}
       <button type="button" className={css.btn} style={{ minBlockSize: 28, padding: '2px 10px', fontSize: 12 }} aria-expanded={open} aria-controls={`${id}-tbl`} onClick={() => setOpen(!open)}>
         {open ? t('chart.hideTable') : t('chart.viewTable')}
       </button>
       {open ? (
-        <div className={css.scroll} id={`${id}-tbl`}>
+        <div className={css.chartTable} id={`${id}-tbl`} tabIndex={0} role="group" aria-label={title}>
           <table className={css.table}>
             <caption className="sr-only">{title}</caption>
             <thead>
               <tr>
-                <th scope="col">{head[0]}</th>
-                <th scope="col" className={css.num + ' r'}>
-                  {head[1]}
-                </th>
+                {head.map((h, i) => (
+                  <th key={i} scope="col" className={i ? `${css.num} ${css.r}` : undefined} style={i ? { textAlign: 'end' } : undefined}>
+                    {h}
+                  </th>
+                ))}
               </tr>
             </thead>
             <tbody>
-              {rows.map(([a, b]) => (
-                <tr key={a}>
-                  <td>{a}</td>
-                  <td className="r num" style={{ textAlign: 'end' }}>
-                    {b}
-                  </td>
+              {rows.map((r, ri) => (
+                <tr key={ri}>
+                  {r.map((c, ci) => (
+                    <td key={ci} className={ci ? 'r num' : 'num'} style={ci ? { textAlign: 'end' } : undefined}>
+                      {c}
+                    </td>
+                  ))}
                 </tr>
               ))}
             </tbody>
@@ -123,68 +194,272 @@ export function BarChart({
   title,
   desc,
   labels,
+  xs,
+  xUnit = 'number',
+  yUnit = 'number',
+  pad,
   values,
   fmt,
   band,
+  reference,
   highlight,
   head,
   height = 130,
+  tableOpen,
 }: {
   title: string;
   desc: string;
-  labels: string[];
+  /** Categorical x labels (already localised text). Overrides `xs`. */
+  labels?: string[];
+  /** Typed x values, formatted through `formatUnit(fmt, xUnit, x, pad)`. Defaults to the bar index. */
+  xs?: number[];
+  xUnit?: ChartUnit;
+  yUnit?: ChartUnit;
+  /** Zero-pad width for `xs` when `xUnit` is `id`. */
+  pad?: number;
   values: number[];
   fmt: Formatter;
   /** Band in bar-index units (fractional allowed). */
   band?: [number, number];
+  /** Horizontal reference line in y units, for example the expected value. */
+  reference?: number;
   highlight?: number[];
   head?: [string, string];
   height?: number;
+  tableOpen?: boolean;
 }) {
   const { t } = useTranslation();
   const n = values.length;
-  const max = Math.max(1, ...values);
+  const max = Math.max(yUnit === 'percent' ? 1e-9 : 1, ...values, yUnit === 'count' ? Math.ceil(reference ?? 0) : (reference ?? 0));
   const W = Math.max(320, n * 14);
   const H = height;
-  const pad = { l: 4, r: 4, t: 8, b: 22 };
-  const bw = (W - pad.l - pad.r) / Math.max(1, n);
+  const m = { l: 4, r: 4, t: 8, b: 22 };
+  const bw = (W - m.l - m.r) / Math.max(1, n);
   const step = Math.max(1, Math.ceil(n / 12));
   const hl = new Set(highlight ?? []);
+  const xLabel = (i: number) => labels?.[i] ?? formatUnit(fmt, xUnit, xs?.[i] ?? i, pad);
+  const yText = (v: number) => formatUnit(fmt, yUnit, v);
+  // a fractional reference (an expected count) keeps one decimal in the tick and the table row
+  const refText = (v: number) => (yUnit === 'count' ? fmt.n(v, { maximumFractionDigits: 1 }) : yText(v));
+  const yOf = (v: number) => H - m.b - ((H - m.b - m.t) * v) / max;
+  const rows: string[][] = values.map((v, i) => [xLabel(i), yText(v)]);
+  if (reference !== undefined) rows.push([t('chart.reference'), refText(reference)]);
   return (
-    <ChartFrame
-      title={title}
-      desc={desc}
-      head={head ?? [t('chart.number'), t('chart.count')]}
-      rows={labels.map((l, i) => [l, fmt.n(values[i] ?? 0)])}
-    >
-      <svg className={css.chart} viewBox={`0 0 ${W} ${H}`} focusable="false">
-        <title>{title}</title>
-        <desc>{desc}</desc>
-        <line className={css.gridLine} x1={pad.l} x2={W - pad.r} y1={H - pad.b} y2={H - pad.b} />
-        <line className={css.gridLine} x1={pad.l} x2={W - pad.r} y1={pad.t} y2={pad.t} />
-        {band ? (
-          <>
-            <rect className={css.band} x={pad.l + band[0] * bw} y={pad.t} width={Math.max(2, (band[1] - band[0]) * bw)} height={H - pad.b - pad.t} />
-            <line className={css.bandEdge} x1={pad.l + band[0] * bw} x2={pad.l + band[0] * bw} y1={pad.t} y2={H - pad.b} />
-            <line className={css.bandEdge} x1={pad.l + band[1] * bw} x2={pad.l + band[1] * bw} y1={pad.t} y2={H - pad.b} />
-          </>
-        ) : null}
-        {values.map((v, i) => {
-          const h = ((H - pad.b - pad.t) * v) / max;
-          return <rect key={i} className={hl.has(i) ? css.barHi : css.barFill} x={pad.l + i * bw + 1} y={H - pad.b - h} width={Math.max(1, bw - 2)} height={h} />;
+    <ChartFrame title={title} desc={desc} viewBox={`0 0 ${W} ${H}`} head={head ?? [t('chart.number'), t('chart.count')]} rows={rows} tableOpen={tableOpen} scroll={n > 30}>
+      <line className={css.gridLine} x1={m.l} x2={W - m.r} y1={H - m.b} y2={H - m.b} />
+      <line className={css.gridLine} x1={m.l} x2={W - m.r} y1={m.t} y2={m.t} />
+      {band ? (
+        <>
+          <rect className={css.band} x={m.l + band[0] * bw} y={m.t} width={Math.max(2, (band[1] - band[0]) * bw)} height={H - m.b - m.t} />
+          <line className={css.bandEdge} x1={m.l + band[0] * bw} x2={m.l + band[0] * bw} y1={m.t} y2={H - m.b} />
+          <line className={css.bandEdge} x1={m.l + band[1] * bw} x2={m.l + band[1] * bw} y1={m.t} y2={H - m.b} />
+        </>
+      ) : null}
+      {values.map((v, i) => {
+        const h = ((H - m.b - m.t) * v) / max;
+        return <rect key={i} className={hl.has(i) ? css.barHi : css.barFill} x={m.l + i * bw + 1} y={H - m.b - h} width={Math.max(1, bw - 2)} height={h} />;
+      })}
+      {reference !== undefined ? <line className={css.refLine} x1={m.l} x2={W - m.r} y1={yOf(reference)} y2={yOf(reference)} /> : null}
+      {values.map((_, i) =>
+        i % step === 0 ? (
+          <text key={i} className={css.axis} x={m.l + i * bw + bw / 2} y={H - 8} textAnchor="middle">
+            {xLabel(i)}
+          </text>
+        ) : null,
+      )}
+      <text className={css.axis} x={W - m.r} y={m.t + 8} textAnchor="end">
+        {yText(max)}
+      </text>
+      {reference !== undefined ? (
+        <text className={css.axis} x={m.l} y={Math.max(m.t + 8, yOf(reference) - 3)} textAnchor="start">
+          {refText(reference)}
+        </text>
+      ) : null}
+    </ChartFrame>
+  );
+}
+
+/** Board-shaped heatmap: one SVG cell per number. Each cell pairs a fill with a level glyph, the number and its value. */
+export function BoardHeatmap({
+  title,
+  desc,
+  min,
+  size,
+  zeroPad,
+  cols,
+  values,
+  unit,
+  fmt,
+  head,
+  tableOpen,
+}: {
+  title: string;
+  desc: string;
+  min: number;
+  size: number;
+  zeroPad?: number;
+  cols: number;
+  /** One value per pool offset (`values[v - min]`). */
+  values: number[];
+  unit: ChartUnit;
+  fmt: Formatter;
+  head?: [string, string];
+  tableOpen?: boolean;
+}) {
+  const { t } = useTranslation();
+  const nCols = Math.max(1, Math.min(cols || 10, size));
+  const nRows = Math.ceil(size / nCols);
+  const cw = 48;
+  const ch = 46;
+  const W = nCols * cw;
+  const H = nRows * ch;
+  const { levels, low, high } = heatLevels(Array.from({ length: size }, (_, i) => values[i] ?? 0));
+  const num = (v: number) => formatUnit(fmt, 'id', v, zeroPad);
+  const val = (i: number) => formatUnit(fmt, unit, values[i] ?? 0);
+  const levelName = (l: HeatLevel) => t(l === 0 ? 'chart.levelLow' : l === 1 ? 'chart.levelMid' : 'chart.levelHigh');
+  const rows = levels.map((l, i): string[] => [num(min + i), val(i), `${HEAT_GLYPHS[l]} ${levelName(l)}`]);
+  const loText = formatUnit(fmt, unit, low);
+  const hiText = formatUnit(fmt, unit, high);
+  return (
+    <>
+      <ChartFrame title={title} desc={desc} viewBox={`0 0 ${W} ${H}`} head={[head?.[0] ?? t('chart.number'), head?.[1] ?? t('chart.value'), t('chart.level')]} rows={rows} tableOpen={tableOpen} scroll maxWidth={W}>
+        {levels.map((l, i) => {
+          const x = (i % nCols) * cw;
+          const y = Math.floor(i / nCols) * ch;
+          return (
+            <g key={i} data-level={l}>
+              <rect className={css[`cellHeat${l}`]} x={x + 1} y={y + 1} width={cw - 2} height={ch - 2} rx={3} />
+              <text className={css.cellGlyph} x={x + cw / 2} y={y + 11} textAnchor="middle">
+                {HEAT_GLYPHS[l]}
+              </text>
+              <text className={css.cellNum} x={x + cw / 2} y={y + 26} textAnchor="middle">
+                {num(min + i)}
+              </text>
+              <text className={css.cellSub} x={x + cw / 2} y={y + 39} textAnchor="middle">
+                {val(i)}
+              </text>
+            </g>
+          );
         })}
-        {labels.map((l, i) =>
+      </ChartFrame>
+      <p className={`${css.small} ${css.muted} ${css.num}`} data-testid="heat-legend">
+        {low === high || loText === hiText
+          ? `${t('dash.heatLegend')}: ${HEAT_GLYPHS[0]} ≤ ${loText} · ${HEAT_GLYPHS[2]} > ${hiText}`
+          : `${t('dash.heatLegend')}: ${HEAT_GLYPHS[0]} ≤ ${loText} · ${HEAT_GLYPHS[1]} ≤ ${hiText} · ${HEAT_GLYPHS[2]} > ${hiText}`}
+      </p>
+    </>
+  );
+}
+
+/**
+ * Pair co-occurrence matrix: SVG upper triangle with one cell per pair `(a < b)`.
+ * `matrix` is packed row-major: the index of `(a, b)` is `a * size - a * (a + 1) / 2 + (b - a - 1)`.
+ * The data table lists the `topRows` most frequent pairs.
+ */
+export function MatrixChart({
+  title,
+  desc,
+  min,
+  size,
+  zeroPad,
+  matrix,
+  fmt,
+  topRows = 20,
+  tableOpen,
+}: {
+  title: string;
+  desc: string;
+  min: number;
+  size: number;
+  zeroPad?: number;
+  matrix: ArrayLike<number>;
+  fmt: Formatter;
+  topRows?: number;
+  tableOpen?: boolean;
+}) {
+  const { t } = useTranslation();
+  const pid = useId();
+  const cs = Math.max(4, Math.min(24, Math.floor(480 / Math.max(1, size))));
+  const L = 28;
+  const T = 16;
+  const W = L + size * cs + 4;
+  const H = T + size * cs + 4;
+  const step = Math.max(1, Math.ceil(size / 10));
+  const num = (off: number) => formatUnit(fmt, 'id', min + off, zeroPad);
+  const cells = useMemo(() => {
+    const out: { a: number; b: number; c: number }[] = [];
+    let idx = 0;
+    for (let a = 0; a < size; a++) for (let b = a + 1; b < size; b++) out.push({ a, b, c: matrix[idx++] ?? 0 });
+    return out;
+  }, [matrix, size]);
+  const { levels, low, high } = useMemo(() => heatLevels(cells.map((c) => c.c)), [cells]);
+  const top = useMemo(
+    () =>
+      cells
+        .filter((c) => c.c > 0)
+        .sort((x, y) => y.c - x.c || x.a - y.a || x.b - y.b)
+        .slice(0, topRows),
+    [cells, topRows],
+  );
+  const rows = top.map((c): string[] => [`${num(c.a)}–${num(c.b)}`, formatUnit(fmt, 'count', c.c)]);
+  const maxCount = cells.reduce((m, c) => (c.c > m ? c.c : m), 0);
+  const showNums = cs >= 16 && formatUnit(fmt, 'count', maxCount).length * 6 <= cs - 2;
+  const loText = formatUnit(fmt, 'count', low);
+  const hiText = formatUnit(fmt, 'count', high);
+  return (
+    <>
+      <ChartFrame title={title} desc={desc} viewBox={`0 0 ${W} ${H}`} head={[t('chart.pair'), t('chart.count')]} rows={rows} tableOpen={tableOpen} scroll maxWidth={W}>
+        <defs>
+          <pattern id={`${pid}-1`} width="4" height="4" patternUnits="userSpaceOnUse">
+            <rect width="4" height="4" className={css.cellHeat1} />
+            <path d="M0 2H4" className={css.matrixPat1} />
+          </pattern>
+          <pattern id={`${pid}-2`} width="4" height="4" patternUnits="userSpaceOnUse">
+            <rect width="4" height="4" className={css.cellHeat2} />
+            <path d="M0 2H4M2 0V4" className={css.matrixPat2} />
+          </pattern>
+        </defs>
+        {cells.map((c, i) => {
+          const l = levels[i]!;
+          return (
+            <rect
+              key={i}
+              className={l === 0 ? `${css.cellHeat0} ${css.matrixCell}` : l === 1 ? css.matrixCell : css.matrixHi}
+              fill={l > 0 ? `url(#${pid}-${l})` : undefined}
+              data-level={l}
+              x={L + c.b * cs}
+              y={T + c.a * cs}
+              width={cs}
+              height={cs}
+            />
+          );
+        })}
+        {showNums
+          ? cells.map((c) => (
+              <text key={`${c.a}-${c.b}`} className={css.cellSub} x={L + c.b * cs + cs / 2} y={T + c.a * cs + cs / 2 + 3} textAnchor="middle">
+                {formatUnit(fmt, 'count', c.c)}
+              </text>
+            ))
+          : null}
+        {Array.from({ length: size }, (_, i) =>
           i % step === 0 ? (
-            <text key={i} className={css.axis} x={pad.l + i * bw + bw / 2} y={H - 8} textAnchor="middle">
-              {l}
-            </text>
+            <g key={i}>
+              <text className={css.axis} x={L + i * cs + cs / 2} y={T - 4} textAnchor="middle">
+                {num(i)}
+              </text>
+              <text className={css.axis} x={L - 3} y={T + i * cs + cs / 2 + 3} textAnchor="end">
+                {num(i)}
+              </text>
+            </g>
           ) : null,
         )}
-        <text className={css.axis} x={W - pad.r} y={pad.t + 8} textAnchor="end">
-          {fmt.n(max)}
-        </text>
-      </svg>
-    </ChartFrame>
+      </ChartFrame>
+      <p className={`${css.small} ${css.muted} ${css.num}`} data-testid="matrix-legend">
+        {low === high || loText === hiText
+          ? `${t('dash.heatLegend')}: ${HEAT_GLYPHS[0]} ≤ ${loText} · ${HEAT_GLYPHS[2]} > ${hiText}`
+          : `${t('dash.heatLegend')}: ${HEAT_GLYPHS[0]} ≤ ${loText} · ${HEAT_GLYPHS[1]} ≤ ${hiText} · ${HEAT_GLYPHS[2]} > ${hiText}`}
+      </p>
+    </>
   );
 }
 
@@ -195,6 +470,7 @@ export function LineChart({
   reference,
   fmt,
   head,
+  tableOpen,
 }: {
   title: string;
   desc: string;
@@ -202,7 +478,9 @@ export function LineChart({
   reference?: number;
   fmt: Formatter;
   head: [string, string];
+  tableOpen?: boolean;
 }) {
+  const { t } = useTranslation();
   const W = 360;
   const H = 150;
   const pad = { l: 40, r: 8, t: 8, b: 20 };
@@ -213,25 +491,23 @@ export function LineChart({
   const X = (x: number) => pad.l + ((W - pad.l - pad.r) * x) / xMax;
   const Y = (y: number) => H - pad.b - ((H - pad.b - pad.t) * (y - lo)) / (hi - lo || 1);
   const d = points.map((p, i) => `${i ? 'L' : 'M'}${X(p.x).toFixed(1)} ${Y(p.y).toFixed(1)}`).join(' ');
-  const rows = points.filter((_, i) => i % Math.max(1, Math.ceil(points.length / 10)) === 0).map((p): [string, string] => [fmt.n(p.x), fmt.n(p.y, { maximumFractionDigits: 4 })]);
+  const yText = (v: number) => formatUnit(fmt, 'number', v);
+  const rows = points.filter((_, i) => i % Math.max(1, Math.ceil(points.length / 10)) === 0).map((p): string[] => [formatUnit(fmt, 'number', p.x), yText(p.y)]);
+  if (reference !== undefined) rows.push([t('chart.reference'), yText(reference)]);
   return (
-    <ChartFrame title={title} desc={desc} head={head} rows={rows}>
-      <svg className={css.chart} viewBox={`0 0 ${W} ${H}`} focusable="false">
-        <title>{title}</title>
-        <desc>{desc}</desc>
-        <line className={css.gridLine} x1={pad.l} x2={W - pad.r} y1={H - pad.b} y2={H - pad.b} />
-        {reference !== undefined ? <line className={css.refLine} x1={pad.l} x2={W - pad.r} y1={Y(reference)} y2={Y(reference)} /> : null}
-        <path className={css.lineStroke} d={d} />
-        <text className={css.axis} x={pad.l - 4} y={Y(hi) + 8} textAnchor="end">
-          {fmt.n(hi, { maximumFractionDigits: 3 })}
-        </text>
-        <text className={css.axis} x={pad.l - 4} y={Y(lo)} textAnchor="end">
-          {fmt.n(lo, { maximumFractionDigits: 3 })}
-        </text>
-        <text className={css.axis} x={W - pad.r} y={H - 6} textAnchor="end">
-          {fmt.n(xMax)}
-        </text>
-      </svg>
+    <ChartFrame title={title} desc={desc} viewBox={`0 0 ${W} ${H}`} head={head} rows={rows} tableOpen={tableOpen}>
+      <line className={css.gridLine} x1={pad.l} x2={W - pad.r} y1={H - pad.b} y2={H - pad.b} />
+      {reference !== undefined ? <line className={css.refLine} x1={pad.l} x2={W - pad.r} y1={Y(reference)} y2={Y(reference)} /> : null}
+      <path className={css.lineStroke} d={d} />
+      <text className={css.axis} x={pad.l - 4} y={Y(hi) + 8} textAnchor="end">
+        {yText(hi)}
+      </text>
+      <text className={css.axis} x={pad.l - 4} y={Y(lo)} textAnchor="end">
+        {yText(lo)}
+      </text>
+      <text className={css.axis} x={W - pad.r} y={H - 6} textAnchor="end">
+        {formatUnit(fmt, 'number', xMax)}
+      </text>
     </ChartFrame>
   );
 }

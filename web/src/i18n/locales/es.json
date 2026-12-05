@@ -106,14 +106,34 @@
     "combined": "Combinado",
     "cycleBody": "Ciclo actual: {{length}} sorteos, {{seen}} de {{size}} números vistos. Ciclos completos: {{completed}}.",
     "mcBody": "Simula sorteos aleatorios contra un boleto fijo. Muestra la distribución de aciertos a largo plazo. No encuentra ventaja.",
-    "btBody": "Reproduce una regla simple sobre sorteos pasados. Cada boleto usa solo sorteos anteriores."
+    "btBody": "Reproduce una regla simple sobre sorteos pasados. Cada boleto usa solo sorteos anteriores.",
+    "freqTitle": "Frecuencia por número",
+    "freqDesc": "Conteo de cada número en {{draws}} sorteos. La línea discontinua es el conteo esperado de {{expected}} si todos los números fueran igual de probables.",
+    "weekday": "Día de la semana",
+    "weekdayAll": "Todos los días",
+    "weekdayHint": "La división por día de la semana está activa, así que la ventana móvil queda en pausa.",
+    "weekdayEmpty": "No hay sorteos en este día de la semana dentro del alcance elegido.",
+    "root": "Raíz digital de la suma",
+    "matrixTitle": "Matriz de coocurrencia de pares",
+    "matrixDesc": "Cuadrícula de la frecuencia con que cada par de números salió en el mismo sorteo. El mayor conteo de un par es {{max}}. Describe solo sorteos pasados.",
+    "heatLegend": "Niveles de calor",
+    "heatDesc": "Cuadrícula del tablero de {{metric}}. Cada celda muestra un glifo de nivel, el número y su valor.",
+    "delayNote": "El Z de retraso siempre abarca todo el alcance elegido; la división por día de la semana no se aplica."
   },
   "chart": {
     "viewTable": "Ver tabla de datos",
     "hideTable": "Ocultar tabla de datos",
     "number": "Número",
     "count": "Recuento",
-    "value": "Valor"
+    "value": "Valor",
+    "level": "Nivel",
+    "levelLow": "Bajo",
+    "levelMid": "Medio",
+    "levelHigh": "Alto",
+    "pair": "Par",
+    "reference": "Esperado bajo H₀",
+    "stage": "Quinto",
+    "share": "Proporción de nuevos"
   },
   "xray": {
     "title": "Rayos X del boleto",

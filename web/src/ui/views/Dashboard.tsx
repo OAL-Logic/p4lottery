@@ -1,16 +1,18 @@
-import { useMemo, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useGame } from '../GameContext';
-import { BarChart, Card, HonestyNotice, LineChart, PickGrid, Progress } from '../components';
+import { BarChart, BoardHeatmap, Card, HonestyNotice, LineChart, MatrixChart, Progress, formatUnit } from '../components';
 import { useOdds } from './hooks';
+import { frequencySource, type WeekdaySel } from './dashboardData';
 import type { BacktestResult } from '../../engine/backtest';
 import type { MonteCarloResult } from '../../engine/montecarlo';
 import css from '../ui.module.css';
 
-export default function Dashboard() {
+export default function Dashboard({ initialWeekday = 'all' }: { initialWeekday?: WeekdaySel } = {}) {
   const { t } = useTranslation();
   const g = useGame();
   const { analysis: a, fmt, rules, params, setParams } = g;
+  const [weekday, setWeekday] = useState<WeekdaySel>(initialWeekday);
   if (g.status === 'empty')
     return (
       <Card title={t('nav.dashboard')}>
@@ -32,7 +34,7 @@ export default function Dashboard() {
     const w = integer ? 1 : (h.hi - h.lo + 1) / h.bins.length;
     return [(lo - h.lo) / w + 0, (hi - h.lo) / w + (integer ? 1 : 0)];
   };
-  const structure: { key: 'sum' | 'odd' | 'span' | 'ac' | 'consecutive' | 'repeats' | 'digit'; integer: boolean }[] = [
+  const structure: { key: 'sum' | 'odd' | 'span' | 'ac' | 'consecutive' | 'repeats' | 'digit' | 'root'; integer: boolean }[] = [
     { key: 'sum', integer: false },
     { key: 'odd', integer: true },
     { key: 'span', integer: false },
@@ -40,9 +42,12 @@ export default function Dashboard() {
     { key: 'consecutive', integer: true },
     { key: 'repeats', integer: true },
     { key: 'digit', integer: false },
+    { key: 'root', integer: true },
   ];
-  const labelsFor = (h: { lo: number; hi: number; bins: number[] }, integer: boolean) =>
-    h.bins.map((_, i) => (integer ? fmt.n(h.lo + i) : fmt.n(Math.round(h.lo + (i * (h.hi - h.lo + 1)) / h.bins.length))));
+  const xsFor = (h: { lo: number; hi: number; bins: number[] }, integer: boolean) =>
+    h.bins.map((_, i) => (integer ? h.lo + i : Math.round(h.lo + (i * (h.hi - h.lo + 1)) / h.bins.length)));
+  // frequency source: one weekday bucket, or the rolling window (all draws when the window is `all`)
+  const { freq, draws: freqObs, expected: freqExpected } = frequencySource(a, weekday);
   const co = a.cooccurrence;
   const coRows = [
     ['dash.pairs', co.pairs],
@@ -71,8 +76,19 @@ export default function Dashboard() {
           </label>
         ) : null}
         <label className={css.field}>
+          <span className={css.label}>{t('dash.weekday')}</span>
+          <select className={css.select} value={String(weekday)} onChange={(e) => setWeekday(e.target.value === 'all' ? 'all' : Number(e.target.value))}>
+            <option value="all">{t('dash.weekdayAll')}</option>
+            {weekdays.map((w, i) => (
+              <option key={i} value={i}>
+                {w}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className={css.field}>
           <span className={css.label}>{t('dash.window')}</span>
-          <select className={css.select} value={String(params.window)} onChange={(e) => setParams({ window: e.target.value === 'all' ? 'all' : Number(e.target.value) })}>
+          <select className={css.select} value={String(params.window)} disabled={weekday !== 'all'} aria-describedby={weekday !== 'all' ? 'dash-window-hint' : undefined} onChange={(e) => setParams({ window: e.target.value === 'all' ? 'all' : Number(e.target.value) })}>
             {[20, 50, 100].map((w) => (
               <option key={w} value={w}>
                 {w}
@@ -81,6 +97,11 @@ export default function Dashboard() {
             <option value="all">{t('dash.all')}</option>
           </select>
         </label>
+        {weekday !== 'all' ? (
+          <span id="dash-window-hint" className={`${css.small} ${css.muted}`}>
+            {t('dash.weekdayHint')}
+          </span>
+        ) : null}
         <span className={css.pill}>
           {t('dash.observations')}: {fmt.n(a.observations)}
         </span>
@@ -103,10 +124,11 @@ export default function Dashboard() {
           <BarChart
             title={t('dash.bucketShare')}
             desc={t('dash.bucketShare')}
-            labels={['1/5', '2/5', '3/5', '4/5', '5/5']}
-            values={a.cycle.bucketFreshShare.map((x) => Math.round(x * 1000) / 10)}
+            labels={a.cycle.bucketFreshShare.map((_, i) => `${fmt.n(i + 1)}/${fmt.n(a.cycle.bucketFreshShare.length)}`)}
+            values={a.cycle.bucketFreshShare}
+            yUnit="percent"
             fmt={fmt}
-            head={['#', '%']}
+            head={[t('chart.stage'), t('chart.share')]}
             height={100}
           />
         </Card>
@@ -133,7 +155,28 @@ export default function Dashboard() {
         </Card>
       </div>
 
-      <HeatCard />
+      <Card title={t('dash.freqTitle')}>
+        {freqObs > 0 ? (
+          <BarChart
+            title={t('dash.freqTitle')}
+            desc={t('dash.freqDesc', { draws: fmt.n(freqObs), expected: fmt.n(freqExpected, { maximumFractionDigits: 1 }) })}
+            xs={freq.map((_, i) => main.min + i)}
+            xUnit="id"
+            pad={rules.mainPool.zeroPad}
+            values={freq}
+            yUnit="count"
+            reference={freqExpected}
+            fmt={fmt}
+            height={150}
+          />
+        ) : (
+          <p className={css.muted} data-testid="freq-empty">
+            {t(weekday === 'all' ? 'fresh.noDraws' : 'dash.weekdayEmpty')}
+          </p>
+        )}
+      </Card>
+
+      <HeatCard freq={freq} freqObs={freqObs} weekday={weekday} />
 
       <Card title={t('dash.structureTitle')}>
         <div className={css.grid}>
@@ -147,14 +190,16 @@ export default function Dashboard() {
                 </div>
                 <BarChart
                   title={t(`dash.${key}`)}
-                  desc={t('chart.band', { lo: fmt.n(b.p10), hi: fmt.n(b.p90) })}
-                  labels={labelsFor(h, integer)}
+                  desc={t('chart.band', { lo: formatUnit(fmt, 'number', b.p10), hi: formatUnit(fmt, 'number', b.p90) })}
+                  xs={xsFor(h, integer)}
+                  yUnit="count"
                   values={h.bins}
                   fmt={fmt}
                   band={bandIdx(b.p10, b.p90, h, integer)}
+                  head={[t(`dash.${key}`), t('chart.count')]}
                   height={110}
                 />
-                <span className={`${css.small} ${css.muted} ${css.num}`}>{t('chart.band', { lo: fmt.n(b.p10), hi: fmt.n(b.p90) })}</span>
+                <span className={`${css.small} ${css.muted} ${css.num}`}>{t('chart.band', { lo: formatUnit(fmt, 'number', b.p10), hi: formatUnit(fmt, 'number', b.p90) })}</span>
               </div>
             );
           })}
@@ -163,7 +208,7 @@ export default function Dashboard() {
 
       <div className={css.grid}>
         <Card title={t('dash.weekdayTitle')}>
-          <BarChart title={t('dash.weekdayTitle')} desc={t('dash.weekdayTitle')} labels={weekdays} values={a.weekdayCounts} fmt={fmt} head={['', t('chart.count')]} height={100} />
+          <BarChart title={t('dash.weekdayTitle')} desc={t('dash.weekdayTitle')} labels={weekdays} values={a.weekdayCounts} fmt={fmt} yUnit="count" head={[t('dash.weekday'), t('chart.count')]} height={100} />
         </Card>
         <Card title={t('dash.eraTitle')}>
           <table className={css.table}>
@@ -178,6 +223,19 @@ export default function Dashboard() {
             </tbody>
           </table>
         </Card>
+        {co.pairMatrix.length > 0 && a.observations > 0 ? (
+          <Card title={t('dash.matrixTitle')}>
+            <MatrixChart
+              title={t('dash.matrixTitle')}
+              desc={t('dash.matrixDesc', { max: fmt.n(co.pairMatrix.reduce((m, x) => (x > m ? x : m), 0)) })}
+              min={main.min}
+              size={main.size}
+              zeroPad={rules.mainPool.zeroPad}
+              matrix={co.pairMatrix}
+              fmt={fmt}
+            />
+          </Card>
+        ) : null}
         <Card title={t('dash.coocTitle')}>
           {coRows.map(([key, list]) =>
             list.length ? (
@@ -198,25 +256,14 @@ export default function Dashboard() {
   );
 }
 
-function HeatCard() {
+function HeatCard({ freq, freqObs, weekday }: { freq: number[]; freqObs: number; weekday: WeekdaySel }) {
   const { t } = useTranslation();
   const { analysis: a, fmt, rules } = useGame();
   const [mode, setMode] = useState<'freq' | 'delay'>('freq');
-  const states = useMemo(() => ({}), []);
   if (!a) return null;
   const main = a.pools[0]!;
-  const metric = mode === 'freq' ? main.freq : main.delayZ;
-  const sorted = [...metric].sort((x, y) => x - y);
-  const q1 = sorted[Math.floor(sorted.length / 3)] ?? 0;
-  const q2 = sorted[Math.floor((2 * sorted.length) / 3)] ?? 0;
-  const level = (v: number): 0 | 1 | 2 => {
-    const m = metric[v - main.min] ?? 0;
-    return m <= q1 ? 0 : m <= q2 ? 1 : 2;
-  };
-  const sub = (v: number) => {
-    const m = metric[v - main.min] ?? 0;
-    return mode === 'freq' ? fmt.pct(m / Math.max(1, a.observations), 0) : `Z${fmt.n(m, { maximumFractionDigits: 1, signDisplay: 'exceptZero' })}`;
-  };
+  const empty = mode === 'freq' ? freqObs === 0 : a.observations === 0;
+  const values = mode === 'freq' ? freq.map((c) => c / Math.max(1, freqObs)) : main.delayZ;
   return (
     <Card
       title={t('dash.heatmapTitle')}
@@ -231,10 +278,29 @@ function HeatCard() {
         </div>
       }
     >
-      <PickGrid label={t('dash.heatmapTitle')} min={main.min} size={main.size} zeroPad={rules.mainPool.zeroPad} cols={rules.boardCols} states={states} onChange={() => undefined} heat={{ level, sub }} fmt={fmt} />
-      <p className={`${css.small} ${css.muted} ${css.num}`}>
-        ▢ ≤ {fmt.n(q1, { maximumFractionDigits: 1 })} · ▤ ≤ {fmt.n(q2, { maximumFractionDigits: 1 })} · ▦ &gt; {fmt.n(q2, { maximumFractionDigits: 1 })}
-      </p>
+      {empty ? (
+        <p className={css.muted} data-testid="heat-empty">
+          {t(weekday === 'all' ? 'fresh.noDraws' : 'dash.weekdayEmpty')}
+        </p>
+      ) : (
+        <BoardHeatmap
+          title={t('dash.heatmapTitle')}
+          desc={t('dash.heatDesc', { metric: t(mode === 'freq' ? 'dash.heatFreq' : 'dash.heatDelay') })}
+          min={main.min}
+          size={main.size}
+          zeroPad={rules.mainPool.zeroPad}
+          cols={rules.boardCols}
+          values={values}
+          unit={mode === 'freq' ? 'percent' : 'z'}
+          head={[t('chart.number'), t(mode === 'freq' ? 'dash.heatFreq' : 'dash.heatDelay')]}
+          fmt={fmt}
+        />
+      )}
+      {mode === 'delay' && weekday !== 'all' ? (
+        <p className={`${css.small} ${css.muted}`} data-testid="heat-delay-note">
+          {t('dash.delayNote')}
+        </p>
+      ) : null}
     </Card>
   );
 }

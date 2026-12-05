@@ -7,8 +7,8 @@ import type { AnalysisResult } from '../engine/analyze';
 
 export type OutcomeChoice = 0 | 1 | 'combined';
 
-/** Bump when `AnalysisResult` gains fields, so cached analyses of an older shape are not reused. Story 7.2: `root` band. */
-const ANALYSIS_CACHE_SCHEMA = 'a2';
+/** Bump when `AnalysisResult` gains fields, so cached analyses of an older shape are not reused. Story 7.2: `root` band. Story 7.3: `cooccurrence.pairMatrix`. */
+const ANALYSIS_CACHE_SCHEMA = 'a3';
 
 export interface AnalysisParams {
   eraScope: EraScope;

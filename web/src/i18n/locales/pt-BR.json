@@ -106,14 +106,34 @@
     "combined": "Combinado",
     "cycleBody": "Ciclo atual: {{length}} sorteios, {{seen}} de {{size}} números vistos. Ciclos completos: {{completed}}.",
     "mcBody": "Simule sorteios aleatórios contra um bilhete fixo. Isto mostra a distribuição de acertos no longo prazo. Não encontra vantagem.",
-    "btBody": "Reproduza uma regra simples em sorteios passados. Cada bilhete usa apenas sorteios anteriores."
+    "btBody": "Reproduza uma regra simples em sorteios passados. Cada bilhete usa apenas sorteios anteriores.",
+    "freqTitle": "Frequência por número",
+    "freqDesc": "Contagem de cada número em {{draws}} sorteios. A linha tracejada é a contagem esperada de {{expected}} se todos os números fossem igualmente prováveis.",
+    "weekday": "Dia da semana",
+    "weekdayAll": "Todos os dias",
+    "weekdayHint": "A divisão por dia da semana está ativa, então a janela móvel fica pausada.",
+    "weekdayEmpty": "Nenhum sorteio neste dia da semana no escopo selecionado.",
+    "root": "Raiz digital da soma",
+    "matrixTitle": "Matriz de coocorrência de pares",
+    "matrixDesc": "Grade da frequência com que cada par de números saiu no mesmo sorteio. A maior contagem de par é {{max}}. Descreve apenas sorteios passados.",
+    "heatLegend": "Níveis de calor",
+    "heatDesc": "Grade do tabuleiro de {{metric}}. Cada célula mostra um glifo de nível, o número e seu valor.",
+    "delayNote": "O Z de atraso sempre cobre todo o escopo selecionado; a divisão por dia da semana não se aplica."
   },
   "chart": {
     "viewTable": "Ver tabela de dados",
     "hideTable": "Ocultar tabela de dados",
     "number": "Número",
     "count": "Contagem",
-    "value": "Valor"
+    "value": "Valor",
+    "level": "Nível",
+    "levelLow": "Baixo",
+    "levelMid": "Médio",
+    "levelHigh": "Alto",
+    "pair": "Par",
+    "reference": "Esperado sob H₀",
+    "stage": "Quinto",
+    "share": "Fração de novos"
   },
   "xray": {
     "title": "Raio-X do volante",

@@ -12,6 +12,20 @@ Pre-public internal releases (`1.0.0` through `11.13.0`) live in [docs/CHANGELOG
 
 ### Added
 
+- **Observatory Dashboard with inline SVG charts and accessible data tables (Story 7.3)**:
+  - Added the chart primitives `BoardHeatmap` and `MatrixChart`. Extended `BarChart` with typed `xs`, `xUnit`, `yUnit`, `pad`, `reference` and `tableOpen`.
+  - Routed every tick, band, legend and data-table cell through one `formatUnit` path. Each chart is an inline `<svg>` with `role="img"`, `<title>`, `<desc>` and a `View Data Table` toggle.
+  - Paired each heat cell with a level glyph and the numeral. Colour is never the only signal.
+  - Added the frequency chart, the SVG board heatmap, the `root` histogram and the pair co-occurrence matrix to the Dashboard.
+  - Added the weekday control. A weekday choice uses `weekdayFreq` and pauses the rolling window.
+  - Added `cooccurrence.pairMatrix` (packed upper triangle) and `pairIndex()` to `analyze`. Existing outputs and Python parity are unchanged.
+  - Bumped the analysis cache schema tag to `a3`. Cached analyses without `pairMatrix` are not reused.
+  - Made the frequency heatmap follow the weekday and rolling-window choice. Delay Z ignores the weekday and shows a note.
+  - Changed the cycle-stage chart to percent formatting with one decimal.
+  - Added the helper `frequencySource` in `web/src/ui/views/dashboardData.ts`. It takes the draw count from the analysis series.
+  - Wrapped wide charts in a focusable scroll region so text stays readable on small screens.
+  - Added the labels in all five locales and the test files `web/tests/charts.test.tsx` and `web/tests/dashboard.test.tsx`.
+
 - **Exact statistical diagnostics and Python-vs-TypeScript parity CI (Story 7.2)**:
   - Added the `root` band and histogram to `analyze`. The value is the digital root of the ticket sum (`0..9`).
   - Followed `digital_root` in `engine/cli/commands/signature_audit.py`. Existing outputs and the `digit` band are unchanged.
