@@ -35,7 +35,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 
 generated: '2026-05-14'
-last_updated: '12-05-2026 17:35'
+last_updated: '12-05-2026 18:00'
 project: lottery-engine
 project_key: NOKEY
 tracking_system: file-system
@@ -62,7 +62,7 @@ development_status:
   3-3-the-swarm-equalizer-weighting-ui: done
   3-4-automated-agent-hibernation: done
   3-5-algorithm-distillation-pipeline: done
-  epic-3-retrospective: optional
+  epic-3-retrospective: done
 
   epic-4: done
   4-1-immutable-forensic-audit-ledger: done
@@ -232,3 +232,51 @@ action_items:
     owner: "Murat"
     status: open
     ref: "_bmad-output/implementation-artifacts/epic-1-retro-2026-12-05.md"
+  - id: "epic-3-retro-item-16-filter-hibernated-agent_ids-out-of-swarm"
+    epic: 3
+    action: "Filter hibernated agent_ids out of SwarmCluster.evolve() in engine/swarm/cluster.py,
+      kill hibernated Ray actors in record_lifts(), prefer evicting hibernated slots
+      on scale_to() downscaling, and add a cross-story regression test"
+    owner: "Amelia"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-3-retro-2026-12-05.md"
+  - id: "epic-3-retro-item-17-add-cryptography-to-pyproject-toml-depen"
+    epic: 3
+    action: "Add cryptography to pyproject.toml dependencies and add a local-simulator
+      fallback plus default-teacher contract test in engine/swarm/distillation.py
+      and tests/test_swarm_distillation.py (coordinated with epic-1-retro-item-10)"
+    owner: "Amelia"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-3-retro-2026-12-05.md"
+  - id: "epic-3-retro-item-18-bridge-hibernationmonitor-engine-swarm-h"
+    epic: 3
+    action: "Bridge HibernationMonitor (engine/swarm/hibernation.py) to Epic 4 hash-chained
+      ForensicLedger (engine/modules/ledger.py) so agent_hibernated events are tamper-evident
+      and verified by ForensicLedger.verify()"
+    owner: "Amelia"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-3-retro-2026-12-05.md"
+  - id: "epic-3-retro-item-19-guard-setmanifoldstate-against-stale-out"
+    epic: 3
+    action: "Guard setManifoldState against stale/out-of-order UDP epochs in app/stores/useResonanceStore.ts,
+      switch rebalanceWeights/setEqualizerWeight to !Number.isFinite(value), and batch
+      engine/swarm/ edge-case and _pulse/_valid_lift deduplication fixes"
+    owner: "Amelia"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-3-retro-2026-12-05.md"
+  - id: "epic-3-retro-item-20-wire-tests-test_swarm_cluster-py-tests-t"
+    epic: 3
+    action: "Wire tests/test_swarm_cluster.py, tests/test_swarm_manifold.py, tests/test_swarm_hibernation.py,
+      and tests/test_swarm_distillation.py into .github/workflows/ci.yml and add a
+      Python-to-TS MANIFOLD_STATE contract test"
+    owner: "Murat"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-3-retro-2026-12-05.md"
+  - id: "epic-3-retro-item-21-reconcile-epics-md-stories-3-1-3-5-and-s"
+    epic: 3
+    action: "Reconcile epics.md (Stories 3.1-3.5) and Story 3.1 status headers (ready-for-dev
+      -> done) against as-built simulation seams, and decide whether to wire engine/swarm/
+      producers/consumers + consensusTickets or scope Epic 3 as library primitives"
+    owner: "John"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-3-retro-2026-12-05.md"
