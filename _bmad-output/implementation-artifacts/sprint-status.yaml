@@ -35,7 +35,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 
 generated: '2026-05-14'
-last_updated: '2026-12-05 22:31'
+last_updated: '2026-12-05 23:18'
 project: lottery-engine
 project_key: NOKEY
 tracking_system: file-system
@@ -47,6 +47,7 @@ development_status:
   1-2-astro-cartography-mcp-server: done
   1-3-quantum-distillation-sidecar: done
   1-4-sovereign-local-hashing: done
+  1-5-zero-downtime-crypto-rotation: done
   epic-1-retrospective: done
 
   epic-2: in-progress
@@ -90,7 +91,7 @@ development_status:
   7-1-zero-dependency-typed-postmessage-worker-rpc-mainthreadchunk: done
   7-2-exact-statistical-diagnostics-regional-slices-python-vs-ts-g: done
   7-3-observatory-dashboard-with-zero-dependency-inline-svg-charts: done
-  7-4-interactive-3-state-bet-slip-x-ray-histogram-overlaid-filter: backlog
+  7-4-interactive-3-state-bet-slip-x-ray-histogram-overlaid-filter: ready-for-dev
   epic-7-retrospective: optional
 
   epic-8: backlog
@@ -122,6 +123,15 @@ development_status:
   11-5-move-generated-data-out-of-main-and-isolate-tests-from-data: backlog
   11-6-harden-quantumsidecar-fallback-environmentalservice-client-l: backlog
   epic-11-retrospective: optional
+
+  epic-12: backlog
+  12-1-swarm-hibernation-lifecycle-distillation-fallback-store-guards: backlog
+  12-2-forensic-obsidian-pii-guard-deferred-ledger-restore-epic-4-ci: backlog
+  12-3-ml-statistical-strategy-multi-archetype-fixes: backlog
+  12-4-desktop-studio-odds-honesty-opt-in-telemetry-offscreen-tests: backlog
+  12-5-web-pwa-pages-sync-guard-import-preservation-i18n-boundary: backlog
+  12-6-as-built-spec-architecture-reconciliation-epics-1-6: backlog
+  epic-12-retrospective: optional
 action_items:
   - id: "epic-2-retro-item-1-fix-github-workflows-ci-yml-90-to-instal"
     epic: 2
@@ -439,3 +449,39 @@ action_items:
     owner: "John"
     status: open
     ref: "_bmad-output/implementation-artifacts/epic-5-retro-2026-12-05.md"
+
+# HISTORICAL SPRINTS (ARCHIVED PRE-PUBLIC LEGACY — EPIC 0 BASELINE)
+# ==================================================================
+# Merged from v10-sprint-status-final.yaml on 2026-12-05; summarized as closed
+# "Epic 0: Pre-Public v10.0 Baseline (Historical — Done)" in epics.md.
+# The 24 legacy v10 story .md files were removed on 2026-12-05 to prevent
+# story-number prefix collisions with active Epics 1-8.
+# Public Semantic Versioning restarted at 0.1.0 on 2026-11-27 (see CHANGELOG.md
+# and docs/CHANGELOG-legacy.md). Keys here are isolated from development_status
+# to avoid colliding with active Epics 7-8 (Web PWA).
+historical_sprints:
+  - epic_ref: "epic-0"
+    release_series: "v10.0 (pre-public legacy)"
+    sprint_name: "Sprint 1: Core Engine, Filters & TUI Foundation"
+    status: done
+    epics_summary: "v10 epic-1 through epic-6: done"
+    report_ref: "_bmad-output/implementation-artifacts/legacy-v10-golden-master-report-2026-05-14.md"
+  - release_series: "v10.0 (pre-public legacy)"
+    sprint_name: "Sprint 2: Deep Learning & Hyper-Visualization"
+    status: done
+    start_date: '2026-05-13'
+    end_date: '2026-05-27'
+    last_updated: '2026-05-13'
+    report_ref: "_bmad-output/implementation-artifacts/legacy-v10-golden-master-report-2026-05-14.md"
+    development_status:
+      v10-epic-7: done
+      7-1-transformer-based-sequential-model: done
+      7-2-lstm-gru-recurrent-model: done
+      7-3-neural-weight-optimizer-stacking-ai: done
+      v10-epic-7-retrospective: done
+
+      v10-epic-8: done
+      8-1-high-dimensional-regime-dashboard: done
+      8-2-real-time-seismic-solar-jitter: done
+      8-3-atmospheric-muon-flux-simulator: done
+      v10-epic-8-retrospective: done

@@ -1,6 +1,6 @@
 # Web Edition handoff (as of 2026-12-01)
 
-Spec: `_bmad-output/implementation-artifacts/spec-lottery-analytics-web-app.md` (status `done`, follow-up review recommended).
+Spec: `_bmad-output/planning-artifacts/spec-lottery-analytics-web-app.md` (status `done`, follow-up review recommended).
 Contract: `_bmad-output/specs/spec-lottery-analytics-web-app/SPEC.md` and companions.
 Code: `web/` (run `cd web && npm ci && npm run typecheck && npm test && npm run build`; 183 tests, 56 routes).
 

@@ -2,13 +2,12 @@
 title: 'Story 3.1: Distributed MARL Swarm Orchestrator'
 type: 'feature'
 created: '2026-11-08'
-status: ready-for-dev
+status: done
 baseline_revision: 7d24857626b57243cc961abe62474c61072c7a3f
 review_loop_iteration: 0
 followup_review_recommended: false
 context:
   - '{project-root}/_bmad-output/implementation-artifacts/epic-3-context.md'
-  - '{project-root}/_bmad-output/implementation-artifacts/3-1-distributed-marl-swarm-orchestrator.md'
 warnings: []
 deferred:
   - summary: >-

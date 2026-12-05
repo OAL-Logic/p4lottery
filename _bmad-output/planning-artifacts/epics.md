@@ -118,6 +118,9 @@ UX-DR7: Adhere to "Forensic Neon" color palette across TUI and App.
 
 ## Epic List
 
+### Epic 0: Pre-Public v10.0 Baseline (Historical — Done)
+**Goal**: Archived pre-public internal milestone (`v10.0.0`, `2026-05-14`; superseded by the `0.1.0` public SemVer restart on `2026-11-27`, see `CHANGELOG.md` and `docs/CHANGELOG-legacy.md`). Summarizes the already-shipped cognitive narrative/Kelly core, 100+ vectorized filters, Go–Python bridge, TUI cockpit prototypes, sequential deep models (`v10-epic-7`), and regime/environmental telemetry modules (`v10-epic-8`).
+
 ### Epic 1: The Resonance Bridge (Foundation)
 **Goal**: Synchronize the engine with physical planetary and quantum entropy sources via a secure Go Gateway hub.
 **FRs covered**: FR1, FR2, FR4, FR16, FR17, FR19.
@@ -137,6 +140,22 @@ UX-DR7: Adhere to "Forensic Neon" color palette across TUI and App.
 ### Epic 5: Prophet Synthesis (Interface & Intelligence)
 **Goal**: Integrate the full analytical depth and GUI capabilities of LottoProphet as a cross-platform desktop alternative.
 **FRs covered**: FR20, FR21, FR22, FR23, FR24.
+
+---
+
+## Epic 0: Pre-Public v10.0 Baseline (Historical — Done)
+
+**Status:** `done` (Closed historical baseline — completed `2026-05-14`; retired individual v10 story files removed `2026-12-05` to eliminate prefix collisions with active Epics 1–8).  
+**Traceability:** Preserved in `historical_sprints` in `_bmad-output/implementation-artifacts/sprint-status.yaml`, `_bmad-output/implementation-artifacts/legacy-v10-golden-master-report-2026-05-14.md`, and `docs/CHANGELOG-legacy.md`.
+
+**Delivered Capabilities (Already Present in Codebase):**
+- **Cognitive Briefing, Sentiment Matrix & Kelly Sizing** (`engine/modules/narrative.py`, `engine/modules/decision_matrix.py`, `engine/modules/risk.py`, `tests/test_narrative.py`, `tests/test_decision_matrix.py`, `tests/test_risk.py`)
+- **Vectorized Filter Protocol (Tiers 1–5) & K-of-N Harmony Gate** (`engine/modules/filters/__init__.py`, `tier1_structural.py`..`tier5_custom.py`, `tests/test_filter_factory.py`, `tests/test_architect_compliance.py`)
+- **Go–Python Bridge, Obsidian Metadata & TUI Cockpit Prototypes** (`engine/api/main.py`, `gateway/main.go`, `tests/test_bridge_timeout.py`, `engine/modules/geometry.py`, `engine/modules/wheels_wrg.py`, `tui/src/components/{FilterPalette,WheelMatrix,SpatialRetina}.ts`)
+- **Deep Learning & Stacking AI (`v10-epic-7`)** (`engine/strategies/deep/{transformer,lstm_gru}.py`, `engine/strategies/ml/{stacking_ai,synapse}.py`, `tests/test_strategy_{transformer,recurrent,stacking}.py`)
+- **Regime Dashboard & Environmental Chaos Prototypes (`v10-epic-8`)** (`engine/modules/{regime,environment,cosmic}.py`, `tests/test_{regime,environment,cosmic}.py`)
+
+> **Note:** Active Epic 1 Story 1.5 (`1-5-zero-downtime-crypto-rotation.md`) belongs to Epic 1 (`FR18` Go Gateway PQC rotation), not Epic 0. Open runtime defects discovered in legacy code during Epics 1–6 retrospectives are tracked in **Epic 11** and **Epic 12**.
 
 ---
 
@@ -948,3 +967,104 @@ So that optional dependencies never break core tests, sockets do not leak, and E
 - **And** `EnvironmentalService` in `engine/modules/environment.py` supports context-manager lifecycle (`__enter__`/`__exit__`/`close()`), `get_current_cosmic_context()` and `calculate_environmental_jitter()` close the underlying `httpx.Client`, and `datetime.utcnow()` is replaced with `datetime.now(timezone.utc)`
 - **And** `tests/test_environment_mcp.py` exercises `get_planetary_resonance` and `get_current_cosmic_context` (with mocked OSINT feeds, no network) in addition to tool/resource registration
 - **And** `.github/workflows/ci.yml` runs `tests/test_environment_mcp.py` and `tests/test_cosmic_quantum.py` in the core test suite.
+
+---
+
+## Epic 12: Epics 3–6 Retrospective Remediation
+
+**Goal:** Close the remaining open defects, PII/architecture guardrails, CI coverage gaps, and documentation drifts surfaced by the Epic 3, Epic 4, Epic 5, and Epic 6 retrospectives (`epic-3-retro-2026-12-05.md` through `epic-6-retro-2026-12-05.md`).
+**Source:** Action items 16–39 in `_bmad-output/implementation-artifacts/sprint-status.yaml` (plus remaining spec reconciliation items 6 and 14 from Epics 1–2). Stale v10 story files previously listed in items 24, 32, and 39 were removed on `2026-12-05` and summarized in Epic 0.
+**Cross-cutting requirements:** Comply with the No-PII policy (`AGENTS.md`, `docs/agents/pii-policy.md`) and validate engine/strategy/desktop/web changes across at least 3 distinct game archetypes (`br/mega-sena` 6/60, `br/lotofacil` 15/25, `us/powerball` 5/69+1/26).
+
+### Story 12.1: Swarm Hibernation Lifecycle, Distillation Fallback & Store Guards
+
+As a maintainer operating the MARL swarm and Expo state store,
+I want hibernated agents excluded from evolution and logged to the forensic ledger, distillation to fall back cleanly locally, and swarm tests wired into CI,
+So that hibernated slots never corrupt evolution or leak Ray actors and Epic 3 regressions cannot land silently.
+
+**Source:** `epic-3-retro-item-16`, `epic-3-retro-item-17`, `epic-3-retro-item-18`, `epic-3-retro-item-19`, `epic-3-retro-item-20`.
+
+**Acceptance Criteria:**
+- **Given** `SwarmCluster` in `engine/swarm/cluster.py` and `HibernationMonitor` in `engine/swarm/hibernation.py`
+- **When** an agent enters hibernation during `record_lifts()` or cluster scaling occurs via `scale_to()`
+- **Then** `SwarmCluster.evolve()` filters out hibernated `agent_ids`, `record_lifts()` terminates hibernated Ray actors, and `scale_to()` downscaling evicts hibernated slots first, verified by a cross-story regression test
+- **And** `HibernationMonitor` bridges `agent_hibernated` events into `ForensicLedger` (`engine/modules/ledger.py`) so emitted events pass `ForensicLedger.verify()`
+- **And** `pyproject.toml` declares `cryptography`, and `engine/swarm/distillation.py` provides a local-simulator fallback plus a default-teacher contract test in `tests/test_swarm_distillation.py`
+- **And** `app/stores/useResonanceStore.ts` guards `setManifoldState` against stale/out-of-order UDP epochs and uses `!Number.isFinite(value)` in `rebalanceWeights`/`setEqualizerWeight`, alongside `_pulse`/`_valid_lift` deduplication in `engine/swarm/`
+- **And** `.github/workflows/ci.yml` runs `tests/test_swarm_cluster.py`, `tests/test_swarm_manifold.py`, `tests/test_swarm_hibernation.py`, `tests/test_swarm_distillation.py`, and a Python-to-TS `MANIFOLD_STATE` contract test.
+
+### Story 12.2: Forensic Obsidian PII Guard, Deferred Ledger Restore & Epic 4 CI Parity
+
+As a user exporting forensic narratives to Markdown and a maintainer tracking deferred work,
+I want `export_to_obsidian()` to redact PII before writing to disk, Story 4.2's lost deferred items restored, and Epic 4 tests wired into CI,
+So that exported notes never leak personal data and forensic contracts stay verified across Python and TypeScript.
+
+**Source:** `epic-4-retro-item-22`, `epic-4-retro-item-23`, `epic-4-retro-item-24`.
+
+**Acceptance Criteria:**
+- **Given** `export_to_obsidian()` in `engine/modules/obsidian_export.py`
+- **When** a forensic entry containing PII fields or metadata is exported to Markdown
+- **Then** the PII redaction guard strips raw PII before writing to disk, reads `source-strategy` from ledger entry metadata when present, and passes `python3 scripts/check_no_pii.py`
+- **And** Story 4.2's deleted deferred items (replay payload delivery to `useResonanceStore` and `SpatialRetina` render coverage lost in `50a8655`) are restored into `_bmad-output/implementation-artifacts/deferred-work.md`
+- **And** `.github/workflows/ci.yml` runs `tests/test_forensic_ledger.py`, `tests/test_forensic_replay.py`, `tests/test_swarm_kelly.py`, `tests/test_obsidian_export.py`, and a Python-to-TS contract test covering `build_replay`, `export_to_obsidian`, and `confidence_leverage` parity.
+
+### Story 12.3: ML & Statistical Strategy Multi-Archetype Fixes (`ExpectedValue`, `LSTM-CRF`, `RegressorHub`)
+
+As an analyst evaluating strategies across global lottery games,
+I want `ExpectedValueStrategy` to score all configured distributions and `feature_engineering` / ML models to respect `rules.number_range` and isolated cache paths,
+So that strategies behave accurately across sparse, high-density, and bonus-ball archetypes without polluting the workspace.
+
+**Source:** `epic-5-retro-item-34`, `epic-5-retro-item-35`.
+
+**Acceptance Criteria:**
+- **Given** `ExpectedValueStrategy.score()` in `engine/strategies/statistical/expected_value.py`
+- **When** scoring candidate tickets against historical draws or an empty `DataFrame`
+- **Then** `value_dist` (`even_odd_ratio`, `high_low_ratio`, `sum_range`, `span_range`, `sequence_pattern`) measurably influences `score()`, empty `df` is guarded cleanly, and perturbation unit tests assert sensitivity
+- **And** `engine/modules/feature_engineering.py` accepts `rules.number_range`, off-by-one inference windows in `RegressorHubStrategy` and `LSTMCRFStrategy` are fixed, and model cache paths resolve under `engine._paths.DATA_DIR`
+- **And** tests run isolated under `tmp_path` across at least 3 archetypes (`br/mega-sena`, `br/lotofacil`, `us/powerball`).
+
+### Story 12.4: Desktop Studio Odds Honesty, Opt-In Telemetry Client & Offscreen Test Stability
+
+As a desktop studio user and CI maintainer,
+I want `ExpectedValueTab` to display exact rule-derived odds, the telemetry client to be opt-in and thread-safe, and desktop tests to run cleanly in CI without offscreen segfaults,
+So that desktop analytics are mathematically honest and Epic 5 desktop/telemetry tests protect regressions.
+
+**Source:** `epic-5-retro-item-36`, `epic-5-retro-item-37`, `epic-5-retro-item-38`.
+
+**Acceptance Criteria:**
+- **Given** `desktop/src/tabs/ev.py`
+- **When** the Expected Value tab calculates or renders odds and payouts for any registered game
+- **Then** the hardcoded `1,000,000x` multiplier and `10,000,000` divisor are removed, odds bind directly to `rules.jackpot_odds` / `discrete_math`, and the view either invokes `ExpectedValueStrategy` or labels the co-occurrence view honestly
+- **And** `TelemetryClient` in `desktop/src/main.py` is opt-in, `desktop/src/telemetry/client.py` uses `threading.Event` instead of `asyncio.Event`, `desktop/src/tabs/telemetry.py` escapes HTML and defines `DECOHERENCE`/`SUCCESS` styles, `test_desktop_telemetry.py` cleans up in `finally`, and `gateway/telemetry_hub.go` copies `buf[:n]` and calls `c.CloseRead(ctx)`
+- **And** `tests/test_desktop_logic.py` runs without offscreen `QThread` segfaults, `test_desktop_gateway.py` replaces tautological assertions with real checks, and `.github/workflows/ci.yml` executes Epic 5 strategy/telemetry tests and `go test -race`.
+
+### Story 12.5: Web PWA Pages Sync Guard, User Import Preservation, i18n Parity & Boundary Check
+
+As a Web PWA user and maintainer,
+I want GitHub Pages sync to pin `refs/heads/data`, explicit user CSV/JSON imports to survive reloads, all 5 locales to stay in parity, and build verification to enforce UI/engine boundaries,
+So that user-imported histories are never overwritten and static bundle invariants are enforced automatically.
+
+**Source:** `epic-6-retro-item-28`, `epic-6-retro-item-29`, `epic-6-retro-item-30`, `epic-6-retro-item-31`.
+
+**Acceptance Criteria:**
+- **Given** `.github/workflows/web-pages.yml:44-50`
+- **When** the workflow checks the `data` branch before building Pages
+- **Then** it pins `refs/heads/data` in `git ls-remote`, fails on non-2 exit codes (matching `web-data-sync.yml:53-67`), and removes the redundant `web/scripts/export-draw-rules.py` path filter
+- **And** `P4Storage.loadGame()` in `web/src/storage/index.ts` preserves explicit user CSV/JSON imports (`source=import`) even when `lastContestId < bundledLast`, verified by a regression test in `web/tests/storage.test.ts`
+- **And** missing Epic 6 Settings, Storage, Game, and Month keys in `web/src/i18n/locales/{pt-BR,es,fr,de}.json` are translated and `web/tests/site.test.tsx` fails on untranslated `en-US.json` key drift
+- **And** `web/scripts/verify-dist.mjs` (or Vitest) automatically enforces zero runtime `web/src/ui` -> `web/src/engine` imports and engine-free entry chunks (`DW-22`).
+
+### Story 12.6: As-Built Spec & Architecture Reconciliation (Epics 1–6)
+
+As a product manager and agent operator maintaining project planning artifacts,
+I want `epics.md`, story status headers, and Web PWA architecture/contract docs reconciled against as-built reality and explicit scope decisions recorded,
+So that planning documents, story headers, and retro boundaries stay consistent across the repository.
+
+**Source:** `epic-1-retro-item-14`, `epic-2-retro-item-6`, `epic-3-retro-item-21`, `epic-4-retro-item-25`, `epic-4-retro-item-26`, `epic-5-retro-item-39`, `epic-6-retro-item-32`.
+
+**Acceptance Criteria:**
+- **Given** `_bmad-output/planning-artifacts/epics.md`, `web-pwa-architecture.md`, `web-pwa-contracts.md`, `epic-4-context.md`, and completed story files (`1-1`..`1-3`, `2-1`, `3-1`)
+- **When** reconciliation completes
+- **Then** Story 1.1–1.3, 2.1–2.4, 3.1–3.5, 4.1–4.4, and 5.1–5.5 ACs reflect as-built Phase 1 / library-primitive / local-only `desktop/src/` boundaries (including `FR18` SHA-256 ledger scope, legacy Expo/TUI vs. Epics 6–9 Web PWA scoping, and explicit integration decisions for Epics 3 & 4)
+- **And** completed story headers (`1-1`..`1-3`, `2-1`, `3-1`) match `sprint-status.yaml` (`done`)
+- **And** `web-pwa-architecture.md` and `web-pwa-contracts.md` match Epic 6 as-built contracts (`56` routes with `?view=`, `web/scripts/`, `6` Dexie stores, `draws[].pools[][]`, `latestContestId: 0` for empty snapshots).
