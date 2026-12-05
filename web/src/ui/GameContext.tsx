@@ -2,7 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { TOOL_VIEWS, packDraws, type DrawRulesV1, type EraScope, type Ticket, type ToolView, type VaultSettings } from '../contracts';
 import { makeFormatter, type Formatter } from '../i18n';
 import { P4Storage, type ImportOutcome, type StoredGame } from '../storage';
-import { RpcClient } from '../worker/rpcClient';
+import { RpcClient } from '../worker/client';
 import type { AnalysisResult } from '../engine/analyze';
 
 export type OutcomeChoice = 0 | 1 | 'combined';

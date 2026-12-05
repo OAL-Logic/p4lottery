@@ -12,6 +12,15 @@ Pre-public internal releases (`1.0.0` through `11.13.0`) live in [docs/CHANGELOG
 
 ### Added
 
+- **Typed Worker RPC fallback, replay and universal bitmasks (Story 7.1)**:
+  - Renamed `web/src/worker/rpcClient.ts` to `client.ts`. Added `MainThreadChunkedExecutor` in `web/src/worker/executor.ts`. The client loads it with a dynamic `import()` only when `Worker` is missing or crashes.
+  - Changed the client to keep the last `INIT` payload. After a Worker crash at any time, it replays `INIT` into the fallback and re-sends in-flight jobs once. A `postMessage` failure rejects only that job with a recoverable `INTERNAL` error.
+  - Changed `init()` to send one `INIT` per `(gameSlug, datasetRevision)`. A repeat call with the same pair resolves at once. Stale frames are now counted in `droppedFrames` even when the job is gone.
+  - Changed `RANK` to run as a cooperative loop, so a newer `RANK` or a `CANCEL` pre-empts it. The host now reports a throwing request as an `INTERNAL` error.
+  - Added `clear`, `setValues` and `hasValue` to `Bitset`. Every method now ignores an offset outside the pool. `EVER_WON` counts hits with `Bitset.andCount`. Results are unchanged.
+  - Kept `ANALYZE` synchronous. Measured at 59 ms or less on the bundled feeds.
+  - Documented a naming drift: the epics write `pool.minNumber`, the contract field is `min`.
+  - Tested pool sizes 25, 60, 69, 80 and 100 (including `00-99`) against `Set` and `BigInt` references. Tested `EVER_WON` equivalence on Mega-Sena 6/60, Lotofácil 15/25, Lotomania 50/100 and Powerball 5/69+1/26 (`web/tests/bitset.test.ts`, `web/tests/rpc-worker.test.ts`, `web/tests/rpc-noexecutor.test.ts`, `web/tests/rpc.test.ts`).
 - **PWA caching tiers, `hreflang` and monotonic Pages ingest (Story 6.4)**:
   - Moved the Workbox precache globs and runtime tiers into `web/scripts/pwa-caching.mjs`. The Vite config, `verify-dist` and the tests use this one module.
   - Limited the precache to the JS/CSS shell, `.woff2` fonts, `DrawRulesV1` and `manifest.webmanifest`. Manifest icons are no longer precached.

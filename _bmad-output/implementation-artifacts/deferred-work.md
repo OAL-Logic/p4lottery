@@ -149,3 +149,27 @@ source_spec: `spec-6-3-live-feed-probe-draw-archive-and-csv-json-import.md`
 severity: low
 reason: The try block wraps fetchDraws and acceptSnapshot together; the same structure existed inline in GameContext before Story 6.3.
 status: open
+
+### DW-20: ANALYZE stays synchronous in the host (no cooperative generator), so a CANCEL cannot interrupt it.
+origin: spec-deferred 5d7f90e4f400
+location: web/src/worker/host.ts ANALYZE case
+source_spec: `spec-7-1-typed-worker-rpc-fallback-and-universal-bitmasks.md`
+severity: low
+reason: Measured on 2026-12-05 (node, cold first call and best of 5, analyze + trimAnalysis, default params): bundled test fixtures br-mega-sena 500 draws 15 ms, br-lotofacil 500 draws 6 ms, us-powerball 1200 draws 9 ms, br-lotomania 400 draws 10 ms. Full bundled feeds br-mega-sena 3003 draws 59 ms, br-lotofacil 3674 draws 37 ms, us-powerball 2052 draws 7 ms. All are under the 200 ms threshold, so the sync path is kept. Revisit if a feed grows about 3x or co-occurrence depth defaults change in Story 7.2.
+status: open
+
+### DW-21: Calls made after RpcClient.dispose() are queued and never settle.
+origin: spec-deferred 955ef2ae4fd2
+location: web/src/worker/client.ts enqueue()/dispose()
+source_spec: `spec-7-1-typed-worker-rpc-fallback-and-universal-bitmasks.md`
+severity: low
+reason: dispose() terminates the Worker and clears pending, but enqueue() still adds later jobs and flushes them to a terminated Worker or disposed executor. The old rpcClient.ts behaved the same, so this predates Story 7.1. GameContext disposes only on unmount.
+status: open
+
+### DW-22: Nothing automated checks that the entry chunk holds no engine code or that src/ui has no static edge to engine/.
+origin: spec-deferred 5fe671b18648
+location: web/scripts/verify-dist.mjs
+source_spec: `spec-7-1-typed-worker-rpc-fallback-and-universal-bitmasks.md`
+severity: low
+reason: The only guard is a manual grep in the spec Verification section. Changing the lazy import('./executor') to a static import would pass vitest and the build. A build-output or import-graph check fits verify-dist (Epic 6 pipeline), not this story.
+status: open

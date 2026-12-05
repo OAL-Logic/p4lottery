@@ -1,6 +1,7 @@
 import type { Ticket } from '../contracts';
+import { Bitset } from './bitset';
 import { drain, type Steps } from './cooperative';
-import { activePoolSize, outcomeValues, poolDef, poolMaxAt, type Dataset } from './dataset';
+import { activePoolSize, outcomeValues, poolCapacity, poolDef, poolMaxAt, type Dataset } from './dataset';
 import { tierOdds } from './odds';
 
 export interface EverWonParams {
@@ -56,7 +57,10 @@ export function* everWonSteps(ds: Dataset, params: EverWonParams): Steps<EverWon
   let skipped = 0;
   let scanned = 0;
 
-  const sets = t.pools.map((pl) => new Set(pl));
+  // one mask per pool, indexed by `value - pool.min`; sized for the widest era so eligible tickets always fit
+  const mins = Array.from({ length: nPools }, (_, p) => poolDef(rules, p).min);
+  const ticketBits = mins.map((min, p) => Bitset.fromValues(t.pools[p] ?? [], min, poolCapacity(ds, p)));
+  const drawBits = ticketBits.map((b) => new Bitset(b.size));
   for (let i = 0; i < ds.n; i++) {
     if ((i & 1023) === 1023) yield;
     if (params.afterContestId !== undefined && ds.contestIds[i]! <= params.afterContestId) continue;
@@ -75,8 +79,10 @@ export function* everWonSteps(ds: Dataset, params: EverWonParams): Steps<EverWon
       let bonus = 0;
       for (let p = 0; p < nPools; p++) {
         const vals = outcomeValues(ds, i, o, p);
-        let h = 0;
-        for (let j = 0; j < vals.length; j++) if (sets[p]?.has(vals[j]!)) h++;
+        const db = drawBits[p]!;
+        db.clear();
+        db.setValues(vals, mins[p]!);
+        const h = ticketBits[p]!.andCount(db);
         if (p === 0) main = h;
         else bonus += h;
       }

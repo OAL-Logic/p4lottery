@@ -14,7 +14,7 @@ import {
   monteCarlo,
   oddsTable,
   outcomeValues,
-  rankTicket,
+  rankTicketsSteps,
   simulateGuaranteeSteps,
   trimAnalysis,
   wheelUnavailable,
@@ -65,7 +65,19 @@ export function createHost(post: (r: Response) => void) {
     }
   }
 
+  /** A throwing request must settle its job with ERROR instead of crashing the worker or the main thread. */
   function handle(req: Request): void {
+    try {
+      dispatch(req);
+    } catch (e) {
+      if (!req || req.type === 'CANCEL' || !req.fence) return;
+      jobs.delete(req.fence.jobId);
+      fail(req.fence, { code: 'INTERNAL', message: e instanceof Error ? e.message : String(e), recoverable: true });
+    }
+  }
+
+  function dispatch(req: Request): void {
+    if (!req || !req.fence) return;
     if (req.type === 'CANCEL') {
       if (req.targetJobId !== undefined) cancelJob(req.targetJobId);
       else for (const [id, j] of jobs) if (j.fence.gameSlug === req.fence.gameSlug) cancelJob(id);
@@ -75,11 +87,12 @@ export function createHost(post: (r: Response) => void) {
     const job: Job = { fence, kind: req.type, cancelled: false };
 
     if (req.type === 'INIT') {
+      const { rules, draws, designs } = req.params;
+      const ds = buildDataset(rules, draws);
       // a different game or revision invalidates every running job
       for (const [id, j] of jobs) if (j.fence.gameSlug !== fence.gameSlug || j.fence.datasetRevision !== fence.datasetRevision) cancelJob(id);
-      const { rules, draws, designs } = req.params;
       state = {
-        ds: buildDataset(rules, draws),
+        ds,
         revision: fence.datasetRevision,
         designs: new Map((designs ?? []).map((d) => [`${d.v},${d.k},${d.t},${d.m}`, d])),
         analyses: new Map(),
@@ -123,7 +136,7 @@ export function createHost(post: (r: Response) => void) {
           const a = ensureAnalysis(st, 'active');
           const last = lastMain(st.ds);
           const rules = st.ds.rules;
-          return req.params.tickets.map((t) => rankTicket(a, t, last, rules.mainPool.drawCount, rules.mainPool.min));
+          return coop(rankTicketsSteps(a, req.params.tickets, last, rules.mainPool.drawCount, rules.mainPool.min), stop);
         }, 'RANK');
         break;
       case 'EVER_WON':
@@ -156,7 +169,12 @@ export function createHost(post: (r: Response) => void) {
     }
   }
 
-  return { handle, activeJobs: () => jobs.size, yieldMs: YIELD_MS };
+  /** Cancel every running job; a disposed executor calls this so no work outlives it. */
+  function cancelAll(): void {
+    for (const id of jobs.keys()) cancelJob(id);
+  }
+
+  return { handle, cancelAll, activeJobs: () => jobs.size, yieldMs: YIELD_MS };
 }
 
 function lastMain(ds: Dataset): number[] | null {

@@ -1,5 +1,6 @@
 import type { Ticket } from '../contracts';
 import { structureMetrics, type AnalysisResult } from './analyze';
+import type { Steps } from './cooperative';
 
 export const PILLAR_WEIGHTS = { cycle: 0.3, repetition: 0.25, delay: 0.2, structure: 0.25 } as const;
 
@@ -98,4 +99,20 @@ export function rankTicket(
       PILLAR_WEIGHTS.delay * delay +
       PILLAR_WEIGHTS.structure * structure);
   return { applicable: true, score, pillars: { cycle, repetition, delay, structure }, reasons, warnings };
+}
+
+/** Cooperative form of ranking many tickets: yields every 64 tickets so a host can service CANCEL. */
+export function* rankTicketsSteps(
+  a: AnalysisResult,
+  tickets: readonly Ticket[],
+  lastDraw: number[] | null,
+  drawCount: number,
+  min: number,
+): Steps<RankResult[]> {
+  const out: RankResult[] = [];
+  for (let i = 0; i < tickets.length; i++) {
+    if ((i & 63) === 63) yield;
+    out.push(rankTicket(a, tickets[i]!, lastDraw, drawCount, min));
+  }
+  return out;
 }

@@ -2,7 +2,7 @@
 title: 'Story 6.3: Pre-lock live feed probe, monotonic draw archive and first-class CSV/JSON import'
 type: 'feature'
 created: '2026-12-04'
-status: 'awaiting-operator'
+status: done
 operator_actions:
   - "Push main to GitHub so the updated Web Edition - Data Sync workflow is on the default branch."
   - "Run the Web Edition - Data Sync workflow once from the Actions tab (workflow_dispatch) to execute the pre-lock probe on a GitHub-hosted runner."
@@ -222,3 +222,15 @@ Status: awaiting-operator
 - The EuroMillions operator CSV URL currently redirects to XML; the parser reads both, but the format can change.
 - The four bundled snapshots with no draws get `latestContestId: 0`, below the §5.1 schema minimum of 1.
 - The Settings import and drawer UI were not exercised in a real browser.
+
+## Operator Confirmation
+
+Confirmed 2026-12-05: the external actions this story owed were carried out.
+
+- Push main to GitHub so the updated Web Edition - Data Sync workflow is on the default branch.
+- Run the Web Edition - Data Sync workflow once from the Actions tab (workflow_dispatch) to execute the pre-lock probe on a GitHub-hosted runner.
+- Open the run's step summary or feed-probe-report.json on the data branch and confirm us/powerball and us/mega-millions report LOCKED_AUTOMATED from the runner IP.
+- If a locked feed reports MANUAL_IMPORT_ONLY (WAF block) on the runner, set its lock to false in web/data-feeds.json and commit.
+- Confirm the run created the orphan data branch with one commit and that the chained Pages deploy finished.
+
+_Appended by the bmad-loop orchestrator (`bmad-loop confirm`, #335): a human confirmed these external actions out of band, and the story was advanced from `awaiting-operator` to `done`._
