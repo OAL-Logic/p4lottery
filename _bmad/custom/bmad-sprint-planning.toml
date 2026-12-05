@@ -1,0 +1,4 @@
+[workflow]
+persistent_facts = [
+  "Timezone and format policy: every timestamp this workflow writes to sprint-status.yaml (the `last_updated` field and the `--date` argument of sprint_plan.py) is UTC in ISO order `YYYY-MM-DD HH:MM`. Compute it with `date -u '+%Y-%m-%d %H:%M'`. sprint_plan.py is locally patched to write this format; it still reads legacy `MM-DD-YYYY HH:MM` stamps and normalizes a legacy `--date` to ISO.",
+]

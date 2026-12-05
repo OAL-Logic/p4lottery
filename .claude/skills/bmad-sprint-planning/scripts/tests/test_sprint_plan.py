@@ -39,7 +39,7 @@ Acceptance criteria...
 ### Story 2.6a: Split Story, With Punctuation!
 """
 
-DATE = "08-01-2026 14:30"
+DATE = "2026-08-01 14:30"
 
 
 def run_generate(tmp_path, epics_text=EPICS_FIXTURE, existing=None, stories=(), extra=()):
@@ -522,3 +522,18 @@ def test_validate_missing_file_and_bad_yaml(tmp_path, capsys):
 
 if __name__ == "__main__":
     sys.exit(pytest.main([__file__, "-q"]))
+
+
+def test_generate_normalizes_legacy_date_to_iso(tmp_path, capsys):
+    """A legacy MM-DD-YYYY HH:MM --date is written as YYYY-MM-DD HH:MM."""
+    epic_file = tmp_path / "epics.md"
+    epic_file.write_text(EPICS_FIXTURE, encoding="utf-8")
+    status_file = tmp_path / "sprint-status.yaml"
+    mod.main([
+        "generate", "--epic-file", str(epic_file), "--status-file", str(status_file),
+        "--stories-dir", str(tmp_path), "--project", "P", "--date", "08-01-2026 14:30",
+    ])
+    out_json(capsys)
+    data = load(status_file)
+    assert data["last_updated"] == DATE
+    assert data["generated"] == DATE

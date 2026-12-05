@@ -1,0 +1,4 @@
+[workflow]
+persistent_facts = [
+  "Timezone and format policy: every timestamp this workflow writes is UTC. The `--date` value passed to the sprint-status update script (which sets `last_updated`) is `YYYY-MM-DD HH:MM`, computed with `date -u '+%Y-%m-%d %H:%M'`; the script is locally patched to require this format and normalizes a legacy `MM-DD-YYYY HH:MM` value. Date-only values in retro file names and document frontmatter (YYYY-MM-DD) use the UTC date from `date -u +%F`.",
+]

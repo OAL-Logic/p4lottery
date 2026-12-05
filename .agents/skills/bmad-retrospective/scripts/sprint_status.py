@@ -21,13 +21,16 @@ import sys
 import tempfile
 from collections import Counter
 from collections.abc import Mapping
-from datetime import datetime
+from datetime import datetime, timezone
 
 from ruamel.yaml import YAML
 from ruamel.yaml.scalarstring import DoubleQuotedScalarString
 
 STORY_RE = re.compile(r"^(\d+)-\d+[a-z]?-")  # trailing [a-z]? matches split-story keys like 2-6a-...
-DATE_FORMAT = "%m-%d-%Y %H:%M"
+# ISO 8601 order, UTC by project convention (local patch, 2026-12-05).
+DATE_FORMAT = "%Y-%m-%d %H:%M"
+# Still accepted as --date input and normalized to DATE_FORMAT.
+LEGACY_DATE_FORMAT = "%m-%d-%Y %H:%M"
 # The authoritative action-item vocabulary, mirrored from bmad-sprint-planning's
 # SKILL.md. Anything outside it would render as unknown in the status dashboard.
 ACTION_STATUSES = ("open", "in-progress", "done")
@@ -338,11 +341,16 @@ def cmd_update(args):
         )
 
     if args.date is not None:
-        try:
-            parsed_date = datetime.strptime(args.date, DATE_FORMAT)
-        except (ValueError, TypeError):
+        parsed_date = None
+        for fmt in (DATE_FORMAT, LEGACY_DATE_FORMAT):
+            try:
+                parsed_date = datetime.strptime(args.date, fmt)
+                break
+            except (ValueError, TypeError):
+                continue
+        if parsed_date is None:
             _emit_error(
-                f'invalid --date {args.date!r} (expected "MM-DD-YYYY HH:MM")',
+                f'invalid --date {args.date!r} (expected "YYYY-MM-DD HH:MM", UTC)',
                 1,
                 untouched,
             )
@@ -351,7 +359,7 @@ def cmd_update(args):
         # validating the format at all.
         last_updated = parsed_date.strftime(DATE_FORMAT)
     else:
-        last_updated = datetime.now().strftime(DATE_FORMAT)
+        last_updated = datetime.now(timezone.utc).strftime(DATE_FORMAT)
 
     if args.verdict is not None and args.verdict not in VERDICTS:
         _emit_error(
@@ -729,7 +737,7 @@ def build_parser():
     )
     p_update.add_argument(
         "--date",
-        help='Value for last_updated (default: now as "MM-DD-YYYY HH:MM").',
+        help='Value for last_updated (default: now in UTC as "YYYY-MM-DD HH:MM"; a legacy "MM-DD-YYYY HH:MM" value is normalized).',
     )
     p_update.set_defaults(func=cmd_update)
 
