@@ -287,6 +287,7 @@ reference.ignore/
 .bmad-loop/runs/
 .bmad-loop/cache/
 .bmad-loop/policy.toml
+.bmad-loop/archive/
 _bmad/render/
 
 # Web edition build output (web/)
