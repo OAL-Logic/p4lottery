@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Epic 5 Retrospective — Party Mode &amp; Grilling Keepsake (2026-12-05)</title>
+<style>
+  :root {
+    --bg: #0f111a;
+    --surface: #171a26;
+    --surface-2: #1f2436;
+    --border: #2c334d;
+    --text: #eef1f8;
+    --muted: #98a2bd;
+    --amelia: #38bdf8;
+    --murat: #a78bfa;
+    --sally: #f472b6;
+    --winston: #f59e0b;
+    --john: #34d399;
+    --reject: #ef4444;
+    --accept: #10b981;
+    --mono: ui-monospace, "JetBrains Mono", "Fira Code", SFMono-Regular, Menlo, Consolas, monospace;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: radial-gradient(circle at 15% 0%, #1a1e33 0%, var(--bg) 55%);
+    color: var(--text);
+    font-family: var(--sans);
+    line-height: 1.6;
+  }
+
+  .wrap {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 40px 24px 72px;
+  }
+
+  /* Header Hero */
+  .hero {
+    position: relative;
+    background: linear-gradient(135deg, rgba(23,26,38,0.95), rgba(15,17,26,0.95));
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 32px;
+    overflow: hidden;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+  }
+  .hero-grid {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 24px;
+    align-items: center;
+  }
+  @media (max-width: 680px) {
+    .hero-grid { grid-template-columns: 1fr; }
+  }
+  .eyebrow {
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--amelia);
+    margin: 0 0 8px;
+  }
+  h1 {
+    margin: 0 0 10px;
+    font-size: clamp(24px, 4vw, 34px);
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+  }
+  .subtitle {
+    margin: 0 0 18px;
+    color: var(--muted);
+    font-size: 15px;
+    max-width: 58ch;
+  }
+  .meta-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    font-family: var(--mono);
+    font-size: 12px;
+  }
+  .pill {
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+  }
+  .pill.verdict {
+    background: rgba(239, 68, 68, 0.14);
+    border-color: rgba(239, 68, 68, 0.55);
+    color: #fca5a5;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+  }
+
+  /* Inline SVG animations */
+  .emblem { width: 132px; height: 132px; flex-shrink: 0; }
+  .spin-slow { transform-origin: 66px 66px; animation: spin 28s linear infinite; }
+  .pulse-ring { transform-origin: 66px 66px; animation: pulse 3.6s ease-in-out infinite; }
+  .wave-line { stroke-dasharray: 220; stroke-dashoffset: 220; animation: draw 2.8s ease forwards; }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @keyframes pulse {
+    0%, 100% { opacity: 0.35; transform: scale(0.96); }
+    50% { opacity: 0.85; transform: scale(1.04); }
+  }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
+  @media (prefers-reduced-motion: reduce) {
+    .spin-slow, .pulse-ring, .wave-line { animation: none; stroke-dashoffset: 0; }
+  }
+
+  /* Section Headings */
+  h2 {
+    margin: 44px 0 16px;
+    font-size: 19px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  h2::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* Cast Strip */
+  .cast {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+    gap: 10px;
+    margin-top: 20px;
+  }
+  .cast-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--accent, var(--border));
+    border-radius: 10px;
+    padding: 12px 14px;
+  }
+  .cast-name {
+    font-weight: 700;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .cast-role {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  /* Dialogue Thread */
+  .dialogue {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .turn {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--accent, var(--border));
+    border-radius: 12px;
+    padding: 16px 20px;
+    transition: transform 0.15s ease, border-color 0.15s ease;
+  }
+  .turn:hover { transform: translateX(3px); }
+  .turn-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 6px;
+  }
+  .speaker {
+    font-weight: 700;
+    font-size: 15px;
+    color: var(--accent);
+  }
+  .speaker-tag {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .turn p { margin: 0; font-size: 14.5px; color: #dde3f0; }
+  code {
+    font-family: var(--mono);
+    font-size: 0.88em;
+    background: rgba(255, 255, 255, 0.06);
+    padding: 1px 5px;
+    border-radius: 4px;
+    color: #c7d2fe;
+  }
+
+  /* Decision Tree (Grilling Q1-Q5) */
+  .decisions {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 14px;
+  }
+  .q-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .q-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: var(--mono);
+    font-size: 11px;
+  }
+  .q-id {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    padding: 2px 8px;
+    border-radius: 6px;
+    color: var(--amelia);
+    font-weight: 700;
+  }
+  .q-settled {
+    color: var(--accept);
+    font-weight: 700;
+  }
+  .q-title { font-weight: 700; font-size: 15px; }
+  .q-answer {
+    font-size: 13.5px;
+    color: var(--muted);
+    margin: 0;
+  }
+  .q-answer strong { color: var(--text); }
+
+  /* Action Items Table */
+  .table-wrap {
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: var(--surface);
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.5px;
+  }
+  th, td {
+    text-align: left;
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  th {
+    font-family: var(--mono);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    background: var(--surface-2);
+  }
+  tr:last-child td { border-bottom: none; }
+  .tag {
+    display: inline-block;
+    font-family: var(--mono);
+    font-size: 11px;
+    padding: 2px 6px;
+    border-radius: 5px;
+    background: rgba(56, 189, 248, 0.12);
+    color: #7dd3fc;
+    margin-right: 4px;
+  }
+  .owner {
+    font-family: var(--mono);
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  footer {
+    margin-top: 44px;
+    padding-top: 18px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 10px;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--muted);
+  }
+</style>
+</head>
+<body>
+  <main class="wrap">
+    <header class="hero">
+      <div class="hero-grid">
+        <div>
+          <p class="eyebrow">lottery-engine · Party Mode + Grilling Keepsake</p>
+          <h1>Epic 5 Retrospective: Prophet Synthesis</h1>
+          <p class="subtitle">
+            An evidence-first roundtable and two-round design-tree interrogation over Epic 5
+            (<code>5-1</code> through <code>5-5</code>), recorded with <strong>oalsysd</strong> on
+            <code>2026-12-05</code>.
+          </p>
+          <div class="meta-row">
+            <span class="pill verdict">VERDICT: REJECTED</span>
+            <span class="pill">CRITERIA: DECLARED</span>
+            <span class="pill">FINDINGS: F-01 → F-09</span>
+            <span class="pill">ACTION ITEMS: 6</span>
+            <span class="pill">HEAD: 2e96aca</span>
+          </div>
+        </div>
+
+        <svg class="emblem" viewBox="0 0 132 132" role="img" aria-label="Forensic Retrospective Signal Emblem">
+          <defs>
+            <linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#38bdf8" />
+              <stop offset="50%" stop-color="#a78bfa" />
+              <stop offset="100%" stop-color="#f472b6" />
+            </linearGradient>
+          </defs>
+          <circle class="pulse-ring" cx="66" cy="66" r="56" fill="none" stroke="url(#ringGrad)" stroke-width="1.5" stroke-dasharray="4 6" />
+          <g class="spin-slow">
+            <circle cx="66" cy="66" r="44" fill="none" stroke="#2c334d" stroke-width="2" />
+            <circle cx="66" cy="22" r="4" fill="#38bdf8" />
+            <circle cx="108" cy="52" r="4" fill="#a78bfa" />
+            <circle cx="92" cy="102" r="4" fill="#f472b6" />
+            <circle cx="40" cy="102" r="4" fill="#f59e0b" />
+            <circle cx="24" cy="52" r="4" fill="#34d399" />
+          </g>
+          <path class="wave-line" d="M26 66 L44 66 L52 46 L62 86 L72 54 L80 74 L88 66 L106 66"
+                fill="none" stroke="#ef4444" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
+          <text x="66" y="122" text-anchor="middle" fill="#98a2bd" font-family="monospace" font-size="9">EPIC 5 · RETRO</text>
+        </svg>
+      </div>
+
+      <div class="cast">
+        <div class="cast-card" style="--accent: var(--amelia)">
+          <div class="cast-name">💻 Amelia</div>
+          <div class="cast-role">Senior Software Engineer</div>
+        </div>
+        <div class="cast-card" style="--accent: var(--murat)">
+          <div class="cast-name">🧪 Murat</div>
+          <div class="cast-role">Master Test Architect</div>
+        </div>
+        <div class="cast-card" style="--accent: var(--sally)">
+          <div class="cast-name">🎨 Sally</div>
+          <div class="cast-role">UX Designer</div>
+        </div>
+        <div class="cast-card" style="--accent: var(--winston)">
+          <div class="cast-name">🏗️ Winston</div>
+          <div class="cast-role">System Architect</div>
+        </div>
+        <div class="cast-card" style="--accent: var(--john)">
+          <div class="cast-name">📋 John</div>
+          <div class="cast-role">Product Manager</div>
+        </div>
+      </div>
+    </header>
+
+    <h2>The Roundtable Exchange</h2>
+    <section class="dialogue" aria-label="Party mode transcript">
+      <article class="turn" style="--accent: var(--amelia)">
+        <div class="turn-head">
+          <span class="speaker">💻 Amelia</span>
+          <span class="speaker-tag">F-01 · F-02 · F-04</span>
+        </div>
+        <p>
+          Let's not sugarcoat the diff. <code>expected_value.py:38-77</code> builds <code>value_dist</code> across five
+          structural metrics and never reads it once. <code>feature_engineering.py:22</code> derives columns from observed
+          draws instead of <code>rules.number_range</code>, so <code>RegressorHubStrategy.score()</code> throws
+          <code>IndexError</code> on a 25-draw Mega-Sena slice. And <code>gateway/telemetry_hub.go:118</code> hands a
+          reused <code>buf[:n]</code> slice straight to <code>Broadcast()</code>. Three concrete bugs sitting in
+          <code>main</code> under <code>status: done</code>.
+        </p>
+      </article>
+
+      <article class="turn" style="--accent: var(--murat)">
+        <div class="turn-head">
+          <span class="speaker">🧪 Murat</span>
+          <span class="speaker-tag">F-05 · F-06</span>
+        </div>
+        <p>
+          The bugs aren't even the scariest part — look at <em>why</em> they survived:
+          <code>test_desktop_gateway.py:20-38</code> imports <code>httpx</code> and checks keys on a local dict literal!
+          <code>test_strategy_expected_value.py:47</code> asserts <code>assert 2 in scores</code>. Zero of the seven
+          Epic 5 test files run in <code>ci.yml:97</code>. Offscreen Qt crashed with <code>exit 139</code> in
+          <code>test_desktop_logic.py:377</code> and <code>exit 134</code> in <code>test_desktop_telemetry.py:55</code>.
+          Worse — running the strategy tests overwrote real <code>data/model_cache/*_lotofácil.*</code> files with
+          mock-trained weights.
+        </p>
+      </article>
+
+      <article class="turn" style="--accent: var(--sally)">
+        <div class="turn-head">
+          <span class="speaker">🎨 Sally</span>
+          <span class="speaker-tag">F-03</span>
+        </div>
+        <p>
+          Can we talk about <code>desktop/src/tabs/ev.py:52-57</code>? A user opens the Expected Value tab on default
+          Lotofácil and it tells them their expected return is <strong>200,000.000 per ticket cost</strong> and flashes
+          <strong><code>Decision: PLAY (+EV)</code></strong> because <code>5,000,000.0</code> with an <code>" M"</code>
+          suffix gets multiplied by <code>1,000,000.0</code> again. In a product whose core contract is
+          <em>Radical Math Honesty</em>, a $5 trillion hallucinated jackpot destroys trust in three seconds.
+        </p>
+      </article>
+
+      <article class="turn" style="--accent: var(--winston)">
+        <div class="turn-head">
+          <span class="speaker">🏗️ Winston</span>
+          <span class="speaker-tag">F-08 · Architecture Delta</span>
+        </div>
+        <p>
+          Zoom out before prescribing six weeks of PySide6 surgery. <code>desktop/src/</code> ballooned to
+          <strong>16,196 lines</strong> across 49 files — <code>main.py</code> is 1,367 lines, there are two competing
+          <code>ThemeManager</code>s, and 1,338 lines of <code>prototype_*.py</code> live inside production source.
+          Meanwhile, <code>gateway/</code> has had zero feature commits since <code>590e349</code>, and Epics 6–9 are
+          building the zero-backend Web PWA. Are we maintaining two GUIs plus a Go WebSocket hub, or polishing a museum?
+        </p>
+      </article>
+
+      <article class="turn" style="--accent: var(--john)">
+        <div class="turn-head">
+          <span class="speaker">📋 John</span>
+          <span class="speaker-tag">Scope Call</span>
+        </div>
+        <p>
+          Why are we fixing <code>TelemetryClient</code> to talk to a Go gateway nobody runs, when
+          <code>test_desktop_telemetry.py:34</code> literally comments that <code>gateway/</code> isn't actively
+          maintained? <strong>oalsysd</strong>, we can't route these action items honestly until you draw the line on
+          what's alive and what's dead.
+        </p>
+      </article>
+
+      <article class="turn" style="--accent: var(--winston)">
+        <div class="turn-head">
+          <span class="speaker">🏗️ Winston</span>
+          <span class="speaker-tag">After Round 1</span>
+        </div>
+        <p>
+          Clean call. Decoupling <code>desktop/src/</code> from the Go Gateway by default immediately cuts an entire dead
+          transport layer out of the local studio's startup path — no more <code>TelemetryClient</code> screaming
+          <em>"Telemetry Hub unreachable"</em> on every launch.
+        </p>
+      </article>
+
+      <article class="turn" style="--accent: var(--amelia)">
+        <div class="turn-head">
+          <span class="speaker">💻 Amelia</span>
+          <span class="speaker-tag">Closing Beat</span>
+        </div>
+        <p>
+          Keeping <code>rejected</code> keeps our ledger honest: <code>expected_value.py</code>,
+          <code>feature_engineering.py</code>, <code>ev.py</code>, and the offscreen Qt segfault are real defects, not
+          cosmetic nits — and pairing the 3-line Go <code>buf[:n]</code> copy with Story 11.2 makes sure it doesn't get
+          dropped when <code>gateway/</code> is opened.
+        </p>
+      </article>
+    </section>
+
+    <h2>Grilling Decision Tree (Settled)</h2>
+    <section class="decisions" aria-label="Settled grilling decisions">
+      <div class="q-card">
+        <div class="q-top"><span class="q-id">Q1 · Round 1</span><span class="q-settled">✓ SETTLED</span></div>
+        <div class="q-title">Epic 5 Acceptance Verdict</div>
+        <p class="q-answer">
+          Keep <strong><code>rejected</code></strong> (<code>criteria: declared</code>), consistent with Epic 2's bar
+          when declared ACs are unmet and live runtime crashes exist.
+        </p>
+      </div>
+
+      <div class="q-card">
+        <div class="q-top"><span class="q-id">Q2 · Round 1</span><span class="q-settled">✓ SETTLED</span></div>
+        <div class="q-title">Desktop Client Lifecycle</div>
+        <p class="q-answer">
+          <strong>Local-only maintained studio</strong>: fix <code>ev.py</code> ($5T EV bug) and Qt segfaults, make Go
+          Gateway <code>TelemetryClient</code> opt-in/decoupled, defer dual-shell &amp; <code>prototype_*.py</code>
+          cleanup.
+        </p>
+      </div>
+
+      <div class="q-card">
+        <div class="q-top"><span class="q-id">Q3 · Round 1</span><span class="q-settled">✓ SETTLED</span></div>
+        <div class="q-title">ExpectedValueStrategy (F-01)</div>
+        <p class="q-answer">
+          <strong>Wire <code>value_dist</code></strong> into structural scoring (fulfilling AC 5.1.2), guard empty
+          DataFrames, and add perturbation tests proving each metric affects output.
+        </p>
+      </div>
+
+      <div class="q-card">
+        <div class="q-top"><span class="q-id">Q4 · Round 1</span><span class="q-settled">✓ SETTLED</span></div>
+        <div class="q-title">Remediation Routing</div>
+        <p class="q-answer">
+          Record the 6 items in <strong><code>sprint-status.yaml</code> <code>action_items</code> only</strong> for
+          this retro (do not auto-expand Epic 11).
+        </p>
+      </div>
+
+      <div class="q-card">
+        <div class="q-top"><span class="q-id">Q5 · Round 2</span><span class="q-settled">✓ SETTLED</span></div>
+        <div class="q-title">Go TelemetryHub Buffer Race (F-04)</div>
+        <p class="q-answer">
+          <strong>Keep paired with Story 11.2</strong> (<code>epic-2-retro-item-2</code>): copy <code>buf[:n]</code>
+          before <code>Broadcast</code> and add <code>c.CloseRead(ctx)</code> when <code>gateway/</code> is touched.
+        </p>
+      </div>
+    </section>
+
+    <h2>Routed Action Items (sprint-status.yaml)</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Findings</th>
+            <th>Action</th>
+            <th>Owner</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>1</td>
+            <td><span class="tag">F-01</span></td>
+            <td>Wire <code>value_dist</code> into <code>ExpectedValueStrategy.score()</code>, guard empty <code>df</code>, and add perturbation tests.</td>
+            <td class="owner" style="color: var(--amelia)">Amelia</td>
+          </tr>
+          <tr>
+            <td>2</td>
+            <td><span class="tag">F-02</span><span class="tag">F-07</span></td>
+            <td>Pass <code>rules.number_range</code> into <code>feature_engineering.py</code>, fix off-by-one inference windows in <code>RegressorHubStrategy</code> &amp; <code>LSTMCRFStrategy</code>, switch cache to <code>DATA_DIR</code>, and isolate tests with <code>tmp_path</code> across 3+ archetypes.</td>
+            <td class="owner" style="color: var(--amelia)">Amelia</td>
+          </tr>
+          <tr>
+            <td>3</td>
+            <td><span class="tag">F-03</span></td>
+            <td>Fix <code>ExpectedValueTab</code> 1,000,000× jackpot multiplier &amp; hardcoded <code>10,000,000</code> divisor, bind odds to <code>rules.jackpot_odds</code> / <code>discrete_math</code>, and wire <code>ExpectedValueStrategy</code> or relabel co-occurrence view honestly.</td>
+            <td class="owner" style="color: var(--amelia)">Amelia</td>
+          </tr>
+          <tr>
+            <td>4</td>
+            <td><span class="tag">F-04</span><span class="tag">F-05</span></td>
+            <td>Make <code>TelemetryClient</code> opt-in in <code>desktop/src/main.py</code>, switch to <code>threading.Event</code>, escape HTML + add <code>DECOHERENCE</code>/<code>SUCCESS</code> styles in <code>telemetry.py</code>, add <code>finally</code> cleanup in <code>test_desktop_telemetry.py</code>, and fix <code>buf[:n]</code> + <code>CloseRead</code> in <code>gateway/telemetry_hub.go</code> alongside Story 11.2.</td>
+            <td class="owner" style="color: var(--amelia)">Amelia</td>
+          </tr>
+          <tr>
+            <td>5</td>
+            <td><span class="tag">F-06</span></td>
+            <td>Fix <code>test_desktop_logic.py</code> offscreen QThread segfault, replace tautological <code>test_desktop_gateway.py</code>, and wire Epic 5 strategy/telemetry tests + <code>go test -race</code> into <code>.github/workflows/ci.yml</code>.</td>
+            <td class="owner" style="color: var(--murat)">Murat</td>
+          </tr>
+          <tr>
+            <td>6</td>
+            <td><span class="tag">F-09</span></td>
+            <td>Reconcile <code>epics.md</code> Stories 5.1–5.5 ACs + local-only <code>desktop/src/</code> scope, and archive/rename duplicate <code>5-1-modular-test-factory-kgv-baselines.md</code>.</td>
+            <td class="owner" style="color: var(--john)">John</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <footer>
+      <span>Source: _bmad-output/implementation-artifacts/epic-5-retro-2026-12-05.md</span>
+      <span>Zero external assets · Self-contained HTML · 2026-12-05</span>
+    </footer>
+  </main>
+</body>
+</html>

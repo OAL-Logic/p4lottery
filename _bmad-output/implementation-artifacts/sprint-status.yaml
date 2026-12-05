@@ -35,7 +35,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 
 generated: '2026-05-14'
-last_updated: '12-05-2026 19:20'
+last_updated: '2026-12-05 22:31'
 project: lottery-engine
 project_key: NOKEY
 tracking_system: file-system
@@ -77,7 +77,7 @@ development_status:
   5-3-extended-ml-hub-xgboost-lightgbm-catboost: done
   5-4-desktop-client-interface-pyside6: done
   5-5-real-time-telemetry-websocket: done
-  epic-5-retrospective: optional
+  epic-5-retrospective: done
 
   epic-6: done
   6-1-monorepo-web-starter-drawrulesv1-contract-export-adaptive-ob: done
@@ -339,3 +339,53 @@ action_items:
       clauses forbid modifying shared seams (API, gateway, CLI, store)"
     owner: "Winston"
     status: open
+  - id: "epic-5-retro-item-34-wire-value_dist-even_odd_ratio-high_low_"
+    epic: 5
+    action: "Wire value_dist (even_odd_ratio, high_low_ratio, sum_range, span_range,
+      sequence_pattern) into ExpectedValueStrategy.score() in engine/strategies/statistical/expected_value.py,
+      guard empty df, and add perturbation tests"
+    owner: "Amelia"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-5-retro-2026-12-05.md"
+  - id: "epic-5-retro-item-35-pass-rules-number_range-into-engine-modu"
+    epic: 5
+    action: "Pass rules.number_range into engine/modules/feature_engineering.py, fix
+      off-by-one inference windows in RegressorHubStrategy and LSTMCRFStrategy, switch
+      model cache paths to engine._paths.DATA_DIR, and isolate tests with tmp_path
+      across 3+ archetypes"
+    owner: "Amelia"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-5-retro-2026-12-05.md"
+  - id: "epic-5-retro-item-36-fix-expectedvaluetab-1-000-000x-jackpot"
+    epic: 5
+    action: "Fix ExpectedValueTab 1,000,000x jackpot multiplier and hardcoded 10,000,000
+      divisor in desktop/src/tabs/ev.py, bind odds to rules.jackpot_odds / discrete_math,
+      and connect ExpectedValueStrategy or relabel co-occurrence view honestly"
+    owner: "Amelia"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-5-retro-2026-12-05.md"
+  - id: "epic-5-retro-item-37-make-go-gateway-telemetryclient-opt-in-i"
+    epic: 5
+    action: "Make Go Gateway TelemetryClient opt-in in desktop/src/main.py, replace
+      asyncio.Event with threading.Event in desktop/src/telemetry/client.py, escape
+      HTML and add DECOHERENCE/SUCCESS styles in desktop/src/tabs/telemetry.py, wrap
+      test_desktop_telemetry.py cleanup in finally, and copy buf[:n] + call c.CloseRead(ctx)
+      in gateway/telemetry_hub.go alongside Story 11.2"
+    owner: "Amelia"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-5-retro-2026-12-05.md"
+  - id: "epic-5-retro-item-38-fix-test_desktop_logic-py-offscreen-qthr"
+    epic: 5
+    action: "Fix test_desktop_logic.py offscreen QThread segfault, replace tautological
+      test_desktop_gateway.py, and wire Epic 5 strategy/telemetry tests plus go test
+      -race into .github/workflows/ci.yml"
+    owner: "Murat"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-5-retro-2026-12-05.md"
+  - id: "epic-5-retro-item-39-reconcile-epics-md-stories-5-1-5-5-acs-a"
+    epic: 5
+    action: "Reconcile epics.md Stories 5.1-5.5 ACs and local-only desktop/src/ scope,
+      and archive/rename duplicate 5-1-modular-test-factory-kgv-baselines.md"
+    owner: "John"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-5-retro-2026-12-05.md"

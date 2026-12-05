@@ -1,0 +1,53 @@
+- id: "1"
+  title: Wire value_dist into ExpectedValueStrategy with 4-archetype perturbation tests
+  description: >-
+    Deliver CAP-1 by integrating all five historical structural distributions into
+    ExpectedValueStrategy.score() and guarding empty draw histories. Verify score
+    sensitivity across br/mega-sena, br/lotofacil, us/powerball, and br/lotomania.
+
+- id: "2"
+  title: Fix RegressorHubStrategy and LSTMCRFStrategy pool alignment, windows, and cache isolation
+  description: >-
+    Deliver CAP-2 by deriving feature columns from rules.number_range, fixing the
+    off-by-one inference window to include df.iloc[-1], and routing model caches via
+    DATA_DIR. Isolate all strategy persistence tests in tmp_path across sparse histories.
+  invoke_dev_with: >-
+    Run `git status -- data/model_cache/` after pytest to prove zero cache pollution,
+    and include sparse Mega-Sena (unobserved numbers) plus zero-indexed Lotomania cases.
+
+- id: "3"
+  title: Fix ExpectedValueTab jackpot scaling and wire ExpectedValueStrategy with DrawRules odds
+  description: >-
+    Deliver CAP-3 by removing the 1,000,000x jackpot multiplier and hardcoded odds
+    divisor in desktop/src/tabs/ev.py, binding EV/odds to rules.jackpot_odds and
+    discrete_math.py, and integrating ExpectedValueStrategy with offscreen numeric tests.
+  done_checkpoint: true
+
+- id: "4"
+  title: Decouple desktop telemetry as opt-in, harden client/tab, and fix Go TelemetryHub buffer race
+  description: >-
+    Deliver CAP-4 by making TelemetryClient opt-in at desktop startup, switching to
+    threading.Event, escaping HTML with DECOHERENCE/SUCCESS styles, and wrapping
+    test cleanup in finally. Copy buf[:n] before Broadcast and call c.CloseRead(ctx) in gateway/telemetry_hub.go.
+  done_checkpoint: true
+  invoke_dev_with: >-
+    Keep gateway changes scoped to buf[:n] copy, c.CloseRead(ctx), and a multi-packet
+    `go test -race` burst test; coordinate with epic-2-retro-item-2 / Story 11.2 rather
+    than altering gateway/main.go auth or cache middleware here.
+
+- id: "5"
+  title: Fix offscreen Qt QThread segfault, replace tautological gateway test, and wire Epic 5 CI
+  description: >-
+    Deliver CAP-5 by resolving the offscreen Qt QThread teardown SIGSEGV in
+    test_desktop_logic.py, replacing the dict-only test_desktop_gateway.py stub with
+    real contract validation, and wiring non-heavy Epic 5 Python tests plus go test -race into CI.
+  invoke_dev_with: >-
+    Run all Qt tests with `QT_QPA_PLATFORM=offscreen` and keep `.github/workflows/ci.yml`
+    free of heavy torch or PySide6 wheel installs.
+
+- id: "6"
+  title: Reconcile Epic 5 epics.md ACs and archive duplicate 5-1 story artifact
+  description: >-
+    Deliver CAP-6 by updating epics.md Stories 5.1-5.5 to match measurable scope and
+    the local-only desktop policy, and archiving or renaming the colliding
+    5-1-modular-test-factory-kgv-baselines.md artifact.
