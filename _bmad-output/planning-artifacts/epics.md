@@ -850,7 +850,7 @@ So that I can understand the project's scientific evidence status, architecture,
 ## Epic 11: Shared-Core Remediation from the Epic 2 Retrospective
 
 **Goal:** Close the live shared-core defects that the Epic 2 retrospective (`_bmad-output/implementation-artifacts/epic-2-retro-2026-12-05.md`, verdict `rejected`) marked **Fix now**: raw PII in strategy metadata, the gateway WebSocket path, unconditional muon/Kp side effects, and multi-archetype API contract gaps. Each story adds boundary tests that exercise the real call path (no stubs at the boundary under test), so the fix cannot regress silently.
-**Source:** Epic 2 retrospective action items 2, 3, 4 and 5 (findings F-01, F-03, F-04, F-07, F-11). Action item 1 is done (`de79f8e`). Action item 6 (legacy `app/`/`tui/` scope) and action item 7 (verification gate) are process decisions outside this epic.
+**Source:** Epic 2 retrospective action items 2, 3, 4 and 5 (findings F-01, F-03, F-04, F-07, F-11). Story 11.5 adds the `data/` hygiene that makes loop runs, worktrees, and tests reproducible (operator decision, 2026-12-05). Action item 1 is done (`de79f8e`). Action item 6 (legacy `app/`/`tui/` scope) and action item 7 (verification gate) are process decisions outside this epic.
 **Cross-cutting requirements:** No-PII policy (`AGENTS.md`, `docs/agents/pii-policy.md`) and game compatibility policy (`docs/agents/game-compatibility.md`): validate every change across at least 3 archetypes (`br/mega-sena` 6/60, `br/lotofacil` 15/25, `us/powerball` 5/69+1/26), plus `br/lotomania` (zero-indexed pool) where the story touches pool indexing.
 
 ### Story 11.1: Redact PII in Strategy Suggestion Metadata & Stop Raw PII Transmission
@@ -910,3 +910,25 @@ So that Lotomania, Powerball, and EuroMillions requests return complete, valid r
 - **And** `SuggestionResponse` in `engine/api/models.py` exposes `bonus_tickets`, so `us/powerball` and `eu/euro-millions` responses include their secondary-pool numbers
 - **And** `app/utils/muon-strike.ts` uses the registry slug `'eu/euro-millions'` (not `'eu/euromillions'`) and skips the strike when the pick equals the full pool, with unit tests for both cases
 - **And** an API contract test runs suggest for `br/mega-sena`, `br/lotofacil`, `br/lotomania`, and `us/powerball`, and checks pool bounds, pick count, uniqueness, and bonus presence against each game's `DrawRules`.
+
+### Story 11.5: Move Generated Data Out of `main` and Isolate Tests from `data/`
+
+As a maintainer running the bmad-loop and the test suite,
+I want generated datasets published only through the orphan `data` branch, and personal runtime state kept local,
+So that tests and loop runs stop dirtying `main`, story commits stop carrying data churn, and no personal state reaches the public repository.
+
+**Acceptance Criteria:**
+- **Given** about 470 tracked files under `data/` (for example `data/drawings/`, `data/inspections/`, `data/lottery.db`, `data/draw_log.jsonl`, `data/ticket_log.jsonl`, weather and seismic caches) and the orphan `data` branch that `.github/workflows/web-data-sync.yml` already force-pushes as one commit
+- **When** the story classifies every tracked `data/` path into exactly one of three classes, recorded in a table in `docs/agents/` or an ADR:
+  - **Source** (stays tracked on `main`): hand-maintained configuration such as `data/registry.yaml` and `data/pricing_and_multiple_bets.yaml`
+  - **Published dataset** (public draw history the engine or the web build consumes): generated on CI and published to the `data` branch
+  - **Local runtime state** (never published): for example `ticket_log.jsonl`, `watchlist.json`, `daemon_state.json`, `report_state.json`, `.last_fetch_*`, and location-keyed caches such as `weather_<lat>_<lon>.json` and `seismic_<lat>_<lon>.json`
+- **Then** published-dataset and local-runtime paths are removed from the `main` index (`git rm --cached`, no history rewrite) and added to `.gitignore`, and source paths stay tracked
+- **And** the data-sync workflow (or a new CI job) generates every published-dataset path the engine needs and adds it to the single-commit orphan `data` branch, next to the existing `draws/` and `feed-probe-report.json`
+- **And** a local publish path exists for feeds that GitHub-hosted runners cannot reach (the CAIXA API returns HTTP 403 to runner IPs, verdict `MANUAL_IMPORT_ONLY` in `feed-probe-report.json`): a `./p4lottery` subcommand (no new CLI entrypoint) fetches those feeds from the operator's machine, applies the same schema and monotonic `contestId` guard as `web/scripts/sync-draws.mjs`, writes the result into a dedicated git worktree of the `data` branch (never into the `main` checkout), and pushes a single-commit orphan update only on change
+- **And** the local publish and the CI sync never erase each other: CI keeps carrying the previous `data` branch snapshot forward for `MANUAL_IMPORT_ONLY` feeds, a CI run after a local publish keeps the newer local `br/*` contest ids, and a test covers this round trip with fixture snapshots
+- **And** the local publish runs unattended on a schedule the operator chooses (for example a documented cron or systemd timer entry), refuses to push when the worktree has unexpected files, and leaves the `main` checkout and any bmad-loop worktree untouched
+- **And** a documented `./p4lottery` command or flag hydrates a fresh checkout's `data/` from the `data` branch (no new CLI entrypoint), so a clean clone and a bmad-loop worktree can run the engine and the test suite
+- **And** no local-runtime file and no file whose name or content holds coordinates, names, or birth dates reaches the `data` branch; `python3 scripts/check_no_pii.py` covers the publish step
+- **And** the test suite writes only to a temporary directory (for example through a `tmp_path` fixture or a data-directory override), and needs no network for the default run: after the full `pytest` run, `git status --short data/` prints nothing
+- **And** the engine reads the hydrated data correctly for `br/mega-sena`, `br/lotofacil`, and `us/powerball`.
