@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Epic 4 Retro Party &amp; Grilling — 2026-12-05</title>
+<style>
+  :root {
+    --bg: #070b12;
+    --panel: #0e1522;
+    --panel-2: #131c2e;
+    --border: #22314d;
+    --text: #e6eefc;
+    --muted: #8ea1c2;
+    --neon: #00ff66;
+    --violet: #9d5cff;
+    --amber: #ffbe3b;
+    --cyan: #2ee6ff;
+    --rose: #ff5c8a;
+    --john: #ffbe3b;
+    --amelia: #00ff66;
+    --winston: #2ee6ff;
+    --sally: #ff5c8a;
+    --murat: #b983ff;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background:
+      radial-gradient(1200px 600px at 15% -10%, rgba(157,92,255,0.16), transparent 60%),
+      radial-gradient(900px 500px at 90% 0%, rgba(0,255,102,0.10), transparent 55%),
+      var(--bg);
+    color: var(--text);
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.55;
+    padding: 32px 20px 64px;
+  }
+  .wrap { max-width: 960px; margin: 0 auto; }
+
+  /* Hero */
+  .hero {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(145deg, rgba(19,28,46,0.92), rgba(10,15,26,0.96));
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 28px 30px;
+    margin-bottom: 24px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.45);
+  }
+  .hero-grid {
+    display: grid;
+    grid-template-columns: 1fr 220px;
+    gap: 20px;
+    align-items: center;
+  }
+  @media (max-width: 720px) {
+    .hero-grid { grid-template-columns: 1fr; }
+    .hero-svg { justify-self: center; }
+  }
+  .eyebrow {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--neon);
+    margin-bottom: 8px;
+  }
+  h1 {
+    margin: 0 0 10px;
+    font-size: clamp(24px, 3.6vw, 34px);
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+  }
+  .subtitle {
+    margin: 0 0 16px;
+    color: var(--muted);
+    font-size: 15px;
+  }
+  .badges { display: flex; flex-wrap: wrap; gap: 8px; }
+  .badge {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: rgba(255,255,255,0.03);
+    color: var(--text);
+  }
+  .badge.verdict {
+    border-color: rgba(0,255,102,0.45);
+    background: rgba(0,255,102,0.10);
+    color: var(--neon);
+  }
+  .badge.violet {
+    border-color: rgba(157,92,255,0.45);
+    background: rgba(157,92,255,0.12);
+    color: #d6bcff;
+  }
+
+  /* Animated Geodesic Wireframe */
+  .hero-svg svg { width: 210px; height: 210px; display: block; }
+  @keyframes slowSpin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+  @keyframes pulseGlow {
+    0%, 100% { opacity: 0.35; }
+    50% { opacity: 0.9; }
+  }
+  .spin { transform-origin: 105px 105px; animation: slowSpin 32s linear infinite; }
+  .spin-rev { transform-origin: 105px 105px; animation: slowSpin 48s linear infinite reverse; }
+  .pulse { animation: pulseGlow 3.6s ease-in-out infinite; }
+
+  /* Cast strip */
+  .cast {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+    gap: 10px;
+    margin-bottom: 26px;
+  }
+  .member {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .member .ico { font-size: 22px; }
+  .member .name { font-weight: 700; font-size: 14px; }
+  .member .role { font-size: 12px; color: var(--muted); }
+
+  /* Section titles */
+  h2 {
+    font-size: 14px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin: 30px 0 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  h2::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, var(--border), transparent);
+  }
+
+  /* Stage note */
+  .stage {
+    font-style: italic;
+    color: var(--muted);
+    font-size: 14px;
+    margin: 0 0 14px;
+    padding-left: 12px;
+    border-left: 2px solid var(--border);
+  }
+
+  /* Dialogue turns */
+  .dialogue { display: flex; flex-direction: column; gap: 12px; }
+  .turn {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+  }
+  .turn.john { border-left-color: var(--john); }
+  .turn.amelia { border-left-color: var(--amelia); }
+  .turn.winston { border-left-color: var(--winston); }
+  .turn.sally { border-left-color: var(--sally); }
+  .turn.murat { border-left-color: var(--murat); }
+  .turn-head {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    margin-bottom: 5px;
+  }
+  .turn-name { font-weight: 700; font-size: 14px; }
+  .turn.john .turn-name { color: var(--john); }
+  .turn.amelia .turn-name { color: var(--amelia); }
+  .turn.winston .turn-name { color: var(--winston); }
+  .turn.sally .turn-name { color: var(--sally); }
+  .turn.murat .turn-name { color: var(--murat); }
+  .turn-role {
+    font-size: 11px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    color: var(--muted);
+  }
+  .turn p { margin: 0; font-size: 14.5px; }
+  code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12.5px;
+    background: rgba(255,255,255,0.06);
+    padding: 1px 5px;
+    border-radius: 5px;
+    color: #c8e6ff;
+  }
+
+  /* Grilling Tree */
+  .tree-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 12px;
+  }
+  .qcard {
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 16px;
+    position: relative;
+  }
+  .qtop {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+  }
+  .qid {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--cyan);
+  }
+  .qstatus {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11px;
+    color: var(--neon);
+    background: rgba(0,255,102,0.10);
+    border: 1px solid rgba(0,255,102,0.35);
+    padding: 2px 8px;
+    border-radius: 999px;
+  }
+  .qtitle { font-weight: 700; font-size: 14.5px; margin-bottom: 6px; }
+  .qans { font-size: 13.5px; color: var(--muted); margin: 0; }
+
+  /* Handoff card */
+  .handoff {
+    background: linear-gradient(135deg, rgba(0,255,102,0.06), rgba(157,92,255,0.08));
+    border: 1px solid rgba(0,255,102,0.28);
+    border-radius: 14px;
+    padding: 18px 20px;
+    margin-top: 12px;
+  }
+  .handoff ul { margin: 8px 0 0; padding-left: 18px; }
+  .handoff li { margin-bottom: 6px; font-size: 14px; }
+
+  footer {
+    margin-top: 38px;
+    text-align: center;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12px;
+    color: var(--muted);
+    opacity: 0.85;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <div class="hero-grid">
+      <div>
+        <div class="eyebrow">lottery-engine &middot; Party Mode + Grilling Keepsake &middot; 2026-12-05</div>
+        <h1>Epic 4: The Asset Class Factory</h1>
+        <p class="subtitle">Forensic Integrity retrospective roundtable &mdash; four tested library primitives, an integration cliff exposed, and an eight-node decision tree settled cleanly with oalsysd.</p>
+        <div class="badges">
+          <span class="badge verdict">verdict: accepted-with-open-items</span>
+          <span class="badge violet">4/4 stories done</span>
+          <span class="badge">62 Py + 37 TS tests passing</span>
+          <span class="badge">Q1&ndash;Q8 settled</span>
+        </div>
+      </div>
+      <div class="hero-svg" aria-hidden="true">
+        <svg viewBox="0 0 210 210" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="g1" x1="0" y1="0" x2="210" y2="210">
+              <stop offset="0%" stop-color="#00ff66" />
+              <stop offset="100%" stop-color="#9d5cff" />
+            </linearGradient>
+          </defs>
+          <g class="spin" stroke="url(#g1)" stroke-opacity="0.55" stroke-width="1">
+            <circle cx="105" cy="105" r="84" stroke-dasharray="4 4"/>
+            <ellipse cx="105" cy="105" rx="84" ry="34"/>
+            <ellipse cx="105" cy="105" rx="34" ry="84"/>
+            <ellipse cx="105" cy="105" rx="70" ry="56" transform="rotate(35 105 105)"/>
+            <ellipse cx="105" cy="105" rx="70" ry="56" transform="rotate(-35 105 105)"/>
+          </g>
+          <g class="spin-rev" stroke="#00ff66" stroke-opacity="0.4" stroke-width="1">
+            <polygon points="105,36 165,70 165,140 105,174 45,140 45,70"/>
+            <line x1="105" y1="36" x2="105" y2="174"/>
+            <line x1="45" y1="70" x2="165" y2="140"/>
+            <line x1="165" y1="70" x2="45" y2="140"/>
+          </g>
+          <circle class="pulse" cx="105" cy="105" r="8" fill="#00ff66"/>
+          <circle cx="105" cy="105" r="18" stroke="#00ff66" stroke-opacity="0.5" stroke-width="1.5"/>
+          <text x="105" y="203" text-anchor="middle" fill="#8ea1c2" font-family="monospace" font-size="9">SHA-256 &middot; GEODESIC GHOST</text>
+        </svg>
+      </div>
+    </div>
+  </header>
+
+  <section class="cast" aria-label="Cast in the room">
+    <div class="member"><span class="ico">📋</span><div><div class="name">John</div><div class="role">Product Manager</div></div></div>
+    <div class="member"><span class="ico">🏗️</span><div><div class="name">Winston</div><div class="role">System Architect</div></div></div>
+    <div class="member"><span class="ico">💻</span><div><div class="name">Amelia</div><div class="role">Senior Engineer</div></div></div>
+    <div class="member"><span class="ico">🧪</span><div><div class="name">Murat</div><div class="role">Test Architect</div></div></div>
+    <div class="member"><span class="ico">🎨</span><div><div class="name">Sally</div><div class="role">UX Designer</div></div></div>
+  </section>
+
+  <h2>Round 1 &mdash; The Integration Cliff Clash</h2>
+  <p class="stage">The Epic 4 retrospective sits open on the table. John taps the permanently disabled FORENSIC REPLAY line in <code>app/App.tsx:219</code>.</p>
+  <div class="dialogue">
+    <div class="turn john">
+      <div class="turn-head"><span class="turn-name">📋 John</span><span class="turn-role">Product Manager</span></div>
+      <p>Four stories marked <code>done</code>, ninety-nine green tests, and not a single user can click <code>FORENSIC REPLAY</code> because <code>loadReplay()</code> has zero callers in the entire repo. Why did we ship four museum pieces behind velvet rope?</p>
+    </div>
+    <div class="turn amelia">
+      <div class="turn-head"><span class="turn-name">💻 Amelia</span><span class="turn-role">Senior Engineer</span></div>
+      <p>Because every single spec's <code>Never</code> block told us not to touch the doors &mdash; <code>spec-4-1:34</code>, <code>spec-4-2:41</code>, <code>spec-4-3:41</code>, <code>spec-4-4:41</code>. We built exactly what the contracts asked for: 62 Python tests, 37 Bun tests, bit-exact Python-to-TS round-trip across Mega-Sena, Lotof&aacute;cil, and Lotomania.</p>
+    </div>
+    <div class="turn winston">
+      <div class="turn-head"><span class="turn-name">🏗️ Winston</span><span class="turn-role">System Architect</span></div>
+      <p>When four specs each fence off the shared seams, you don't get an epic &mdash; you get an integration cliff. And wiring a brand-new <code>lottery://</code> deep-link handler into the legacy Expo app we're already weighing against the Epics 6&ndash;9 Web PWA is throwing good complexity after old UI.</p>
+    </div>
+    <div class="turn sally">
+      <div class="turn-head"><span class="turn-name">🎨 Sally</span><span class="turn-role">UX Designer</span></div>
+      <p>Hold on &mdash; "sunset it" doesn't excuse leaving a permanently disabled <code>FORENSIC REPLAY</code> button sitting at 40% opacity in <code>app/App.tsx:220</code>. Either it's a real user flow or we stop pretending it's a live button.</p>
+    </div>
+    <div class="turn murat">
+      <div class="turn-head"><span class="turn-name">🧪 Murat</span><span class="turn-role">Test Architect</span></div>
+      <p>You're all arguing about buttons while the house has no smoke detectors. Zero of Epic 4's nine test files run in <code>.github/workflows/ci.yml:95-98</code>. <code>obsidian_export.py:54</code> writes raw narrative text to disk with zero PII redaction. And commit <code>50a8655</code> literally erased Story 4.2's two deferred items out of <code>deferred-work.md</code>.</p>
+    </div>
+  </div>
+
+  <h2>Round 2 &mdash; Carving Story 11.7 &amp; Closing the Frontier</h2>
+  <p class="stage">oalsysd answers "yes to all" on Q1&ndash;Q4. Murat pulls up <code>epics.md:850-946</code> and Amelia maps the clean cut.</p>
+  <div class="dialogue">
+    <div class="turn winston">
+      <div class="turn-head"><span class="turn-name">🏗️ Winston</span><span class="turn-role">System Architect</span></div>
+      <p>Don't touch <code>app/App.tsx</code> if the whole Expo app is queued for archival/scoping under <code>epic-2-retro-item-6</code>. Editing a retired screen creates merge noise for zero user value.</p>
+    </div>
+    <div class="turn amelia">
+      <div class="turn-head"><span class="turn-name">💻 Amelia</span><span class="turn-role">Senior Engineer</span></div>
+      <p>Shoving Epic 4's <code>obsidian_export.py</code> PII guard and 4 pytest suites into Stories <code>11.1</code> and <code>11.6</code> muddies their scope. Give Epic 4 its own atomic <strong>Story 11.7</strong>.</p>
+    </div>
+    <div class="turn murat">
+      <div class="turn-head"><span class="turn-name">🧪 Murat</span><span class="turn-role">Test Architect</span></div>
+      <p>Fine by me, as long as <code>11.7</code> carries the Python-to-TS contract check too &mdash; and somebody actually writes down Winston's integration-cliff rule where <code>bmad-spec</code> reads it.</p>
+    </div>
+  </div>
+
+  <h2>Settled Grilling Design Tree (Q1 &ndash; Q8)</h2>
+  <div class="tree-grid">
+    <div class="qcard">
+      <div class="qtop"><span class="qid">Q1 &middot; Round 1</span><span class="qstatus">YES</span></div>
+      <div class="qtitle">Epic 4 Runtime Scope</div>
+      <p class="qans">Formally scoped as tested library primitives (matching Epic 3); no Expo/gateway wiring right now.</p>
+    </div>
+    <div class="qcard">
+      <div class="qtop"><span class="qid">Q2 &middot; Round 1</span><span class="qstatus">YES</span></div>
+      <div class="qtitle">Acceptance Verdict</div>
+      <p class="qans">Keep <code>accepted-with-open-items</code> (4/4 stories done, 99/99 tests + E2E passing, zero crashes).</p>
+    </div>
+    <div class="qcard">
+      <div class="qtop"><span class="qid">Q3 &middot; Round 1</span><span class="qstatus">YES</span></div>
+      <div class="qtitle">FR18 Crypto Algorithm Rotation</div>
+      <p class="qans">Reconcile <code>epics.md</code> and <code>epic-4-context.md</code> to SHA-256 tamper-evident ledger; defer <code>hash_alg</code> agility.</p>
+    </div>
+    <div class="qcard">
+      <div class="qtop"><span class="qid">Q4 &middot; Round 1</span><span class="qstatus">YES</span></div>
+      <div class="qtitle">Immediate Remediation Batch</div>
+      <p class="qans">Fold Epic 4 CI wiring, Obsidian PII guard, and <code>deferred-work.md</code> hygiene into Epic 11.</p>
+    </div>
+    <div class="qcard">
+      <div class="qtop"><span class="qid">Q5 &middot; Round 2</span><span class="qstatus">YES</span></div>
+      <div class="qtitle">Epic 11 Placement</div>
+      <p class="qans">Create dedicated <strong>Story 11.7</strong> instead of overloading Stories 11.1 and 11.6.</p>
+    </div>
+    <div class="qcard">
+      <div class="qtop"><span class="qid">Q6 &middot; Round 2</span><span class="qstatus">YES</span></div>
+      <div class="qtitle">Legacy <code>app/App.tsx:219</code></div>
+      <p class="qans">Leave disabled <code>FORENSIC REPLAY</code> button untouched pending <code>epic-2-retro-item-6</code>.</p>
+    </div>
+    <div class="qcard">
+      <div class="qtop"><span class="qid">Q7 &middot; Round 2</span><span class="qstatus">YES</span></div>
+      <div class="qtitle">Apply vs. Defer Split</div>
+      <p class="qans">Planning/tracker updates ready to apply on command; code &amp; CI changes queued in Story 11.7's dev loop.</p>
+    </div>
+    <div class="qcard">
+      <div class="qtop"><span class="qid">Q8 &middot; Round 2</span><span class="qstatus">YES</span></div>
+      <div class="qtitle">Integration-Cliff Guardrail</div>
+      <p class="qans">Record Winston's rule in <code>AGENTS.md</code> so future <code>bmad-loop</code> epics declare library-only scope or include a wiring story.</p>
+    </div>
+  </div>
+
+  <h2>Handoff Snapshot</h2>
+  <div class="handoff">
+    <strong>Artifacts &amp; Pending Apply Queue:</strong>
+    <ul>
+      <li>Retrospective saved: <code>_bmad-output/implementation-artifacts/epic-4-retro-2026-12-05.md</code></li>
+      <li>Sprint status updated: <code>epic-4-retrospective: done</code> (+6 proposed action items)</li>
+      <li>Edits held at wrap-up: <code>epics.md</code> (FR18 + Story 11.7), <code>epic-4-context.md</code>, <code>sprint-status.yaml</code> (11.7), <code>deferred-work.md</code> (restore 4.2 items), remove stale <code>4-1</code>/<code>4-2</code> stubs, and <code>AGENTS.md</code> rule.</li>
+    </ul>
+  </div>
+
+  <footer>Generated 2026-12-05 &middot; BMAD Party Mode + Grilling &middot; Self-Contained Offline Keepsake</footer>
+</div>
+</body>
+</html>

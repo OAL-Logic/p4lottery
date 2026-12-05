@@ -35,7 +35,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 
 generated: '2026-05-14'
-last_updated: '12-05-2026 19:07'
+last_updated: '12-05-2026 19:20'
 project: lottery-engine
 project_key: NOKEY
 tracking_system: file-system
@@ -69,7 +69,7 @@ development_status:
   4-2-forensic-replay-geodesic-ghosting: done
   4-3-swarm-based-kelly-optimizer: done
   4-4-intelligence-narrative-obsidian-export: done
-  epic-4-retrospective: optional
+  epic-4-retrospective: done
 
   epic-5: done
   5-1-game-theoretic-expected-value-model: done
@@ -289,3 +289,53 @@ action_items:
     owner: "John"
     status: open
     ref: "_bmad-output/implementation-artifacts/epic-3-retro-2026-12-05.md"
+  - id: "epic-4-retro-item-22-wire-tests-test_forensic_ledger-py-tests"
+    epic: 4
+    action: "Wire tests/test_forensic_ledger.py, tests/test_forensic_replay.py, tests/test_swarm_kelly.py,
+      and tests/test_obsidian_export.py into .github/workflows/ci.yml and add a Python-to-TS
+      contract test for build_replay, export_to_obsidian, and confidence_leverage
+      parity"
+    owner: "Murat"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-4-retro-2026-12-05.md"
+  - id: "epic-4-retro-item-23-add-pii-redaction-guard-to-export_to_obs"
+    epic: 4
+    action: "Add PII redaction guard to export_to_obsidian() in engine/modules/obsidian_export.py
+      before writing narrative Markdown to disk, and read source-strategy from ledger
+      entry metadata when present"
+    owner: "Amelia"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-4-retro-2026-12-05.md"
+  - id: "epic-4-retro-item-24-restore-story-4-2-deleted-deferred-items"
+    epic: 4
+    action: "Restore Story 4.2 deleted deferred items (replay payload delivery to
+      useResonanceStore and SpatialRetina render coverage, lost in commit 50a8655)
+      into _bmad-output/implementation-artifacts/deferred-work.md and remove stale
+      4-1-confidence-saliency-layer.md / 4-2-3d-interactive-correlation-map.md stubs"
+    owner: "Amelia"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-4-retro-2026-12-05.md"
+  - id: "epic-4-retro-item-25-decide-whether-to-schedule-an-integratio"
+    epic: 4
+    action: "Decide whether to schedule an integration story wiring Epic 4 primitives
+      end to end (ForensicLedger.capture in ticket generation, replay transport to
+      loadReplay, lottery://evidence/ Expo Linking handler, and p4lottery Obsidian
+      export trigger) or formally scope Epic 4 as library primitives"
+    owner: "John"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-4-retro-2026-12-05.md"
+  - id: "epic-4-retro-item-26-reconcile-epics-md-fr18-crypto-algorithm"
+    epic: 4
+    action: "Reconcile epics.md (FR18 crypto algorithm rotation in Story 4.1 and Stories
+      4.1-4.4 ACs) and epic-4-context.md against the as-built SHA-256 tamper-evident
+      ledger and library-primitive boundaries"
+    owner: "John"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-4-retro-2026-12-05.md"
+  - id: "epic-4-retro-item-27-prevent-cross-story-integration-cliffs-i"
+    epic: 4
+    action: "Prevent cross-story integration cliffs in bmad-loop specs by requiring
+      an explicit wiring/integration story per epic whenever individual story Never
+      clauses forbid modifying shared seams (API, gateway, CLI, store)"
+    owner: "Winston"
+    status: open
