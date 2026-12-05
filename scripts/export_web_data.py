@@ -10,6 +10,7 @@ Outputs (default paths):
     web/public/data/rules/index.json            list of launch slugs (via web/scripts/export-draw-rules.py)
     web/public/data/draws/<cc>-<game>.json      compact draw snapshots (wire format)
     web/tests/fixtures/<cc>-<game>.json         rules + draws + golden values for the parity suite
+    web/tests/fixtures/parity-fixture.v1.json   parity manifest: tolerance, per-file SHA-256, chi-square/lgamma grid
 
 The golden values use an independent Python implementation (stdlib, numpy, scipy). The web tests
 compare the TypeScript engine against them within 1e-9 for deterministic pipelines.
@@ -22,12 +23,15 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import hashlib
 import importlib.util
 import json
 import math
 import re
 import sys
+from collections import Counter
 from datetime import date, datetime, timezone
+from itertools import combinations
 from pathlib import Path
 from typing import Any
 
@@ -527,6 +531,195 @@ def spread_ticket(rules, p: int) -> list[int]:
     return [pd["min"] + (i * size) // k for i in range(k)]
 
 
+# ---------------------------------------------------------------------------
+# Story 7.2 golden slices (independent of golden_analyze above)
+# ---------------------------------------------------------------------------
+
+PARITY_SCHEMA = "p4lottery.parity-fixture.v1"
+PARITY_TOLERANCE = 1e-9
+PARITY_WINDOWS: list[Any] = [20, 50, 100, "all", 100000]  # 100000 exceeds every fixture: clamps to all
+PARITY_MANIFEST = "parity-fixture.v1.json"
+MATH_DFS = [1, 2, 3, 5, 10, 24, 59, 68, 79, 99]
+MATH_LGAMMA_ARGS = [0.1, 0.25, 0.5, 1, 1.5, 2]  # below 0.5 runs the reflection branch
+MATH_STEPS = 15
+
+
+def digit_sum(n: int) -> int:
+    return sum(int(c) for c in str(abs(n)))
+
+
+def digital_root(n: int) -> int:
+    """Same rule as `engine/cli/commands/signature_audit.py:digital_root`."""
+    return 0 if n == 0 else 1 + (n - 1) % 9
+
+
+def band_full(vals: list[float]) -> dict[str, float]:
+    b = band(vals)
+    b["min"] = float(min(vals)) if vals else 0.0
+    b["max"] = float(max(vals)) if vals else 0.0
+    return b
+
+
+def hist_bins(vals: list[int], lo: int, hi: int, nb: int) -> dict[str, Any]:
+    bins = [0] * nb
+    w = (hi - lo + 1) / nb
+    for v in vals:
+        bins[min(nb - 1, max(0, math.floor((v - lo) / w)))] += 1
+    return {"lo": lo, "hi": hi, "bins": bins}
+
+
+def int_hist(vals: list[int], lo: int, hi: int) -> dict[str, Any]:
+    bins = [0] * (hi - lo + 1)
+    for v in vals:
+        if lo <= v <= hi:
+            bins[v - lo] += 1
+    return {"lo": lo, "hi": hi, "bins": bins}
+
+
+def golden_cooccurrence(rules, obs, size: int) -> dict[str, Any]:
+    d = rules["mainPool"]["drawCount"]
+    mn = rules["mainPool"]["min"]
+    dense = d / size > 0.3 or d >= 15
+    depth = 2 if dense else (4 if d <= 8 else 3)
+    counters = {w: Counter() for w in range(2, depth + 1)}
+    for ob in obs:
+        v = sorted(x - mn for x in ob["pools"][0] if 0 <= x - mn < size)
+        for w, c in counters.items():
+            c.update(combinations(v, w))
+
+    def top(w: int) -> list[dict[str, Any]]:
+        if w not in counters:
+            return []
+        items = sorted(counters[w].items(), key=lambda kv: (-kv[1], kv[0]))[:20]
+        return [{"numbers": [o + mn for o in k], "count": c} for k, c in items]
+
+    return {"depth": depth, "pairs": top(2), "triples": top(3), "quads": top(4)}
+
+
+def golden_all_scope(rules, draws) -> dict[str, Any]:
+    """`eraScope: 'all'` analysis: arrays sized to the largest era, expected counts per draw era."""
+    from scipy.stats import chi2 as chi2d
+
+    eras, edays = era_info(rules)
+    active = len(eras) - 1
+    n = len(draws)
+    day_era = [era_of(days_of(d["date"]), edays) for d in draws]
+    pools = []
+    for p in range(1 + len(rules["bonusPools"])):
+        pd = pool_def(rules, p)
+        mn = pd["min"]
+        # largest value of this pool in any era or in the base rules
+        top_vals = [pd["max"]]
+        if p == 0:
+            top_vals += [e["mainMax"] for e in eras]
+        elif p == 1:
+            top_vals += [e.get("bonusMax") or pd["max"] for e in eras]
+        active_size = pool_max(rules, eras, active, p) - mn + 1
+        size = max(active_size, max(top_vals) - mn + 1)
+        freq = [0] * size
+        last = [-1] * size
+        exp = [0.0] * size
+        for idx, d in enumerate(draws):
+            for v in d["pools"][p]:
+                off = v - mn
+                if 0 <= off < size:
+                    freq[off] += 1
+                    last[off] = idx
+            e_size = pool_max(rules, eras, day_era[idx], p) - mn + 1
+            for k in range(min(e_size, size)):
+                exp[k] += pd["drawCount"] / e_size
+        chi2v = sum((freq[k] - exp[k]) ** 2 / exp[k] for k in range(size) if exp[k] > 0)
+        df = size - 1
+        delay = [n if l < 0 else n - 1 - l for l in last]
+        pools.append(
+            {
+                "size": size,
+                "freq": freq,
+                "chi2": chi2v,
+                "df": df,
+                "pValue": float(chi2d.sf(chi2v, df)) if n > 0 else 1.0,
+                "delayZ": [delay_z(x, pd["drawCount"], active_size) for x in delay],
+            }
+        )
+    return {"observations": n, "pools": pools}
+
+
+def golden_slices(rules, draws) -> dict[str, Any]:
+    eras, edays = era_info(rules)
+    active = len(eras) - 1
+    obs = [d for d in draws if era_of(days_of(d["date"]), edays) == active]
+    mn = rules["mainPool"]["min"]
+    mx = rules["mainPool"]["max"]
+    d_main = rules["mainPool"]["drawCount"]
+    size = pool_max(rules, eras, active, 0) - mn + 1
+    mets: dict[str, list[int]] = {k: [] for k in ("sum", "odd", "span", "ac", "consecutive", "repeats", "digit", "root")}
+    prev = None
+    for d in obs:
+        vals = sorted(d["pools"][0])
+        s = structure(vals)
+        for k in ("sum", "odd", "span", "ac", "consecutive"):
+            mets[k].append(s[k])
+        mets["digit"].append(sum(digit_sum(v) for v in vals))
+        mets["root"].append(digital_root(s["sum"]))
+        if prev is not None:
+            mets["repeats"].append(sum(1 for v in vals if v in prev))
+        prev = set(vals)
+    hists = {
+        "sum": hist_bins(mets["sum"], mn * d_main, (mn + size - 1) * d_main, 24),
+        "odd": int_hist(mets["odd"], 0, d_main),
+        "span": hist_bins(mets["span"], 0, size - 1, 20),
+        "ac": int_hist(mets["ac"], 0, max(0, d_main * (d_main - 1) // 2 - (d_main - 1))),
+        "consecutive": int_hist(mets["consecutive"], 0, max(0, d_main - 1)),
+        "repeats": int_hist(mets["repeats"], 0, d_main),
+        "digit": hist_bins(mets["digit"], 0, d_main * 9 * len(str(mx)) - 1, 20),
+        "root": int_hist(mets["root"], 0, 9),
+    }
+    weekday_freq = [[0] * size for _ in range(7)]
+    for d in obs:
+        w = (date.fromisoformat(d["date"]).weekday() + 1) % 7
+        for v in d["pools"][0]:
+            if 0 <= v - mn < size:
+                weekday_freq[w][v - mn] += 1
+    windows = []
+    for w in PARITY_WINDOWS:
+        n_w = len(obs) if w == "all" else min(w, len(obs))
+        freq = [0] * size
+        for d in obs[len(obs) - n_w :]:
+            for v in d["pools"][0]:
+                if 0 <= v - mn < size:
+                    freq[v - mn] += 1
+        windows.append({"window": w, "observations": n_w, "freq": freq})
+    return {
+        "bands": {k: band_full(mets[k]) for k in ("digit", "root")},
+        "hist": hists,
+        "weekdayFreq": weekday_freq,
+        "windows": windows,
+        "cooccurrence": golden_cooccurrence(rules, obs, size),
+        "allScope": golden_all_scope(rules, draws),
+    }
+
+
+def golden_math() -> dict[str, Any]:
+    """Chi-square upper tail (scipy) and log-gamma (math.lgamma) grids for the TS Lanczos port."""
+    from scipy.stats import chi2 as chi2d
+
+    sf = []
+    arg_set: set[float] = {float(a) for a in MATH_LGAMMA_ARGS}
+    for df in MATH_DFS:
+        arg_set.add(df / 2)
+        for i in range(MATH_STEPS):
+            x = df * (0.25 + 3.75 * i / (MATH_STEPS - 1))
+            sf.append({"df": df, "x": x, "sf": float(chi2d.sf(x, df))})
+            arg_set.add(x / 2)
+    lgamma = [{"x": a, "value": math.lgamma(a)} for a in sorted(arg_set)]
+    return {"chi2Sf": sf, "lgamma": lgamma}
+
+
+def file_sha256(path: Path) -> str:
+    """SHA-256 of the file bytes with CR removed, so a CRLF checkout keeps the same hash."""
+    return hashlib.sha256(path.read_bytes().replace(b"\r", b"")).hexdigest()
+
+
 def build_golden(rules, wire) -> dict[str, Any]:
     draws = [{"contestId": w[0], "date": w[1], "pools": w[2][0]} for w in wire]
     ana = golden_analyze(rules, draws)
@@ -566,6 +759,7 @@ def build_golden(rules, wire) -> dict[str, Any]:
         "monteCarlo": golden_monte_carlo(rules, mc_ticket, 3000, 99),
         "ticketPools": ticket_pools,
         "seqPools": seq_pools,
+        "slices": golden_slices(rules, draws),
     }
     del obs, eras
     return g
@@ -602,6 +796,7 @@ def main() -> None:
         write_json(out / "draws" / f"{url_slug(slug)}.json", {"slug": slug, "source": source, "generatedAt": generated, "draws": wire})
         print(f"{slug}: {len(wire)} draws")
 
+    manifest_games = []
     for slug in PARITY_SLUGS:
         rules = build_rules(slug)
         wire, source = build_wire(slug, rules)
@@ -611,8 +806,16 @@ def main() -> None:
         else:
             wire = wire[-(1200 if slug == "us/powerball" else 500) :]
         golden = build_golden(rules, wire)
-        write_json(fx / f"{url_slug(slug)}.json", {"rules": rules, "source": source, "draws": wire, "golden": golden})
+        fixture_path = fx / f"{url_slug(slug)}.json"
+        write_json(fixture_path, {"rules": rules, "source": source, "draws": wire, "golden": golden})
+        manifest_games.append({"slug": slug, "file": fixture_path.name, "draws": len(wire), "sha256": file_sha256(fixture_path)})
         print(f"fixture {slug}: {len(wire)} draws")
+    write_json(
+        fx / PARITY_MANIFEST,
+        {"schema": PARITY_SCHEMA, "tolerance": PARITY_TOLERANCE, "games": manifest_games, "math": golden_math()},
+        compact=False,
+    )
+    print(f"manifest {PARITY_MANIFEST}: {len(manifest_games)} games")
 
 
 if __name__ == "__main__":

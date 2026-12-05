@@ -135,6 +135,9 @@ jobs:
           git diff --exit-code -- web/tests/fixtures
           diff -r "$RUNNER_TEMP/web-data/rules" web/public/data/rules
 
+      - name: Python-vs-TypeScript golden-master parity
+        run: npm run parity
+
       - name: Rules exporter entry point
         working-directory: .
         run: python3 -m pytest tests/test_web_export_draw_rules.py -q

@@ -173,3 +173,11 @@ source_spec: `spec-7-1-typed-worker-rpc-fallback-and-universal-bitmasks.md`
 severity: low
 reason: The only guard is a manual grep in the spec Verification section. Changing the lazy import('./executor') to a static import would pass vitest and the build. A build-output or import-graph check fits verify-dist (Epic 6 pipeline), not this story.
 status: open
+
+### DW-23: Fix inflated chi-square degrees of freedom in eraScope 'all' when an older wider era has zero draws
+origin: spec-deferred 4bc5b72660ce
+location: web/src/engine/analyze.ts:190
+source_spec: `spec-7-2-exact-statistical-diagnostics-and-python-parity-ci.md`
+severity: medium
+reason: In web/src/engine/analyze.ts:190 (pre-existing before Story 7.2) and mirrored in scripts/export_web_data.py:632, df is hardcoded to size - 1 instead of (count of cells with expArr[k] > 0) - 1. On us-powerball.json, era-2002 (bonusMax 42) has 0 draws so cells 40..42 have zero expected count, inflating df from 38 to 41 and shifting all-scope bonus pValue from 0.6591 to 0.7758. Story 7.2's intent contract forbids changing existing analyze outputs.
+status: open

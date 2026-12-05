@@ -12,6 +12,23 @@ Pre-public internal releases (`1.0.0` through `11.13.0`) live in [docs/CHANGELOG
 
 ### Added
 
+- **Exact statistical diagnostics and Python-vs-TypeScript parity CI (Story 7.2)**:
+  - Added the `root` band and histogram to `analyze`. The value is the digital root of the ticket sum (`0..9`).
+  - Followed `digital_root` in `engine/cli/commands/signature_audit.py`. Existing outputs and the `digit` band are unchanged.
+  - Prefixed the Dexie analysis cache variant in `GameContext.tsx` with a schema tag (`a2`). Cached analyses without `root` are not reused. Rows with an older tag stay until the next dataset revision bump.
+  - Extended the Python golden masters in `scripts/export_web_data.py` with these items:
+    - The `digit` and `root` bands.
+    - Histograms of every structure metric.
+    - The weekday split.
+    - The windows 20, 50, 100 and All, and a window above the data size.
+    - Co-occurrence tables.
+    - The `eraScope: 'all'` analysis with per-era expected counts.
+    - A chi-square tail grid (scipy) and a log-gamma grid (`math.lgamma`). The grids include small degrees of freedom and arguments below 0.5.
+  - Added the manifest `web/tests/fixtures/parity-fixture.v1.json`. It holds one tolerance (`1e-9`, relative above 1), the SHA-256 of each fixture and the math grid. The chi-square grid uses relative error.
+  - Added the shared comparator `web/tests/parity-core.ts`. `web/tests/parity.test.ts` is now a thin wrapper with one test per pipeline per game.
+  - Added `npm run parity` (`web/scripts/run-parity-ci.ts`) and a CI step after the golden-current check. It prints the maximum difference per pipeline and exits 1 on a hash mismatch or drift. `P4_PARITY_FIXTURES=<dir>` checks another fixture directory.
+  - Measured `ANALYZE` on the bundled feeds at 69 ms or less.
+  - Tested on Mega-Sena 6/60, Lotofácil 15/25, Powerball 5/69+1/26 (three eras) and Lotomania 20/100 (`web/tests/parity.test.ts`, `web/tests/engine.test.ts`).
 - **Typed Worker RPC fallback, replay and universal bitmasks (Story 7.1)**:
   - Renamed `web/src/worker/rpcClient.ts` to `client.ts`. Added `MainThreadChunkedExecutor` in `web/src/worker/executor.ts`. The client loads it with a dynamic `import()` only when `Worker` is missing or crashes.
   - Changed the client to keep the last `INIT` payload. After a Worker crash at any time, it replays `INIT` into the fallback and re-sends in-flight jobs once. A `postMessage` failure rejects only that job with a recoverable `INTERNAL` error.

@@ -88,7 +88,7 @@ development_status:
 
   epic-7: backlog
   7-1-typed-worker-rpc-fallback-and-universal-bitmasks: done
-  7-2-exact-statistical-diagnostics-and-python-parity-ci: backlog
+  7-2-exact-statistical-diagnostics-and-python-parity-ci: done
   7-3-observatory-dashboard-svg-charts-and-data-tables: backlog
   7-4-3-state-bet-slip-xray-filters-scorer-and-ranking: backlog
   epic-7-retrospective: optional

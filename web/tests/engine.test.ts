@@ -10,12 +10,15 @@ import {
   everWon,
   chi2Sf,
   choose,
+  digitRoot,
   generate,
   lnGamma,
   monteCarlo,
   oddsTable,
   simulateGuarantee,
+  outcomeValues,
   SplitMix64,
+  structureMetrics,
   tierOdds,
   trimAnalysis,
   verifyCovering,
@@ -263,6 +266,43 @@ describe('capability hooks and extra filters', () => {
     expect(a.bands.digit.p90).toBeGreaterThan(a.bands.digit.p10);
     const r = await generate(ds, { pickCount: 6, fixed: [], excluded: [], count: 5, seed: 9, filters: { digit: [Math.floor(a.bands.digit.p10), Math.ceil(a.bands.digit.p90)] } });
     expect(r.tickets.length).toBe(5);
+  });
+  it('digital root of the ticket sum follows 1 + (n - 1) % 9', () => {
+    expect([0, 9, 10, 60].map(digitRoot)).toEqual([0, 9, 1, 6]);
+    expect(digitRoot(183)).toBe(3);
+    expect(digitRoot(-5)).toBe(4);
+    expect(digitRoot(10.7)).toBe(1);
+  });
+  it('root band and histogram cover Mega-Sena 6/60, Lotofacil 15/25 and Powerball 5/69+1/26', () => {
+    for (const name of ['br-mega-sena', 'br-lotofacil', 'us-powerball'] as const) {
+      const f = loadFixture(name);
+      const ds = fixtureDataset(f);
+      const a = analyze(ds, { cooccurrence: false });
+      expect(a.hist.root.bins.length).toBe(10);
+      expect(a.hist.root.bins.reduce((x, y) => x + y, 0)).toBe(a.observations);
+      expect(a.bands.root.min).toBeGreaterThanOrEqual(1);
+      expect(a.bands.root.max).toBeLessThanOrEqual(9);
+      // only checks that the digit-sum band is non-degenerate; golden parity of `digit` lives in parity-core
+      expect(a.bands.digit.p90).toBeGreaterThan(a.bands.digit.p10);
+      const last = Array.from(outcomeValues(ds, ds.n - 1, 0, 0)).sort((x, y) => x - y);
+      expect(structureMetrics(last).root).toBe(digitRoot(last.reduce((x, y) => x + y, 0)));
+    }
+  });
+  it('rolling window larger than the data clamps to all observations', () => {
+    const ds = fixtureDataset(loadFixture('br-lotofacil'));
+    const all = analyze(ds, { window: 'all', cooccurrence: false });
+    expect(analyze(ds, { window: all.observations + 500, cooccurrence: false }).windowFreq).toEqual(all.windowFreq);
+    const w20 = analyze(ds, { window: 20, cooccurrence: false });
+    expect(w20.windowFreq.reduce((x, y) => x + y, 0)).toBe(20 * 15);
+  });
+  it('dense games cap co-occurrence at pairs (Lotofacil 15/25, Lotomania 20/100)', () => {
+    for (const name of ['br-lotofacil', 'br-lotomania'] as const) {
+      const a = analyze(fixtureDataset(loadFixture(name)));
+      expect(a.cooccurrence.depth).toBe(2);
+      expect(a.cooccurrence.pairs.length).toBe(20);
+      expect(a.cooccurrence.triples).toEqual([]);
+      expect(a.cooccurrence.quads).toEqual([]);
+    }
   });
   it('Dupla Sena combined analysis counts both outcomes of each contest', () => {
     const rules = publicJson<any>('rules/br-dupla-sena.json');

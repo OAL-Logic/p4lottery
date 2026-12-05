@@ -10,6 +10,7 @@
     "dev": "vite",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test": "vitest run",
+    "parity": "node --experimental-strip-types scripts/run-parity-ci.ts",
     "data": "python3 ../scripts/export_web_data.py && node scripts/build-covering-designs.mjs",
     "rules": "python3 scripts/export-draw-rules.py",
     "fonts": "node scripts/copy-fonts.mjs",

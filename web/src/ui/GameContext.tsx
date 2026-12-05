@@ -7,6 +7,9 @@ import type { AnalysisResult } from '../engine/analyze';
 
 export type OutcomeChoice = 0 | 1 | 'combined';
 
+/** Bump when `AnalysisResult` gains fields, so cached analyses of an older shape are not reused. Story 7.2: `root` band. */
+const ANALYSIS_CACHE_SCHEMA = 'a2';
+
 export interface AnalysisParams {
   eraScope: EraScope;
   outcome: OutcomeChoice;
@@ -169,7 +172,7 @@ export function GameProvider({ rules, locale, children }: { rules: DrawRulesV1; 
   useEffect(() => {
     if (status !== 'ready' || !rpc || !storage || !game) return;
     let alive = true;
-    const variant = `${params.eraScope}|${params.outcome}|${params.window}`;
+    const variant = `${ANALYSIS_CACHE_SCHEMA}|${params.eraScope}|${params.outcome}|${params.window}`;
     (async () => {
       setBusy(true);
       const cached = await storage.getAnalysis<AnalysisResult>(rules.slug, game.datasetRevision, variant);

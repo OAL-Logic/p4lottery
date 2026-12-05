@@ -1,123 +1,96 @@
-import { describe, expect, it } from 'vitest';
-import {
-  analyze,
-  backtest,
-  everWon,
-  generate,
-  monteCarlo,
-  outcomeValues,
-  rankTicket,
-  SplitMix64,
-  sampleK,
-  tierOdds,
-} from '../src/engine';
-import { ARCHETYPES, fixtureDataset, loadFixture } from './helpers';
+import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { beforeAll, describe, expect, it } from 'vitest';
+import { GAME_PIPELINES, gameName, loadManifest, runMathParity, runParity, verifyManifest, type ParityRow } from './parity-core';
+import { ARCHETYPES } from './helpers';
 
-const TOL = 1e-9;
+/**
+ * Thin vitest wrapper over `parity-core.ts`. The same comparator backs `npm run parity`
+ * (`scripts/run-parity-ci.ts`). Golden values come from `scripts/export_web_data.py`.
+ */
+function expectOk(row: ParityRow | undefined, what: string) {
+  expect(row, `${what}: row missing`).toBeDefined();
+  expect(row!.ok, `${row!.game} ${row!.pipeline} ${row!.label}: max diff ${row!.maxDiff}`).toBe(true);
+}
+
+describe('parity manifest', () => {
+  it('lists the four archetypes with the 1e-9 tolerance', () => {
+    const m = loadManifest();
+    expect(m.tolerance).toBeLessThanOrEqual(1e-9);
+    expect(m.games.map((g) => gameName(g.file)).sort()).toEqual([...ARCHETYPES].sort());
+  });
+
+  it('matches the SHA-256 and draw count of every fixture file', () => {
+    for (const row of verifyManifest()) expectOk(row, 'manifest');
+  });
+});
+
+describe('math grid: chi-square tail and log-gamma vs scipy / math.lgamma', () => {
+  const rows = runMathParity();
+  it.each(rows.map((r) => r.pipeline))('%s', (pipeline) => expectOk(rows.find((r) => r.pipeline === pipeline), pipeline));
+});
 
 describe.each(ARCHETYPES)('Python golden master parity: %s', (name) => {
-  const f = loadFixture(name);
-  const ds = fixtureDataset(f);
-  const g = f.golden;
-
-  it('SplitMix64 stream and sampler match Python', () => {
-    const r = new SplitMix64(g.splitmix.seed);
-    const hex = g.splitmix.hex.map(() => r.nextBig().toString(16).padStart(16, '0'));
-    expect(hex).toEqual(g.splitmix.hex);
-    const r2 = new SplitMix64(g.splitmix.seed);
-    g.splitmix.floats.forEach((x: number) => expect(Math.abs(r2.float() - x)).toBeLessThanOrEqual(TOL));
-    const mn = f.rules.mainPool.min;
-    const items = Array.from({ length: 20 }, (_, i) => mn + i);
-    expect(sampleK(new SplitMix64(7), items, 5)).toEqual(g.splitmix.sample);
+  let rows: ParityRow[] = [];
+  beforeAll(async () => {
+    rows = await runParity(name);
   });
 
-  it('ANALYZE: chi-square, delay Z, bands, cycles, era and weekday counts', () => {
-    const a = analyze(ds, { eraScope: 'active', outcome: 0 });
-    const ga = g.analyze;
-    expect(a.observations).toBe(ga.observations);
-    a.pools.forEach((p, i) => {
-      const gp = ga.pools[i];
-      expect(p.size).toBe(gp.size);
-      expect(p.freq).toEqual(gp.freq);
-      expect(Math.abs(p.chi2 - gp.chi2)).toBeLessThanOrEqual(TOL * Math.max(1, gp.chi2));
-      expect(Math.abs(p.pValue - gp.pValue)).toBeLessThanOrEqual(TOL);
-      p.delayZ.forEach((z, j) => expect(Math.abs(z - gp.delayZ[j])).toBeLessThanOrEqual(TOL));
-    });
-    for (const k of ['sum', 'odd', 'span', 'ac', 'consecutive', 'repeats'] as const) {
-      expect(Math.abs(a.bands[k].p10 - ga.bands[k].p10)).toBeLessThanOrEqual(TOL);
-      expect(Math.abs(a.bands[k].p90 - ga.bands[k].p90)).toBeLessThanOrEqual(TOL);
-      expect(Math.abs(a.bands[k].mean - ga.bands[k].mean)).toBeLessThanOrEqual(TOL);
-      expect(Math.abs(a.bands[k].sd - ga.bands[k].sd)).toBeLessThanOrEqual(TOL);
+  it('runs exactly the expected pipelines', () => {
+    expect(rows.map((r) => r.pipeline)).toEqual([...GAME_PIPELINES]);
+  });
+
+  it.each(GAME_PIPELINES)('%s matches Python within tolerance', (pipeline) => {
+    expectOk(rows.find((r) => r.pipeline === pipeline), pipeline);
+  });
+});
+
+describe('drift and tamper detection', () => {
+  const src = fileURLToPath(new URL('./fixtures', import.meta.url));
+  const withCopy = async (fn: (dir: string) => Promise<void> | void) => {
+    const dir = mkdtempSync(join(tmpdir(), 'p4-parity-'));
+    try {
+      cpSync(src, dir, { recursive: true });
+      await fn(dir);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
     }
-    expect(a.cycle.completed).toBe(ga.cycle.completed);
-    expect(a.cycle.current.length).toBe(ga.cycle.currentLength);
-    expect(a.cycle.current.seen).toBe(ga.cycle.currentSeen);
-    expect(a.cycle.current.remaining).toEqual(ga.cycle.remaining);
-    a.cycle.bucketFreshShare.forEach((b, i) => expect(Math.abs(b - ga.cycle.bucketFreshShare[i])).toBeLessThanOrEqual(TOL));
-    expect(a.eraCounts.map((e) => e.draws)).toEqual(ga.eraCounts);
-    expect(a.weekdayCounts).toEqual(ga.weekdayCounts);
-  });
+  };
 
-  it('RANK matches Python within 1e-9', () => {
-    const a = analyze(ds, { cooccurrence: false });
-    const last = Array.from(outcomeValues(ds, ds.n - 1, 0, 0));
-    const r = rankTicket(a, { pools: [g.rank.ticket] }, last, f.rules.mainPool.drawCount, f.rules.mainPool.min);
-    expect(r.applicable).toBe(true);
-    expect(Math.abs(r.score! - g.rank.score)).toBeLessThanOrEqual(TOL);
-    for (const k of ['cycle', 'repetition', 'delay', 'structure'] as const)
-      expect(Math.abs(r.pillars![k] - g.rank.pillars[k])).toBeLessThanOrEqual(TOL);
-  });
-
-  it('exact hypergeometric odds match Python integers', () => {
-    for (const [picks, rows] of Object.entries(g.odds) as [string, { key: string; ways: string; total: string }[]][]) {
-      const t = tierOdds(f.rules, Number(picks));
-      const map = new Map(t.map((x) => [x.key, x]));
-      expect(map.size).toBe(rows.length);
-      for (const row of rows) {
-        const x = map.get(row.key)!;
-        expect(x.ways).toBe(row.ways);
-        expect(x.total).toBe(row.total);
-      }
-    }
-  });
-
-  it('EVER_WON matches Python (per-draw era lookup)', () => {
-    [g.ticketPools, g.seqPools].forEach((pools: number[][], i: number) => {
-      const r = everWon(ds, { ticket: { pools } });
-      expect(r.combined).toEqual(g.everWon[i].combined);
-      expect(r.eligibleDraws).toBe(g.everWon[i].eligible);
-      expect(r.skippedByEra).toBe(g.everWon[i].skippedByEra);
+  it('flags a fixture file whose hash differs from the manifest', async () => {
+    await withCopy((dir) => {
+      const file = join(dir, 'br-mega-sena.json');
+      writeFileSync(file, readFileSync(file, 'utf-8').replace('"chi2":', '"chi2": '));
+      const bad = verifyManifest(dir).filter((r) => !r.ok);
+      expect(bad.map((r) => r.game)).toEqual(['br-mega-sena']);
+      expect(bad[0]!.label).toContain('sha256');
     });
   });
 
-  it('deterministic BACKTEST matches Python', async () => {
-    for (const gb of g.backtest) {
-      const r = await backtest(ds, { strategy: gb.strategy, eraScope: 'all' });
-      expect(r.tested).toBe(gb.tested);
-      expect(r.hitHistogram).toEqual(gb.hitHistogram);
-      expect(Math.abs(r.meanHits - gb.meanHits)).toBeLessThanOrEqual(TOL);
-    }
-  });
-
-  it('GENERATE (SplitMix64) reproduces Python tickets', async () => {
-    const gg = g.generate;
-    const r = await generate(ds, {
-      pickCount: f.rules.mainPool.minPick,
-      fixed: gg.fixed,
-      excluded: gg.excluded,
-      count: gg.count,
-      seed: gg.seed,
+  it('flags a manifest whose tolerance exceeds 1e-9 even when >= 1', async () => {
+    await withCopy((dir) => {
+      const manifestPath = join(dir, 'parity-fixture.v1.json');
+      const m = JSON.parse(readFileSync(manifestPath, 'utf-8'));
+      m.tolerance = 1;
+      writeFileSync(manifestPath, JSON.stringify(m));
+      const bad = verifyManifest(dir).filter((r) => !r.ok);
+      expect(bad.map((r) => r.pipeline)).toEqual(['manifest']);
+      expect(bad[0]!.label).toBe('tolerance <= 1e-9');
     });
-    expect(r.tickets.map((t) => t.pools)).toEqual(gg.tickets);
-    for (const t of r.tickets) {
-      expect(t.pools[0]).toContain(gg.fixed[0]);
-      expect(t.pools[0]).not.toContain(gg.excluded[0]);
-    }
   });
 
-  it('MONTE_CARLO (fixed ticket) reproduces Python histogram', async () => {
-    const r = await monteCarlo(ds, { trials: g.monteCarlo.trials, seed: 99, ticket: { pools: g.ticketPools } });
-    expect(r.histogram).toEqual(g.monteCarlo.histogram);
-    expect(Math.abs(r.meanHits - g.monteCarlo.meanHits)).toBeLessThanOrEqual(TOL);
+  it('flags a golden value that differs by more than the tolerance', async () => {
+    await withCopy(async (dir) => {
+      const file = join(dir, 'br-lotofacil.json');
+      const f = JSON.parse(readFileSync(file, 'utf-8'));
+      f.golden.analyze.pools[0].chi2 += 1e-3;
+      f.golden.slices.windows[0].freq[0] += 1;
+      writeFileSync(file, JSON.stringify(f));
+      const rows = await runParity('br-lotofacil', dir);
+      const failed = rows.filter((r) => !r.ok).map((r) => `${r.pipeline}:${r.label}`);
+      expect(failed).toEqual(['analyze:pools[0].chi2', 'slices.window:window=20.freq']);
+    });
   });
 });

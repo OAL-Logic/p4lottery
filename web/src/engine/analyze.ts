@@ -66,8 +66,8 @@ export interface AnalysisResult {
   lastContestId: number | null;
   lastDate: string | null;
   pools: PoolAnalysis[];
-  bands: Record<'sum' | 'odd' | 'span' | 'ac' | 'consecutive' | 'repeats' | 'digit', Band>;
-  hist: Record<'sum' | 'odd' | 'span' | 'ac' | 'consecutive' | 'repeats' | 'digit', Hist>;
+  bands: Record<'sum' | 'odd' | 'span' | 'ac' | 'consecutive' | 'repeats' | 'digit' | 'root', Band>;
+  hist: Record<'sum' | 'odd' | 'span' | 'ac' | 'consecutive' | 'repeats' | 'digit' | 'root', Hist>;
   repetition: { mean: number; sd: number };
   cycle: CycleInfo;
   eraCounts: { id: string; draws: number }[];
@@ -97,6 +97,12 @@ export function digitSumOf(n: number): number {
   return s;
 }
 
+/** Digital root of a ticket sum (Asia-style "digit-root sum"): `0` for `0`, else `1 + (n - 1) % 9`. */
+export function digitRoot(n: number): number {
+  const k = Math.trunc(n);
+  return k === 0 ? 0 : 1 + ((((k - 1) % 9) + 9) % 9);
+}
+
 export function structureMetrics(sortedVals: ArrayLike<number>) {
   let sum = 0;
   let odd = 0;
@@ -109,7 +115,7 @@ export function structureMetrics(sortedVals: ArrayLike<number>) {
     if (i > 0 && sortedVals[i]! - sortedVals[i - 1]! === 1) consecutive++;
   }
   const span = sortedVals.length ? sortedVals[sortedVals.length - 1]! - sortedVals[0]! : 0;
-  return { sum, odd, span, ac: acValue(sortedVals), consecutive, digit };
+  return { sum, odd, span, ac: acValue(sortedVals), consecutive, digit, root: digitRoot(sum) };
 }
 
 function band(vals: number[]): Band {
@@ -200,7 +206,7 @@ export function analyze(ds: Dataset, params: AnalyzeParams = {}): AnalysisResult
   }
 
   // structure metrics over main pool
-  const m = { sum: [] as number[], odd: [] as number[], span: [] as number[], ac: [] as number[], consecutive: [] as number[], repeats: [] as number[], digit: [] as number[] };
+  const m = { sum: [] as number[], odd: [] as number[], span: [] as number[], ac: [] as number[], consecutive: [] as number[], repeats: [] as number[], digit: [] as number[], root: [] as number[] };
   let prev: Set<number> | null = null;
   for (const ob of obs) {
     const vals = Array.from(outcomeValues(ds, ob.i, ob.o, 0)).sort((a, b) => a - b);
@@ -211,6 +217,7 @@ export function analyze(ds: Dataset, params: AnalyzeParams = {}): AnalysisResult
     m.ac.push(s.ac);
     m.consecutive.push(s.consecutive);
     m.digit.push(s.digit);
+    m.root.push(s.root);
     if (prev) {
       let r = 0;
       for (const v of vals) if (prev.has(v)) r++;
@@ -231,6 +238,7 @@ export function analyze(ds: Dataset, params: AnalyzeParams = {}): AnalysisResult
     consecutive: band(m.consecutive),
     repeats: band(m.repeats),
     digit: band(m.digit),
+    root: band(m.root),
   };
   const hists = {
     sum: hist(m.sum, sumLo, sumHi, 24),
@@ -240,6 +248,7 @@ export function analyze(ds: Dataset, params: AnalyzeParams = {}): AnalysisResult
     consecutive: intHist(m.consecutive, 0, Math.max(0, dMain - 1)),
     repeats: intHist(m.repeats, 0, dMain),
     digit: hist(m.digit, 0, dMain * 9 * String(mainDef.max).length - 1, 20),
+    root: intHist(m.root, 0, 9),
   };
 
   // cycles (main pool)
