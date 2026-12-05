@@ -589,6 +589,7 @@ See [`CONTRIBUTING.md`](CONTRIBUTING.md) for the full guide. To report a vulnera
 - **Hooks**: `pre-commit` runs the PII check, the governance check, and Vale. `commit-msg` and `pre-push` scan for blocklisted terms.
 - **PII blocklist**: Copy `pii-blocklist.example.txt` to `.pii-blocklist.local` and add real names and IDs. Git ignores this file. See the [PII Policy](docs/agents/pii-policy.md).
 - **Line endings**: `.gitattributes` stores text files as LF. Files that already use CRLF keep CRLF.
+- **Orphan `data` branch**: Do not merge `data` into `main`. The [`Web Edition - Data Sync`](.github/workflows/web-data-sync.yml) workflow force-pushes a single-commit orphan `data` branch (`draws/*.json` and `feed-probe-report.json`) to keep `main` free of snapshot history growth, and [`Web Edition - Pages`](.github/workflows/web-pages.yml) ingests newer snapshots at build time.
 
 ---
 
