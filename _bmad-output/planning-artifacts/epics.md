@@ -847,10 +847,10 @@ So that I can understand the project's scientific evidence status, architecture,
 - **And** `README.zh-CN.md` accurately covers the project overview, empirical evidence status, system architecture, quick install/start, CLI i18n usage (`--locale` / `P4_LOCALE`), Web Edition + orphan `data` branch policy, and links to full English documentation
 - **And** `vale README.md`, `python3 scripts/check_no_pii.py`, and `python3 scripts/check_popperian_governance.py` all exit `0`.
 
-## Epic 11: Shared-Core Remediation from the Epic 2 Retrospective
+## Epic 11: Shared-Core Remediation from the Epic 1 & Epic 2 Retrospectives
 
-**Goal:** Close the live shared-core defects that the Epic 2 retrospective (`_bmad-output/implementation-artifacts/epic-2-retro-2026-12-05.md`, verdict `rejected`) marked **Fix now**: raw PII in strategy metadata, the gateway WebSocket path, unconditional muon/Kp side effects, and multi-archetype API contract gaps. Each story adds boundary tests that exercise the real call path (no stubs at the boundary under test), so the fix cannot regress silently.
-**Source:** Epic 2 retrospective action items 2, 3, 4 and 5 (findings F-01, F-03, F-04, F-07, F-11). Story 11.5 adds the `data/` hygiene that makes loop runs, worktrees, and tests reproducible (operator decision, 2026-12-05). Action item 1 is done (`de79f8e`). Action item 6 (legacy `app/`/`tui/` scope) and action item 7 (verification gate) are process decisions outside this epic.
+**Goal:** Close the live shared-core defects that the Epic 2 retrospective (`_bmad-output/implementation-artifacts/epic-2-retro-2026-12-05.md`, verdict `rejected`) and Epic 1 retrospective (`_bmad-output/implementation-artifacts/epic-1-retro-2026-12-05.md`, verdict `accepted-with-open-items`) marked **Fix now**: raw PII in strategy metadata and sovereign-hash length, the gateway WebSocket/cache-auth/rotation path, unconditional muon/Kp side effects, multi-archetype API contract gaps, `data/` hygiene, and `QuantumSidecar`/`EnvironmentalService` resilience & CI coverage. Each story adds boundary tests that exercise the real call path (no stubs at the boundary under test), so the fix cannot regress silently.
+**Source:** Epic 2 retrospective action items 2, 3, 4 and 5 (findings F-01, F-03, F-04, F-07, F-11), plus Epic 1 retrospective action items 1, 2, 3, 4, 5, 6 (partial: `gateway/gateway-bin`), and 8 (findings F-01, F-03, F-04, F-06, F-07, F-08, F-09). Story 11.5 adds the `data/` hygiene that makes loop runs, worktrees, and tests reproducible (operator decision, 2026-12-05). Epic 2 action item 1 is done (`de79f8e`). Epic 2 action items 6–7 and Epic 1 action item 7 (spec reconciliation / story header cleanup) remain process decisions outside this epic.
 **Cross-cutting requirements:** No-PII policy (`AGENTS.md`, `docs/agents/pii-policy.md`) and game compatibility policy (`docs/agents/game-compatibility.md`): validate every change across at least 3 archetypes (`br/mega-sena` 6/60, `br/lotofacil` 15/25, `us/powerball` 5/69+1/26), plus `br/lotomania` (zero-indexed pool) where the story touches pool indexing.
 
 ### Story 11.1: Redact PII in Strategy Suggestion Metadata & Stop Raw PII Transmission
@@ -864,7 +864,7 @@ So that suggestion results, exports, and logs comply with the project No-PII pol
 - **When** a strategy is constructed with `full_name` and `birth_date` (for example `"JANE DOE"` and `"1990-01-01"`)
 - **Then** `metadata["parameters"]` contains `"[REDACTED PII]"` for every PII field through one central redaction denylist, and never the raw values
 - **And** an API contract test posts to the suggest endpoint for `br/mega-sena`, `br/lotofacil`, and `us/powerball`, and asserts that the raw input values appear nowhere in the serialized `SuggestionResponse`
-- **And** `app/App.tsx` sends the local BLAKE2b fingerprint (`intentional_hash`) instead of raw `full_name`/`birth_date`, `SuggestionRequest` in `engine/api/models.py` accepts `intentional_hash`, and strategies that need numerology inputs derive them without returning raw values
+- **And** `app/App.tsx` sends the local BLAKE2b fingerprint (`intentional_hash`) instead of raw `full_name`/`birth_date`, `generateIntentionalHash()` in `app/utils/sovereign-hash.ts` passes `outlen=32` (`blake2bHex(rawInput, undefined, 32)`) so it returns a 64-character hex fingerprint matching AC 1.4.4 and `app/utils/__tests__/sovereign-hash.test.ts`, `SuggestionRequest` in `engine/api/models.py` accepts `intentional_hash`, and strategies that need numerology inputs derive them without returning raw values
 - **And** the unapproved fallback name `'Operator X'` in `app/App.tsx` is replaced with `"GEMINI ENGINE"`
 - **And** `python3 scripts/check_no_pii.py` exits `0`.
 
@@ -878,8 +878,10 @@ So that live telemetry works instead of failing with HTTP 501.
 - **Given** `gateway/main.go`, where `CacheMiddleware` and `middleware.Timeout(60s)` wrap every route
 - **When** a client sends a WebSocket upgrade request (`Upgrade: websocket`) to `/telemetry` through the full router built by `main.go`
 - **Then** the handshake succeeds (HTTP 101) and messages flow, because `/telemetry` and all upgrade requests bypass `CacheMiddleware` and the 60 s timeout (or the response recorder implements `http.Hijacker` and `Unwrap()`)
-- **And** the package-level `cache` map is guarded by a `sync.RWMutex`
-- **And** a router-level test builds the same router and middleware stack as `main.go` (not a bare `httptest.NewServer` around `hub.Subscribe`) and passes under `go test -race ./...` in `gateway/`
+- **And** the package-level `cache` map is guarded by a `sync.RWMutex`, `CacheMiddleware` is mounted inside the authenticated route group (or keyed/bypassed on auth) so unauthenticated `GET` requests cannot hit cached protected responses, and `globalRegistry.LastRotated` in `gateway/main.go` is read under `RLock()`
+- **And** `KeyPair` in `gateway/pqc_middleware.go` records `RotatedAt` on rotation so the 5-second grace window is measured from rotation time rather than `CreatedAt`, covered by a regression test rotating a key older than 5 seconds
+- **And** the tracked 10 MB compiled binary `gateway/gateway-bin` is removed from the index (`git rm --cached`) and ignored in `.gitignore`
+- **And** a router-level test builds the same router and middleware stack as `main.go` (not a bare `httptest.NewServer` around `hub.Subscribe`), verifies both WebSocket `/telemetry` upgrade and that an unauthenticated `GET` returns HTTP 401 even after an authenticated `GET` populates the cache, and passes under `go test -race ./...` in `gateway/`
 - **And** `.github/workflows/ci.yml` runs `go test -race ./...` for changes under `gateway/`.
 
 ### Story 11.3: Gate Muon Strikes & Live Solar Kp Behind an Explicit Opt-In
@@ -932,3 +934,17 @@ So that tests and loop runs stop dirtying `main`, story commits stop carrying da
 - **And** no local-runtime file and no file whose name or content holds coordinates, names, or birth dates reaches the `data` branch; `python3 scripts/check_no_pii.py` covers the publish step
 - **And** the test suite writes only to a temporary directory (for example through a `tmp_path` fixture or a data-directory override), and needs no network for the default run: after the full `pytest` run, `git status --short data/` prints nothing
 - **And** the engine reads the hydrated data correctly for `br/mega-sena`, `br/lotofacil`, and `us/powerball`.
+
+### Story 11.6: Harden `QuantumSidecar` Fallback, `EnvironmentalService` Client Lifecycle & Epic 1 CI Tests
+
+As a maintainer running the core test suite and CI quality gate,
+I want `QuantumSidecar` to fall back cleanly when optional quantum libraries are absent, `EnvironmentalService` to close its HTTP client without deprecated UTC calls, and Epic 1's Python tests to run in CI,
+So that optional dependencies never break core tests, sockets do not leak, and Epic 1 regressions cannot land silently.
+
+**Acceptance Criteria:**
+- **Given** `QuantumSidecar.distill_entropy()` in `engine/modules/cosmic.py`, which calls `self._lazy_load()` before checking `force_fallback` and outside `try/except`, and hardcodes `wires=4`
+- **When** `distill_entropy()` is called with `force_fallback=True` or when `pennylane`/`amazon-braket-sdk` are not installed
+- **Then** it returns `_vae_fallback(qubits, ...)` cleanly without raising `ModuleNotFoundError`, creates the local device dynamically for `wires=qubits` when PennyLane is present, and all 3 tests in `tests/test_cosmic_quantum.py` pass without tautological assertions
+- **And** `EnvironmentalService` in `engine/modules/environment.py` supports context-manager lifecycle (`__enter__`/`__exit__`/`close()`), `get_current_cosmic_context()` and `calculate_environmental_jitter()` close the underlying `httpx.Client`, and `datetime.utcnow()` is replaced with `datetime.now(timezone.utc)`
+- **And** `tests/test_environment_mcp.py` exercises `get_planetary_resonance` and `get_current_cosmic_context` (with mocked OSINT feeds, no network) in addition to tool/resource registration
+- **And** `.github/workflows/ci.yml` runs `tests/test_environment_mcp.py` and `tests/test_cosmic_quantum.py` in the core test suite.

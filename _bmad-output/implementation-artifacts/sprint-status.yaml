@@ -35,7 +35,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 
 generated: '2026-05-14'
-last_updated: '12-05-2026 16:45'
+last_updated: '12-05-2026 17:35'
 project: lottery-engine
 project_key: NOKEY
 tracking_system: file-system
@@ -47,7 +47,7 @@ development_status:
   1-2-astro-cartography-mcp-server: done
   1-3-quantum-distillation-sidecar: done
   1-4-sovereign-local-hashing: done
-  epic-1-retrospective: optional
+  epic-1-retrospective: done
 
   epic-2: in-progress
   2-1-the-spatial-retina-riemannian-manifold: done
@@ -169,3 +169,66 @@ action_items:
     owner: "Murat"
     status: open
     ref: "_bmad-output/implementation-artifacts/epic-2-retro-2026-12-05.md"
+  - id: "epic-1-retro-item-8-move-cachemiddleware-inside-the-authenti"
+    epic: 1
+    action: "Move CacheMiddleware inside the authenticated route group in gateway/main.go,
+      fix the unlocked read of globalRegistry.LastRotated, and add a router-level
+      test proving unauthenticated GET cannot hit cached protected responses"
+    owner: "Amelia"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-1-retro-2026-12-05.md"
+  - id: "epic-1-retro-item-9-track-rotatedat-on-keypair-in-gateway-pq"
+    epic: 1
+    action: "Track RotatedAt on KeyPair in gateway/pqc_middleware.go so the 5s grace
+      window is measured from rotation time rather than CreatedAt, and add a regression
+      test rotating a key older than 5s"
+    owner: "Amelia"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-1-retro-2026-12-05.md"
+  - id: "epic-1-retro-item-10-fix-quantumsidecar-distill_entropy-in-en"
+    epic: 1
+    action: "Fix QuantumSidecar.distill_entropy() in engine/modules/cosmic.py to check
+      force_fallback before _lazy_load(), catch ImportError in fallback handling,
+      size wires=qubits dynamically, and make tests/test_cosmic_quantum.py pass cleanly"
+    owner: "Amelia"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-1-retro-2026-12-05.md"
+  - id: "epic-1-retro-item-11-fix-generateintentionalhash-in-app-utils"
+    epic: 1
+    action: "Fix generateIntentionalHash() in app/utils/sovereign-hash.ts to pass
+      outlen=32 (blake2bHex(rawInput, undefined, 32)) so it returns a 64-character
+      hex fingerprint matching AC 1.4.4"
+    owner: "Amelia"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-1-retro-2026-12-05.md"
+  - id: "epic-1-retro-item-12-close-httpx-client-in-environmentalservi"
+    epic: 1
+    action: "Close httpx.Client in EnvironmentalService (engine/modules/environment.py)
+      via context manager, replace deprecated datetime.utcnow(), and add runtime tests
+      for get_planetary_resonance and get_current_cosmic_context"
+    owner: "Amelia"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-1-retro-2026-12-05.md"
+  - id: "epic-1-retro-item-13-untrack-gateway-gateway-bin-10-mb-binary"
+    epic: 1
+    action: "Untrack gateway/gateway-bin (10 MB binary) and ignore it in .gitignore;
+      reconcile Story 1-1 review checkboxes/truncated lines and Story 1-2/1-3 Status
+      headers against sprint-status.yaml"
+    owner: "Amelia"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-1-retro-2026-12-05.md"
+  - id: "epic-1-retro-item-14-reconcile-epics-md-stories-1-1-1-3-and-s"
+    epic: 1
+    action: "Reconcile epics.md (Stories 1.1-1.3) and story ACs against Phase 1 simulation
+      scope (PQC signaling, 3-deg orb vs 50km radius, Hadamard mock vs Braket AS-SQD)
+      and clarify X-PQC-Active and Astro-Expert MCP consumers"
+    owner: "John"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-1-retro-2026-12-05.md"
+  - id: "epic-1-retro-item-15-wire-tests-test_environment_mcp-py-and-t"
+    epic: 1
+    action: "Wire tests/test_environment_mcp.py and tests/test_cosmic_quantum.py into
+      .github/workflows/ci.yml so Epic 1 regressions cannot land silently"
+    owner: "Murat"
+    status: open
+    ref: "_bmad-output/implementation-artifacts/epic-1-retro-2026-12-05.md"
