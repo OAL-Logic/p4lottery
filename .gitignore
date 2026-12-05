@@ -249,7 +249,7 @@ data/*.jsonl
 data/inspections/
 data/cache/
 # node_modules
-node_modules/
+node_modules
 tui/node_modules/
 tui/dist/
 *.chm
