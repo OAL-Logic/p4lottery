@@ -50,7 +50,7 @@ jobs:
           set -euo pipefail
           prev="$RUNNER_TEMP/prev"
           set +e
-          git ls-remote --exit-code --heads "$GH_REPO_URL" data >/dev/null
+          git ls-remote --exit-code --heads "$GH_REPO_URL" refs/heads/data >/dev/null
           rc=$?
           set -e
           if [ "$rc" -eq 0 ]; then

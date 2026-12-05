@@ -48,7 +48,7 @@ const iso = (y, m, d) => {
 /** `DD/MM/YYYY`, `DD-Mon-YYYY` or `YYYY-MM-DD...` to ISO date, else `null`. */
 export function toIsoDate(s) {
   const t = String(s ?? '').trim();
-  let m = /^(\d{4})-(\d{2})-(\d{2})/.exec(t);
+  let m = /^(\d{4})-(\d{2})-(\d{2})(?:$|[T\s])/.exec(t);
   if (m) return iso(+m[1], +m[2], +m[3]);
   m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(t);
   if (m) return iso(+m[3], +m[2], +m[1]);
@@ -58,6 +58,8 @@ export function toIsoDate(s) {
 }
 
 const posInt = (v) => {
+  if (typeof v !== 'number' && typeof v !== 'string') return null;
+  if (typeof v === 'string' && !v.trim()) return null;
   const n = Number(v);
   return Number.isInteger(n) && n >= 1 ? n : null;
 };
@@ -73,7 +75,7 @@ export function parseProbeBody(adapter, body) {
     if (adapter.startsWith('soda-')) {
       const rows = JSON.parse(body);
       if (!Array.isArray(rows)) return none;
-      const dates = rows.filter((r) => r && sodaRow(adapter, r)).map((r) => String(r.draw_date).slice(0, 10));
+      const dates = rows.map((r) => (r ? sodaRow(adapter, r) : null)).filter(Boolean).map((r) => r.date);
       if (!dates.length) return none;
       return { parseValid: true, latestContestId: null, latestDrawDate: dates.sort().at(-1) };
     }
@@ -123,7 +125,7 @@ export function parseProbeBody(adapter, body) {
 export function probeVerdict({ lock, httpStatus, wafBlocked, wafSignature: sig = null, parseValid, latestDrawDate, cadenceDays, now = Date.now() }) {
   if (wafBlocked) return { verdict: 'MANUAL_IMPORT_ONLY', notes: `waf-blocked (${sig ?? `http-${httpStatus}`})` };
   if (httpStatus == null) return { verdict: 'DEGRADED', notes: `no response (${sig ?? 'network'})` };
-  if (httpStatus < 200 || httpStatus >= 300) return { verdict: 'DEGRADED', notes: `http ${httpStatus}` };
+  if (!(httpStatus >= 200 && httpStatus < 300)) return { verdict: 'DEGRADED', notes: `http ${httpStatus}` };
   if (!parseValid) return { verdict: 'DEGRADED', notes: 'unparsable or empty payload' };
   if (!lock) return { verdict: 'MANUAL_IMPORT_ONLY', notes: 'probe only (lock: false)' };
   if (isStale(latestDrawDate, cadenceDays, now)) return { verdict: 'DEGRADED', notes: `stale: latest draw ${latestDrawDate ?? 'unknown'} older than ${cadenceDays * 3} days` };
@@ -182,7 +184,8 @@ export function buildProbeReport({ endpoints, runId, runnerOs, probedAt = new Da
 /** Map one SODA row to `{ date, pools }`; the contest id is assigned by the caller. */
 export function sodaRow(adapter, row) {
   if (!row || row.draw_date == null || row.winning_numbers == null) return null;
-  const date = String(row.draw_date).slice(0, 10);
+  const date = toIsoDate(row.draw_date);
+  if (!date) return null;
   const nums = String(row.winning_numbers).trim().split(/\s+/).map(Number);
   if (nums.some((n) => !Number.isInteger(n))) return null;
   if (adapter === 'soda-powerball') {
@@ -190,8 +193,9 @@ export function sodaRow(adapter, row) {
     return { date, pools: [nums.slice(0, 5).sort((a, b) => a - b), [nums[5]]] };
   }
   if (adapter === 'soda-megamillions') {
+    if (row.mega_ball == null || String(row.mega_ball).trim() === '') return null;
     const mb = Number(row.mega_ball);
-    if (nums.length !== 5 || !Number.isInteger(mb)) return null;
+    if (nums.length !== 5 || !Number.isInteger(mb) || mb < 1) return null;
     return { date, pools: [nums.slice(0, 5).sort((a, b) => a - b), [mb]] };
   }
   return null;
@@ -223,8 +227,9 @@ export function mergeDraws(snapshot, adapter, rows) {
 
 /** Cadence-derived stale alert. */
 export function isStale(lastDate, cadenceDays, now = Date.now()) {
-  if (!lastDate) return true;
-  const t = Date.parse(`${lastDate}T00:00:00Z`);
+  const d = toIsoDate(lastDate);
+  if (!d) return true;
+  const t = Date.parse(`${d}T00:00:00Z`);
   if (Number.isNaN(t)) return true;
   return (now - t) / 86400000 > cadenceDays * 3;
 }
@@ -238,27 +243,42 @@ export const lastContestId = (snap) => (snap?.draws ?? []).reduce((m, d) => Math
  */
 export function snapshotMeta(snapshot, cadenceDays, lastSyncedAt) {
   const draws = snapshot.draws ?? [];
-  const ids = draws.map((d) => Number(d[0]));
   let monotonic = true;
-  for (let i = 1; i < ids.length; i++) if (!(ids[i] > ids[i - 1])) monotonic = false;
-  const min = ids.length ? Math.min(...ids) : 0;
-  const max = ids.length ? Math.max(...ids) : 0;
-  const distinct = new Set(ids).size;
-  const last = draws.at(-1);
+  let min = Infinity;
+  let max = -Infinity;
+  let latest = null;
+  const distinct = new Set();
+  for (let i = 0; i < draws.length; i++) {
+    const id = Number(draws[i][0]);
+    if (!Number.isInteger(id) || id < 1) {
+      monotonic = false;
+      continue;
+    }
+    if (i > 0 && !(id > Number(draws[i - 1][0]))) monotonic = false;
+    if (id < min) min = id;
+    if (id > max) {
+      max = id;
+      latest = draws[i];
+    }
+    distinct.add(id);
+  }
+  const hasValid = distinct.size > 0;
+  const minId = hasValid ? min : 0;
+  const maxId = hasValid ? max : 0;
   return {
     freshness: {
       lastSyncedAt,
-      latestContestId: last ? Number(last[0]) : 0,
-      latestDrawDate: last ? String(last[1]) : null,
+      latestContestId: latest ? Number(latest[0]) : 0,
+      latestDrawDate: latest ? String(latest[1]) : null,
       totalDraws: draws.length,
       staleThresholdDays: Math.max(1, Math.ceil(cadenceDays * 3)),
     },
     integrity: {
       sha256: createHash('sha256').update(JSON.stringify(draws)).digest('hex'),
       monotonicVerified: monotonic,
-      minContestId: min,
-      maxContestId: max,
-      gapCount: ids.length ? max - min + 1 - distinct : 0,
+      minContestId: minId,
+      maxContestId: maxId,
+      gapCount: hasValid ? maxId - minId + 1 - distinct.size : 0,
     },
   };
 }

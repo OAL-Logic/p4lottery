@@ -39,7 +39,8 @@ function readSnap(file) {
 
 async function fetchRows(f, snap) {
   const last = snap.draws.length ? snap.draws[snap.draws.length - 1][1] : '1990-01-01';
-  const q = `?$limit=50000&$order=draw_date%20ASC&$where=${encodeURIComponent(`draw_date > '${last}T00:00:00.000'`)}`;
+  const sep = f.url.includes('?') ? '&' : '?';
+  const q = `${sep}$limit=50000&$order=draw_date%20ASC&$where=${encodeURIComponent(`draw_date > '${last}T00:00:00.000'`)}`;
   try {
     const res = await fetch(f.url + q, {
       headers: { accept: 'application/json', 'user-agent': 'p4lottery-sync' },

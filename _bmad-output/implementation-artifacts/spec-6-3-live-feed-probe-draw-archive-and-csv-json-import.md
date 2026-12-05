@@ -11,7 +11,7 @@ operator_actions:
   - "Confirm the run created the orphan data branch with one commit and that the chained Pages deploy finished."
 baseline_revision: 'cdedf13e69923d3ddc6d6abc828d317faa258f28'
 review_loop_iteration: 0
-followup_review_recommended: true
+followup_review_recommended: false
 context:
   - '{project-root}/_bmad-output/implementation-artifacts/epic-6-context.md'
   - '{project-root}/_bmad-output/planning-artifacts/architecture/web-pwa-contracts.md'
@@ -45,6 +45,20 @@ deferred:
     location: >-
       web/src/storage/index.ts (loadGame)
     severity: low
+  - summary: >-
+      parseJson rejects valid JSON files starting with a UTF-8 BOM even though parseDrawFile routes them to parseJson.
+    evidence: |-
+      parseDrawFile uses trimStart() (which strips U+FEFF) to detect JSON, while parseJson calls JSON.parse(text) without stripping a leading BOM; parseCsv already strips it. Pre-existing in importers.ts.
+    location: >-
+      web/src/storage/importers.ts:157-164
+    severity: low
+  - summary: >-
+      Importing an older draw history whose lastContestId is below the bundled snapshot is overwritten on reload by loadGame.
+    evidence: |-
+      GameContext.importText calls setReload after acceptSnapshot(..., 'import', { override: true }); the reload effect invokes loadGame, and acceptSnapshot accepts the bundled official snapshot whenever incomingLast > stored.lastContestId. Pre-existing in GameContext and acceptSnapshot.
+    location: >-
+      web/src/ui/GameContext.tsx:222-228
+    severity: medium
 ---
 
 <intent-contract>
@@ -165,6 +179,58 @@ deferred:
   - `[false]` `[reject]` (intent) new metadata does not reach the header — the pill already shows `Last Synced: Draw #N (YYYY-MM-DD)` from the stored game and the stale banner links to `?view=settings` (Story 6.2).
   - `[false]` `[reject]` (intent) pre-existing parts (orphan push, `workflow_dispatch`, Dexie stores, `persist()`) were not re-checked — unchanged code with existing tests (`storage.test.ts` dexie/memory, `feeds.test.ts`); not a defect.
 
+### 2026-12-05 — Review pass
+- verdicts: 48 findings — high 0, medium 13, low 29, false 6, maybe-false 0
+- findings:
+  - `[false]` `[reject]` (blind) workflow change detection ignores `feed-probe-report.json` and deleted draw files — workflow intentionally pushes and chains Pages deploy only when a draw snapshot changes (workflow header comment, pre-existing loop), and `export_web_data.py` emits all 10 adapters on every run.
+  - `[low]` `[patch]` (blind) `git ls-remote --heads "$GH_REPO_URL" data` matches suffix branches like `backup/data` — changed refspec to `refs/heads/data` in `.github/workflows/web-data-sync.yml:53`.
+  - `[medium]` `[patch]` (blind) `sodaRow` and `parseProbeBody` do not validate `draw_date` — `sodaRow` now validates `draw_date` via `toIsoDate` and `parseProbeBody` reuses its validated date; tests added.
+  - `[low]` `[reject]` (blind) `wafSignature` scans CDN-branded 4xx bodies and 2xx CSV/XML bodies — 4xx marker scanning is required by the intent I/O matrix; 2xx CSV/XML draw payloads do not contain WAF vendor tokens in everyday use and format-specific exemptions risk missing HTML block pages.
+  - `[low]` `[patch]` (blind) `snapshotMeta` spreads `ids` into `Math.min`/`Math.max`, uses `draws.at(-1)` for latest draw, and marks single invalid IDs monotonic — replaced with a single loop tracking min, max, max-ID draw, and positive-integer monotonicity; tests added.
+  - `[low]` `[reject]` (blind) `parseProbeBody` omits Caixa `listaDezenas`, CSV quoted commas, and reordered XML tags — Caixa `numero` + `dataApuracao` matches the spec contract and existing tests; CSV quoted commas is carried reject; XML tag reordering is unobserved on the live UK feed and adds regex complexity.
+  - `[low]` `[patch]` (blind) `isStale` accepts calendar rollover dates (`2026-02-30`) — `isStale` now validates `lastDate` via `toIsoDate`; test added.
+  - `[low]` `[patch]` (blind) `probe-feeds.mjs` lacks `mkdirSync` for nested output paths (also notes parallel Caixa probes, body buffering, Markdown escaping) — added `mkdirSync(dirname(out), { recursive: true })` before `writeFileSync`; body buffering/truncation is carried, Markdown fields are static internal templates, and Caixa rate-limiting is unshown.
+  - `[low]` `[patch]` (blind) `sync-draws.mjs` appends `?$limit=...` without checking existing query params (also notes non-monotonic write, invalid report, `lastSyncedAt`) — `fetchRows` now checks `f.url.includes('?')`; non-monotonic write and `lastSyncedAt` are carried, and invalid reports log `verdict=none` per feed.
+  - `[medium]` `[patch]` (blind) `MAX_IMPORT_ROWS` is enforced only after full parsing — added internal `parseDrawFileBounded` short-circuiting before the per-row loop (zero public surface added) and replaced O(N²) `errors.some` in `parseJson` with O(1) `errors.length` check; test added.
+  - `[low]` `[defer]` (blind) unlocalized English parser errors leak into localized UI and `STALE_CONTEST` is unreachable — carried: pre-existing parser English strings already deferred in prior pass; defensive `STALE_CONTEST` mapping kept per prior pass.
+  - `[low]` `[reject]` (blind) `loadGame` ignores `freshness`/`integrity` metadata and swallows fetch failures — carried: unread metadata rejected and error swallowing deferred in prior pass; no client-side game switcher exists so `AbortSignal` is N/A.
+  - `[low]` `[patch]` (blind) `Settings.tsx` file import lacks input reset, error handling, single `errorPreview` call, and live region on partial rejections — reset `e.currentTarget.value = ''`, wrapped `onFile` in `try/catch`, computed `preview` once, and added `role={failure ? undefined : 'status'}` on `import-errors` (game-switch cleanup is N/A on static per-game pages).
+  - `[medium]` `[patch]` (blind) broken offline-fallback test, missing `probe-feeds`/`sync-draws`/`Settings`/locale tests, uncleaned temp dirs — fixed `loadGame` fallback test, added offline subprocess tests for `probe-feeds.mjs` and `sync-draws.mjs` (`LOCKED_AUTOMATED` add + 503), added `importSelectedFile` and 5-locale `importFeedback` tests, and cleaned up temp dirs in `finally`.
+  - `[low]` `[patch]` (edge) `git ls-remote --heads "$GH_REPO_URL" data` matches `feature/data` — same root as blind #2 (`refs/heads/data`).
+  - `[low]` `[patch]` (edge) `toIsoDate` matches `YYYY-MM-DD` with trailing digits/text — anchored ISO branch with `(?:$|[T\s])`; test added.
+  - `[low]` `[patch]` (edge) `posInt(true)` coerces boolean `true` to `1` — `posInt` now rejects non-number/non-string and blank strings; test added.
+  - `[medium]` `[patch]` (edge) SODA row with non-ISO `draw_date` passes `parseProbeBody` and poisons `mergeDraws` — same root as blind #3.
+  - `[medium]` `[patch]` (edge) Mega Millions SODA row with null/blank `mega_ball` coerces to `[0]` — `sodaRow` now rejects null/blank/`< 1` `mega_ball`; tests added.
+  - `[low]` `[reject]` (edge) XML draw-results with reordered `<draw-date>` / `<draw-number>` or intervening tags — same root as blind #6; unobserved on live feed and adds regex complexity.
+  - `[low]` `[patch]` (edge) `probeVerdict` called with `httpStatus: NaN` bypasses `< 200 || >= 300` — changed to `!(httpStatus >= 200 && httpStatus < 300)`; test added.
+  - `[false]` `[reject]` (edge) `isStale` with `NaN`/non-positive `cadenceDays` or `NaN` `now` — `feeds.test.ts` enforces numeric `cadenceDays > 0` for all feeds and callers pass `Date.now()` or omit `now`; unreachable.
+  - `[low]` `[patch]` (edge) `snapshotMeta` spreads `ids` into `Math.min`/`Math.max` — same root as blind #5.
+  - `[low]` `[patch]` (edge) `snapshotMeta` single `NaN`/non-positive contestId or unsorted `draws` — same root as blind #5.
+  - `[false]` `[reject]` (edge) `pickBase` with truthy non-array `draws` — `readSnap` requires `Array.isArray(s.draws)` before calling `pickBase`; unreachable.
+  - `[low]` `[reject]` (edge) `probe-feeds.mjs` unbounded `res.text()` read — carried: endpoints return small latest-result payloads; streaming adds a reader loop.
+  - `[low]` `[patch]` (edge) `probe-feeds.mjs` fails with `ENOENT` on missing parent directory — same root as blind #8 (`mkdirSync`).
+  - `[low]` `[reject]` (edge) `sync-draws.mjs` corrupt previous snapshot silently falls back to bundled — carried: previous files are written by this script and the clone fails loudly; guarding covers an unshown state.
+  - `[false]` `[reject]` (edge) `sync-draws.mjs:86` null/undefined element in `report.endpoints` — `probe-feeds.mjs` always populates `endpoints` with `probeEndpoint` objects; unreachable.
+  - `[low]` `[reject]` (edge) `sync-draws.mjs:90-94` writes non-monotonic snapshot — carried: snapshots come from sorted export and `mergeDraws`; guard covers an unshown state.
+  - `[low]` `[defer]` (edge) `parseJson` rejects UTF-8 BOM-prefixed JSON files — pre-existing in `importers.ts`; deferred.
+  - `[false]` `[reject]` (edge) `importDrawFile` with `NaN` or negative `byteSize` — `byteSize` comes from browser `File.size` or is omitted; unreachable.
+  - `[medium]` `[patch]` (edge) 5 MiB file with >50,000 JSON objects triggers O(N²) `errors.some` / full parse before `TOO_MANY_ROWS` — same root as blind #10.
+  - `[medium]` `[defer]` (edge) importing older draw history is immediately overwritten on `setReload` → `loadGame` — pre-existing in `GameContext` and `acceptSnapshot`; deferred.
+  - `[low]` `[patch]` (edge) `Settings.tsx` `onFile` unhandled rejection on file read or storage failure — same root as blind #13 (`try/catch` clears stale feedback and sets failure).
+  - `[medium]` `[patch]` (verification-gap) `probe-feeds.mjs` has no automated execution or schema-wiring verification — added offline `spawnSync` test with `--import` fetch stub covering `FeedProbeReportV1`, SODA URL/headers, timeout vs network, nested output path, and `GITHUB_STEP_SUMMARY`.
+  - `[medium]` `[patch]` (verification-gap) `sync-draws.mjs` `LOCKED_AUTOMATED` fetch-merge and fetch-failure paths are never executed — added two offline `spawnSync` tests with `--import` fetch stubs covering `added === 2` merge/stamping and HTTP 503 preserving newer `previous`.
+  - `[medium]` `[patch]` (verification-gap) `P4Storage.loadGame` feed-failure fallback test runs on empty storage — updated test to seed storage via `acceptSnapshot` and verify fallback on both HTTP 503 and rejected `fetch` (plus empty storage).
+  - `[low]` `[patch]` (verification-gap) `P4Storage.importDrawFile` `NO_DRAWS` `rows` contract is unasserted — asserted expected `rows` (`2`, `0`, `1`) on all `NO_DRAWS` cases in `storage.test.ts`.
+  - `[low]` `[patch]` (verification-gap) `Settings.tsx` `onFile` before-read size guard is only tested via `exceedsImportBytes` — extracted `importSelectedFile` helper called by `onFile` and tested with spy `text`/`importText` callbacks.
+  - `[low]` `[patch]` (verification-gap) `probeVerdict` precedence for `lock: false` feeds on non-2xx, bad payload, and stale data is untested — added all three `lock: false` precedence assertions in `feeds.test.ts`.
+  - `[low]` `[patch]` (verification-gap) non-`en-US` locale bundles are not checked for presence of the new `settings.import*` keys — added all 7 keys to `REQUIRED` in `site.test.tsx`.
+  - `[medium]` `[patch]` (intent) `probe-feeds.mjs` executable script untested at script surface — same root as verification-gap #1.
+  - `[medium]` `[patch]` (intent) `sync-draws.mjs` fetch/rollback path untested at script surface — same root as verification-gap #2.
+  - `[false]` `[reject]` (intent) CI workflow monotonic clone & diff-gate surface untested locally — GitHub Actions workflow execution cannot be unit-tested offline; static checks exist in `site.test.tsx` and live runner execution was confirmed by the operator on 2026-12-05.
+  - `[low]` `[patch]` (intent) Settings & GameContext React/DOM surface vs pure-helper tests — patched `onFile` control-flow coverage via `importSelectedFile` spy test (full DOM events cannot run without adding a forbidden npm dependency).
+  - `[low]` `[patch]` (intent) five-locale coverage surface (`importFeedback` tested with `en-US` only; `REQUIRED` lacks new keys) — same root as verification-gap #7, plus ran `importFeedback` across all 5 `LAUNCH_LOCALES` in `storage.test.ts`.
+  - `[medium]` `[patch]` (intent) behavioral divergences against R3 strict sub-readings (R3a pre-parse row bound, R3d SODA date validation; R3b intentional; R3c/R3e carried) — patched R3a pre-parse row short-circuit and R3d SODA date validation (blind #3 and #10); R3b 2xx JSON exemption is intentional and R3c/R3e are carried.
+
 ## Design Notes
 
 Verdict order matters: a WAF block is a permanent property of the runner IP, so it routes to manual import even for a locked feed; a timeout or 5xx is transient, so it is `DEGRADED` (kept for retry, not demoted). `wafSignature` is `<vendor>-<status>` when a marker matches (`akamai-403`), `http-403`/`http-429` without a marker, `timeout` on abort, `network` on other fetch errors, else `null`.
@@ -182,46 +248,43 @@ The bundled snapshot on `main` is older than the data branch by design (zero his
 
 ## Auto Run Result
 
-Status: awaiting-operator
+Status: done
 
-**Summary:** Story 6.3 brought the existing data pipeline and import up to the story contract:
-- `probe-feeds.mjs` writes a `FeedProbeReportV1` (contracts §5.2 keys only) for candidate endpoints of all 10 adapters, with a tested verdict rule: WAF block → `MANUAL_IMPORT_ONLY`; timeout, HTTP error or bad payload → `DEGRADED`; probe-only feed → `MANUAL_IMPORT_ONLY`; stale → `DEGRADED`; else `LOCKED_AUTOMATED`.
-- `sync-draws.mjs` fetches only `LOCKED_AUTOMATED` feeds, starts from the newer of the bundled and previous data-branch snapshot, and stamps `freshness` and `integrity` metadata. The workflow clones the previous `data` branch first and fails loudly when an existing branch cannot be cloned.
-- `P4Storage.loadGame` and `P4Storage.importDrawFile` make `storage/` the sole loader. The import enforces 5 MiB and 50,000 data rows and returns stable codes. Settings shows a localized message, the rejected row count and the first 5 row errors.
-- The agent cannot run the probe on a GitHub-hosted runner or push. Those steps are listed under `operator_actions`.
+**Summary:** Story 6.3 brought the data pipeline and CSV/JSON import up to the story contract, and this follow-up review pass hardened edge cases and closed script/storage/i18n verification gaps:
+- `probe-feeds.mjs` writes a `FeedProbeReportV1` (contracts §5.2 keys only) for candidate endpoints of all 10 adapters, ensures the output parent directory exists, and is now exercised end-to-end offline with stubbed `fetch`.
+- `feeds-lib.mjs` validates SODA `draw_date` via `toIsoDate` (anchored against trailing characters), rejects null/blank/zero Mega Millions `mega_ball` and boolean `posInt` inputs, rejects `NaN` HTTP status in `probeVerdict` and calendar rollover dates in `isStale`, and computes `snapshotMeta` in a single stack-safe loop matching the max contest id.
+- `sync-draws.mjs` fetches only `LOCKED_AUTOMATED` SODA feeds (preserving query-bearing URLs), starts from the newer of bundled and previous snapshots, stamps `freshness`/`integrity`, and is now verified offline on both `added > 0` and HTTP 503 failure paths. `.github/workflows/web-data-sync.yml` checks `refs/heads/data` explicitly in `git ls-remote`.
+- `P4Storage.importDrawFile` now short-circuits `MAX_IMPORT_ROWS` before per-row parsing (eliminating O(N²) error scanning on oversized invalid JSON files), and `Settings.tsx` resets the file input, catches read/storage failures, announces partial rejections via `role="status"`, and verifies the before-read `File.size` guard via `importSelectedFile`.
 
-**Files changed:**
-- `.github/workflows/web-data-sync.yml`: previous-branch clone before sync with an `ls-remote` guard; comparison ignores `freshness.lastSyncedAt`.
-- `web/data-feeds.json`: 10 feeds with provider; only the 2 SODA feeds locked.
-- `web/scripts/feeds-lib.mjs` + `.d.mts`: WAF signature, probe body parsers (SODA, Caixa JSON, operator CSV/XML), verdict, report builder, snapshot metadata, `pickBase`, `shouldFetch`, `stampSnapshot`, date validation.
-- `web/scripts/probe-feeds.mjs`: `FeedProbeReportV1` writer, jurisdiction-grouped log, step summary table.
-- `web/scripts/sync-draws.mjs`: verdict gate, monotonic base, metadata stamp, required arguments.
-- `web/src/contracts/index.ts`: `FeedProbeReportV1`, `FeedProbeEndpointResult`, `SnapshotFreshness`, `SnapshotIntegrity` types.
-- `web/src/storage/index.ts`, `importers.ts`, `loader.ts`: `loadGame`, `importDrawFile`, bounds, `rows` count, optional snapshot metadata type.
-- `web/src/ui/GameContext.tsx`, `web/src/ui/views/Settings.tsx`: facade use, `importFeedback`, `errorPreview`, `exceedsImportBytes`, size check before read.
-- `web/src/i18n/locales/*.json`: `settings.importError.*`, `importRejected`, `importMore` in 5 locales.
-- `web/tests/feeds.test.ts`, `web/tests/storage.test.ts`: I/O matrix, contract shape, sync script runs, import bounds across Mega-Sena, Lotofácil and Powerball, layering scan.
-- `CHANGELOG.md`: `[Unreleased]` entry.
+**Files changed (follow-up pass):**
+- `.github/workflows/web-data-sync.yml`: pin `git ls-remote` lookup to `refs/heads/data`.
+- `web/scripts/feeds-lib.mjs`: anchor `toIsoDate`, harden `posInt`, validate SODA `draw_date` and `mega_ball`, reject `NaN` in `probeVerdict`, validate rollover dates in `isStale`, rewrite `snapshotMeta` as a single stack-safe loop tracking max-ID draw.
+- `web/scripts/probe-feeds.mjs`: create parent directory with `mkdirSync(dirname(out), { recursive: true })` before writing the report.
+- `web/scripts/sync-draws.mjs`: check `f.url.includes('?')` before appending SoQL parameters in `fetchRows`.
+- `web/src/storage/importers.ts` & `web/src/storage/index.ts`: add internal `parseDrawFileBounded` (zero public surface added) to short-circuit `MAX_IMPORT_ROWS` before row loops; fix O(N²) `errors.some` check in `parseJson`.
+- `web/src/ui/views/Settings.tsx`: extract `importSelectedFile`, reset `<input type="file">` value on change, catch file/storage rejections, compute `errorPreview` once, and set `role="status"` on partial-rejection errors.
+- `web/tests/feeds.test.ts`: add offline subprocess tests for `probe-feeds.mjs` and `sync-draws.mjs` (`LOCKED_AUTOMATED` append + HTTP 503 fallback), `probeVerdict` `lock: false` precedence tests, helper edge-case tests, and temp-dir cleanup.
+- `web/tests/storage.test.ts`: fix `loadGame` offline-fallback test to seed storage (HTTP 503 and rejected fetch), assert `NO_DRAWS` `rows`, test pre-parse `TOO_MANY_ROWS` short-circuit, test `importSelectedFile` spy guard, and test `importFeedback` across all 5 locales.
+- `web/tests/site.test.tsx`: require all 7 new `settings.import*` keys in every launch locale bundle.
 
-**Review findings:** 42 in total: 0 high, 6 medium, 31 low, 5 false.
-- Patched (by root entry): clone rollback guard (medium); sync fetch-gate and stamp tests (medium); row bound on data rows; unused `feedReached`; CHANGELOG code list; plural-neutral rejected text; date validation and NaN stale; max contest id; required sync arguments; `importFeedback` tests; operator finalization.
-- Deferred: 4 low pre-existing items (English row errors, missing non-English import strings, duplicate ids kept, `loadGame` error swallowing).
-- Rejected: `pickBase` tie rule (spec decision, rare); unread metadata (no named harm); rejected-count vs warnings mismatch (rare, needs dedupe); 503 WAF markers (spec scope); body buffering (small payloads); corrupt previous snapshot, non-monotonic write, CSV truncation, quoted commas, warning heading (unshown states or more than direct fixes); 5 `false` rows with refutations in the Review Triage Log.
+**Review findings (2026-12-05 follow-up pass):** 48 in total: 0 high, 13 medium, 29 low, 6 false, 0 maybe-false (5 carried from prior pass).
+- Patched (by root entry — 0 high, 6 medium, 13 low): SODA `draw_date` validation (medium); Mega Millions `mega_ball` validation (medium); pre-parse `MAX_IMPORT_ROWS` short-circuit + O(1) JSON error check (medium); `probe-feeds.mjs` offline subprocess test (medium); `sync-draws.mjs` `LOCKED_AUTOMATED` add & 503 tests (medium); `loadGame` seeded fallback test (medium); `refs/heads/data` ls-remote refspec (low); `snapshotMeta` single-loop stack/unsorted/invalid-ID fix (low); `isStale` calendar rollover (low); `probe-feeds.mjs` `mkdirSync` (low); `sync-draws.mjs` query separator (low); `Settings.tsx` input reset/catch/preview/a11y (low); `toIsoDate` trailing-char anchor (low); `posInt` boolean guard (low); `probeVerdict` `NaN` status (low); `NO_DRAWS` `rows` assertion (low); `importSelectedFile` spy test (low); `probeVerdict` `lock: false` precedence tests (low); 5-locale `REQUIRED` + `importFeedback` coverage & temp-dir cleanup (low).
+- Deferred (2 new pre-existing items; 1 carried): `parseJson` UTF-8 BOM handling (low, pre-existing); `GameContext` reload overwriting an older explicit import (medium, pre-existing); English parser error strings (low, carried).
+- Rejected (12 rows — 6 false, 6 low incl. 4 carried): workflow change check on `feed-probe-report.json` (false: push/deploy intentionally gated on draw changes); `isStale` invalid `cadenceDays`/`now` (false: enforced by `feeds.test.ts` and callers); `pickBase` non-array `draws` (false: `readSnap` checks `Array.isArray`); `sync-draws.mjs` null endpoint element (false: unreachable from `probe-feeds.mjs`); `importDrawFile` `NaN`/negative `byteSize` (false: from `File.size` or omitted); local CI workflow execution (false: operator confirmed live run on 2026-12-05); `wafSignature` 4xx/2xx CSV/XML scanning (low: 4xx mandated by intent matrix, CSV/XML unlikely); Caixa `listaDezenas` / XML tag reordering (low: Caixa matches spec, XML reordering unobserved); plus 4 carried low rejects (unread `freshness`/`integrity`, full-body buffering, corrupt previous snapshot, non-monotonic write).
 
-**Follow-up review recommendation:** true. Patched entries by verdict: high 0, medium 2, low 9. Unverified risk: the workflow's `ls-remote`/clone guard and the `LOCKED_AUTOMATED` fetch-and-push path have never run on a GitHub-hosted runner.
+**Follow-up review recommendation:** false. Follow-up pass patched 0 high, 6 medium, 13 low entries; no high-severity patch was required, so the work has converged.
 
 **Verification:**
-- `npx tsc --noEmit -p tsconfig.json`: OK.
-- `npx vitest run`: 11 files, 353 tests pass.
-- `npm run build`: 56 routes, `verify-dist` passes (2.02 MB).
-- `node scripts/probe-feeds.mjs <scratch>/report.json`: exit 0, 10 endpoints (2 locked, 8 manual import only, 0 degraded) from a developer network, not a runner IP.
+- `cd web && npx tsc --noEmit -p tsconfig.json`: exit 0.
+- `cd web && npx vitest run`: 17 files, 486 tests pass.
+- `cd web && npm run build`: prerendered 56 routes, `verify-dist` passes (2.03 MB).
+- `cd web && node scripts/probe-feeds.mjs <scratch>/report.json`: exit 0, 10 endpoints (offline sandbox, nested output directory created).
 - `python3 scripts/check_no_pii.py`: passes.
 
 **Residual risks:**
-- WAF behavior from GitHub runner IPs is unknown until the operator runs the workflow.
-- The EuroMillions operator CSV URL currently redirects to XML; the parser reads both, but the format can change.
+- The EuroMillions operator CSV URL redirects to XML; the parser reads both, but upstream format changes remain possible.
 - The four bundled snapshots with no draws get `latestContestId: 0`, below the §5.1 schema minimum of 1.
-- The Settings import and drawer UI were not exercised in a real browser.
+- Full browser DOM file-input interaction in Settings is not exercised in Vitest (`environment: 'node'`, no DOM test library added per Boundaries); the before-read size guard and feedback mapping are covered by `importSelectedFile` and `importFeedback` unit tests.
 
 ## Operator Confirmation
 

@@ -5,7 +5,7 @@
  * Each endpoint gets a verdict: LOCKED_AUTOMATED, MANUAL_IMPORT_ONLY (WAF block or probe-only feed)
  * or DEGRADED (timeout, HTTP error, bad payload, stale data). Feed failures never fail the run.
  */
-import { appendFileSync, readFileSync, writeFileSync } from 'node:fs';
+import { appendFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildProbeReport, probeEndpoint } from './feeds-lib.mjs';
@@ -48,6 +48,7 @@ const report = buildProbeReport({
   runId: process.env.GITHUB_RUN_ID ? `${process.env.GITHUB_RUN_ID}-${process.env.GITHUB_RUN_ATTEMPT ?? '1'}` : `local-${Date.now()}`,
   runnerOs: process.env.RUNNER_OS ?? process.platform,
 });
+mkdirSync(dirname(out), { recursive: true });
 writeFileSync(out, JSON.stringify(report, null, 2) + '\n');
 
 // console output grouped by jurisdiction

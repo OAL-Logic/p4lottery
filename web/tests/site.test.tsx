@@ -68,7 +68,31 @@ describe('i18n and Intl (CAP-7)', () => {
   const flat = (o: any, p = ''): Record<string, string> =>
     Object.entries(o).reduce((a, [k, v]) => (typeof v === 'object' ? { ...a, ...flat(v, `${p}${k}.`) } : { ...a, [`${p}${k}`]: String(v) }), {});
   const enFlat = flat(en);
-  const REQUIRED = ['honesty.equal', 'honesty.wheel', 'honesty.noPrediction', 'disclaimers.base', 'disclaimers.br', 'disclaimers.us', 'disclaimers.eu', 'fresh.lastSynced', 'fresh.noDraws', 'nav.dashboard', 'nav.wheels', 'top.language', 'dash.h0', 'xray.title', 'wheels.title', 'vault.itp'];
+  const REQUIRED = [
+    'honesty.equal',
+    'honesty.wheel',
+    'honesty.noPrediction',
+    'disclaimers.base',
+    'disclaimers.br',
+    'disclaimers.us',
+    'disclaimers.eu',
+    'fresh.lastSynced',
+    'fresh.noDraws',
+    'nav.dashboard',
+    'nav.wheels',
+    'top.language',
+    'dash.h0',
+    'xray.title',
+    'wheels.title',
+    'vault.itp',
+    'settings.importError.TOO_LARGE',
+    'settings.importError.TOO_MANY_ROWS',
+    'settings.importError.NO_DRAWS',
+    'settings.importError.STALE_CONTEST',
+    'settings.importError.NOT_READY',
+    'settings.importRejected',
+    'settings.importMore',
+  ];
 
   it.each(LAUNCH_LOCALES)('%s has no orphan keys, consistent placeholders and all required keys', (loc) => {
     const f = flat((RESOURCES as any)[loc].translation);

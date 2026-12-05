@@ -92,8 +92,12 @@ function fromFlat(rules: DrawRulesV1, nums: number[], label: string, errors: str
 }
 
 export function parseCsv(text: string, rules: DrawRulesV1): ImportResult {
+  return parseCsvImpl(text, rules);
+}
+
+function parseCsvImpl(text: string, rules: DrawRulesV1, maxRows?: number): ImportResult {
   const errors: string[] = [];
-  const lines = text.replace(/^﻿/, '').split(/\r?\n/).filter((l) => l.trim() !== '');
+  const lines = text.replace(/^\uFEFF/, '').split(/\r?\n/).filter((l) => l.trim() !== '');
   if (!lines.length) return { records: [], errors: ['File is empty'], autoIds: false, rows: 0 };
   const delim = [';', '\t', ','].find((d) => lines[0]!.includes(d)) ?? ',';
   const split = (l: string) => l.split(delim).map((c) => c.trim().replace(/^"|"$/g, ''));
@@ -113,7 +117,9 @@ export function parseCsv(text: string, rules: DrawRulesV1): ImportResult {
     idCol = 0;
     dateCol = 1;
   }
-  if (dateCol < 0) return { records: [], errors: ['No date column found (expected YYYY-MM-DD or DD/MM/YYYY)'], autoIds: false, rows: lines.length - start };
+  const rows = lines.length - start;
+  if (maxRows != null && rows > maxRows) return { records: [], errors: [], autoIds: false, rows };
+  if (dateCol < 0) return { records: [], errors: ['No date column found (expected YYYY-MM-DD or DD/MM/YYYY)'], autoIds: false, rows };
   const autoIds = idCol < 0;
   const records: DrawRecord[] = [];
   for (let li = start; li < lines.length; li++) {
@@ -155,6 +161,10 @@ function checkDuplicates(records: DrawRecord[], errors: string[]): void {
 }
 
 export function parseJson(text: string, rules: DrawRulesV1): ImportResult {
+  return parseJsonImpl(text, rules);
+}
+
+function parseJsonImpl(text: string, rules: DrawRulesV1, maxRows?: number): ImportResult {
   const errors: string[] = [];
   let data: unknown;
   try {
@@ -164,6 +174,7 @@ export function parseJson(text: string, rules: DrawRulesV1): ImportResult {
   }
   const arr = Array.isArray(data) ? data : Array.isArray((data as { draws?: unknown })?.draws) ? (data as { draws: unknown[] }).draws : null;
   if (!arr) return { records: [], errors: ['Expected an array of draws'], autoIds: false, rows: 0 };
+  if (maxRows != null && arr.length > maxRows) return { records: [], errors: [], autoIds: false, rows: arr.length };
   const order: 'DMY' | 'MDY' = rules.jurisdiction === 'us' ? 'MDY' : 'DMY';
   const records: DrawRecord[] = [];
   arr.forEach((item, i) => {
@@ -183,6 +194,7 @@ export function parseJson(text: string, rules: DrawRulesV1): ImportResult {
       errors.push(`${label}: invalid date`);
       return;
     }
+    const before = errors.length;
     let draws: DrawOutcome[] | null = null;
     if (Array.isArray(o.draws)) {
       draws = (o.draws as DrawOutcome[]).map((d) => ({ pools: d.pools.map((p) => [...p].sort((a, b) => a - b)), attributes: d.attributes }));
@@ -195,7 +207,7 @@ export function parseJson(text: string, rules: DrawRulesV1): ImportResult {
       draws = fromFlat(rules, nums, label, errors);
     }
     if (!draws) {
-      if (!errors.some((e) => e.startsWith(label))) errors.push(`${label}: no numbers`);
+      if (errors.length === before) errors.push(`${label}: no numbers`);
       return;
     }
     records.push({ contestId: id, date, draws: draws.map((d) => (d.attributes ? d : { pools: d.pools })) });
@@ -207,8 +219,15 @@ export function parseJson(text: string, rules: DrawRulesV1): ImportResult {
 
 export function parseDrawFile(text: string, filename: string, rules: DrawRulesV1): ImportResult {
   const trimmed = text.trimStart();
-  if (filename.toLowerCase().endsWith('.json') || trimmed.startsWith('[') || trimmed.startsWith('{')) return parseJson(text, rules);
-  return parseCsv(text, rules);
+  if (filename.toLowerCase().endsWith('.json') || trimmed.startsWith('[') || trimmed.startsWith('{')) return parseJsonImpl(text, rules);
+  return parseCsvImpl(text, rules);
+}
+
+/** Internal bounded variant used by `P4Storage.importDrawFile` to reject >`maxRows` before per-row parsing. */
+export function parseDrawFileBounded(text: string, filename: string, rules: DrawRulesV1, maxRows: number): ImportResult {
+  const trimmed = text.trimStart();
+  if (filename.toLowerCase().endsWith('.json') || trimmed.startsWith('[') || trimmed.startsWith('{')) return parseJsonImpl(text, rules, maxRows);
+  return parseCsvImpl(text, rules, maxRows);
 }
 
 /** Compact JSON wire format of `public/data/draws/*.json`: `[contestId, date, outcomes[], attrs?[]]`. */

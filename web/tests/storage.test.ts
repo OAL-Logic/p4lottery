@@ -218,7 +218,10 @@ describe('P4Storage draw import (bounds, partial rows, codes)', () => {
     const csv = [header, ...Array.from({ length: MAX_IMPORT_ROWS + 1 }, (_, i) => msRow(i + 1))].join('\n');
     expect(await s.importDrawFile(ms, csv, 'many.csv')).toMatchObject({ ok: false, code: 'TOO_MANY_ROWS', rows: MAX_IMPORT_ROWS + 1 });
     const json = JSON.stringify(Array.from({ length: MAX_IMPORT_ROWS + 1 }, () => 0));
-    expect(await s.importDrawFile(pb, json, 'many.json')).toMatchObject({ ok: false, code: 'TOO_MANY_ROWS' });
+    expect(await s.importDrawFile(pb, json, 'many.json')).toMatchObject({ ok: false, code: 'TOO_MANY_ROWS', rows: MAX_IMPORT_ROWS + 1 });
+    // short-circuits before per-row parsing even when every item lacks numbers (no O(N^2) hang)
+    const missingNums = JSON.stringify(Array.from({ length: MAX_IMPORT_ROWS + 1 }, (_, i) => ({ contestId: i + 1, date: '2024-01-01' })));
+    expect(await s.importDrawFile(pb, missingNums, 'many-obj.json')).toMatchObject({ ok: false, code: 'TOO_MANY_ROWS', rows: MAX_IMPORT_ROWS + 1 });
     expect(await s.getGame(pb.slug)).toBeUndefined();
   });
 
@@ -235,13 +238,13 @@ describe('P4Storage draw import (bounds, partial rows, codes)', () => {
   });
 
   it.each([
-    ['Mega-Sena', ms, 'bad.csv', 'contest,date,a,b,c,d,e,f\n1,2024-01-01,1,2,3\n2,2024-01-02,1,1,1,1,1,1\n'],
-    ['Lotofácil', lf, 'empty.csv', ''],
-    ['Powerball', pb, 'bad.json', '{"draws":[{"contestId":1,"date":"2024-01-01","numbers":[99,1,2,3,4],"bonus":[1]}]}'],
-  ])('%s: nothing valid -> NO_DRAWS with errors', async (_n, rules, name, text) => {
+    ['Mega-Sena', ms, 'bad.csv', 'contest,date,a,b,c,d,e,f\n1,2024-01-01,1,2,3\n2,2024-01-02,1,1,1,1,1,1\n', 2],
+    ['Lotofácil', lf, 'empty.csv', '', 0],
+    ['Powerball', pb, 'bad.json', '{"draws":[{"contestId":1,"date":"2024-01-01","numbers":[99,1,2,3,4],"bonus":[1]}]}', 1],
+  ])('%s: nothing valid -> NO_DRAWS with errors and examined row count', async (_n, rules, name, text, rows) => {
     const s = P4Storage.memory();
     const r = await s.importDrawFile(rules, text, name);
-    expect(r).toMatchObject({ ok: false, code: 'NO_DRAWS' });
+    expect(r).toMatchObject({ ok: false, code: 'NO_DRAWS', rows });
     expect(r.errors.length).toBeGreaterThan(0);
     expect(await s.getGame(rules.slug)).toBeUndefined();
   });
@@ -280,10 +283,22 @@ describe('P4Storage.loadGame (sole draw loader)', () => {
     expect(r.rejected).toEqual({ incoming: records[49]!.contestId, stored: 3003 });
     expect(r.game!.lastContestId).toBe(3003);
   });
-  it('falls back to stored data when the feed fails', async () => {
+  it('falls back to stored data when the feed fails (HTTP 503 or offline rejection)', async () => {
     const s = P4Storage.memory();
+    await s.acceptSnapshot(f.rules, records, 'official');
     stubFetch(null, false);
-    expect(await s.loadGame(f.rules)).toEqual({ game: null });
+    const httpFail = await s.loadGame(f.rules);
+    expect(httpFail.rejected).toBeUndefined();
+    expect(httpFail.game!.lastContestId).toBe(3003);
+    expect(httpFail.game!.draws.n).toBe(records.length);
+
+    vi.stubGlobal('fetch', vi.fn(async () => { throw new Error('offline'); }));
+    const netFail = await s.loadGame(f.rules);
+    expect(netFail.rejected).toBeUndefined();
+    expect(netFail.game!.lastContestId).toBe(3003);
+
+    const empty = P4Storage.memory();
+    expect(await empty.loadGame(f.rules)).toEqual({ game: null });
   });
 });
 
@@ -310,32 +325,50 @@ describe('Settings import feedback helpers', () => {
     expect(errorPreview(errs.slice(0, 2))).toEqual({ shown: errs.slice(0, 2), more: 0 });
   });
   it('refuses an over-size file before it is read', async () => {
-    const { exceedsImportBytes } = await import('../src/ui/views/Settings');
+    const { exceedsImportBytes, importSelectedFile } = await import('../src/ui/views/Settings');
     expect(exceedsImportBytes(MAX_IMPORT_BYTES)).toBe(false);
     expect(exceedsImportBytes(MAX_IMPORT_BYTES + 1)).toBe(true);
+
+    const readSpy = vi.fn(async () => 'should-not-be-read');
+    const importSpy = vi.fn(async () => ({ ok: true as const, n: 1, rejected: 0, lastId: 1, errors: [] }));
+    const big = await importSelectedFile({ size: MAX_IMPORT_BYTES + 1, name: 'huge.csv', text: readSpy }, importSpy);
+    expect(big).toEqual({ ok: false, code: 'TOO_LARGE', errors: [], bytes: MAX_IMPORT_BYTES + 1 });
+    expect(readSpy).not.toHaveBeenCalled();
+    expect(importSpy).not.toHaveBeenCalled();
+
+    const smallRead = vi.fn(async () => '1,2024-01-01,1,2,3,4,5,6');
+    await importSelectedFile({ size: 24, name: 'ok.csv', text: smallRead }, importSpy);
+    expect(smallRead).toHaveBeenCalledTimes(1);
+    expect(importSpy).toHaveBeenCalledWith('1,2024-01-01,1,2,3,4,5,6', 'ok.csv', 24);
   });
 });
 
 describe('Settings import feedback mapping', () => {
-  it('maps every outcome code and a success to localized text, never a raw key', async () => {
+  it('maps every outcome code and a success to localized text across all 5 locales, never a raw key', async () => {
     const { importFeedback } = await import('../src/ui/views/Settings');
     const { createI18n, makeFormatter } = await import('../src/i18n');
+    const { LAUNCH_LOCALES } = await import('../src/contracts');
+    const codes = ['TOO_LARGE', 'TOO_MANY_ROWS', 'NO_DRAWS', 'STALE_CONTEST', 'NOT_READY'] as const;
+    for (const loc of LAUNCH_LOCALES) {
+      const t = createI18n(loc).t;
+      const fmt = makeFormatter(loc, 'USD');
+      for (const code of codes) {
+        const fb = importFeedback({ ok: false, code, errors: code === 'NO_DRAWS' ? ['line 2: invalid date'] : [], rows: code === 'NO_DRAWS' ? 3 : undefined }, t, fmt);
+        expect(fb.failure, `${loc}:${code}`).toBeTruthy();
+        expect(fb.failure, `${loc}:${code}`).not.toContain('settings.');
+        expect(fb.failure, `${loc}:${code}`).not.toContain('{{');
+        expect(fb.msg).toBe('');
+        expect(fb.rejected).toBe(code === 'NO_DRAWS' ? 3 : 0);
+      }
+      expect(t('settings.importRejected', { n: '1' }), loc).not.toContain('settings.');
+      expect(t('settings.importMore', { n: '3' }), loc).not.toContain('settings.');
+    }
     const t = createI18n('en-US').t;
     const fmt = makeFormatter('en-US', 'USD');
-    const codes = ['TOO_LARGE', 'TOO_MANY_ROWS', 'NO_DRAWS', 'STALE_CONTEST', 'NOT_READY'] as const;
-    for (const code of codes) {
-      const fb = importFeedback({ ok: false, code, errors: code === 'NO_DRAWS' ? ['line 2: invalid date'] : [], rows: code === 'NO_DRAWS' ? 3 : undefined }, t, fmt);
-      expect(fb.failure, code).toBeTruthy();
-      expect(fb.failure, code).not.toContain('settings.');
-      expect(fb.failure, code).not.toContain('{{');
-      expect(fb.msg).toBe('');
-      expect(fb.rejected).toBe(code === 'NO_DRAWS' ? 3 : 0);
-    }
     expect(importFeedback({ ok: false, code: 'TOO_LARGE', errors: [] }, t, fmt).failure).toContain('5 MiB');
     expect(importFeedback({ ok: false, code: 'TOO_MANY_ROWS', errors: [] }, t, fmt).failure).toContain('50,000');
     const ok = importFeedback({ ok: true, n: 1234, rejected: 2, lastId: 3003, errors: ['line 4: invalid date', 'line 9: invalid date'] }, t, fmt);
     expect(ok).toEqual({ msg: 'Imported 1,234 draws. Last contest #3003.', failure: '', rejected: 2, errors: ['line 4: invalid date', 'line 9: invalid date'] });
     expect(t('settings.importRejected', { n: '1' })).toBe('Rejected rows: 1');
-    expect(t('settings.importMore', { n: '3' })).not.toContain('settings.');
   });
 });

@@ -17,12 +17,12 @@ import {
 } from '../contracts';
 import { memoryBackend, openBackend, type Backend, type Row } from './backends';
 import { SchemaError, sanitizePresetData, scanPii } from './pii';
-import { parseDrawFile } from './importers';
+import { parseDrawFileBounded } from './importers';
 import { fetchDraws } from './loader';
 
 export { SchemaError } from './pii';
 export * from './urlpack';
-export * from './importers';
+export { parseCsv, parseJson, parseDrawFile, wireToRecords, type ImportResult, type DrawWireV1 } from './importers';
 export { memoryBackend, openBackend } from './backends';
 export type { Backend } from './backends';
 
@@ -184,7 +184,7 @@ export class P4Storage {
   async importDrawFile(rules: DrawRulesV1, text: string, filename: string, byteSize?: number): Promise<ImportOutcome> {
     const bytes = byteSize ?? new TextEncoder().encode(text).length;
     if (bytes > MAX_IMPORT_BYTES) return { ok: false, code: 'TOO_LARGE', errors: [], bytes };
-    const parsed = parseDrawFile(text, filename, rules);
+    const parsed = parseDrawFileBounded(text, filename, rules, MAX_IMPORT_ROWS);
     if (parsed.rows > MAX_IMPORT_ROWS) return { ok: false, code: 'TOO_MANY_ROWS', errors: [], rows: parsed.rows };
     if (!parsed.records.length)
       return { ok: false, code: 'NO_DRAWS', errors: parsed.errors.length ? parsed.errors : ['No draws found'], rows: parsed.rows };

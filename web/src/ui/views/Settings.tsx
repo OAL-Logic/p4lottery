@@ -38,6 +38,15 @@ export function importFeedback(r: ImportOutcome, t: TFunction, fmt: Formatter): 
   };
 }
 
+/** Read-guarded file import: refuses an over-size file before `text()` is ever called. */
+export async function importSelectedFile(
+  f: { size: number; name: string; text: () => Promise<string> },
+  importText: (text: string, filename: string, byteSize?: number) => Promise<ImportOutcome>,
+): Promise<ImportOutcome> {
+  if (exceedsImportBytes(f.size)) return { ok: false, code: 'TOO_LARGE', errors: [], bytes: f.size };
+  return importText(await f.text(), f.name, f.size);
+}
+
 export default function Settings() {
   const { t } = useTranslation();
   const g = useGame();
@@ -57,13 +66,17 @@ export default function Settings() {
 
   const onFile = async (f: File | undefined) => {
     if (!f) return;
-    // size bound first: an over-size file is never read into memory
-    if (exceedsImportBytes(f.size)) {
-      show({ ok: false, code: 'TOO_LARGE', errors: [], bytes: f.size });
-      return;
+    try {
+      show(await importSelectedFile(f, g.importText));
+    } catch (e) {
+      setMsg('');
+      setRejected(0);
+      setErrors([]);
+      setFailure(e instanceof Error ? e.message : String(e));
     }
-    show(await g.importText(await f.text(), f.name, f.size));
   };
+
+  const preview = errorPreview(errors);
 
   return (
     <>
@@ -106,18 +119,27 @@ export default function Settings() {
         <p className={`${css.small} ${css.muted}`}>{t('settings.importOverride')}</p>
         <label className={css.btn} style={{ inlineSize: 'fit-content' }}>
           {t('settings.importFile')}
-          <input type="file" accept=".csv,.json,text/csv,application/json" className="sr-only" onChange={(e) => void onFile(e.target.files?.[0])} />
+          <input
+            type="file"
+            accept=".csv,.json,text/csv,application/json"
+            className="sr-only"
+            onChange={(e) => {
+              const f = e.currentTarget.files?.[0];
+              e.currentTarget.value = '';
+              void onFile(f);
+            }}
+          />
         </label>
         {msg ? <p role="status">{msg}</p> : null}
         {failure ? <p role="alert">{failure}</p> : null}
         {errors.length ? (
-          <div data-testid="import-errors">
+          <div data-testid="import-errors" role={failure ? undefined : 'status'}>
             {rejected ? <p className={css.small}>{t('settings.importRejected', { n: fmt.n(rejected) })}</p> : null}
             <ul className={`${css.small} ${css.muted}`}>
-              {errorPreview(errors).shown.map((e, i) => (
+              {preview.shown.map((e, i) => (
                 <li key={i}>{e}</li>
               ))}
-              {errorPreview(errors).more ? <li>{t('settings.importMore', { n: fmt.n(errorPreview(errors).more) })}</li> : null}
+              {preview.more ? <li>{t('settings.importMore', { n: fmt.n(preview.more) })}</li> : null}
             </ul>
           </div>
         ) : null}
