@@ -1,4 +1,5 @@
 ---
+title: "Architecture Spine — p4lottery Exploratory Global Lottery Observatory"
 name: p4lottery Exploratory Global Lottery Observatory
 type: architecture-spine
 purpose: build-substrate

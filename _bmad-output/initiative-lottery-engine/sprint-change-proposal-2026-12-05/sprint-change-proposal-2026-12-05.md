@@ -1,4 +1,7 @@
 ---
+type: proposal
+title: "Sprint Change Proposal — Cross-Artifact Scope Reconciliation & Epic 11 Prioritization"
+created: 2026-12-06
 id: SCP-2026-12-05
 project: lottery-engine
 date: '2026-12-05'

@@ -1,4 +1,6 @@
 ---
+title: "Web PWA Contracts — TypeScript Interfaces & JSON Schemas"
+created: 2026-12-06
 id: ARCH-web-pwa-contracts
 parent: ./web-pwa-architecture.md
 type: interface-and-schema-contract

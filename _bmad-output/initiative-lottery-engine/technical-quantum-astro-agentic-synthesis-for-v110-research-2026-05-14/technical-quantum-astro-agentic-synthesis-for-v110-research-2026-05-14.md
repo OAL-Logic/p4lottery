@@ -1,4 +1,7 @@
 ---
+type: research
+title: "Research Report: technical"
+created: 2026-12-06
 stepsCompleted: [1, 2, 3]
 inputDocuments: []
 workflowType: 'research'

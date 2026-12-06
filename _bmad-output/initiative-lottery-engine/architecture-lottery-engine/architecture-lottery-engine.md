@@ -1,4 +1,7 @@
 ---
+type: architecture
+title: "Architecture Decision Document v11.1: Prophet Synthesis"
+created: 2026-12-06
 stepsCompleted: [1, 2, 3, 4, 5, 6, 7]
 inputDocuments: [
   '_bmad-output/planning-artifacts/prd.md',

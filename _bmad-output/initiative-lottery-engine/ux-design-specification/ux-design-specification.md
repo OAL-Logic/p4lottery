@@ -1,4 +1,7 @@
 ---
+type: ux
+title: "UX Design Specification v11.1: Prophet Dashboard"
+created: 2026-12-06
 stepsCompleted: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]
 inputDocuments: [
   '_bmad-output/planning-artifacts/prd.md',

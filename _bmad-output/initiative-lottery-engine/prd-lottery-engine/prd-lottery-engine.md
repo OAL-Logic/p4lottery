@@ -1,3 +1,9 @@
+---
+type: prd
+title: "Product Requirements Document: Lottery Engine v11.1"
+created: 2026-12-06
+---
+
 # Product Requirements Document: Lottery Engine v11.1
 
 ---
