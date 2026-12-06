@@ -2,9 +2,14 @@
 Unit tests for the Internationalization (i18n) Engine.
 """
 
+import string
+from pathlib import Path
+
 import pytest
+import yaml
 from engine.i18n import (
     DEFAULT_LOCALE,
+    SUPPORTED_LOCALES,
     get_locale,
     get_weekday_names,
     normalize_locale,
@@ -14,15 +19,43 @@ from engine.i18n import (
 )
 
 
-def test_normalize_locale():
-    assert normalize_locale("pt-BR") == "pt_br"
-    assert normalize_locale("pt_br") == "pt_br"
-    assert normalize_locale("PT") == "pt_br"
-    assert normalize_locale("en") == "en"
-    assert normalize_locale("en_US") == "en"
-    assert normalize_locale("en-GB") == "en"
-    assert normalize_locale(None) == DEFAULT_LOCALE
-    assert normalize_locale("unknown_lang") == DEFAULT_LOCALE
+def test_supported_locales():
+    assert SUPPORTED_LOCALES == ("en", "pt_br", "zh_cn", "es", "fr", "de")
+
+
+@pytest.mark.parametrize(
+    ("raw", "expected"),
+    [
+        ("pt-BR", "pt_br"),
+        ("pt_br", "pt_br"),
+        ("pt-PT", "pt_br"),
+        ("PT", "pt_br"),
+        ("en", "en"),
+        ("en_US", "en"),
+        ("en-GB", "en"),
+        ("zh-CN", "zh_cn"),
+        ("zh", "zh_cn"),
+        ("zh_Hans", "zh_cn"),
+        ("zh-Hans-CN", "zh_cn"),
+        ("es", "es"),
+        ("es-MX", "es"),
+        ("es_ES", "es"),
+        ("fr", "fr"),
+        ("fr-CA", "fr"),
+        ("fr_FR", "fr"),
+        ("de", "de"),
+        ("de-AT", "de"),
+        ("de_DE", "de"),
+        (None, DEFAULT_LOCALE),
+        ("", DEFAULT_LOCALE),
+        ("   ", DEFAULT_LOCALE),
+        ("unknown_lang", DEFAULT_LOCALE),
+        ("ja", DEFAULT_LOCALE),
+        ("esperanto", DEFAULT_LOCALE),
+    ],
+)
+def test_normalize_locale(raw, expected):
+    assert normalize_locale(raw) == expected
 
 
 def test_resolve_locale_hierarchy(monkeypatch):
@@ -195,3 +228,108 @@ def test_esoteric_surgical_variations_multilanguage():
     res_pt = ep.generate_surgical_variations(df, adapter.rules, target_date="2026-10-29", extra_wheel_tickets=1, locale="pt_br")
     assert any("Variação 1 — Celeste" in v["label"] for v in res_pt["variations"])
     assert "Extensão #1" in res_pt["extensions"][0]["label"]
+
+
+@pytest.mark.parametrize(
+    ("loc", "expected_title", "expected_mon_short", "expected_mon_full"),
+    [
+        ("zh_cn", "推荐引擎", "周一", "星期一"),
+        ("es", "MOTOR DE SUGERENCIAS", "Lun", "Lunes"),
+        ("fr", "MOTEUR DE SUGGESTIONS", "Lun", "Lundi"),
+        ("de", "EMPFEHLUNGSMOTOR", "Mo", "Montag"),
+    ],
+)
+def test_new_locales_smoke_translations_and_weekdays(
+    loc, expected_title, expected_mon_short, expected_mon_full
+):
+    assert t("suggest.title", locale=loc) == expected_title
+
+    clover = t(
+        "suggest.lucky_clover_profile",
+        locale=loc,
+        birth_date="1990-01-01",
+        lucky_num=7,
+        day=expected_mon_full,
+        lucky_days="[7, 16]",
+        life_path=3,
+    )
+    assert "1990-01-01" in clover
+    assert expected_mon_full in clover
+
+    ext = t("variations.extension", locale=loc, idx=4)
+    assert "#4" in ext
+
+    short_days = get_weekday_names(short=True, locale=loc)
+    full_days = get_weekday_names(short=False, locale=loc)
+    assert len(short_days) == 7
+    assert len(full_days) == 7
+    assert short_days[0] == expected_mon_short
+    assert full_days[0] == expected_mon_full
+
+
+def _flatten_catalog(data, prefix=""):
+    """Flatten nested dict into dot-separated key -> leaf value."""
+    leaves = {}
+    for key, val in data.items():
+        full_key = f"{prefix}.{key}" if prefix else str(key)
+        if isinstance(val, dict):
+            leaves.update(_flatten_catalog(val, full_key))
+        else:
+            leaves[full_key] = val
+    return leaves
+
+
+def _extract_placeholders(text: str):
+    """Extract sorted (field_name, format_spec) pairs using string.Formatter."""
+    formatter = string.Formatter()
+    return sorted(
+        (field_name, format_spec or "")
+        for _, field_name, format_spec, _ in formatter.parse(text)
+        if field_name is not None
+    )
+
+
+def test_locale_catalogs_parity():
+    """Verify every catalog in SUPPORTED_LOCALES matches en.yaml keys, weekdays, and placeholders."""
+    locales_dir = Path(__file__).resolve().parent.parent / "engine" / "i18n" / "locales"
+    en_path = locales_dir / "en.yaml"
+    en_data = yaml.safe_load(en_path.read_text(encoding="utf-8"))
+    assert isinstance(en_data, dict)
+    en_flat = _flatten_catalog(en_data)
+    en_keys = set(en_flat.keys())
+
+    for loc in SUPPORTED_LOCALES:
+        loc_path = locales_dir / f"{loc}.yaml"
+        assert loc_path.exists(), f"Missing catalog file: {loc_path}"
+        loc_data = yaml.safe_load(loc_path.read_text(encoding="utf-8"))
+        assert isinstance(loc_data, dict), f"Catalog {loc} did not parse to a dict"
+
+        loc_flat = _flatten_catalog(loc_data)
+        loc_keys = set(loc_flat.keys())
+
+        missing = sorted(en_keys - loc_keys)
+        extra = sorted(loc_keys - en_keys)
+        assert not missing, f"[{loc}] Missing keys compared to en.yaml: {missing}"
+        assert not extra, f"[{loc}] Extra keys compared to en.yaml: {extra}"
+
+        for weekday_key in ("weekdays_short", "weekdays_full"):
+            days = loc_data.get(weekday_key)
+            assert isinstance(days, list) and len(days) == 7, (
+                f"[{loc}] {weekday_key} must be a 7-item list, got: {days}"
+            )
+            assert all(isinstance(d, str) and d.strip() for d in days), (
+                f"[{loc}] {weekday_key} must contain non-empty strings: {days}"
+            )
+
+        for key in sorted(en_keys):
+            en_val = en_flat[key]
+            loc_val = loc_flat[key]
+            if isinstance(en_val, str):
+                assert isinstance(loc_val, str) and loc_val.strip(), (
+                    f"[{loc}] Key '{key}' must be a non-empty string"
+                )
+                en_ph = _extract_placeholders(en_val)
+                loc_ph = _extract_placeholders(loc_val)
+                assert loc_ph == en_ph, (
+                    f"[{loc}] Placeholder mismatch for '{key}': expected {en_ph}, got {loc_ph}"
+                )

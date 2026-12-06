@@ -15,7 +15,16 @@ import yaml
 from engine._paths import PROJECT_ROOT
 
 DEFAULT_LOCALE = "en"
-SUPPORTED_LOCALES = ("en", "pt_br")
+SUPPORTED_LOCALES = ("en", "pt_br", "zh_cn", "es", "fr", "de")
+
+_LOCALE_PREFIX_MAP = (
+    ("pt", "pt_br"),
+    ("zh", "zh_cn"),
+    ("es", "es"),
+    ("fr", "fr"),
+    ("de", "de"),
+    ("en", "en"),
+)
 
 _current_locale: str = DEFAULT_LOCALE
 _catalogs: Dict[str, Dict[str, Any]] = {}
@@ -24,14 +33,15 @@ _LOCALES_DIR = _BUNDLED_LOCALES_DIR if _BUNDLED_LOCALES_DIR.exists() else Path(_
 
 
 def normalize_locale(locale: Optional[str]) -> str:
-    """Normalizes language/locale strings (e.g. 'pt-BR', 'pt', 'PT_BR' -> 'pt_br')."""
+    """Normalizes language/locale strings (e.g. 'pt-BR', 'zh-CN', 'es-MX' -> 'pt_br', 'zh_cn', 'es')."""
     if not locale:
         return DEFAULT_LOCALE
     clean = locale.lower().strip().replace("-", "_")
-    if clean in ("pt", "pt_br", "pt_pt"):
-        return "pt_br"
-    if clean.startswith("en"):
-        return "en"
+    if not clean:
+        return DEFAULT_LOCALE
+    for prefix, canonical in _LOCALE_PREFIX_MAP:
+        if clean == prefix or clean.startswith(f"{prefix}_"):
+            return canonical
     return clean if clean in SUPPORTED_LOCALES else DEFAULT_LOCALE
 
 
