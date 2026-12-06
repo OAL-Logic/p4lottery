@@ -11,3 +11,4 @@ export * from './backtest';
 export * from './montecarlo';
 export * from './wheels';
 export * from './cooperative';
+export * from './tax';
