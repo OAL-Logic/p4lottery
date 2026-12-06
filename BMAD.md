@@ -156,6 +156,20 @@ A probe reads the remaining quota from the harness itself. It sees all use of th
 - No probe reads a stored login token or calls a private endpoint. Check your plan terms before you rely on a probe.
 - To feed the Claude probe, set `statusLine` in your own Claude Code settings to `python3 scripts/claude_statusline_usage.py`. Add it to the `--settings` file of the dev tier for sessions that `bmad-loop` starts. The repo does not edit your settings.
 
+### Use quota before it resets (burn)
+
+Quota that is unused when its window resets is lost. With `[burn] enabled = true`, the router spends it:
+
+- **Upgrade:** when a reset is near (`hours_before_reset_5h`, `hours_before_reset_7d`) and every quota bucket of the tier has at least `min_remaining` left, the tier runs its stronger variant. The variant comes from `burn_effort` (same model, higher effort), `burn_model` (another model id) or `burn_tier` (another tier by name). The ticket must score at least `min_score`, so trivial work keeps its normal tier.
+- **Reorder:** with `reorder = true`, the router starts the hardest ready ticket that can use the burning quota first. All ready tickets have their dependencies met, so only the order inside the ready set changes.
+- **Needs a probe:** only a probe knows the reset time and the remaining fraction. `[[limits]]` never trigger a burn.
+- **Dry run:** `--dry-run` prints the probe buckets first, then the plan with burns and reorders applied.
+- **Records:** a burned ticket is recorded under the variant name, for example `neon-high+burn`.
+
+### Antigravity effort
+
+`agy` takes effort in the model id (`gemini-4-neon-high`) or as a flag (`--model gemini-4-neon --effort high`). A tier uses one way. `agy` rejects both together: tested `--model gemini-4-hydrogen-low --effort high` fails with a conflict, and `--model gemini-4-hydrogen --effort low` works. `model_effort_suffixes` in `[adapters.antigravity]` makes the router stop with a clear error when a tier mixes them. Flag style was tested with `agy -p`, not yet in a full `bmad-loop` run.
+
 Known limits:
 
 - A budget is your own estimate. Providers do not publish exact token quotas.

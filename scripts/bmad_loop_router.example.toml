@@ -145,6 +145,25 @@ min_remaining_5h = 0.10
 min_remaining_7d = 0.10
 
 # ---------------------------------------------------------------------------------------
+# BURN: spend quota that is about to reset (use it or lose it).
+#
+# Unused quota is lost at the reset. When a reset is near and the quota is healthy, a tier may
+# run its stronger variant (the tier's burn_effort, burn_model or burn_tier), but only for a
+# ticket that scores at least min_score. With `reorder`, the router starts the hardest ready
+# ticket that can use the burning quota first. All ready tickets already have their
+# dependencies met, so this changes only the order within the ready set.
+# Burn needs a [[probes]] entry: only a probe knows the reset time and the remaining fraction.
+# `[[limits]]` have no reset time and never trigger a burn.
+# ---------------------------------------------------------------------------------------
+[burn]
+enabled = false
+hours_before_reset_5h = 1.5   # a 5h window is "about to reset" in its last N hours
+hours_before_reset_7d = 12    # a weekly window, in its last N hours
+min_remaining = 0.25          # every quota bucket of the tier needs this much left
+min_score = 2                 # smaller tickets keep their normal tier
+reorder = false
+
+# ---------------------------------------------------------------------------------------
 # ADAPTERS: how each harness receives flags. Used only when a tier names that adapter.
 #
 # Keys, all optional:
@@ -178,9 +197,15 @@ base_args = ["--approval-mode=yolo"]
 [adapters.copilot]
 base_args = ["--allow-all-tools", "--allow-all-paths", "--allow-all-urls"]
 
-# Antigravity CLI (`agy`). The effort is part of the model id, for example `...-high`.
+# Antigravity CLI (`agy`). It takes effort two ways, never both on one tier:
+#   id style:   model = "<name>-high" (effort in the id), no `effort` key on the tier.
+#   flag style: model = "<name>" (base id) plus `effort = "high"` on the tier, sent as --effort.
+# `agy` rejects a model id with an effort suffix plus --effort. `model_effort_suffixes` lets the
+# router stop with a clear error instead of a failed run.
 [adapters.antigravity]
 base_args = ["--dangerously-skip-permissions"]
+effort_args = ["--effort", "{effort}"]
+model_effort_suffixes = ["-low", "-medium", "-high", "-xhigh", "-max"]
 
 # opencode over HTTP. It takes the effort as a per-prompt variant, not as a CLI flag.
 # It starts no terminal session, so it has no permission flags here.
@@ -201,6 +226,10 @@ effort_key = "effort"
 #   model     model id or alias for that adapter
 #   effort    optional; mapped through [adapters.<adapter>] effort_args or effort_key
 #   settings  optional; mapped through [adapters.<adapter>] settings_args
+#   effort_via  optional; "model" = the effort is already in the model id, so send no effort flag
+#   burn_effort / burn_model / burn_tier   optional stronger variant, used when [burn] applies:
+#               a higher effort on the same model, another model id, or another tier by name
+#   est_tokens  optional expected weighted tokens of one ticket, before history exists
 #   options   optional table; each key is written verbatim into `[adapter.dev]`
 #             (for example extra_args, stop_without_result_nudges). It wins over effort/settings.
 # The number of tiers must be len(settings.thresholds) + 1.

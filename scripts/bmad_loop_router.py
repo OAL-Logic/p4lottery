@@ -71,6 +71,22 @@ def load_config(path: Path | None) -> dict:
     pp = cfg.setdefault("probe_policy", {})
     pp.setdefault("min_remaining_5h", 0.10)
     pp.setdefault("min_remaining_7d", 0.10)
+    burn = cfg.setdefault("burn", {})
+    burn.setdefault("enabled", False)
+    burn.setdefault("hours_before_reset_5h", 1.5)
+    burn.setdefault("hours_before_reset_7d", 12)
+    burn.setdefault("min_remaining", 0.25)
+    burn.setdefault("min_score", 2)
+    burn.setdefault("reorder", False)
+    names = {t["name"] for t in cfg["tiers"]}
+    for t in cfg["tiers"]:
+        if t.get("burn_tier") and t["burn_tier"] not in names:
+            sys.exit(f"{chosen}: tier '{t['name']}' has burn_tier '{t['burn_tier']}', which is not a tier name")
+    for t in cfg["tiers"]:
+        for cand in (t, burn_variant(cfg, t)):
+            msg = effort_conflict(cfg, cand) if cand else ""
+            if msg:
+                sys.exit(f"{chosen}: {msg}")
     pol = cfg.setdefault("limits_policy", {})
     pol.setdefault("prefer", "stronger")
     pol.setdefault("allow_cheaper", False)
@@ -143,12 +159,26 @@ def tier_for(cfg: dict, points: int) -> int:
     return len(cfg["tiers"]) - 1
 
 
+def effort_conflict(cfg: dict, tier: dict) -> str:
+    """Some harnesses reject an effort flag with a model id that already carries an effort suffix."""
+    spec = cfg.get("adapters", {}).get(tier["adapter"], {})
+    suffixes = spec.get("model_effort_suffixes", [])
+    if tier.get("effort") and tier.get("effort_via") != "model" and "effort_args" in spec:
+        if any(str(tier["model"]).endswith(x) for x in suffixes):
+            return (f"tier '{tier['name']}': model '{tier['model']}' already has an effort suffix, so the effort flag "
+                    f"conflicts. Use a base model id with `effort`, or drop `effort` and keep the suffix.")
+    return ""
+
+
 def dev_block(cfg: dict, tier: dict) -> str:
     """Build the `[adapter.dev]` table. Adapter-specific flags come from `[adapters.<name>]`."""
     spec = cfg.get("adapters", {}).get(tier["adapter"], {})
+    conflict = effort_conflict(cfg, tier)
+    if conflict:
+        sys.exit(conflict)
     opts: dict = {}
     args = list(spec.get("base_args", []))
-    if tier.get("effort"):
+    if tier.get("effort") and tier.get("effort_via") != "model":
         if "effort_args" in spec:
             args += [a.replace("{effort}", tier["effort"]) for a in spec["effort_args"]]
         elif "effort_key" in spec:
@@ -629,6 +659,69 @@ def tier_block(cfg: dict, tier: dict, events: list, cools: list, now: float, est
     return True, "; ".join(reasons), known
 
 
+# --- Use-it-or-lose-it: spend quota that is about to reset ---------------------------------
+# Quota that is still unused when its window resets is lost. Near a reset, a tier whose quota
+# is healthy may run a stronger variant (higher effort, a stronger model, or another tier).
+
+
+def matching_buckets(tier: dict, buckets: list[dict]) -> list[dict]:
+    out = []
+    for b in buckets:
+        if b["adapter"] != tier["adapter"]:
+            continue
+        if b["models"] and not any(fnmatch.fnmatch(tier["model"] or "", g) for g in b["models"]):
+            continue
+        out.append(b)
+    return out
+
+
+def burn_state(cfg: dict, tier: dict, buckets: list[dict], now: float) -> tuple[bool, str]:
+    """True when a reset is near and every quota bucket of the tier has plenty left."""
+    cfgb = cfg["burn"]
+    mine = matching_buckets(tier, buckets)
+    if not mine or any(b["remaining"] < float(cfgb["min_remaining"]) for b in mine):
+        return False, ""
+    for b in mine:
+        hours = float(cfgb["hours_before_reset_5h" if b["window"] == "5h" else "hours_before_reset_7d"])
+        if b["reset"] and 0 < b["reset"] - now <= hours * 3600:
+            left = (b["reset"] - now) / 3600
+            return True, f"{b['adapter']} {b['window']} quota {b['remaining']:.0%} left, resets in {left:.1f}h"
+    return False, ""
+
+
+def burn_variant(cfg: dict, tier: dict) -> dict | None:
+    """The stronger variant of a tier, from its burn_tier, burn_model or burn_effort keys."""
+    if tier.get("burn_tier"):
+        return next(t for t in cfg["tiers"] if t["name"] == tier["burn_tier"])
+    if tier.get("burn_model") or tier.get("burn_effort"):
+        variant = dict(tier)
+        variant["name"] = f"{tier['name']}+burn"
+        if tier.get("burn_model"):
+            variant["model"] = tier["burn_model"]
+        if tier.get("burn_effort"):
+            variant["effort"] = tier["burn_effort"]
+        return variant
+    return None
+
+
+def try_burn(cfg: dict, tier: dict, points: int, buckets: list[dict], now: float) -> tuple[dict, str]:
+    """Swap to the burn variant when it makes sense for this ticket. Returns (tier, note)."""
+    if not cfg["burn"]["enabled"] or points < int(cfg["burn"]["min_score"]):
+        return tier, ""
+    variant = burn_variant(cfg, tier)
+    if not variant:
+        return tier, ""
+    burning, why = burn_state(cfg, tier, buckets, now)
+    if not burning:
+        return tier, ""
+    # The variant must also be on quota that is healthy and about to reset.
+    ok, _ = burn_state(cfg, variant, buckets, now)
+    blocked, _, _ = tier_block(cfg, variant, [], [], now, 0, buckets)
+    if blocked or not ok:
+        return tier, ""
+    return variant, f"burn: {why}; using {variant['name']}"
+
+
 def tier_estimate(cfg: dict, tier: dict, records: list[dict]) -> float:
     """Expected weighted tokens for one ticket on this tier: history mean, else the config value."""
     recent = [r["tokens_weighted"] for r in records if r.get("tier") == tier["name"] and r.get("tokens_weighted")][-10:]
@@ -805,9 +898,11 @@ def main() -> int:
     entries = load_entries()
     original = POLICY.read_text(encoding="utf-8")
     done: list[str] = []
+    if args.dry_run and (cfg.get("probes") or cfg.get("limits")) and not args.no_limits:
+        print_usage(cfg)
     try:
         while len(done) < args.max:
-            if not args.allow_concurrent:
+            if not args.allow_concurrent and not args.dry_run:
                 live = live_runs()
                 if live:
                     names = ", ".join(f"{r['run_id']} ({r['story_filter'] or 'all tickets'})" for r in live)
@@ -822,6 +917,20 @@ def main() -> int:
                 print("No ready ticket left.")
                 break
             row = ready[0]
+            if cfg["burn"]["enabled"] and cfg["burn"]["reorder"] and cfg.get("probes") and not args.no_limits and len(ready) > 1:
+                # While a quota burns, start the hardest ticket that can use it, not the first in order.
+                now0 = datetime.now().timestamp()
+                top_buckets = probe_buckets(cfg, now0)
+                best = None
+                for cand in ready:
+                    pts, _ = score(cfg, cand, entries.get((cand["epic"], int(cand["id"]))) if cand.get("id") is not None else None)
+                    base = tiers[tier_for(cfg, pts)]
+                    if pts >= int(cfg["burn"]["min_score"]) and burn_variant(cfg, base) and burn_state(cfg, base, top_buckets, now0)[0]:
+                        if best is None or pts > best[0]:
+                            best = (pts, cand)
+                if best and best[1] is not ready[0]:
+                    print(f"\nreorder: starting {best[1]['ref']} (score {best[0]}) first, because its quota is about to reset")
+                    row = best[1]
             entry = entries.get((row["epic"], int(row["id"]))) if row.get("id") is not None else None
             points, reasons = score(cfg, row, entry)
             idx = forced.get(row["ref"], tier_for(cfg, points))
@@ -855,6 +964,11 @@ def main() -> int:
                         print(f"  Waiting until {datetime.fromtimestamp(free_at):%m-%d %H:%M} for a tier to free up.")
                         time.sleep(max(60, free_at - now + 30))
             tier = tiers[idx]
+            if cfg["burn"]["enabled"] and row["ref"] not in forced and cfg.get("probes") and not args.no_limits:
+                nowb = datetime.now().timestamp()
+                tier, burn_note = try_burn(cfg, tier, points, probe_buckets(cfg, nowb), nowb)
+                if burn_note:
+                    note = (note + "; " if note else "") + burn_note
             print(f"  score={points} -> tier {idx} {tier['name']}  ({', '.join(reasons) or 'no signals'})")
             if note:
                 print(f"  {note}")
