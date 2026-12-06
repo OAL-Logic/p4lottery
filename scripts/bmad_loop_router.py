@@ -983,7 +983,7 @@ def print_usage(cfg: dict) -> None:
 
 # --- Concurrency guard ---------------------------------------------------------------------
 
-LOCK = ROOT / ".bmad-loop" / "router.lock"
+LOCK = ROOT / ".bmad-loop" / "router.local.lock"
 
 
 def _alive(pid: int) -> bool:
