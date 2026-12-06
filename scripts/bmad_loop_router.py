@@ -22,6 +22,7 @@ or pass `--config <path>`. The score is a heuristic. It is not validated against
 from __future__ import annotations
 
 import argparse
+import fnmatch
 from datetime import datetime
 import json
 import re
@@ -59,6 +60,17 @@ def load_config(path: Path | None) -> dict:
     st.setdefault("hard_cap", 6)
     st.setdefault("easy_cap", -3)
     cfg.setdefault("adapters", {})
+    for i, lim in enumerate(cfg.get("limits", [])):
+        if not lim.get("adapter") or not lim.get("window"):
+            sys.exit(f"{chosen}: limits[{i}] needs 'adapter' and 'window'")
+        if not (lim.get("budget_tokens") or lim.get("max_sessions")):
+            sys.exit(f"{chosen}: limits[{i}] needs 'budget_tokens' or 'max_sessions'")
+        parse_window(lim["window"])
+    pol = cfg.setdefault("limits_policy", {})
+    pol.setdefault("prefer", "stronger")
+    pol.setdefault("allow_cheaper", False)
+    pol.setdefault("when_all_blocked", "stop")
+    pol.setdefault("max_wait_hours", 6)
     cfg.setdefault("keywords", {}).setdefault("hard", {})
     cfg["keywords"].setdefault("easy", {})
     return cfg
@@ -376,6 +388,179 @@ def adapt_tier(cfg: dict, records: list[dict], idx: int) -> tuple[int, str]:
     return idx, ""
 
 
+# --- Usage limits per harness and model --------------------------------------------------
+
+
+def parse_window(text: str) -> float:
+    """Parse '90m', '5h', '24h' or '7d' into seconds."""
+    m = re.fullmatch(r"(\d+)([mhd])", str(text).strip())
+    if not m:
+        sys.exit(f"bad window '{text}': use a number plus m, h or d (for example 5h, 7d)")
+    return int(m.group(1)) * {"m": 60, "h": 3600, "d": 86400}[m.group(2)]
+
+
+def usage_events(since: float) -> list[tuple[float, str, str, float]]:
+    """(time, adapter, model, weighted tokens) for every finished session in the run journals.
+
+    This reads all bmad-loop runs (any role, any launcher), not only router runs.
+    Only the weighted tokens that bmad-loop reports are known. Usage outside bmad-loop is invisible.
+    """
+    events = []
+    for journal in RUNS_DIR.glob("*/journal.jsonl"):
+        try:
+            if journal.stat().st_mtime < since:
+                continue
+        except OSError:
+            continue
+        sessions: dict[str, tuple[str, str]] = {}
+        for e in read_journal(journal.parent):
+            if e.get("kind") == "session-start":
+                sessions[e.get("task_id")] = (e.get("adapter") or "", e.get("model") or "")
+            elif e.get("kind") == "session-end" and e.get("task_id") in sessions:
+                ts = float(e.get("ts") or 0)
+                if ts >= since:
+                    events.append((ts, *sessions[e["task_id"]], float(e.get("tokens_weighted") or 0)))
+    return events
+
+
+def _to_epoch(value) -> float | None:
+    try:
+        return float(value)
+    except (TypeError, ValueError):
+        pass
+    try:
+        return datetime.fromisoformat(str(value)).timestamp()
+    except ValueError:
+        return None
+
+
+def cooldowns(now: float) -> list[tuple[str, str, float]]:
+    """(adapter, model, until) for runs that a harness usage limit paused and that have not reset.
+
+    bmad-loop records `paused_limit_class` and `paused_reset_at`. The value formats are not
+    verified here: an unreadable reset time is ignored.
+    """
+    found = []
+    for state_file in RUNS_DIR.glob("*/state.json"):
+        try:
+            state = json.loads(state_file.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        until = _to_epoch(state.get("paused_reset_at")) if state.get("paused_limit_class") else None
+        if not until or until <= now:
+            continue
+        stage = state.get("paused_stage") or "dev"
+        events = read_journal(state_file.parent)
+        starts = [e for e in events if e.get("kind") == "session-start" and e.get("role") == stage]
+        if starts:
+            found.append((starts[-1].get("adapter") or "", starts[-1].get("model") or "", until))
+    return found
+
+
+def _match(adapter: str, model: str, want_adapter: str, want_model: str | None) -> bool:
+    return adapter == want_adapter and (not want_model or fnmatch.fnmatch(model or "", want_model))
+
+
+def limit_usage(lim: dict, events: list, now: float) -> tuple[float, int, list]:
+    window = parse_window(lim["window"])
+    inside = sorted(
+        (e for e in events if now - window < e[0] <= now and _match(e[1], e[2], lim["adapter"], lim.get("model"))),
+        key=lambda e: e[0],
+    )
+    return sum(e[3] for e in inside), len(inside), inside
+
+
+def tier_block(cfg: dict, tier: dict, events: list, cools: list, now: float, est: float) -> tuple[bool, str, float | None]:
+    """Is the tier blocked now? Returns (blocked, reason, time it frees up or None if unknown)."""
+    reasons, frees = [], []
+    for adapter, model, until in cools:
+        if _match(tier["adapter"], tier["model"], adapter, model):
+            reasons.append(f"usage-limit pause until {datetime.fromtimestamp(until):%m-%d %H:%M}")
+            frees.append(until)
+    for lim in cfg.get("limits", []):
+        if not _match(tier["adapter"], tier["model"], lim["adapter"], lim.get("model")):
+            continue
+        used, sessions, inside = limit_usage(lim, events, now)
+        budget, cap = lim.get("budget_tokens"), lim.get("max_sessions")
+        over_tokens = bool(budget) and used + est > budget
+        over_sessions = bool(cap) and sessions + 1 > cap
+        if not (over_tokens or over_sessions):
+            continue
+        what = f"{used:,.0f}+{est:,.0f}/{budget:,.0f} tokens" if over_tokens else f"{sessions}/{cap} sessions"
+        reasons.append(f"{lim.get('name') or lim['adapter']} {lim['window']}: {what}")
+        # Find when enough old usage leaves the rolling window.
+        window, t_used, t_n, free_at = parse_window(lim["window"]), used, sessions, None
+        for ev in inside:
+            t_used -= ev[3]
+            t_n -= 1
+            if not ((budget and t_used + est > budget) or (cap and t_n + 1 > cap)):
+                free_at = ev[0] + window
+                break
+        frees.append(free_at)
+    if not reasons:
+        return False, "", None
+    known = None if any(f is None for f in frees) else max(frees)
+    return True, "; ".join(reasons), known
+
+
+def tier_estimate(cfg: dict, tier: dict, records: list[dict]) -> float:
+    """Expected weighted tokens for one ticket on this tier: history mean, else the config value."""
+    recent = [r["tokens_weighted"] for r in records if r.get("tier") == tier["name"] and r.get("tokens_weighted")][-10:]
+    return sum(recent) / len(recent) if recent else float(tier.get("est_tokens", 0))
+
+
+def pick_available(cfg: dict, idx: int, events: list, cools: list, now: float, records: list[dict]):
+    """Return (tier index or None, note, earliest free time or None).
+
+    A blocked tier gives way to the nearest free tier. Direction order comes from
+    `[limits_policy]`: `prefer` first, and the other way only when `allow_cheaper` is true
+    (a cheaper tier for a hard ticket is a quality risk, so it is opt-in).
+    """
+    tiers, pol = cfg["tiers"], cfg["limits_policy"]
+    order = [idx]
+    stronger = list(range(idx + 1, len(tiers)))
+    cheaper = list(range(idx - 1, -1, -1))
+    if pol["prefer"] == "stronger":
+        order += stronger + (cheaper if pol["allow_cheaper"] else [])
+    else:
+        order += (cheaper if pol["allow_cheaper"] else []) + stronger
+    frees, first_reason = [], ""
+    for cand in order:
+        blocked, reason, free_at = tier_block(cfg, tiers[cand], events, cools, now, tier_estimate(cfg, tiers[cand], records))
+        if not blocked:
+            note = "" if cand == idx else f"limits: tier {idx} '{tiers[idx]['name']}' is blocked ({first_reason}); using tier {cand}"
+            return cand, note, None
+        if cand == idx:
+            first_reason = reason
+        frees.append(free_at)
+    known = None if any(f is None for f in frees) else min(frees)
+    return None, f"limits: no tier is free ({first_reason})", known
+
+
+def print_usage(cfg: dict) -> None:
+    now = datetime.now().timestamp()
+    limits = cfg.get("limits", [])
+    if not limits:
+        print("No [[limits]] in the config.")
+        return
+    longest = max(parse_window(lim["window"]) for lim in limits)
+    events = usage_events(now - longest)
+    print("Usage from bmad-loop run journals only (weighted tokens). Other use of the same quota is invisible.")
+    for lim in limits:
+        used, sessions, inside = limit_usage(lim, events, now)
+        parts = []
+        if lim.get("budget_tokens"):
+            parts.append(f"{used:,.0f}/{lim['budget_tokens']:,.0f} tokens ({used / lim['budget_tokens']:.0%})")
+        if lim.get("max_sessions"):
+            parts.append(f"{sessions}/{lim['max_sessions']} sessions")
+        reset = f", oldest entry leaves at {datetime.fromtimestamp(inside[0][0] + parse_window(lim['window'])):%m-%d %H:%M}" if inside else ""
+        warn = " WARN" if lim.get("budget_tokens") and used / lim["budget_tokens"] >= float(lim.get("warn_at", 0.8)) else ""
+        label = f"{lim.get('name') or lim['adapter']} [{lim['adapter']}/{lim.get('model') or '*'}] {lim['window']}"
+        print(f"  {label}: {', '.join(parts)}{reset}{warn}")
+    for adapter, model, until in cooldowns(now):
+        print(f"  usage-limit pause: {adapter}/{model} until {datetime.fromtimestamp(until):%m-%d %H:%M}")
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--epic", help="only tickets whose ref starts with '<epic>.'")
@@ -385,6 +570,8 @@ def main() -> int:
     ap.add_argument("--adaptive", action="store_true", help="raise a tier when its recent rework rate is too high")
     ap.add_argument("--report", action="store_true", help="print outcome statistics per tier, then exit")
     ap.add_argument("--suggest", action="store_true", help="print config change hints from the history, then exit")
+    ap.add_argument("--usage", action="store_true", help="print usage against [[limits]], then exit")
+    ap.add_argument("--no-limits", action="store_true", help="ignore [[limits]] for this run")
     ap.add_argument("--backfill", action="store_true", help="import past bmad-loop runs into the history, then exit")
     ap.add_argument("--force", action="append", default=[], metavar="REF=TIER", help="fixed tier index")
     args = ap.parse_args()
@@ -400,6 +587,9 @@ def main() -> int:
         if args.suggest:
             print()
             print_suggestions(cfg, records)
+        return 0
+    if args.usage:
+        print_usage(cfg)
         return 0
     adaptive_on = args.adaptive or bool(cfg.get("adaptive", {}).get("enabled"))
     history = load_history()
@@ -431,10 +621,34 @@ def main() -> int:
             points, reasons = score(cfg, row, entry)
             idx = forced.get(row["ref"], tier_for(cfg, points))
             note = ""
+            print(f"\n[{row['ref']}] {row['title'][:80]}")
             if adaptive_on and row["ref"] not in forced:
                 idx, note = adapt_tier(cfg, history, idx)
+            if cfg.get("limits") and not args.no_limits:
+                if row["ref"] in forced:
+                    pass  # A forced tier is obeyed, even over a limit.
+                else:
+                    while True:
+                        now = datetime.now().timestamp()
+                        longest = max(parse_window(lim["window"]) for lim in cfg["limits"])
+                        new_idx, lim_note, free_at = pick_available(
+                            cfg, idx, usage_events(now - longest), cooldowns(now), now, history
+                        )
+                        if new_idx is not None:
+                            if lim_note:
+                                note = (note + "; " if note else "") + lim_note
+                            idx = new_idx
+                            break
+                        print(f"  {lim_note}")
+                        wait_cap = float(cfg["limits_policy"]["max_wait_hours"]) * 3600
+                        waits = cfg["limits_policy"]["when_all_blocked"] == "wait"
+                        if args.dry_run or not waits or free_at is None or free_at - now > wait_cap:
+                            when = f"free at {datetime.fromtimestamp(free_at):%m-%d %H:%M}" if free_at else "free time unknown"
+                            print(f"  Stopping: all tiers are blocked ({when}).")
+                            return 0 if args.dry_run else 4
+                        print(f"  Waiting until {datetime.fromtimestamp(free_at):%m-%d %H:%M} for a tier to free up.")
+                        time.sleep(max(60, free_at - now + 30))
             tier = tiers[idx]
-            print(f"\n[{row['ref']}] {row['title'][:80]}")
             print(f"  score={points} -> tier {idx} {tier['name']}  ({', '.join(reasons) or 'no signals'})")
             if note:
                 print(f"  {note}")

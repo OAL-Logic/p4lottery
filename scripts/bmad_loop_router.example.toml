@@ -41,6 +41,64 @@ min_samples = 5        # do nothing until the tier has this many records
 max_rework_rate = 0.4  # raise the tier when the rework rate reaches this value
 
 # ---------------------------------------------------------------------------------------
+# USAGE LIMITS: keep runs inside the session, hourly, daily or weekly quota of each harness.
+#
+# The router adds up the weighted tokens of every finished bmad-loop session (dev, review,
+# triage, retro) in `.bmad-loop/runs`, per adapter and model, over a rolling window.
+# Before each ticket it checks the chosen tier. A tier that would go over a limit gives way
+# to the nearest free tier (see [limits_policy]). Run `--usage` to see the numbers.
+#
+# Honest limits of this feature:
+#   - Budgets are YOUR estimate of the share the loop may use. Providers do not publish exact
+#     token quotas, and their windows may not be rolling. Calibrate by experience.
+#   - Only usage that bmad-loop journals is counted. Interactive chats, other tools and other
+#     machines that share the same quota are invisible. Leave headroom in the budget.
+#   - bmad-loop also pauses a run when a harness reports a usage limit. The router reads that
+#     pause and treats the adapter and model as blocked until the reset time. The format of the
+#     reset time is not verified here.
+#
+# Keys of a [[limits]] table:
+#   name           label for messages
+#   adapter        adapter name (as in the tiers)
+#   model          optional glob (for example "gemini-4-*"); empty = every model of the adapter
+#   window         rolling window: a number plus m, h or d (90m, 5h, 24h, 7d)
+#   budget_tokens  weighted-token budget inside the window
+#   max_sessions   alternative or extra cap: sessions inside the window
+#   warn_at        fraction of budget_tokens that marks WARN in `--usage` (default 0.8)
+# A tier may share several limits (for example a 5h window and a 7d window).
+# A tier's `est_tokens` is the expected cost of one ticket before any history exists.
+# After that, the mean of its recent recorded tickets is used.
+#
+# [[limits]]
+# name = "claude 5h session"
+# adapter = "claude"
+# window = "5h"
+# budget_tokens = 2_000_000
+#
+# [[limits]]
+# name = "claude weekly"
+# adapter = "claude"
+# window = "7d"
+# budget_tokens = 15_000_000
+#
+# [[limits]]
+# name = "agy 5h"
+# adapter = "antigravity"
+# window = "5h"
+# budget_tokens = 3_000_000
+
+[limits_policy]
+# Direction to search when a tier is blocked: "stronger" or "cheaper".
+prefer = "stronger"
+# Allow a cheaper tier when no stronger one is free. A hard ticket on a weak model is a
+# quality risk, so this is off by default.
+allow_cheaper = false
+# When every tier is blocked: "stop" (exit with code 4) or "wait" (sleep until one frees up).
+when_all_blocked = "stop"
+# With "wait": give up when the earliest free time is further away than this.
+max_wait_hours = 6
+
+# ---------------------------------------------------------------------------------------
 # ADAPTERS: how each harness receives flags. Used only when a tier names that adapter.
 #
 # Keys, all optional:

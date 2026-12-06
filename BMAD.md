@@ -124,6 +124,29 @@ Known limits of the signal:
 - Small samples give noisy rates. The router reports `n` and ignores tiers below `min_samples`.
 - In the current runs the separate review session is skipped (`review-skipped`, `review: quick`). Rework therefore reflects retries and failed verify commands, not review findings.
 
+### Usage limits
+
+The router can keep runs inside the quota of each harness. Add `[[limits]]` tables to the router config. See the example file.
+
+```bash
+python3 scripts/bmad_loop_router.py --usage      # usage against each limit
+python3 scripts/bmad_loop_router.py --dry-run    # plan, with limits applied
+python3 scripts/bmad_loop_router.py --no-limits  # ignore limits for one run
+```
+
+- The router sums the weighted tokens of every finished `bmad-loop` session in `.bmad-loop/runs`. It does this per adapter and model, over a rolling window (`5h`, `7d`).
+- Before each ticket it checks the chosen tier. A blocked tier gives way to the nearest free tier. The search goes `prefer` first. The other direction needs `allow_cheaper = true`.
+- When all tiers are blocked, `when_all_blocked` selects `stop` (exit code 4) or `wait`. With `wait`, the router sleeps until a tier frees up, up to `max_wait_hours`.
+- A forced tier (`--force`) ignores the limits.
+- A run that a harness usage limit paused makes that adapter and model blocked until the reset time.
+
+Known limits:
+
+- A budget is your own estimate. Providers do not publish exact token quotas.
+- Only usage that `bmad-loop` journals counts. Interactive chats and other tools on the same quota are invisible.
+- The check uses the mean cost of the tier's recent tickets. One expensive ticket can still pass the limit.
+- The reset-time format of a paused run is not verified. Test it on the first real limit pause.
+
 ### Limits
 
 - The router changes only the dev stage. Review, triage and retro keep their own tables.
