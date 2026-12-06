@@ -59,6 +59,7 @@ def test_normalize_locale(raw, expected):
 
 
 def test_resolve_locale_hierarchy(monkeypatch):
+    monkeypatch.delenv("P4_LOCALE", raising=False)
     monkeypatch.delenv("LOTTERY_LOCALE", raising=False)
     monkeypatch.delenv("LANG", raising=False)
 
@@ -333,3 +334,66 @@ def test_locale_catalogs_parity():
                 assert loc_ph == en_ph, (
                     f"[{loc}] Placeholder mismatch for '{key}': expected {en_ph}, got {loc_ph}"
                 )
+
+
+def test_resolve_locale_p4_locale_env(monkeypatch):
+    """Verify P4_LOCALE acts as environment fallback and precedes LOTTERY_LOCALE/LANG."""
+    monkeypatch.setenv("P4_LOCALE", "zh-CN")
+    monkeypatch.setenv("LOTTERY_LOCALE", "fr")
+    monkeypatch.setenv("LANG", "es_ES.UTF-8")
+    assert resolve_locale() == "zh_cn"
+
+    monkeypatch.delenv("P4_LOCALE", raising=False)
+    assert resolve_locale() == "fr"
+
+
+def test_cli_root_locale_flag_and_p4_locale_env(monkeypatch):
+    """Verify root --locale/-l and P4_LOCALE activate locale before command execution and propagate to subcommands."""
+    from typer.testing import CliRunner
+    from engine.cli.main import app
+    import engine.cli.commands.news as news_mod
+
+    runner = CliRunner()
+    original = get_locale()
+    observed = {}
+
+    def fake_news(lottery=None, locale=None):
+        observed["active"] = get_locale()
+        observed["resolved"] = resolve_locale(cli_locale=locale, game_id=lottery or "br/mega-sena")
+
+    monkeypatch.setattr(news_mod, "news", fake_news)
+    try:
+        monkeypatch.delenv("P4_LOCALE", raising=False)
+        monkeypatch.delenv("LOTTERY_LOCALE", raising=False)
+        monkeypatch.delenv("LANG", raising=False)
+
+        res = runner.invoke(app, ["--locale", "zh_cn", "news", "br/mega-sena"])
+        assert res.exit_code == 0
+        assert observed == {"active": "zh_cn", "resolved": "zh_cn"}
+
+        res = runner.invoke(app, ["-l", "es", "news", "br/mega-sena"])
+        assert res.exit_code == 0
+        assert observed == {"active": "es", "resolved": "es"}
+
+        monkeypatch.setenv("P4_LOCALE", "fr")
+        res = runner.invoke(app, ["news", "br/mega-sena"])
+        assert res.exit_code == 0
+        assert observed == {"active": "fr", "resolved": "fr"}
+
+        # --locale overrides P4_LOCALE
+        res = runner.invoke(app, ["--locale", "de", "news", "br/mega-sena"])
+        assert res.exit_code == 0
+        assert observed == {"active": "de", "resolved": "de"}
+
+        # Invalid locale falls back to DEFAULT_LOCALE ('en')
+        monkeypatch.delenv("P4_LOCALE", raising=False)
+        res = runner.invoke(app, ["--locale", "invalid_xyz", "news", "br/mega-sena"])
+        assert res.exit_code == 0
+        assert observed == {"active": DEFAULT_LOCALE, "resolved": DEFAULT_LOCALE}
+
+        # Subcommand --locale overrides root --locale
+        res = runner.invoke(app, ["--locale", "zh_cn", "news", "br/mega-sena", "--locale", "pt_br"])
+        assert res.exit_code == 0
+        assert observed == {"active": "zh_cn", "resolved": "pt_br"}
+    finally:
+        set_locale(original)
