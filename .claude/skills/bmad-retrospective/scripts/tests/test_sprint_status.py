@@ -36,8 +36,8 @@ FIXTURE = """\
 #   backlog        - not yet started
 #   ready-for-dev  - ready to be implemented
 #   done           - completed
-generated: "01-01-2026 09:00"
-last_updated: "01-01-2026 09:00"
+generated: "2026-01-01 09:00"
+last_updated: "2026-01-01 09:00"
 project: "Demo Project"
 project_key: "DEMO"
 tracking_system: "file"
@@ -60,8 +60,8 @@ ACTION_FIXTURE = """\
 # Sprint Status Tracking
 # STATUS DEFINITIONS:
 #   open           - committed during a retrospective, not yet addressed
-generated: "01-01-2026 09:00"
-last_updated: "01-01-2026 09:00"
+generated: "2026-01-01 09:00"
+last_updated: "2026-01-01 09:00"
 development_status:
   1-1-a: done
   epic-1-retrospective: optional
@@ -91,7 +91,7 @@ action_items:
 # Three spellings of the same scalar, to pin that a status write never re-styles
 # the line it lands on.
 STYLE_FIXTURE = """\
-last_updated: "01-01-2026 09:00"
+last_updated: "2026-01-01 09:00"
 development_status:
   1-1-a: done
   epic-1-retrospective: optional
@@ -458,7 +458,7 @@ def test_update_sets_retro_and_appends_action(tmp_path):
 
 def test_update_rejects_typed_retrospective_status_before_writing(tmp_path):
     fixture = (
-        "last_updated: 01-01-2026 09:00\n"
+        "last_updated: 2026-01-01 09:00\n"
         "development_status:\n"
         "  1-1-a: done\n"
         "  epic-1-retrospective: 2026-01-01\n"
@@ -642,7 +642,7 @@ def test_template_round_trip_changes_only_last_updated(tmp_path):
     target.write_text(source, encoding="utf-8")
 
     proc = _run(
-        ["update", "--file", str(target), "--epic", "1", "--date", "01-01-2026 09:00"]
+        ["update", "--file", str(target), "--epic", "1", "--date", "2026-01-01 09:00"]
     )
     assert proc.returncode == 0, proc.stderr
     assert _json(proc)["ok"] is True
@@ -652,7 +652,7 @@ def test_template_round_trip_changes_only_last_updated(tmp_path):
     assert len(before) == len(after)
     changed = [(b, a) for b, a in zip(before, after) if b != a]
     assert len(changed) == 1, changed
-    assert changed[0][1] == "last_updated: 01-01-2026 09:00"
+    assert changed[0][1] == "last_updated: 2026-01-01 09:00"
     # The pre-existing action item keeps its 2-space sequence indent.
     assert "  - epic: 1" in after
 
@@ -911,7 +911,7 @@ def test_atomic_write_preserves_mode_and_leaves_no_temp_file(tmp_path):
 def test_retro_key_found_is_null_without_the_flag(tmp_path):
     # No development_status key at all: the update must not conjure one, and
     # retro_key_found must say "not asked" rather than "absent".
-    fixture = 'project: "Demo"\nlast_updated: "01-01-2026 09:00"\n'
+    fixture = 'project: "Demo"\nlast_updated: "2026-01-01 09:00"\n'
     target = tmp_path / "sprint-status.yaml"
     target.write_text(fixture, encoding="utf-8")
     proc = _run(["update", "--file", str(target), "--epic", "1"])
@@ -1022,8 +1022,8 @@ def test_date_is_normalized_to_the_canonical_format(tmp_path):
         ["update", "--file", str(target), "--epic", "1", "--date", "1-2-2026 9:05"]
     )
     assert proc.returncode == 0, proc.stderr
-    assert _json(proc)["last_updated"] == "01-02-2026 09:05"
-    assert _load(target)["last_updated"] == "01-02-2026 09:05"
+    assert _json(proc)["last_updated"] == "2026-01-02 09:05"
+    assert _load(target)["last_updated"] == "2026-01-02 09:05"
 
 
 def test_malformed_date_is_rejected(tmp_path):
@@ -1088,7 +1088,7 @@ def test_set_action_status_changes_exactly_one_line(tmp_path):
     # with the same text it already held, so the whole file differs by one line.
     target = _write_action_fixture(tmp_path)
     proc = _run(
-        ["update", "--file", str(target), "--epic", "1", "--date", "01-01-2026 09:00",
+        ["update", "--file", str(target), "--epic", "1", "--date", "2026-01-01 09:00",
          "--set-action-status", '[{"id":"epic-1-retro-item-1-x","status":"done"}]']
     )
     assert proc.returncode == 0, proc.stderr
@@ -1489,7 +1489,7 @@ def test_status_write_preserves_every_scalar_style(tmp_path):
     )
     proc = _run(
         ["update", "--file", str(target), "--epic", "1", "--date",
-         "01-01-2026 09:00", "--set-action-status", payload]
+         "2026-01-01 09:00", "--set-action-status", payload]
     )
     assert proc.returncode == 0, proc.stderr
     assert _json(proc)["action_items_updated"] == 3
@@ -1515,7 +1515,7 @@ def test_empty_status_array_is_a_no_op(tmp_path):
     target = _write_action_fixture(tmp_path)
     proc = _run(
         ["update", "--file", str(target), "--epic", "1", "--date",
-         "01-01-2026 09:00", "--set-action-status", "[]"]
+         "2026-01-01 09:00", "--set-action-status", "[]"]
     )
     assert proc.returncode == 0, proc.stderr
     assert _json(proc)["action_items_updated"] == 0
@@ -1562,7 +1562,7 @@ def test_post_write_status_mismatch_restores(tmp_path, monkeypatch, capsys):
 
     monkeypatch.setattr(mod, "_load_yaml", flaky)
     args = mod.build_parser().parse_args(
-        ["update", "--file", str(target), "--epic", "1", "--date", "01-01-2026 09:00",
+        ["update", "--file", str(target), "--epic", "1", "--date", "2026-01-01 09:00",
          "--set-action-status", '[{"id":"epic-1-retro-item-1-x","status":"done"}]']
     )
     with pytest.raises(SystemExit) as excinfo:
