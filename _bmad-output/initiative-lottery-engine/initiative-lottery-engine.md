@@ -8,9 +8,19 @@ covers: []
 sources:
   - _bmad-output/initiative-lottery-engine/spec-lottery-analytics-web-app/SPEC.md
   - _bmad-output/initiative-lottery-engine/prd-lottery-engine/prd-lottery-engine.md
+  - _bmad-output/initiative-lottery-engine/academic-lit-lottery-choice-bias-validation-2026-11-27/academic-lit-lottery-choice-bias-validation-2026-11-27.md
+  - _bmad-output/initiative-lottery-engine/competitive-lottery-analytics-web-app-2026-11-27/competitive-lottery-analytics-web-app-2026-11-27.md
+  - _bmad-output/initiative-lottery-engine/technical-quantum-astro-agentic-synthesis-for-v110-research-2026-05-14/technical-quantum-astro-agentic-synthesis-for-v110-research-2026-05-14.md
+  - _bmad-output/initiative-lottery-engine/sprint-change-proposal-2026-12-05/sprint-change-proposal-2026-12-05.md
+  - _bmad-output/initiative-lottery-engine/design-thinking-2026-11-26.md
+  - _bmad-output/initiative-lottery-engine/forge-pattern-flow-dashboard-and-chat/forged-idea.md
 companions:
   - _bmad-output/initiative-lottery-engine/architecture-lottery-engine-2026-11-27/architecture-lottery-engine-2026-11-27.md
   - _bmad-output/initiative-lottery-engine/ux-lottery-engine-2026-11-26/ux-lottery-engine-2026-11-26.md
+  - _bmad-output/initiative-lottery-engine/arch-lottery-observatory-2026-11-27/arch-lottery-observatory-2026-11-27.md
+  - _bmad-output/initiative-lottery-engine/web-pwa-architecture/web-pwa-architecture.md
+  - _bmad-output/initiative-lottery-engine/web-pwa-contracts/web-pwa-contracts.md
+  - _bmad-output/initiative-lottery-engine/ux-design-specification/ux-design-specification.md
 after: []
 status: in-progress
 risk: medium
@@ -102,6 +112,16 @@ Analysts and players explore any supported lottery with honest, transparent, pri
 - spec - _bmad-output/initiative-lottery-engine/spec-lottery-analytics-web-app/SPEC.md (Web Edition contract for Epics 6-9, with its companions)
 - prd - _bmad-output/initiative-lottery-engine/prd-lottery-engine/prd-lottery-engine.md
 - architecture - _bmad-output/initiative-lottery-engine/architecture-lottery-engine-2026-11-27/architecture-lottery-engine-2026-11-27.md
+- research - _bmad-output/initiative-lottery-engine/academic-lit-lottery-choice-bias-validation-2026-11-27/academic-lit-lottery-choice-bias-validation-2026-11-27.md (choice-bias evidence behind Epic 13)
+- research - _bmad-output/initiative-lottery-engine/competitive-lottery-analytics-web-app-2026-11-27/competitive-lottery-analytics-web-app-2026-11-27.md (competitive scan behind the Web Edition)
+- research - _bmad-output/initiative-lottery-engine/technical-quantum-astro-agentic-synthesis-for-v110-research-2026-05-14/technical-quantum-astro-agentic-synthesis-for-v110-research-2026-05-14.md (quantum-astro synthesis behind the resonance bridge)
+- decision - _bmad-output/initiative-lottery-engine/sprint-change-proposal-2026-12-05/sprint-change-proposal-2026-12-05.md (approved 2026-12-05: Epic 11 first, epics 13-15 added)
+- research - _bmad-output/initiative-lottery-engine/design-thinking-2026-11-26.md (design-thinking session that framed the observatory)
+- research - _bmad-output/initiative-lottery-engine/forge-pattern-flow-dashboard-and-chat/forged-idea.md (forged idea behind Epic 15)
+- architecture - _bmad-output/initiative-lottery-engine/arch-lottery-observatory-2026-11-27/arch-lottery-observatory-2026-11-27.md (Epic 14 observatory spine)
+- architecture - _bmad-output/initiative-lottery-engine/web-pwa-architecture/web-pwa-architecture.md (web architecture; the spine and web/src/contracts/index.ts win until Story 12.6)
+- contract - _bmad-output/initiative-lottery-engine/web-pwa-contracts/web-pwa-contracts.md (web wire formats and schemas)
+- design - _bmad-output/initiative-lottery-engine/ux-design-specification/ux-design-specification.md (v11.1 Prophet dashboard UX)
 - design - DESIGN.md
 - design - EXPERIENCE.md
 
@@ -109,6 +129,7 @@ Analysts and players explore any supported lottery with honest, transparent, pri
 
 - Decision: Migrated from the BMad v6 layout on 2026-12-06; v6 sources are in `archive-v6/`.
 - Decision: Epic 11 was pulled ahead of Epics 8-10 by the 2026-12-05 course correction (see sprint-change-proposal-2026-12-05).
+- Decision: 2026-12-05 `web-pwa-architecture.md` is a companion; `ARCHITECTURE-SPINE` and `web/src/contracts/index.ts` win on Epic 6+ paths, stores and routes until Story 12.6 reconciles it.
 - Parked: v6 `epic-0` (v10.0 pre-public baseline) is historical and not a ticket.
 - Action item: Exempt /telemetry and Upgrade: websocket from CacheMiddleware and middleware.Timeout(60s) in gateway/main.go, add sync.RWMutex on cache, and add a router-level go test -race WebSocket test in CI (owner Amelia, epic 2, v6 id `epic-2-retro-item-2-exempt-telemetry-and-upgrade-websocket-f`)
 - Action item: Redact PII parameters in BaseStrategy.suggest metadata.parameters, stop sending raw full_name/birth_date from app/App.tsx (wire intentional_hash), and replace Operator X fallback with GEMINI ENGINE (owner Amelia, epic 2, v6 id `epic-2-retro-item-3-redact-pii-parameters-in-basestrategy-su`)

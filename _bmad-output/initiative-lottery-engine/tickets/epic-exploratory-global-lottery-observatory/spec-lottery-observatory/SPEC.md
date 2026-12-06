@@ -9,7 +9,7 @@ companions:
   - ../../../docs/adr/0004-global-lottery-game-compatibility-and-feature-isolation.md
   - ../../../docs/adr/0005-fringe-crazy-theories-and-popperian-falsification.md
 sources:
-  - ../../design-thinking-2026-11-26.md
+  - ../../../design-thinking-2026-11-26.md
 ---
 
 > **Canonical contract.** This SPEC and the files in `companions:` are the complete, preservation-validated contract for what to build, test, and validate. Source documents listed in frontmatter are for traceability — consult them only if you need narrative rationale or prose color this contract intentionally omits.
