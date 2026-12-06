@@ -7,7 +7,7 @@ covers: ["R31", "R32", "R33", "R34"]
 sources: []
 companions: []
 after: []
-refined: false
+refined: true
 risk: low
 ---
 
@@ -19,7 +19,7 @@ Verified Covering Wheel Lab, Full-History Checker & Monte Carlo Simulator
 
 ## Outcome
 
-Verified Covering Wheel Lab, Full-History Checker & Monte Carlo Simulator
+Players build verified covering wheels, prove the guarantee on simulated draws, check any ticket against every past draw, and run backtests and Monte Carlo off the main thread.
 
 ## Requirements
 
@@ -31,11 +31,14 @@ Verified Covering Wheel Lab, Full-History Checker & Monte Carlo Simulator
 ## Done when
 
 - Every story of this epic is done.
-- The goal above holds on the code (drafted by the migration; unconfirmed).
+- Deterministic results match the Python golden master within 1e-9.
+- Monte Carlo runs 100,000 trials with progress and cancel.
+- Each capability passes on `br/mega-sena`, `br/lotofacil` and `us/powerball`.
 
 ## Boundaries
 
-- Stories of sibling epics are out of scope.
+- No algorithm here claims better win odds.
+- Changes to the Python engine are out of scope.
 
 ## References
 
@@ -44,3 +47,4 @@ Verified Covering Wheel Lab, Full-History Checker & Monte Carlo Simulator
 ## Notes
 
 - Decision: Migrated from v6 `epics.md` Epic 8 on 2026-12-06.
+- Decision: 2026-12-06 Refined with the user (Sofia). Parent lines and existing specs settle the scope, so no epic PRD is needed.

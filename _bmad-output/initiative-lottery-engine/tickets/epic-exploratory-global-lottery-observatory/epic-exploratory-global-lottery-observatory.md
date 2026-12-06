@@ -12,7 +12,7 @@ companions:
   - _bmad-output/initiative-lottery-engine/tickets/epic-exploratory-global-lottery-observatory/spec-lottery-observatory/validation-protocol.md
 after: []
 status: in-progress
-refined: false
+refined: true
 risk: low
 ---
 
@@ -24,7 +24,7 @@ Evolve `p4lottery` into a transparent, 3-altitude (*Ritual / Explorer / Lab*) mu
 
 ## Outcome
 
-Evolve `p4lottery` into a transparent, 3-altitude (*Ritual / Explorer / Lab*) multi-disciplinary global lottery observatory uniting lens blending, orthodox combinatorial hygiene, 3-second Ticket X-Ray, Popperian falsification, responsible-play guardrails, and an extensible 30-line Hypothesis Plugin SDK.
+Players blend scoring lenses, X-Ray every ticket and test strategies against a random baseline, with honest odds and no streak-chasing language.
 
 ## Requirements
 
@@ -37,11 +37,15 @@ Evolve `p4lottery` into a transparent, 3-altitude (*Ritual / Explorer / Lab*) mu
 ## Done when
 
 - Every story of this epic is done.
-- The goal above holds on the code (drafted by the migration; unconfirmed).
+- Each capability passes on `br/mega-sena`, `br/lotofacil` and `us/powerball`.
+- A hygiene change leaves the scorer weights byte-identical.
+- Esoteric lenses stay out of auto-ensembles (ADR-0005).
+- `python3 scripts/check_no_pii.py` exits 0.
 
 ## Boundaries
 
-- Stories of sibling epics are out of scope.
+- Real-money wagering is out of scope.
+- The pilot targets (85% decode the X-Ray in 3 seconds, 80% rate the guardrails helpful) are not requirement clauses.
 
 ## References
 
@@ -52,3 +56,4 @@ Evolve `p4lottery` into a transparent, 3-altitude (*Ritual / Explorer / Lab*) mu
 
 - Decision: Migrated from v6 `epics.md` Epic 14 on 2026-12-06.
 - Source: `_bmad-output/initiative-lottery-engine/tickets/epic-exploratory-global-lottery-observatory/spec-lottery-observatory/SPEC.md` (`CAP-1`–`CAP-8`), `stories.yaml` (1:1 story numbering `14.1`–`14.14`), `DESIGN.md`, `EXPERIENCE.md`, `ADR-0004`, and `ADR-0005`.
+- Decision: 2026-12-06 Refined with the user (Sofia). Parent lines and existing specs settle the scope, so no epic PRD is needed.

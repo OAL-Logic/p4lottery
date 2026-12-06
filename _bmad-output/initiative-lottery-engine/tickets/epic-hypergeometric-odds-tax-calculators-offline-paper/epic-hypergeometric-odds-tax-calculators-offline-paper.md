@@ -7,7 +7,7 @@ covers: ["R35", "R36", "R37", "R39"]
 sources: []
 companions: []
 after: []
-refined: false
+refined: true
 risk: low
 ---
 
@@ -19,7 +19,7 @@ Hypergeometric Odds/Tax Calculators, Offline Paper-Trade Vault & A4 Printable Sl
 
 ## Outcome
 
-Hypergeometric Odds/Tax Calculators, Offline Paper-Trade Vault & A4 Printable Slips
+Players see exact odds and tax for each pick size, keep paper trades offline, and print plain-paper bet slips.
 
 ## Requirements
 
@@ -31,11 +31,14 @@ Hypergeometric Odds/Tax Calculators, Offline Paper-Trade Vault & A4 Printable Sl
 ## Done when
 
 - Every story of this epic is done.
-- The goal above holds on the code (drafted by the migration; unconfirmed).
+- Odds match the Python golden master within 1e-9.
+- A Vault export and import round-trip carries no PII.
+- The cached app works offline.
+- `python3 scripts/check_no_pii.py` exits 0.
 
 ## Boundaries
 
-- Stories of sibling epics are out of scope.
+- Money handling, accounts, ads and operator links are out of scope.
 
 ## References
 
@@ -44,3 +47,4 @@ Hypergeometric Odds/Tax Calculators, Offline Paper-Trade Vault & A4 Printable Sl
 ## Notes
 
 - Decision: Migrated from v6 `epics.md` Epic 9 on 2026-12-06.
+- Decision: 2026-12-06 Refined with the user (Sofia). Parent lines and existing specs settle the scope, so no epic PRD is needed. Story 9.4 traces to no requirement. It is the epic's closing end-to-end, WCAG and compliance check.

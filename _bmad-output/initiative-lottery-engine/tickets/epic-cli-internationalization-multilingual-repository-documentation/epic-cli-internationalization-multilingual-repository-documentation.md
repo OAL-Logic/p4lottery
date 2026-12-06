@@ -7,7 +7,7 @@ covers: ["R40", "R41"]
 sources: []
 companions: []
 after: []
-refined: false
+refined: true
 risk: low
 ---
 
@@ -19,7 +19,7 @@ Enable international users to operate the `./p4lottery` CLI in English, Portugue
 
 ## Outcome
 
-Enable international users to operate the `./p4lottery` CLI in English, Portuguese (`pt_br`), Simplified Chinese (`zh_cn`), Spanish (`es`), French (`fr`), and German (`de`) via a global `--locale` / `P4_LOCALE` mechanism backed by parity-tested YAML catalogs, and provide a Simplified Chinese `README.zh-CN.md` with a GitHub-standard language switcher.
+The `./p4lottery` CLI runs in six locales, and the repository has a Simplified Chinese README.
 
 ## Requirements
 
@@ -29,11 +29,14 @@ Enable international users to operate the `./p4lottery` CLI in English, Portugue
 ## Done when
 
 - Every story of this epic is done.
-- The goal above holds on the code (drafted by the migration; unconfirmed).
+- Every catalog has the same keys, and the parity test passes.
+- `--locale` overrides `P4_LOCALE`.
+- JSON output is identical in every locale.
+- `README.md` and `README.zh-CN.md` link to each other.
 
 ## Boundaries
 
-- Stories of sibling epics are out of scope.
+- Translation of documents other than `README.zh-CN.md` is out of scope.
 
 ## References
 
@@ -43,3 +46,4 @@ Enable international users to operate the `./p4lottery` CLI in English, Portugue
 
 - Decision: Migrated from v6 `epics.md` Epic 10 on 2026-12-06.
 - Source: Operator CLI internationalization & multilingual documentation scope (commit `44f828a`), grounded in `engine/i18n/` and `AGENTS.md` (Single Canonical CLI & Documentation Language Policy).
+- Decision: 2026-12-06 Refined with the user (Sofia). Parent lines and existing specs settle the scope, so no epic PRD is needed.
