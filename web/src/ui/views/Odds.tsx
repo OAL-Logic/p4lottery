@@ -1,20 +1,11 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { poolSizes } from '../../engine/odds';
+import { taxEstimate } from '../../engine/tax';
 import { useGame } from '../GameContext';
 import { Card, HonestyNotice, tierKeyLabel } from '../components';
 import { useOdds } from './hooks';
 import css from '../ui.module.css';
-
-/** Net lump sum and growing annuity for an advertised jackpot. Pure arithmetic on user-entered rates. */
-export function taxEstimate(p: { jackpot: number; cashShare: number; federal: number; state: number; years: number; growth: number }) {
-  const net = 1 - (p.federal + p.state) / 100;
-  const cashNet = p.jackpot * (p.cashShare / 100) * net;
-  const g = 1 + p.growth / 100;
-  const years = Math.max(1, Math.round(p.years));
-  const weights = Array.from({ length: years }, (_, i) => g ** i);
-  const first = p.jackpot / weights.reduce((a, b) => a + b, 0);
-  return { cashNet, annuityNet: p.jackpot * net, firstPaymentNet: first * net };
-}
 
 export default function Odds() {
   const { t } = useTranslation();
@@ -25,8 +16,8 @@ export default function Odds() {
   const row = rows?.find((r) => r.picks === sel) ?? rows?.[0];
   const est = taxEstimate(tax);
   const ev = row ? row.tiers.reduce((a, x) => a + x.p * (prizes[x.key] ?? 0), 0) - row.cost : 0;
-  const upd = (k: keyof typeof tax) => (e: { target: { value: string } }) => setTax((c) => ({ ...c, [k]: Number(e.target.value) || 0 }));
-  const N = rules.matrixEras.length ? (rules.matrixEras[rules.matrixEras.length - 1]!.mainMax - rules.mainPool.min + 1) : rules.mainPool.max - rules.mainPool.min + 1;
+  const upd = (k: keyof typeof tax) => (e: { target: { value: string } }) => setTax((c) => ({ ...c, [k]: Math.max(0, Number(e.target.value) || 0) }));
+  const sizes = poolSizes(rules);
 
   return (
     <>
@@ -34,7 +25,7 @@ export default function Odds() {
         <HonestyNotice kind="odds" />
         {rows ? (
           <div className={css.scroll}>
-            <table className={css.table}>
+            <table className={css.table} data-testid="odds-table">
               <thead>
                 <tr>
                   <th scope="col">{t('odds.picks')}</th>
@@ -67,9 +58,9 @@ export default function Odds() {
       {row ? (
         <Card title={t('odds.tiers', { n: row.picks })}>
           <div className={css.scroll}>
-            <table className={css.table}>
+            <table className={css.table} data-testid="tier-table">
               <tbody>
-                {row.tiers.slice(0, 14).map((x) => (
+                {row.tiers.map((x) => (
                   <tr key={x.key}>
                     <td>{tierKeyLabel(x.key, t)}</td>
                     <td className="r">{t('odds.oneIn', { n: fmt.int(x.oneIn) })}</td>
@@ -90,9 +81,30 @@ export default function Odds() {
               </tbody>
             </table>
           </div>
-          <details>
+          <details data-testid="explainer">
             <summary>{t('odds.how')}</summary>
-            <p className={css.small}>{t('odds.formula', { N, d: rules.mainPool.drawCount })}</p>
+            <p className={css.small}>{t('odds.formula')}</p>
+            <ul className={`${css.small} ${css.num}`}>
+              <li>
+                {t('odds.formulaPool', { pool: t('xray.mainPool'), N: fmt.int(sizes.main), d: fmt.int(rules.mainPool.drawCount), n: fmt.int(row.picks) })}
+              </li>
+              {rules.bonusPools.map((bp, i) => (
+                <li key={bp.id}>
+                  {t('odds.formulaPool', {
+                    pool: `${t('xray.bonusPool')} · ${t(bp.labelKey, { defaultValue: bp.id })}`,
+                    N: fmt.int(sizes.bonus[i]!),
+                    d: fmt.int(bp.drawCount),
+                    n: fmt.int(bp.minPick),
+                  })}
+                </li>
+              ))}
+              {rules.categoricalPools.map((cp) => (
+                <li key={cp.id}>
+                  {t('odds.formulaPool', { pool: t(cp.labelKey, { defaultValue: cp.id }), N: fmt.int(cp.values.length), d: 1, n: 1 })}
+                </li>
+              ))}
+              <li>{t('odds.formulaJackpot', { ways: fmt.int(row.jackpot.ways), total: fmt.int(row.jackpot.total), oneIn: fmt.int(row.jackpot.oneIn) })}</li>
+            </ul>
           </details>
           <h3 className={css.h3}>{t('odds.evTitle')}</h3>
           <p className={css.small}>{t('odds.evHint')}</p>
@@ -120,7 +132,7 @@ export default function Odds() {
             </label>
           ))}
         </div>
-        <table className={css.table}>
+        <table className={css.table} data-testid="tax-result">
           <tbody>
             <tr><th scope="row">{t('odds.cashNet')}</th><td className="r">{fmt.cur(est.cashNet)}</td></tr>
             <tr><th scope="row">{t('odds.annuityNet')}</th><td className="r">{fmt.cur(est.annuityNet)}</td></tr>

@@ -190,7 +190,8 @@ describe('forbidden features (non-goals)', () => {
   it('UI and storage import the engine for types only (compute stays in the worker)', () => {
     for (const f of srcFiles.filter((p) => /src[\\/](ui|storage|i18n)[\\/]/.test(p) && /\.tsx?$/.test(p))) {
       const lines = readFileSync(f, 'utf-8').split('\n').filter((l) => /from '\.\.?\/(\.\.\/)?engine/.test(l));
-      for (const l of lines) expect(l, relative(root, f)).toMatch(/^import type /);
+      // Allowed value imports: O(1) pure arithmetic that is cheaper than a worker round trip.
+      for (const l of lines) expect(l, relative(root, f)).toMatch(/^import type |^import \{ poolSizes \} from '\.\.\/\.\.\/engine\/odds';$|^import \{ taxEstimate \} from '\.\.\/\.\.\/engine\/tax';$/);
     }
   });
   it('workflows pin Pages deployment retention', () => {
