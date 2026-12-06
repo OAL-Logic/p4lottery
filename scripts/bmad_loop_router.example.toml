@@ -1,11 +1,21 @@
 # Router configuration for scripts/bmad_loop_router.py.
 #
-# Copy this file to `.bmad-loop/router.local.toml` (git-ignored) and edit the copy.
-# Lookup order: `--config <path>`, `.bmad-loop/router.local.toml`, then this file.
+# HOW TO USE
+#   1. Copy this file to `.bmad-loop/router.local.toml`. That path is git-ignored.
+#   2. Edit the copy: choose your harnesses, models and score thresholds.
+#   3. Run `python3 scripts/bmad_loop_router.py --dry-run` and read the plan.
+#   Lookup order: `--config <path>`, `.bmad-loop/router.local.toml`, then this file.
 #
-# The tiers below are a generic Claude-only starting point. Replace them with the harnesses
-# and models you have access to. List valid model ids with the CLI of your adapter.
-# The relative strength of the models you order here is your own judgment.
+# HOW IT WORKS
+#   The router scores each ready ticket. The score selects one tier. The tier is written
+#   into the `[adapter.dev]` table of `.bmad-loop/policy.toml` for that one run.
+#   Only the dev stage changes. The review, triage and retro stages keep their own tables.
+#
+# WHAT TO CHECK FIRST
+#   - Each adapter named in a tier must exist: run `bmad-loop adapters`.
+#   - Each model id must be valid for that harness. Use the harness's own CLI to list them.
+#   - Each harness must be installed, authenticated and trusted in this project.
+#   - Order the tiers by YOUR judgment of cost and strength. The router does not know it.
 
 [settings]
 # A score at or below thresholds[i] selects tier i. A higher score selects the last tier.
@@ -13,43 +23,75 @@
 thresholds = [1, 4, 8]
 # Points added per ticket `risk` value.
 risk_points = { low = 0, medium = 3, high = 5 }
-# Points by text length: [words below which 0 points, 1 point, 2 points]; above all = 3 points.
+# Points by text length: 1 point per breakpoint reached by the ticket word count (max 3).
 size_breaks = [60, 120, 200]
 # Cap on the total keyword bonus and penalty.
 hard_cap = 6
 easy_cap = -3
 
-# How to pass effort and settings to each harness (bmad-loop adapter). Any adapter works:
-# claude, codex, gemini, copilot, antigravity, opencode-http, or a custom profile name.
+# ---------------------------------------------------------------------------------------
+# ADAPTERS: how each harness receives flags. Used only when a tier names that adapter.
+#
 # Keys, all optional:
-#   base_args      always put in `extra_args` for this adapter. A non-empty `extra_args` REPLACES
-#                  the adapter profile's default permission flags, so list them here.
+#   base_args      put in `extra_args` for every tier of this adapter. A non-empty
+#                  `extra_args` REPLACES the harness profile's own bypass flags, so
+#                  repeat them here (the values below are the shipped bmad-loop profile values).
 #   effort_args    template for a tier's `effort`; "{effort}" is replaced
-#   effort_key     alternative: write `<key> = "<effort>"` in `[adapter.dev]` (opencode-http: "effort")
+#   effort_key     alternative: write `<key> = "<effort>"` in `[adapter.dev]`
 #   settings_args  template for a tier's `settings`; "{settings}" is replaced ("~" is expanded)
-# A tier with `effort` or `settings` needs the matching key here, or the script stops with an error.
-# An adapter with no entry (antigravity) takes only `model` and `options`; its effort is in the model id.
+# A tier that sets `effort` or `settings` needs the matching key, or the router stops.
+# No `effort_*` key means the harness takes effort inside the model id (or has no effort control).
+# ---------------------------------------------------------------------------------------
+
+# Claude Code. `--effort` and `--settings` are claude flags.
 [adapters.claude]
 base_args = ["--permission-mode", "bypassPermissions"]
 effort_args = ["--effort", "{effort}"]
 settings_args = ["--settings", "{settings}"]
 
-# Examples for other harnesses (check your harness's own flags before you enable them):
-# [adapters.codex]
-# base_args = ["--full-auto"]
-# effort_args = ["-c", "model_reasoning_effort={effort}"]
-# [adapters.opencode-http]
-# effort_key = "effort"
+# OpenAI Codex CLI. The reasoning-effort override below is NOT verified here.
+# Check `codex --help` and your codex config before you rely on it.
+[adapters.codex]
+base_args = ["--dangerously-bypass-approvals-and-sandbox"]
+effort_args = ["-c", "model_reasoning_effort={effort}"]
 
-# Tiers run from cheapest to strongest. Each tier writes the `[adapter.dev]` table.
+# Gemini CLI. No effort flag is known: pick the effort through the model id.
+[adapters.gemini]
+base_args = ["--approval-mode=yolo"]
+
+# GitHub Copilot CLI. No effort flag is known: pick the effort through the model id.
+[adapters.copilot]
+base_args = ["--allow-all-tools", "--allow-all-paths", "--allow-all-urls"]
+
+# Antigravity CLI (`agy`). The effort is part of the model id, for example `...-high`.
+[adapters.antigravity]
+base_args = ["--dangerously-skip-permissions"]
+
+# opencode over HTTP. It takes the effort as a per-prompt variant, not as a CLI flag.
+# It starts no terminal session, so it has no permission flags here.
+[adapters.opencode-http]
+effort_key = "effort"
+
+# A custom harness: add a profile in `.bmad-loop/profiles/<name>.toml`, then a table here
+# named `<name>`. Copy the keys from the closest table above.
+# [adapters.my-harness]
+# base_args = ["--yes"]
+# effort_args = ["--reasoning", "{effort}"]
+
+# ---------------------------------------------------------------------------------------
+# TIERS: from cheapest to strongest. One tier is written to `[adapter.dev]` per ticket.
 # Keys:
 #   name      label for the plan output
-#   adapter   adapter name in bmad-loop (claude, antigravity, codex, gemini, ...)
+#   adapter   adapter name known to bmad-loop
 #   model     model id or alias for that adapter
 #   effort    optional; mapped through [adapters.<adapter>] effort_args or effort_key
 #   settings  optional; mapped through [adapters.<adapter>] settings_args
 #   options   optional table; each key is written verbatim into `[adapter.dev]`
 #             (for example extra_args, stop_without_result_nudges). It wins over effort/settings.
+# The number of tiers must be len(settings.thresholds) + 1.
+# ---------------------------------------------------------------------------------------
+
+# Default: one harness, four tiers. Replace with your own.
 [[tiers]]
 name = "sonnet-medium"
 adapter = "claude"
@@ -74,8 +116,37 @@ adapter = "claude"
 model = "opus"
 effort = "high"
 
-# Lowercase substrings searched in the ticket title, description and verify text.
-# Each match adds (or subtracts) its points once.
+# RECIPE: a mix of harnesses. Replace the four tiers above with tiers like these.
+# Model ids are placeholders: use ids that your harness lists.
+#
+# [[tiers]]                      # cheap harness for docs and translation work
+# name = "cheap"
+# adapter = "gemini"
+# model = "<small-model-id>"
+#
+# [[tiers]]                      # effort inside the model id
+# name = "mid"
+# adapter = "antigravity"
+# model = "<model-id>-high"
+# options = { stop_without_result_nudges = 5 }
+#
+# [[tiers]]                      # effort by flag, with an advisor settings file
+# name = "hard"
+# adapter = "claude"
+# model = "sonnet"
+# effort = "high"
+# settings = "~/.config/bmad-loop/claude-dev-settings.json"
+#
+# [[tiers]]                      # strongest model for risky tickets
+# name = "critical"
+# adapter = "codex"
+# model = "<model-id>"
+# effort = "high"
+
+# ---------------------------------------------------------------------------------------
+# KEYWORDS: lowercase substrings searched in the ticket title, description and verify text.
+# Each match adds (or subtracts) its points once. Tune these to your own codebase.
+# ---------------------------------------------------------------------------------------
 [keywords.hard]
 "security" = 2
 "pii" = 2
