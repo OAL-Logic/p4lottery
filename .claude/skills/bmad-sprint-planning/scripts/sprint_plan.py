@@ -68,12 +68,10 @@ ACTION_STATUSES = ("open", "in-progress", "done")
 LEGACY_STATUS = {"drafted": "ready-for-dev", "contexted": "in-progress"}
 
 STALE_DAYS_DEFAULT = 7
-# ISO 8601 order, UTC by project convention (local patch, 2026-12-05).
-DATE_FORMAT = "%Y-%m-%d %H:%M"
-LEGACY_DATE_FORMAT = "%m-%d-%Y %H:%M"
-# Files written before the ISO switch (and hand edits) carry other stamps;
-# accept them rather than silently disabling the staleness check.
-STAMP_FORMATS = (DATE_FORMAT, LEGACY_DATE_FORMAT, "%Y-%m-%d")
+DATE_FORMAT = "%m-%d-%Y %H:%M"
+# Hand-edited files drift toward ISO stamps; accept them rather than silently
+# disabling the staleness check.
+STAMP_FORMATS = (DATE_FORMAT, "%Y-%m-%d %H:%M", "%Y-%m-%d")
 
 # Kept byte-identical (modulo the leading "# ") with the STATUS DEFINITIONS
 # block in sprint-status-template.yaml; test_sprint_plan.py asserts the two
@@ -401,11 +399,6 @@ def cmd_generate(args):
             return str(existing[field])
         return default
 
-    # Normalize a parseable --date (a legacy MM-DD-YYYY HH:MM included) to
-    # DATE_FORMAT; a date-only or unrecognized value is written as given.
-    parsed_date = _parse_stamp(args.date)
-    if parsed_date is not None and ":" in str(args.date):
-        args.date = parsed_date.strftime(DATE_FORMAT)
     generated = args.date
     if existing is not None and existing.get("generated"):
         generated = str(existing["generated"])
