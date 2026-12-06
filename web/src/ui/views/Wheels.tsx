@@ -5,7 +5,7 @@ import { fetchCoveringDesigns, fetchCoveringIndex, type CoveringIndexEntry } fro
 import type { SecondaryOption, SimulateResult, WheelBuildResult } from '../../engine/wheels';
 import type { Formatter } from '../../i18n';
 import { useGame } from '../GameContext';
-import { Ball, Card, HonestyNotice, PickGrid, PrintSlips } from '../components';
+import { Ball, Card, GameSlips, HonestyNotice, PickGrid } from '../components';
 import { useStates } from './XRay';
 import { isDesignUnavailable, pickDesign, wheelComparison, wheelPresets } from './wheelLab';
 import css from '../ui.module.css';
@@ -306,7 +306,7 @@ export default function Wheels() {
           </div>
         </Card>
       ) : null}
-      <PrintSlips tickets={g.tickets} rules={rules} title={rules.displayName} />
+      <GameSlips />
     </>
   );
 }

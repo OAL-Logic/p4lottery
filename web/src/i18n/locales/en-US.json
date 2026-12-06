@@ -408,6 +408,13 @@
   "print": {
     "slipTitle": "{{game}} · contest slip",
     "mark": "Mark these numbers by hand on the official slip.",
-    "ticket": "Ticket {{n}}"
+    "ticket": "Ticket {{n}}",
+    "paper": "Paper size",
+    "a4": "A4",
+    "letter": "Letter",
+    "truncated": "Showing {{shown}} of {{total}} slips. Print the remaining tickets in a second batch.",
+    "next": "Next contest: {{id}}",
+    "ticketOf": "Ticket {{n}} / {{total}}",
+    "price": "Cost: {{cost}}"
   }
 }

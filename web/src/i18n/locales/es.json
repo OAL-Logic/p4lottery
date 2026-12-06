@@ -272,6 +272,13 @@
   },
   "print": {
     "mark": "Marca estos números a mano en la boleta oficial.",
-    "ticket": "Boleto {{n}}"
+    "ticket": "Boleto {{n}}",
+    "paper": "Tamaño de papel",
+    "a4": "A4",
+    "letter": "Carta",
+    "truncated": "Se muestran {{shown}} de {{total}} boletas. Imprime los boletos restantes en un segundo lote.",
+    "next": "Próximo sorteo: {{id}}",
+    "ticketOf": "Boleto {{n}} / {{total}}",
+    "price": "Coste: {{cost}}"
   }
 }

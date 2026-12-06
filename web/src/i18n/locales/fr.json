@@ -272,6 +272,13 @@
   },
   "print": {
     "mark": "Cochez ces numéros à la main sur le bulletin officiel.",
-    "ticket": "Ticket {{n}}"
+    "ticket": "Ticket {{n}}",
+    "paper": "Format du papier",
+    "a4": "A4",
+    "letter": "Letter",
+    "truncated": "Affichage de {{shown}} bulletins sur {{total}}. Imprimez les tickets restants dans un second lot.",
+    "next": "Prochain tirage : {{id}}",
+    "ticketOf": "Ticket {{n}} / {{total}}",
+    "price": "Coût : {{cost}}"
   }
 }

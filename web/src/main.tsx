@@ -3,6 +3,7 @@ import { hydrateRoot, createRoot } from 'react-dom/client';
 import { I18nextProvider } from 'react-i18next';
 import { createI18n } from './i18n';
 import { AppRoot, type Boot } from './ui/App';
+import { registerPwa } from './pwa';
 import './styles/tokens.css';
 import './styles/global.css';
 
@@ -20,14 +21,5 @@ const tree = (
 if (el.hasChildNodes()) hydrateRoot(el, tree);
 else createRoot(el).render(tree);
 
-// service worker registration (prompt-based update)
-if ('serviceWorker' in navigator && import.meta.env.PROD) {
-  void import('virtual:pwa-register').then(({ registerSW }) => {
-    const update = registerSW({
-      onNeedRefresh() {
-        window.dispatchEvent(new Event('p4:sw-update'));
-      },
-    });
-    (window as unknown as { __p4UpdateSW?: (r: boolean) => void }).__p4UpdateSW = (r) => void update(r);
-  });
-}
+// service worker registration (prompt-based update) and first-page cache warm-up
+void registerPwa();

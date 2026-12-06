@@ -3,8 +3,27 @@ import { useTranslation } from 'react-i18next';
 import type { Ticket, VaultPreset } from '../../contracts';
 import { P4Storage, SchemaError, checkAliases, currencyFractionDigits, encodeUrlPack, normalizeShares, splitSheet, ticketBets } from '../../storage';
 import { useGame } from '../GameContext';
-import { Card, PrintSlips } from '../components';
+import { Card, GameSlips, normalizePaper, paperForLocale, type Paper } from '../components';
 import css from '../ui.module.css';
+
+/** Delay before the object URL is released. Safari can need seconds to start the download. */
+export const REVOKE_DELAY_MS = 40_000;
+
+/**
+ * Safari-safe download: the anchor is attached to the DOM, clicked, then removed.
+ * The object URL is revoked after a delay, never on the same tick as the click.
+ */
+export function saveBlob(blob: Blob, filename: string): void {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  a.style.display = 'none';
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), REVOKE_DELAY_MS);
+}
 
 export function isIosSafari(): boolean {
   if (typeof navigator === 'undefined') return false;
@@ -160,6 +179,9 @@ export default function Vault() {
   const [msg, setMsg] = useState('');
   const [mode, setMode] = useState<'merge' | 'replace'>('merge');
   const [evals, setEvals] = useState<Record<string, string>>({});
+  // Vault-only paper override (in memory). XRay and Wheels print with the locale default.
+  const [paperPick, setPaperPick] = useState<Paper | null>(null);
+  const paper = paperPick ?? paperForLocale(g.locale);
 
   const refresh = useCallback(async () => {
     if (storage) setPresets(await storage.listPresets(rules.slug));
@@ -172,11 +194,7 @@ export default function Vault() {
   const download = async () => {
     if (!storage) return;
     const blob = new Blob([JSON.stringify(await storage.exportVault(), null, 2)], { type: 'application/json' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = 'p4lottery-vault.json';
-    a.click();
-    URL.revokeObjectURL(a.href);
+    saveBlob(blob, 'p4lottery-vault.json');
   };
 
   const onImport = async (file: File | undefined) => {
@@ -262,6 +280,11 @@ export default function Vault() {
           <button type="button" className={css.btn} disabled={!g.tickets.length || !g.game} onClick={saveTickets}>{t('vault.saveTickets')}</button>
           <button type="button" className={css.btn} disabled={!g.tickets.length} onClick={share}>{t('xray.share')}</button>
           <button type="button" className={css.btn} disabled={!g.tickets.length} onClick={() => window.print()}>{t('vault.print')}</button>
+          <div className={css.seg} role="group" aria-label={t('print.paper')} data-testid="paper-switch">
+            {(['a4', 'letter'] as const).map((p) => (
+              <button key={p} type="button" aria-pressed={normalizePaper(paper) === p} onClick={() => setPaperPick(p)}>{t(`print.${p}`)}</button>
+            ))}
+          </div>
         </div>
         {!g.game ? <p className={`${css.small} ${css.muted}`} data-testid="paper-no-game">{t('vault.needGame')}</p> : null}
         <PaperLedger
@@ -274,7 +297,7 @@ export default function Vault() {
       </Card>
 
       <SyndicateSheet onSaved={() => void refresh()} />
-      <PrintSlips tickets={g.tickets} rules={rules} title={rules.displayName} />
+      <GameSlips paper={paper} />
     </>
   );
 }

@@ -34,6 +34,8 @@ export default defineConfig(({ isSsrBuild }) => ({
         globPatterns: PRECACHE_GLOBS,
         navigateFallback: null,
         cleanupOutdatedCaches: true,
+        // Claim open pages when the worker activates, so the first session is cached too. The worker still waits for the user, so the update prompt stays.
+        clientsClaim: true,
         runtimeCaching,
       },
     })]),
