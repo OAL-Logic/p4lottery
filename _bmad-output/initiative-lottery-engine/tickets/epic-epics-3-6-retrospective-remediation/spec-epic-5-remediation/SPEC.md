@@ -1,14 +1,14 @@
 ---
 id: SPEC-epic-5-remediation
 status: consolidated-into-epic-12
-consolidated_into: ../../planning-artifacts/epics.md#epic-12-epics-36-retrospective-remediation
+consolidated_into: ../../../archive-v6/epics.md#epic-12-epics-36-retrospective-remediation
 companions:
   - remediation-map.md
 sources:
-  - ../../implementation-artifacts/epic-5-retro-2026-12-05.md
+  - ../../epic-prophet-synthesis/epic-prophet-synthesis-retrospective.md
 ---
 
-> **Consolidated into Epic 12 (`2026-12-05`, SCP-2026-12-05).** **Epic 12** (`Stories 12.3`, `12.4`, and `12.6` in `_bmad-output/planning-artifacts/epics.md` and `sprint-status.yaml`) is the sole active tracking and scheduling unit for these fixes. This SPEC and `remediation-map.md` remain as technical reference companions. Note: the duplicate legacy v10 stub `5-1-modular-test-factory-kgv-baselines.md` mentioned in `CAP-6` was already removed in commit `e5f0da5`.
+> **Consolidated into Epic 12 (`2026-12-05`, SCP-2026-12-05).** **Epic 12** (`Stories 12.3`, `12.4`, and `12.6` in `_bmad-output/initiative-lottery-engine/archive-v6/epics.md` and `sprint-status.yaml`) is the sole active tracking and scheduling unit for these fixes. This SPEC and `remediation-map.md` remain as technical reference companions. Note: the duplicate legacy v10 stub `5-1-modular-test-factory-kgv-baselines.md` mentioned in `CAP-6` was already removed in commit `e5f0da5`.
 
 # Epic 5 Remediation: Prophet Synthesis
 

@@ -4,8 +4,8 @@ title: "UX Design Specification v11.1: Prophet Dashboard"
 created: 2026-12-06
 stepsCompleted: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]
 inputDocuments: [
-  '_bmad-output/planning-artifacts/prd.md',
-  '_bmad-output/planning-artifacts/research/technical-quantum-astro-agentic-synthesis-for-v110-research-2026-05-14.md',
+  '_bmad-output/initiative-lottery-engine/prd-lottery-engine/prd-lottery-engine.md',
+  '_bmad-output/initiative-lottery-engine/technical-quantum-astro-agentic-synthesis-for-v110-research-2026-05-14/technical-quantum-astro-agentic-synthesis-for-v110-research-2026-05-14.md',
   '_bmad-output/project-context.md',
   'docs/user_guides/TUI.md',
   'mnt/c/ws/prj-lotto.LottoProphet'

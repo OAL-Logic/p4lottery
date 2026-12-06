@@ -10,7 +10,7 @@ headless: false
 
 ## Epic Summary
 
-- **Epic:** Epic 4 — The Asset Class Factory (Forensic Integrity) (`_bmad-output/planning-artifacts/epics.md:323-378`, `_bmad-output/implementation-artifacts/epic-4-context.md`)
+- **Epic:** Epic 4 — The Asset Class Factory (Forensic Integrity) (`_bmad-output/initiative-lottery-engine/archive-v6/epics.md:323-378`, `_bmad-output/initiative-lottery-engine/archive-v6/epic-4-context.md`)
 - **FRs covered:** FR11, FR12, FR13, FR14, FR15, FR18
 - **Diff range:** `53ae465^..fc34c80` (7 commits, 0 merges, 0 binary revisions; verified via `git_evidence.py`)
 - **Stories completed (4/4, `pending_stories: []`):**
@@ -30,10 +30,10 @@ headless: false
 
 | Artifact | Status | Source |
 |----------|--------|--------|
-| Epic spec & declared ACs | Available | `_bmad-output/planning-artifacts/epics.md:323-378`, `_bmad-output/implementation-artifacts/epic-4-context.md` |
+| Epic spec & declared ACs | Available | `_bmad-output/initiative-lottery-engine/archive-v6/epics.md:323-378`, `_bmad-output/initiative-lottery-engine/archive-v6/epic-4-context.md` |
 | Story specs (4/4) | Available | `_bmad-output/implementation-artifacts/spec-4-{1,2,3,4}-*.md` |
 | Diff range & git metrics | Available | `53ae465^..fc34c80` via `git_evidence.py` (7 commits, 32 files, 0 merges, 0 binary revisions) |
-| Sprint status | Available | `_bmad-output/implementation-artifacts/sprint-status.yaml` (`epic-4: done`, `pending_stories: []`, `epic-4-retrospective: optional`) |
+| Sprint status | Available | `_bmad-output/initiative-lottery-engine/archive-v6/sprint-status.yaml` (`epic-4: done`, `pending_stories: []`, `epic-4-retrospective: optional`) |
 | Previous retrospectives | Available | `epic-1-retro-2026-12-05.md`, `epic-2-retro-2026-12-05.md`, `epic-3-retro-2026-12-05.md` (20 open action items across Epics 1–3) |
 | Session logs (`bmad-loop` archives) | Available | `.bmad-loop/archive/20261109-060256-c87f.tar.gz` (4.1 + 4.2 attempt 1), `20261111-213917-bd18.tar.gz` (4.2 recovery), `20261112-101507-9d20.tar.gz` (4.3 + 4.4) |
 | Stale legacy story stubs | Present | `_bmad-output/implementation-artifacts/4-1-confidence-saliency-layer.md`, `4-2-3d-interactive-correlation-map.md` (pre-v11.0 stubs, unused) |
@@ -61,7 +61,7 @@ headless: false
 #### 2. Spec-to-Implementation Reconciliation
 
 - **[medium] FR18 (cryptographic algorithm rotation without interrupting live swarm) silently dropped from Story 4.1**
-  - **Sources:** `_bmad-output/planning-artifacts/epics.md:116` (`FR18: Epic 4 Story 4.1`), `_bmad-output/implementation-artifacts/epic-4-context.md:20`, `engine/modules/ledger.py:64-65`.
+  - **Sources:** `_bmad-output/initiative-lottery-engine/archive-v6/epics.md:116` (`FR18: Epic 4 Story 4.1`), `_bmad-output/initiative-lottery-engine/archive-v6/epic-4-context.md:20`, `engine/modules/ledger.py:64-65`.
   - **Evidence:** `epic-4-context.md:20` requires: *"Ledger/crypto algorithms must be rotatable without interrupting the live predictive swarm."* `engine/modules/ledger.py:64-65` hardcodes `hashlib.sha256(...)` with no per-row algorithm column or rotation hook, and `spec-4-1` omitted FR18 from its tasks and ACs.
   - **Disposition:** *Propose spec reconciliation* (either reconcile FR18 out of Story 4.1 / defer algorithm agility to a future hardening story, or add a `hash_alg` column). **Upstream lesson:** Verify every mapped FR in `epics.md` appears in at least one story's `<intent-contract>` before locking the spec.
 
@@ -92,7 +92,7 @@ headless: false
   - **Disposition:** *Fix now* (wire the 4 Python suites into `.github/workflows/ci.yml`). **Upstream lesson:** Add new test files to CI in the same commit that introduces them.
 
 - **[medium] Story 4.2 deferred items (`DW-11`, `DW-12`) silently deleted in commit `50a8655` and overwritten by Story 4.3**
-  - **Sources:** `git show 9aca7ac`, `git show 50a8655`, `git show 3b9c44e`, `_bmad-output/implementation-artifacts/deferred-work.md:81-95`.
+  - **Sources:** `git show 9aca7ac`, `git show 50a8655`, `git show 3b9c44e`, `_bmad-output/initiative-lottery-engine/deferred-work.md:81-95`.
   - **Evidence:** `9aca7ac` appended Story 4.2's two deferred items (`DW-11`: replay payload delivery, `DW-12`: `SpatialRetina` render coverage); `50a8655` reverted/deleted those 16 lines; `3b9c44e` (Story 4.3) then reused `DW-11` and `DW-12`, erasing Story 4.2's deferred work from the tracker.
   - **Disposition:** *Fix now* (restore Story 4.2's two deferred items to `deferred-work.md`).
 
@@ -146,7 +146,7 @@ All Epic 4 unit suites and a live cross-story Python-to-TypeScript end-to-end ch
 
 ## Previous-Retro Follow-Through
 
-Checked all 20 open action items in `_bmad-output/implementation-artifacts/sprint-status.yaml` belonging to Epics 1, 2, and 3 against `git log 077ff8c..HEAD` (only retro docs, Epic 11 backlog planning stories `11.1–11.6`, and `.gitignore` changed since those retrospectives). **No prior-epic items have landed yet; 0 status transitions are proposed for `--set-action-status`.**
+Checked all 20 open action items in `_bmad-output/initiative-lottery-engine/archive-v6/sprint-status.yaml` belonging to Epics 1, 2, and 3 against `git log 077ff8c..HEAD` (only retro docs, Epic 11 backlog planning stories `11.1–11.6`, and `.gitignore` changed since those retrospectives). **No prior-epic items have landed yet; 0 status transitions are proposed for `--set-action-status`.**
 
 | Item ID | Evidence Checked | Proposed Status |
 |---------|------------------|-----------------|
@@ -181,9 +181,9 @@ All items below are **proposed** (not auto-applied); human confirmation decides 
 |---|------|--------|-------|
 | 1 | Remediation (CI) | Wire `tests/test_forensic_ledger.py`, `tests/test_forensic_replay.py`, `tests/test_swarm_kelly.py`, and `tests/test_obsidian_export.py` into `.github/workflows/ci.yml` and add a cross-language Python-to-TS contract test for `build_replay`, `export_to_obsidian`, and `confidence_leverage` parity | Murat |
 | 2 | Remediation (Code) | Add PII redaction guard to `export_to_obsidian()` in `engine/modules/obsidian_export.py` before writing narrative Markdown to disk, and read `source-strategy` from ledger entry `metadata` when present | Amelia |
-| 3 | Remediation (Hygiene) | Restore Story 4.2's two deleted deferred items (replay payload delivery to `useResonanceStore` and `SpatialRetina` render coverage, lost in commit `50a8655`) into `_bmad-output/implementation-artifacts/deferred-work.md`, and remove stale pre-v11.0 `4-1-confidence-saliency-layer.md` and `4-2-3d-interactive-correlation-map.md` stubs | Amelia |
+| 3 | Remediation (Hygiene) | Restore Story 4.2's two deleted deferred items (replay payload delivery to `useResonanceStore` and `SpatialRetina` render coverage, lost in commit `50a8655`) into `_bmad-output/initiative-lottery-engine/deferred-work.md`, and remove stale pre-v11.0 `4-1-confidence-saliency-layer.md` and `4-2-3d-interactive-correlation-map.md` stubs | Amelia |
 | 4 | Product / Scope Decision | Decide whether to schedule an integration story wiring Epic 4 primitives end to end (`ForensicLedger.capture()` in ticket generation, replay transport to `loadReplay()`, `lottery://evidence/` Expo `Linking` handler, and `./p4lottery` Obsidian export trigger) or formally scope Epic 4 as library primitives | John |
-| 5 | Spec Reconciliation | Reconcile `_bmad-output/planning-artifacts/epics.md` (FR18 crypto algorithm rotation in Story 4.1 and Stories 4.1–4.4 ACs) and `epic-4-context.md` against the as-built SHA-256 tamper-evident ledger and library-primitive boundaries | John |
+| 5 | Spec Reconciliation | Reconcile `_bmad-output/initiative-lottery-engine/archive-v6/epics.md` (FR18 crypto algorithm rotation in Story 4.1 and Stories 4.1–4.4 ACs) and `epic-4-context.md` against the as-built SHA-256 tamper-evident ledger and library-primitive boundaries | John |
 | 6 | Process | Prevent cross-story integration cliffs in `bmad-loop` specs: require an explicit wiring/integration story per epic whenever individual story `Never` clauses forbid modifying shared seams (API, gateway, CLI, store) | Winston |
 
 ---
@@ -191,7 +191,7 @@ All items below are **proposed** (not auto-applied); human confirmation decides 
 ## Acceptance Verdict
 
 - **Verdict:** `accepted-with-open-items`
-- **Criteria basis:** `declared` (`_bmad-output/planning-artifacts/epics.md:323-378` and `spec-4-1..4-4`)
+- **Criteria basis:** `declared` (`_bmad-output/initiative-lottery-engine/archive-v6/epics.md:323-378` and `spec-4-1..4-4`)
 - **Evidence:**
   - All 4 stories in Epic 4 are `done` in `sprint-status.yaml` (`pending_stories: []`).
   - All 62 Python tests and 37 TypeScript tests pass, `check_no_pii.py` passes, and live cross-story Python-to-TS execution (`ForensicLedger` → `build_replay` → `export_to_obsidian` → `parseEvidenceLink` / `matchesReplay` / `ghostGeometry` / `confidenceLeverage`) succeeded bit-exact across 3 game archetypes (`br/mega-sena`, `br/lotofacil`, `br/lotomania`).

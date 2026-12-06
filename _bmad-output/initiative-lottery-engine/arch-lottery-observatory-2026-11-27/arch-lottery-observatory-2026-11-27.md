@@ -19,8 +19,8 @@ binds:
   - CAP-7
   - CAP-8
 sources:
-  - _bmad-output/specs/spec-lottery-observatory/SPEC.md
-  - _bmad-output/specs/spec-lottery-observatory/observatory-concepts.md
+  - _bmad-output/initiative-lottery-engine/tickets/epic-exploratory-global-lottery-observatory/spec-lottery-observatory/SPEC.md
+  - _bmad-output/initiative-lottery-engine/tickets/epic-exploratory-global-lottery-observatory/spec-lottery-observatory/observatory-concepts.md
   - DESIGN.md
   - EXPERIENCE.md
   - AGENTS.md

@@ -2,7 +2,7 @@
 
 > **Historical Archive Notice:** This report documents the pre-public internal **v10.0.0** milestone completed on `2026-05-14`.
 > Public Semantic Versioning restarted at `0.1.0` on `2026-11-27` (see [CHANGELOG.md](../../CHANGELOG.md) and [docs/CHANGELOG-legacy.md](../../docs/CHANGELOG-legacy.md)).
-> The 8 epics and 18 stories referenced below belong to the archived v10.0 cycle (now merged under `historical_sprints` in [sprint-status.yaml](./sprint-status.yaml)), not the active Epics 1–11 roadmap.
+> The 8 epics and 18 stories referenced below belong to the archived v10.0 cycle (now merged under `historical_sprints` in [sprint-status.yaml](./archive-v6/sprint-status.yaml)), not the active Epics 1–11 roadmap.
 
 **Date:** 2026-05-14  
 **Legacy Version:** 10.0.0 (Pre-Public Internal Milestone)  
@@ -48,7 +48,7 @@ Added optional physical-world telemetry inputs (archived under `v10-epic-8`):
 ---
 
 ## ✅ Final Validation & Integrity (v10.0 Cycle)
-All 8 legacy v10.0 Epics and 18 Implementation Stories were marked **DONE** at release time (see `historical_sprints` in [sprint-status.yaml](./sprint-status.yaml)):
+All 8 legacy v10.0 Epics and 18 Implementation Stories were marked **DONE** at release time (see `historical_sprints` in [sprint-status.yaml](./archive-v6/sprint-status.yaml)):
 *   **Unit Tests:** 100% Pass Rate at v10.0 release (27 core tests, 13 ML-specific tests).
 *   **KGV Baseline:** Verified against Known Good Vectors for historical parity.
 *   **Forensic Flow:** Engine-to-Obsidian contract secured via SHA-256 fingerprinting.
@@ -60,7 +60,7 @@ At the v10.0 milestone, the documented entrypoints were `lottery menu` and `lott
 
 For current development and usage on the active `0.1.0+` codebase:
 1. Use the single canonical CLI `./p4lottery` (alias `lottery`).
-2. Track active Epics 1–11 and open retrospective action items in [sprint-status.yaml](./sprint-status.yaml).
+2. Track active Epics 1–11 and open retrospective action items in [sprint-status.yaml](./archive-v6/sprint-status.yaml).
 
 ---
 _Archived from `v10-golden-master-report.md` on 2026-12-05 (originally generated via BMad Golden Master Release Workflow on 2026-05-14)._

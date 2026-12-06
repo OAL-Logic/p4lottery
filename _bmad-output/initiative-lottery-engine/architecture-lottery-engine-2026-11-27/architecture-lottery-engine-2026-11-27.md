@@ -20,10 +20,10 @@ binds:
   - CAP-8
   - CAP-9
 sources:
-  - ../../../specs/spec-lottery-analytics-web-app/SPEC.md
-  - ../../../specs/spec-lottery-analytics-web-app/stack-and-architecture.md
-  - ../../../specs/spec-lottery-analytics-web-app/game-archetypes-and-features.md
-  - ../../../specs/spec-lottery-analytics-web-app/failure-modes-and-compliance.md
+  - ../spec-lottery-analytics-web-app/SPEC.md
+  - ../spec-lottery-analytics-web-app/stack-and-architecture.md
+  - ../spec-lottery-analytics-web-app/game-archetypes-and-features.md
+  - ../spec-lottery-analytics-web-app/failure-modes-and-compliance.md
   - ../../../../AGENTS.md
 companions:
   - ../../../../DESIGN.md

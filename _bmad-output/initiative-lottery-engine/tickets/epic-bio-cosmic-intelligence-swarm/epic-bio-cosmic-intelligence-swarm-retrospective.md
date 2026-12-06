@@ -10,8 +10,8 @@ headless: false
 
 ## Epic summary
 
-- **Epic**: Epic 3 — Bio-Cosmic Intelligence Swarm (The Brain) (`_bmad-output/planning-artifacts/epics.md:254-322`, `_bmad-output/implementation-artifacts/epic-3-context.md`)
-- **Stories completed**: 5 of 5 marked `done` in `_bmad-output/implementation-artifacts/sprint-status.yaml:59-64` (`pending_stories: []`, verified via `sprint_status.py detect-epic --epic 3`):
+- **Epic**: Epic 3 — Bio-Cosmic Intelligence Swarm (The Brain) (`_bmad-output/initiative-lottery-engine/archive-v6/epics.md:254-322`, `_bmad-output/initiative-lottery-engine/archive-v6/epic-3-context.md`)
+- **Stories completed**: 5 of 5 marked `done` in `_bmad-output/initiative-lottery-engine/archive-v6/sprint-status.yaml:59-64` (`pending_stories: []`, verified via `sprint_status.py detect-epic --epic 3`):
   - `3-1-distributed-marl-swarm-orchestrator` (`done` in `sprint-status.yaml:60`; `spec-3-1-distributed-marl-swarm-orchestrator.md:5` still reads `status: ready-for-dev`; `3-1-distributed-marl-swarm-orchestrator.md:3` still reads `Status: ready-for-dev` with 0/4 tasks checked and empty Dev Agent Record)
   - `3-2-collaborative-riemannian-evolution` (`done` in `sprint-status.yaml:61` and `spec-3-2-collaborative-riemannian-evolution.md:5`)
   - `3-3-the-swarm-equalizer-weighting-ui` (`done` in `sprint-status.yaml:62` and `spec-3-3-the-swarm-equalizer-weighting-ui.md:5`)
@@ -32,8 +32,8 @@ headless: false
     - `6b578ed` (`feat(packaging): add p4lottery CLI PyInstaller spec and portable/frozen path resolution`) — updated path resolution in `engine/swarm/hibernation.py` and `engine/swarm/distillation.py` to `engine._paths.DATA_DIR`
 - **Evidence inventory**:
   - **Available**:
-    - Epic spec with declared acceptance criteria: `_bmad-output/planning-artifacts/epics.md:254-322`
-    - Compiled epic context: `_bmad-output/implementation-artifacts/epic-3-context.md`
+    - Epic spec with declared acceptance criteria: `_bmad-output/initiative-lottery-engine/archive-v6/epics.md:254-322`
+    - Compiled epic context: `_bmad-output/initiative-lottery-engine/archive-v6/epic-3-context.md`
     - Story specs & review triage logs: `3-1-distributed-marl-swarm-orchestrator.md`, `spec-3-1` through `spec-3-5`
     - Full per-story git diff range (`1d7aa64^..27e3549`) and current `HEAD` state (clean working tree)
     - Sprint status & deferred work ledger: `sprint-status.yaml`, `deferred-work.md` (`DW-1` through `DW-9` originated in Epic 3)
@@ -118,7 +118,7 @@ All findings below were verified against primary sources (files, commits, and li
    - **Disposition**: **Defer** (extract shared `engine/swarm/_common.py` helper and update `swarm-health` + help panel) | **Upstream lesson**: When a third module copies an internal helper (`_pulse`), extract it to a shared internal module instead of copy-pasting with diverging error handling.
 
 10. **[F-10] Spec-to-Implementation & Story-Status Drift (`epics.md`, Story 3.1 artifacts, Simulated vs Production Claims)**
-    - **Sources**: `_bmad-output/planning-artifacts/epics.md:254-322`; `_bmad-output/implementation-artifacts/3-1-distributed-marl-swarm-orchestrator.md:3,18-24,43-51`; `spec-3-1-distributed-marl-swarm-orchestrator.md:5`; `engine/swarm/channel.py:1-9`; `engine/swarm/distillation.py:307-309`; `deferred-work.md` (`DW-1`, `DW-2`, `DW-4`, `DW-9`).
+    - **Sources**: `_bmad-output/initiative-lottery-engine/archive-v6/epics.md:254-322`; `_bmad-output/implementation-artifacts/3-1-distributed-marl-swarm-orchestrator.md:3,18-24,43-51`; `spec-3-1-distributed-marl-swarm-orchestrator.md:5`; `engine/swarm/channel.py:1-9`; `engine/swarm/distillation.py:307-309`; `deferred-work.md` (`DW-1`, `DW-2`, `DW-4`, `DW-9`).
     - **Angle**: Spec-to-Implementation Reconciliation + Verification-Gap.
     - **Details**:
       - `epics.md:254-322` still specifies Ray RLlib (uninstalled; tested only with an in-process fake module without cloudpickle serialization), Amazon Braket cloud quantum training + `DistillationWaterfall` transfer (delivered as a pure-NumPy LSTM trained on i.i.d. noise against a constant marginal vector `dist`, disconnected from `DistillationWaterfall`), and PQC tunneling (delivered as a local AES-256-GCM simulation seam disconnected from `gateway/pqc_middleware.go`).
@@ -193,7 +193,7 @@ All items below are **proposed** (not auto-applied) and awaiting human confirmat
 ## Acceptance verdict
 
 - **Verdict**: **`accepted-with-open-items`** *(human override by `oalsysd`; machine verdict was `rejected`)*
-- **Criteria basis**: **`declared`** (`_bmad-output/planning-artifacts/epics.md:254-322` and Story 3.1–3.5 specs)
+- **Criteria basis**: **`declared`** (`_bmad-output/initiative-lottery-engine/archive-v6/epics.md:254-322` and Story 3.1–3.5 specs)
 - **Rationale**: All 5 stories are marked `done` (`pending_stories: []`), the isolated unit suites (55 Python, 19 Expo) and `./p4lottery swarm-health` CLI pass, and the human reviewer accepted the epic with open items while tracking all 6 remediation, CI, and spec-reconciliation action items in `sprint-status.yaml`. The machine verdict was `rejected` due to the unresolved cross-boundary defects verified in live execution and source inspection:
   1. **Zero end-to-end wiring (`[F-01]`)**: No runtime producer feeds out-of-sample `RewardSignal`s into `evolve()`/`record_lifts()`, no producer populates `consensusTickets` for `SwarmEqualizer`, and no consumer loads `NumpyLSTMPolicy`.
   2. **Broken Story 3.2 × 3.4 boundary (`[F-02]`)**: Hibernated agents still mutate the shared Riemannian manifold via `SwarmCluster.evolve()`.

@@ -8,7 +8,7 @@ baseline_revision: '3fa3d7382a5220ff859771cb007bea8659d3cfb6'
 review_loop_iteration: 0
 followup_review_recommended: false
 context:
-  - '{project-root}/_bmad-output/planning-artifacts/epics.md'
+  - '{project-root}/_bmad-output/initiative-lottery-engine/archive-v6/epics.md'
 warnings: []
 deferred:
   - summary: >-

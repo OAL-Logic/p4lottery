@@ -46,7 +46,7 @@ So that the platform remains secure from the latest quantum threats without pred
 ### References
 
 - [Source: docs/architecture/architecture.md#3. Authentication & Security]
-- [Source: _bmad-output/planning-artifacts/prd.md#8. Functional Requirements (FR18)]
+- [Source: _bmad-output/initiative-lottery-engine/prd-lottery-engine/prd-lottery-engine.md#8. Functional Requirements (FR18)]
 
 ## Dev Agent Record
 

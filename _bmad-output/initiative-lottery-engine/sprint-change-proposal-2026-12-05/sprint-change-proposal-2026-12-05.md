@@ -18,14 +18,14 @@ approved_proposals: [1, 2, 3, 4, 5, 6]
 ## 1. Issue Summary
 
 ### Problem Statement
-During the pre-refresh implementation readiness gate on `2026-12-05`, six cross-artifact scope, contract, and traceability conflicts were identified across `_bmad-output/planning-artifacts/`, `_bmad-output/specs/`, and `_bmad-output/implementation-artifacts/sprint-status.yaml`, alongside a priority shift to pull **Epic 11** (Shared-Core Remediation from Epics 1 & 2 Retrospectives) ahead of **Epics 8–10** immediately after Story `7-4` closes Epic 7.
+During the pre-refresh implementation readiness gate on `2026-12-05`, six cross-artifact scope, contract, and traceability conflicts were identified across `_bmad-output/planning-artifacts/`, `_bmad-output/specs/`, and `_bmad-output/initiative-lottery-engine/archive-v6/sprint-status.yaml`, alongside a priority shift to pull **Epic 11** (Shared-Core Remediation from Epics 1 & 2 Retrospectives) ahead of **Epics 8–10** immediately after Story `7-4` closes Epic 7.
 
 ### Discovery Context
 Triggered while running `/bmad-sprint-planning` readiness validation ahead of refreshing `sprint-status.yaml` after consolidating legacy v10 stories into Epic 0 and adding Epic 12 (`e5f0da5`).
 
 ### Supporting Evidence
 1. **Impossible `AD-4` covering-design source:** `epics.md` (Story 8.1), `ARCHITECTURE-SPINE.md` (`AD-4`), `spec-lottery-analytics-web-app/SPEC.md`, and `web-pwa-contracts.md` Section 4 assume MIT `WynandVStaden/covering-design-records` distributes block lists (`compile-wheels.ts` -> `/data/wheels/`). However, `spec-lottery-analytics-web-app.md` and `web/scripts/build-covering-designs.mjs` confirm the upstream repository publishes record sizes and recipes only (no La Jolla block lists); `web/scripts/build-covering-designs.mjs` and `web/src/contracts/index.ts` already implement a verified dual-source compiler (`mit-records` when `COVERING_RECORDS_DIR` supplies components, `generated-verified` exhaustively verified greedy+pruned covers otherwise) emitting 0-based `CoveringDesignV1` files to `web/public/data/covering/`.
-2. **Missing `### Story 1.5` heading & `FR18` drift:** `1-5-zero-downtime-crypto-rotation` is `done` in `sprint-status.yaml`, exists as `_bmad-output/implementation-artifacts/1-5-zero-downtime-crypto-rotation.md`, and is referenced on `epics.md` line 158, but `## Epic 1` stops at Story 1.4 and `FR18` is mapped to Epic 4 Story 4.1 (`epics.md` line 116).
+2. **Missing `### Story 1.5` heading & `FR18` drift:** `1-5-zero-downtime-crypto-rotation` is `done` in `sprint-status.yaml`, exists as `_bmad-output/initiative-lottery-engine/tickets/epic-the-resonance-bridge/tickets/story-zero-downtime-crypto-rotation-plan.md`, and is referenced on `epics.md` line 158, but `## Epic 1` stops at Story 1.4 and `FR18` is mapped to Epic 4 Story 4.1 (`epics.md` line 116).
 3. **Parser collision on `## Epic 0`:** `sprint_plan.py`'s `EPIC_RE` matches `^#{1,3}\s*Epic\s+(\d+)`, so `## Epic 0: Pre-Public v10.0 Baseline` would generate a phantom `epic-0` and `epic-0-retrospective: optional` entry in `sprint-status.yaml` on refresh.
 4. **Three unscheduled canonical specs (23 stories):** `spec-empirical-bias-and-validation-upgrades` (4 stories), `spec-lottery-observatory` (14 stories; Story 1 thin-slice prototype already merged in `126db41`), and `spec-pattern-flow-dashboard-and-chat` (5 stories) live in `_bmad-output/specs/` outside `epics.md`.
 5. **Dual remediation tracking:** `spec-epic-5-remediation/SPEC.md` and `spec-epic-6-remediation/SPEC.md` duplicate Epic 12 (`Stories 12.3–12.6`) and still cite legacy v10 stubs (`5-1-modular-test-factory-kgv-baselines.md`, `6-1..6-4`) already deleted in `e5f0da5`.
@@ -88,7 +88,7 @@ Triggered while running `/bmad-sprint-planning` readiness validation ahead of re
 
 ## 4. Detailed Change Proposals
 
-### A. Epics & Backlog (`_bmad-output/planning-artifacts/epics.md`)
+### A. Epics & Backlog (`_bmad-output/initiative-lottery-engine/archive-v6/epics.md`)
 
 #### 1. Pull Epic 11 Ahead, Complete Top-Level Epic List & Fix `Epic 0` Heading (Proposal 1)
 - **OLD:** `## Epic List` lists only Epics 0–5 and 6–9, omits execution priority overrides, and uses `### Epic 0:` / `## Epic 0:` headings that match `sprint_plan.py`'s `EPIC_RE`.
@@ -129,19 +129,19 @@ Triggered while running `/bmad-sprint-planning` readiness validation ahead of re
 ### B. Architecture & Contract Artifacts
 
 #### 6. Update `AD-4` & Add `AD-5` Forward Note in `ARCHITECTURE-SPINE.md` (Proposals 2 & 4)
-- **File:** `_bmad-output/planning-artifacts/architecture/architecture-lottery-engine-2026-11-27/ARCHITECTURE-SPINE.md`
+- **File:** `_bmad-output/initiative-lottery-engine/architecture-lottery-engine-2026-11-27/architecture-lottery-engine-2026-11-27.md`
 - **OLD:** `AD-4` mandates compiling block lists directly from `WynandVStaden/covering-design-records` into `web/public/data/wheels/`; `AD-5` lists 56 routes with no note about Epic 15's `/flow` route.
 - **NEW:** Update `AD-4` to the dual-source exhaustively verified policy (`web/scripts/build-covering-designs.mjs` -> `web/public/data/covering/`, `mit-records` | `generated-verified`, optional `recordSize`, zero unverified closures); add a one-line forward note to `AD-5` noting Epic 15 Story `15.3` extends the 56-route baseline with 50 `/<locale>/<game>/flow` routes.
 - **Justification:** Keeps the canonical Architecture Spine aligned with verified code and planned backlog extensions.
 
 #### 7. Reconcile `CoveringDesignV1` Schema in `web-pwa-contracts.md` (Proposal 2)
-- **File:** `_bmad-output/planning-artifacts/architecture/web-pwa-contracts.md` (Section 4)
+- **File:** `_bmad-output/initiative-lottery-engine/web-pwa-contracts/web-pwa-contracts.md` (Section 4)
 - **OLD:** Hardcodes 1-indexed `blocks` (`minimum: 1`), `source.repository: 'WynandVStaden/covering-design-records'`, and `/data/wheels/<id>.json`.
 - **NEW:** Align TypeScript interface and JSON Schema to shipped `web/src/contracts/index.ts` (0-based `blocks` with `minimum: 0`, `source: 'generated-verified' | 'mit-records'`, `verified: true`, optional `recordSize`, `/data/covering/` asset path).
 - **Justification:** Eliminates contract drift ahead of Epic 8.
 
 #### 8. Add Precedence Banner to `web-pwa-architecture.md` (Proposal 6)
-- **File:** `_bmad-output/planning-artifacts/architecture/web-pwa-architecture.md`
+- **File:** `_bmad-output/initiative-lottery-engine/web-pwa-architecture/web-pwa-architecture.md`
 - **OLD:** Reads as fully current despite outdated Epic 6 details (`scripts/`, Dexie `datasets` store, 50 roots + 7 sub-views).
 - **NEW:** Add a top callout stating `ARCHITECTURE-SPINE.md` and `web/src/contracts/index.ts` take precedence on Epic 6+ Web PWA paths/stores/routes until **Story 12.6** completes full line-by-line reconciliation.
 - **Justification:** Protects Epics 8–9 implementers without prematurely duplicating Story 12.6's scope.
@@ -151,15 +151,15 @@ Triggered while running `/bmad-sprint-planning` readiness validation ahead of re
 ### C. Spec Artifacts & Sprint Tracking
 
 #### 9. Update `AD-4` Across `spec-lottery-analytics-web-app` (Proposal 2)
-- **Files:** `_bmad-output/specs/spec-lottery-analytics-web-app/{SPEC.md,stack-and-architecture.md,game-archetypes-and-features.md,failure-modes-and-compliance.md}`
+- **Files:** `_bmad-output/initiative-lottery-engine/spec-lottery-analytics-web-app/{SPEC.md,stack-and-architecture.md,game-archetypes-and-features.md,failure-modes-and-compliance.md}`
 - **NEW:** Align `AD-4` phrasing to the dual-source exhaustively verified covering policy (`mit-records` | `generated-verified`, `web/public/data/covering/`, zero unverified closures).
 
 #### 10. Consolidate Epic 5 & Epic 6 Remediation Specs (Proposal 5)
-- **Files:** `_bmad-output/specs/spec-epic-5-remediation/SPEC.md` and `_bmad-output/specs/spec-epic-6-remediation/SPEC.md`
+- **Files:** `_bmad-output/initiative-lottery-engine/tickets/epic-epics-3-6-retrospective-remediation/spec-epic-5-remediation/SPEC.md` and `_bmad-output/initiative-lottery-engine/tickets/epic-epics-3-6-retrospective-remediation/spec-epic-6-remediation/SPEC.md`
 - **NEW:** Add `status: consolidated-into-epic-12` frontmatter + banner designating Epic 12 (`Stories 12.3–12.6`) as the sole tracking unit, keeping these specs as technical reference companions and noting v10 stubs (`5-1-modular-test-factory-kgv-baselines.md`, `6-1..6-4`) were already removed in `e5f0da5`.
 
 #### 11. Refresh `sprint-status.yaml` (Checklist Item 6.4)
-- **File:** `_bmad-output/implementation-artifacts/sprint-status.yaml`
+- **File:** `_bmad-output/initiative-lottery-engine/archive-v6/sprint-status.yaml`
 - **NEW:** Run `sprint_plan.py generate` after `epics.md` edits (UTC ISO `YYYY-MM-DD HH:MM`), preserving all existing statuses and open action items, setting `14-1` to `done`, and verifying `sprint_plan.py validate` + `sprint_plan.py status` exit clean with zero orphans/warnings.
 
 ---

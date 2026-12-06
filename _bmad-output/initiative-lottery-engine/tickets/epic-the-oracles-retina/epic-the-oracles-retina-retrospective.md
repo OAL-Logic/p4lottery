@@ -11,7 +11,7 @@ headless: false
 ## Epic summary
 
 - **Epic**: Epic 2 — The Oracle's Retina (Spatial Visualization) (`FR3`, `FR5`, `NFR6`, `UX-DR1`, `UX-DR3`, `UX-DR5`, `UX-DR7`)
-- **Stories completed**: 4 of 4 marked `done` in working-tree `_bmad-output/implementation-artifacts/sprint-status.yaml` (`pending_stories: []`, verified via `sprint_status.py detect-epic --epic 2`):
+- **Stories completed**: 4 of 4 marked `done` in working-tree `_bmad-output/initiative-lottery-engine/archive-v6/sprint-status.yaml` (`pending_stories: []`, verified via `sprint_status.py detect-epic --epic 2`):
   - `2-1-the-spatial-retina-riemannian-manifold` (`done` in `sprint-status.yaml:53`; story file header still reads `Status: ready-for-dev` with 0/6 tasks checked and empty Dev Agent Record)
   - `2-2-the-resonance-intersection-sigil` (`done`; closed 2026-12-05 in `544dd40` without formal code review)
   - `2-3-the-distillation-waterfall-ui` (`done`; closed 2026-12-05 in `544dd40` without formal code review)
@@ -23,8 +23,8 @@ headless: false
   - **Uncommitted working-tree diff (`HEAD..WORKTREE`)**: Story 2.4's review remediation and tracking updates span 11 modified tracked files (`+766 / -285` lines) plus 3 untracked files (`app/utils/muon-strike.ts`, `app/utils/__tests__/muon-strike.test.ts`, `app/utils/__tests__/muon-strike-store.test.ts`).
 - **Evidence inventory**:
   - **Available**:
-    - Epic spec with declared acceptance criteria: `_bmad-output/planning-artifacts/epics.md:125-127,198-253`
-    - Planning docs: `_bmad-output/planning-artifacts/architecture.md`, `prd.md`, `ux-design-specification.md` (superseded 2026-11-27 by root `DESIGN.md` / `EXPERIENCE.md`)
+    - Epic spec with declared acceptance criteria: `_bmad-output/initiative-lottery-engine/archive-v6/epics.md:125-127,198-253`
+    - Planning docs: `_bmad-output/initiative-lottery-engine/architecture-lottery-engine-2026-11-27/architecture-v11-1-prophet-synthesis.md`, `prd.md`, `ux-design-specification.md` (superseded 2026-11-27 by root `DESIGN.md` / `EXPERIENCE.md`)
     - Story files: `2-1-the-spatial-retina-riemannian-manifold.md`, `2-2-the-resonance-intersection-sigil.md`, `2-3-the-distillation-waterfall-ui.md`, `2-4-muon-strike-simulation-cosmic-ray.md`
     - Sprint status & deferred ledger: `sprint-status.yaml`, `deferred-work.md`
     - Source code, tests, CI config, and live runtime execution across Python (`engine/`), Go (`gateway/`), Expo (`app/`), and OpenTUI (`tui/`)
@@ -76,7 +76,7 @@ All findings below were verified against primary sources (files, commits, and li
 ### B. Spec-to-Implementation Reconciliation & Missing Platform Parity
 
 6. **[F-06] Major unreconciled spec pivots between `epics.md` and Story 2.1 / 2.2 / 2.3 implementations**
-   - **Sources**: `_bmad-output/planning-artifacts/epics.md:198-253`; `2-1-the-spatial-retina-riemannian-manifold.md:3,13-26,37-39,52-56`; `2-2-the-resonance-intersection-sigil.md:9-23,44,96-98`; `2-3-the-distillation-waterfall-ui.md:9-27,97,114-116`; `app/components/SpatialRetina.tsx:11-151,488-498`; `app/components/TelemetryWaterfall.tsx:169-180,351`; `tui/src/components/SpatialRetina.ts:1-63`; `desktop/` (zero `SpatialRetina`, Qt WebEngine excluded in `ea0ac1c`).
+   - **Sources**: `_bmad-output/initiative-lottery-engine/archive-v6/epics.md:198-253`; `2-1-the-spatial-retina-riemannian-manifold.md:3,13-26,37-39,52-56`; `2-2-the-resonance-intersection-sigil.md:9-23,44,96-98`; `2-3-the-distillation-waterfall-ui.md:9-27,97,114-116`; `app/components/SpatialRetina.tsx:11-151,488-498`; `app/components/TelemetryWaterfall.tsx:169-180,351`; `tui/src/components/SpatialRetina.ts:1-63`; `desktop/` (zero `SpatialRetina`, Qt WebEngine excluded in `ea0ac1c`).
    - **Angle**: Spec-to-Implementation Reconciliation + Edge-Case Claim Audit.
    - **Details**:
      - **Story 2.1**: Story file still reads `Status: ready-for-dev` with 0/6 tasks checked and empty Dev Agent Record while `sprint-status.yaml` marks it `done`. Implemented with WebGL `<shaderMaterial>` + GLSL instead of WebGPU + TSL (AC 2.1.1); renders a 4-weight trig sphere rather than historical cluster data (AC 2.1.2); OpenTUI `tui/src/components/SpatialRetina.ts` is a static 60-node Dodecahedron with no `hjkl` controls, no Riemannian surface, no swarm sync, and `tui/src/lib/Bridge.ts` is unused and lacks `X-API-KEY`; Desktop PySide6 reuse was never implemented.
@@ -180,7 +180,7 @@ All items below are **proposed** remediation, spec reconciliations, or process g
 | 3 | Remediation | Redact PII parameters (`full_name`, `birth_date`) in `BaseStrategy.suggest` (`engine/strategies/__init__.py:548-560`), stop transmitting raw PII from `app/App.tsx:138-139` (wire `intentional_hash`), and replace `'Operator X'` with `"GEMINI ENGINE"` | Amelia | F-03 |
 | 4 | Remediation | Gate `simulate_muon_strike_detailed` and `get_solar_kp()` in `engine/strategies/__init__.py:440-496` behind an explicit chaos/muon flag and add unmocked `BaseStrategy.suggest` muon boundary tests in `tests/test_cosmic.py` | Amelia | F-04, F-11 |
 | 5 | Remediation | Fix `POST /games/br/lotomania/suggest` HTTP 500, expose `bonus_tickets` on `SuggestionResponse`, and fix `'eu/euromillions'` -> `'eu/euro-millions'` + full-pool guard in `app/utils/muon-strike.ts` | Amelia | F-07 |
-| 6 | Spec Reconciliation | Reconcile `_bmad-output/planning-artifacts/epics.md` (Stories 2.1–2.4) and `2-1-the-spatial-retina-riemannian-manifold.md` (`Status: ready-for-dev`) against as-built reality, formally archiving or scoping legacy `app/`/`tui/` ("Forensic Neon") vs Epics 6–9 Web PWA (`DESIGN.md`/`EXPERIENCE.md`) | John | F-06, F-08 |
+| 6 | Spec Reconciliation | Reconcile `_bmad-output/initiative-lottery-engine/archive-v6/epics.md` (Stories 2.1–2.4) and `2-1-the-spatial-retina-riemannian-manifold.md` (`Status: ready-for-dev`) against as-built reality, formally archiving or scoping legacy `app/`/`tui/` ("Forensic Neon") vs Epics 6–9 Web PWA (`DESIGN.md`/`EXPERIENCE.md`) | John | F-06, F-08 |
 | 7 | Process Lesson | Enforce boundary verification gate before `done`: require formal code review, verify checked test tasks exist on disk, add full-middleware/unmocked boundary smoke tests (`gateway/` + `engine/` extras in CI; `app/`/`tui/` only if retained), and commit work before updating `sprint-status.yaml` | Murat | F-01, F-02, F-05, F-11 |
 
 *(Note: Expo `app/` dependency/harness cleanup [F-05] and `SpatialRetina.tsx` GPU/native hardening [F-09] are deferred pending Action Item #6's decision on retaining vs archiving legacy `app/`/`tui/`.)*
@@ -190,7 +190,7 @@ All items below are **proposed** remediation, spec reconciliations, or process g
 ## Acceptance verdict
 
 - **Verdict**: **`rejected`** (machine verdict confirmed by `oalsysd` after Phase 3 team discussion)
-- **Criteria basis**: **declared** (`_bmad-output/planning-artifacts/epics.md:125-127,198-253` and story specs `2-1..2-4`)
+- **Criteria basis**: **declared** (`_bmad-output/initiative-lottery-engine/archive-v6/epics.md:125-127,198-253` and story specs `2-1..2-4`)
 - **Evidence behind the call**:
   1. **Delivery is uncommitted and breaks CI**: Story 2.4's entire 14-patch remediation and `done` status exist only in an uncommitted working tree, and `.github/workflows/ci.yml:90-97` introduces a guaranteed `ModuleNotFoundError: No module named 'fastapi'` on clean CI runners (F-02).
   2. **Declared runtime flow fails end-to-end**: Story 2.3's live WebSocket endpoint `ws://localhost:8080/telemetry` fails with **HTTP 501** (`http.ResponseWriter does not implement http.Hijacker`) on the actual Go gateway due to `CacheMiddleware` (F-01), and `POST /games/br/lotomania/suggest` crashes with **HTTP 500** (F-07).

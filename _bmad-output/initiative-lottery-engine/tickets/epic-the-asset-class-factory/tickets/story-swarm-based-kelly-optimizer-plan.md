@@ -8,7 +8,7 @@ baseline_revision: 'b21bd8d97b7b0c25255c0571fa1cde52042a7106'
 review_loop_iteration: 0
 followup_review_recommended: false
 context:
-  - '{project-root}/_bmad-output/implementation-artifacts/epic-4-context.md'
+  - '{project-root}/_bmad-output/initiative-lottery-engine/archive-v6/epic-4-context.md'
 warnings: []
 deferred:
   - summary: >-
@@ -133,7 +133,7 @@ Status: done
 - `app/utils/__tests__/vault-balance-store.test.ts` -- store balance tests (review patch).
 - `app/stores/useResonanceStore.ts` -- `vaultBalance`, `setVaultBalance`.
 - `app/App.tsx` -- Confidence Leverage panel with balance input.
-- `_bmad-output/implementation-artifacts/epic-4-context.md` -- compiled epic context.
+- `_bmad-output/initiative-lottery-engine/archive-v6/epic-4-context.md` -- compiled epic context.
 
 **Review:** 29 findings. Patched 2 (medium: stale balance display, store tests). Deferred 3 findings in 2 items (medium: Python sizer not wired to the app, including parity via duplicated literals; low: panel render untested). Rejected the rest, each with its reason in the triage log.
 

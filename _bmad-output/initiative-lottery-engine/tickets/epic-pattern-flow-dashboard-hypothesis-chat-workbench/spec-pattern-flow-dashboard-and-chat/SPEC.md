@@ -2,7 +2,7 @@
 id: SPEC-pattern-flow-dashboard-and-chat
 companions:
   - flow-tool-contract-and-runtime.md
-  - ../spec-lottery-analytics-web-app/SPEC.md
+  - ../../../spec-lottery-analytics-web-app/SPEC.md
   - ../../../DESIGN.md
   - ../../../EXPERIENCE.md
 sources:
@@ -42,7 +42,7 @@ Lottery players attracted to visual cycle matrices, row-segmented number-flow ch
 ## Constraints
 
 - **Epistemic Falsifier Posture & Mandatory FDR:** Both PWA chat and `./p4lottery mcp` are hard-coded to never claim higher single-ticket win probability ($1/\binom{N}{k}$ invariant), optimize only anti-crowd parimutuel EV, play-style hygiene, and covering-wheel coverage, and attach Benjamini-Hochberg FDR $q$-values to every pair/flow finding.
-- **Locked Dashboard Scope & Single New Route:** The structural slice set is locked (cycles, hot/cold, parity, primes, Fibonacci, multiples of 3, 2D grid frame/center when defined, row/line flow, conditional pair $P(j \mid i)$ + FDR). Net-new structural slices fold into the existing Story 7.2/7.3 Dashboard (`/<locale>/<game>/`); only the Longitudinal Cycle & Row-Segmented Flow Matrix and Interactive Hypothesis Chat Workbench live on `/<locale>/<game>/flow`, which inherits SSG pre-rendering, 5-locale routing, offline cache, and Worker progress/cancellation from `../spec-lottery-analytics-web-app/SPEC.md`.
+- **Locked Dashboard Scope & Single New Route:** The structural slice set is locked (cycles, hot/cold, parity, primes, Fibonacci, multiples of 3, 2D grid frame/center when defined, row/line flow, conditional pair $P(j \mid i)$ + FDR). Net-new structural slices fold into the existing Story 7.2/7.3 Dashboard (`/<locale>/<game>/`); only the Longitudinal Cycle & Row-Segmented Flow Matrix and Interactive Hypothesis Chat Workbench live on `/<locale>/<game>/flow`, which inherits SSG pre-rendering, 5-locale routing, offline cache, and Worker progress/cancellation from `../../../spec-lottery-analytics-web-app/SPEC.md`.
 - **Universal `DrawRules` Scaling & Visual Compliance:** Flow bands derive dynamically from `DrawRules` (2D grid rows if defined, else 10-ball decades; bonus pool in a separate collapsible tray), bound rendered draw depth (`10/20/30` default + adaptive-cap paginated Active Cycle: `30` draws/page for $N > 40$, `60` draws/page for $N \le 40$), collapse to tap-to-expand sparkbars below `768px`, and use only `DESIGN.md`'s 3-step archival ramp with colorblind-safe state markers (`●`, `◎`, `○`)—never rainbow tables.
 - **Single Canonical Tool Contract & Compiled Widget Reuse:** One canonical JSON tool contract (`flow_tools.v1.json`) governs both the `web/` Worker and Python `./p4lottery mcp` (parity-tested like `DrawRulesV1`), and interactive SVG widgets are compiled once in `web/` for both inline PWA chat rendering and static HTML MCP UI App resources (see `flow-tool-contract-and-runtime.md`).
 - **Static PWA Browser-AI & Session-Memory-Only Key Handling:** The GitHub Pages PWA remains 100% static with no backend server; Phase 1 BYOK is restricted to OpenRouter, OpenAI, Anthropic (direct CORS), and Google Gemini with strictly session-memory-only key handling (`localStorage` persistence forbidden), and Chrome Built-in AI (`LanguageModel`) is strictly degraded to read-only plain-text Q&A over pre-computed summary JSON (see `flow-tool-contract-and-runtime.md`).

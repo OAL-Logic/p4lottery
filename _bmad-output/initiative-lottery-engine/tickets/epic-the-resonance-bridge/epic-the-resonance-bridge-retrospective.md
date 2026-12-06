@@ -10,10 +10,10 @@ headless: false
 
 ## Epic summary
 
-- **Epic**: Epic 1 — The Resonance Bridge (Foundation) (`_bmad-output/planning-artifacts/epics.md:121-197`)
+- **Epic**: Epic 1 — The Resonance Bridge (Foundation) (`_bmad-output/initiative-lottery-engine/archive-v6/epics.md:121-197`)
 - **Goal**: Synchronize the engine with physical planetary and quantum entropy sources via a secure Go Gateway hub.
 - **Declared requirements**: FR1, FR2, FR4, FR16, FR17, FR19; NFR2 (<20ms PQC/MCP overhead), NFR3 (99.9% sidecar uptime), NFR4 (100% PQC-encrypted agentic trajectories), NFR7 (MCP 2.1 / JSON-RPC 2.0 compliance).
-- **Stories (`_bmad-output/implementation-artifacts/sprint-status.yaml:45-50`)**:
+- **Stories (`_bmad-output/initiative-lottery-engine/archive-v6/sprint-status.yaml:45-50`)**:
   - `1-1-post-quantum-gateway-middleware`: `done` (story file `Status: done`, 8 unchecked `[Review][Patch]` items)
   - `1-2-astro-cartography-mcp-server`: `done` (story file `Status: review`)
   - `1-3-quantum-distillation-sidecar`: `done` (story file `Status: review`)
@@ -157,6 +157,6 @@ Per the retrospective governance rule (*a human decision always overrides the ma
 
 ## Open questions
 
-1. ~~**Epic 11 folding**~~: Resolved on 2026-12-05 — folded into Epic 11 in `_bmad-output/planning-artifacts/epics.md`: Action Item 4 (F-08) into Story 11.1; Action Items 1, 2, and `gateway/gateway-bin` cleanup (F-01, F-04, F-06) into Story 11.2; Action Items 3, 5, and 8 (F-03, F-07, F-09) into Story 11.6. Action Item 7 (spec reconciliation) remains a standalone process/doc decision.
+1. ~~**Epic 11 folding**~~: Resolved on 2026-12-05 — folded into Epic 11 in `_bmad-output/initiative-lottery-engine/archive-v6/epics.md`: Action Item 4 (F-08) into Story 11.1; Action Items 1, 2, and `gateway/gateway-bin` cleanup (F-01, F-04, F-06) into Story 11.2; Action Items 3, 5, and 8 (F-03, F-07, F-09) into Story 11.6. Action Item 7 (spec reconciliation) remains a standalone process/doc decision.
 2. **Simulation scope vs full implementation (F-05)**: For Stories 1.1 (PQC signaling), 1.2 (3° orb vs 50 km geodesic radius + MCP consumer), and 1.3 (Braket AS-SQD / Epstein-Nesbet), do you want to reconcile `epics.md` down to the current simulation/MVP scope, or schedule follow-up stories to implement the full declared ACs?
 3. ~~**Verdict override**~~: Resolved — overridden to `accepted-with-open-items` by `oalsysd` on 2026-12-05.

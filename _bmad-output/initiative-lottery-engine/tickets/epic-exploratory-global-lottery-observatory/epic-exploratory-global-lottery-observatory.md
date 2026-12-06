@@ -47,4 +47,4 @@ Evolve `p4lottery` into a transparent, 3-altitude (*Ritual / Explorer / Lab*) mu
 ## Notes
 
 - Decision: Migrated from v6 `epics.md` Epic 14 on 2026-12-06.
-- Source: `_bmad-output/specs/spec-lottery-observatory/SPEC.md` (`CAP-1`–`CAP-8`), `stories.yaml` (1:1 story numbering `14.1`–`14.14`), `DESIGN.md`, `EXPERIENCE.md`, `ADR-0004`, and `ADR-0005`.
+- Source: `_bmad-output/initiative-lottery-engine/tickets/epic-exploratory-global-lottery-observatory/spec-lottery-observatory/SPEC.md` (`CAP-1`–`CAP-8`), `stories.yaml` (1:1 story numbering `14.1`–`14.14`), `DESIGN.md`, `EXPERIENCE.md`, `ADR-0004`, and `ADR-0005`.

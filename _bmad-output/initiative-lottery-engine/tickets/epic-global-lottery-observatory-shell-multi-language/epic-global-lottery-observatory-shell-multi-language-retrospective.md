@@ -10,7 +10,7 @@ headless: false
 
 ## Epic summary
 
-- **Epic:** Epic 6 — Global Lottery Observatory Shell, Multi-Language SSG & Resilient Draw Archive (`_bmad-output/planning-artifacts/epics.md:556-627`, FR25, FR26, FR38)
+- **Epic:** Epic 6 — Global Lottery Observatory Shell, Multi-Language SSG & Resilient Draw Archive (`_bmad-output/initiative-lottery-engine/archive-v6/epics.md:556-627`, FR25, FR26, FR38)
 - **Diff range:**
   - **Primary contiguous Epic 6 delivery range:** `fcc5dc4^..434a96d` (4 non-merge commits, 0 merges: `fcc5dc4` Story 6.1, `cdedf13` Story 6.2, `0a909ac` Story 6.3, `434a96d` Story 6.4).
   - **Post-delivery Epic 6 follow-up commits (interleaved after Epic 7 Stories 7.1–7.2):** `cd9ae83` (`chore(operator): confirm 6-4-build-time-50-route-ssg-and-github-pages-ci`) and `d3968f7` (`story 6-3: follow-up review hardening and verification tests`). Extended range `fcc5dc4^..d3968f7` spans 10 non-merge commits (6 Epic 6 commits, 2 Epic 7 commits, 2 `bmad-loop` chores).
@@ -21,12 +21,12 @@ headless: false
   - `6-4-build-time-56-route-vite-8-ssg-pre-rendering-zero-bloat-gith` (`done`) — `434a96d`, `cd9ae83` (operator confirmed 2026-12-05)
 - **Evidence inventory:**
   - **Available:**
-    - Epic spec with declared acceptance criteria: `_bmad-output/planning-artifacts/epics.md` (lines 556–627)
-    - Compiled epic context: `_bmad-output/implementation-artifacts/epic-6-context.md`
+    - Epic spec with declared acceptance criteria: `_bmad-output/initiative-lottery-engine/archive-v6/epics.md` (lines 556–627)
+    - Compiled epic context: `_bmad-output/initiative-lottery-engine/archive-v6/epic-6-context.md`
     - Story specs & Review Triage Logs: `spec-6-1-monorepo-web-starter-drawrulesv1-and-tokens.md`, `spec-6-2-responsive-pwa-shell-game-switcher-and-i18n-rtl.md`, `spec-6-3-live-feed-probe-draw-archive-and-csv-json-import.md`, `spec-6-4-build-time-50-route-ssg-and-github-pages-ci.md`
-    - Architecture & design contracts: `_bmad-output/planning-artifacts/architecture/web-pwa-architecture.md`, `web-pwa-contracts.md`, `_bmad-output/specs/spec-lottery-analytics-web-app/SPEC.md`, `DESIGN.md`
-    - Deferred work tracker: `_bmad-output/implementation-artifacts/deferred-work.md` (DW-15 through DW-19 originate in Epic 6; Story 6.3 follow-up also added 2 deferred entries in `spec-6-3` frontmatter)
-    - Sprint status: `_bmad-output/implementation-artifacts/sprint-status.yaml`
+    - Architecture & design contracts: `_bmad-output/initiative-lottery-engine/web-pwa-architecture/web-pwa-architecture.md`, `web-pwa-contracts.md`, `_bmad-output/initiative-lottery-engine/spec-lottery-analytics-web-app/SPEC.md`, `DESIGN.md`
+    - Deferred work tracker: `_bmad-output/initiative-lottery-engine/deferred-work.md` (DW-15 through DW-19 originate in Epic 6; Story 6.3 follow-up also added 2 deferred entries in `spec-6-3` frontmatter)
+    - Sprint status: `_bmad-output/initiative-lottery-engine/archive-v6/sprint-status.yaml`
     - Git history & `git_evidence.py` pre-pass on `fcc5dc4^..434a96d` (0 merges, 0 binary revisions) and `fcc5dc4^..d3968f7` (0 merges; 2 binary revisions from `.bmad-loop/archive/20261205-092239-211c.tar.gz` added/untracked outside Epic 6)
     - Session logs: `.bmad-loop/archive/20261204-184305-29ca.tar.gz` (`state.json`, `ATTENTION`, `journal.jsonl`, and per-story dev/review logs for Stories 6.1–6.4)
   - **Missing / Narrowed:**
@@ -88,7 +88,7 @@ headless: false
 
 - **[low] Drifted architecture/contract planning docs and stale legacy Epic 6 stubs**:
   - *Evidence:*
-    - `_bmad-output/planning-artifacts/architecture/web-pwa-architecture.md` and `web-pwa-contracts.md` still document 350 path-based sub-view routes, root `scripts/` generators, a 7-store Dexie schema, `subDraws`/`bonus` draw records, and `latestContestId >= 1` — superseded by Epic 6 (noted in `epic-6-context.md:38`).
+    - `_bmad-output/initiative-lottery-engine/web-pwa-architecture/web-pwa-architecture.md` and `web-pwa-contracts.md` still document 350 path-based sub-view routes, root `scripts/` generators, a 7-store Dexie schema, `subDraws`/`bonus` draw records, and `latestContestId >= 1` — superseded by Epic 6 (noted in `epic-6-context.md:38`).
     - `_bmad-output/implementation-artifacts/` still contains 4 obsolete v10 stub files (`6-1-disassembly-indexing-constant-extraction.md`, `6-2-opentui-filter-palette.md`, `6-3-wheel-matrix-visualizer.md`, `6-4-tui-retina-spatial-rendering.md`) alongside the actual Epic 6 specs (`spec-6-1..6-4-*.md`), and `spec-6-4-build-time-50-route-ssg-and-github-pages-ci.md` retains `50-route` in its filename despite delivering 56 routes.
   - *Instance disposition:* **Fix now** (proposed spec/doc reconciliation action item).
   - *Prevention lesson:* Archive or remove superseded roadmap stubs when re-scoping an epic number so automated tooling and future retros do not confuse legacy stubs with active story artifacts.
@@ -125,7 +125,7 @@ All Epic 6 build, test, script, and guardrail flows were executed end to end on 
 
 ## Previous-retro follow-through
 
-No Epic 5 retrospective exists (`epic-5-retrospective: optional` in `sprint-status.yaml`). All open `action_items` in `_bmad-output/implementation-artifacts/sprint-status.yaml` from earlier epics (Epics 1–4) were checked against `main` (`c6ebb83`):
+No Epic 5 retrospective exists (`epic-5-retrospective: optional` in `sprint-status.yaml`). All open `action_items` in `_bmad-output/initiative-lottery-engine/archive-v6/sprint-status.yaml` from earlier epics (Epics 1–4) were checked against `main` (`c6ebb83`):
 
 - `epic-2-retro-item-2-exempt-telemetry-and-upgrade-websocket-f` (Epic 2): no evidence found of landing yet (scheduled in Epic 11 Story 11.2, `backlog`) — proposed status: *(none / keep `open`)*.
 - `epic-2-retro-item-3-redact-pii-parameters-in-basestrategy-su` (Epic 2): no evidence found of landing yet (scheduled in Epic 11 Story 11.1, `backlog`) — proposed status: *(none / keep `open`)*.
@@ -164,13 +164,13 @@ All items below are **proposed** (remediation, spec reconciliation, or process i
 2. **[Remediation — Amelia]** Fix `P4Storage.loadGame()` / `acceptSnapshot()` (`web/src/storage/index.ts:138-140,164-178`) so an explicit user CSV/JSON import (`source === 'import'`) with `lastContestId < bundledLast` is not overwritten on reload (`GameContext.tsx:222-228`), and add a regression test in `web/tests/storage.test.ts`.
 3. **[Remediation — Amelia]** Translate the missing Epic 6 Settings, Storage, Game, and Month i18n keys in `web/src/i18n/locales/{pt-BR,es,fr,de}.json` (including `settings.importOk`, `settings.importHelp`, `settings.importOverride`, `settings.storageDexie`, `settings.storageMemory`, `settings.persisted`, `settings.notPersisted`, `games.bonus.*`, `months.1..12`) and strengthen `web/tests/site.test.tsx` to catch untranslated `en-US.json` key drift automatically.
 4. **[Verification Gate — Murat]** Add an automated architecture-boundary check in `web/scripts/verify-dist.mjs` (or Vitest) enforcing zero runtime `web/src/ui/** -> web/src/engine/**` imports and confirming the main entry chunk contains no engine symbols (closes `DW-22`).
-5. **[Spec Reconciliation — John]** Reconcile `_bmad-output/planning-artifacts/architecture/web-pwa-architecture.md` and `web-pwa-contracts.md` against the implemented Epic 6 contracts (56 routes with `?view=`, `web/scripts/`, 6 Dexie stores, `draws[].pools[][]`, `latestContestId: 0` for empty bundled snapshots) and archive/remove the obsolete v10 `6-1..6-4` stub files in `_bmad-output/implementation-artifacts/`.
+5. **[Spec Reconciliation — John]** Reconcile `_bmad-output/initiative-lottery-engine/web-pwa-architecture/web-pwa-architecture.md` and `web-pwa-contracts.md` against the implemented Epic 6 contracts (56 routes with `?view=`, `web/scripts/`, 6 Dexie stores, `draws[].pools[][]`, `latestContestId: 0` for empty bundled snapshots) and archive/remove the obsolete v10 `6-1..6-4` stub files in `_bmad-output/implementation-artifacts/`.
 6. **[Process — Winston]** Split oversized `bmad-loop` story specs (avoiding `warnings: [oversized]` and `2M` token-cap overruns when combining CI scripts with UI/storage facades) and run recommended follow-up review passes immediately upon `bmad-loop confirm` before starting the next epic.
 
 ## Acceptance verdict
 
 - **Verdict:** **`accepted-with-open-items`**
-- **Criteria basis:** **declared** (`_bmad-output/planning-artifacts/epics.md:574-627`)
+- **Criteria basis:** **declared** (`_bmad-output/initiative-lottery-engine/archive-v6/epics.md:574-627`)
 - **Evidence:**
   - All 4 stories in Epic 6 are `done` (`pending_stories: []`) and both operator-gated external workflows (Stories 6.3 and 6.4) were confirmed on 2026-12-05 (`cd9ae83`, `spec-6-3:289-299`, `spec-6-4:202-212`).
   - All declared ACs pass live verification: `tsc --noEmit` (exit 0), `vitest` (`526/526`), `pytest tests/test_web_export_draw_rules.py` (`9/9`), `check_no_pii.py` (PASS), offline `probe-feeds.mjs` (`10/10` endpoints, `feed-probe-report.v1`), and dual 56-route SSG production builds (`2.04 MB` at `/` and `2.05 MB` at `/p4lottery/` with `24`-entry `753 KiB` precache allow-list and full `hreflang` sets).

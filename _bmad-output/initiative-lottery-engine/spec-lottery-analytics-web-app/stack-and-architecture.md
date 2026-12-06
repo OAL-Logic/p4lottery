@@ -8,7 +8,7 @@ updated: 2026-11-28
 
 # Stack & Architecture — Multi-Language Global Lottery Analytics Web App
 
-This companion defines the verified technical stack, dual-mode Web Worker protocol, universal `DrawRulesV1` JSON contract, build-time SSG pipeline, and covering-design bundling for `p4lottery` Web Edition on GitHub Pages, aligned with [`ARCHITECTURE-SPINE.md`](../../planning-artifacts/architecture/architecture-lottery-engine-2026-11-27/ARCHITECTURE-SPINE.md) (`AD-1`–`AD-11`).
+This companion defines the verified technical stack, dual-mode Web Worker protocol, universal `DrawRulesV1` JSON contract, build-time SSG pipeline, and covering-design bundling for `p4lottery` Web Edition on GitHub Pages, aligned with [`ARCHITECTURE-SPINE.md`](../architecture-lottery-engine-2026-11-27/architecture-lottery-engine-2026-11-27.md) (`AD-1`–`AD-11`).
 
 ## 1. Verified Technology Stack
 

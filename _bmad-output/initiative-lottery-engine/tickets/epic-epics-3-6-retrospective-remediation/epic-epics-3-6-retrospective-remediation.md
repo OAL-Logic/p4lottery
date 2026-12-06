@@ -49,4 +49,4 @@ Close the remaining open defects, PII/architecture guardrails, CI coverage gaps,
 ## Notes
 
 - Decision: Migrated from v6 `epics.md` Epic 12 on 2026-12-06.
-- Source: Action items 16–39 in `_bmad-output/implementation-artifacts/sprint-status.yaml` (plus remaining spec reconciliation items 6 and 14 from Epics 1–2). Stale v10 story files previously listed in items 24, 32, and 39 were removed on `2026-12-05` (`e5f0da5`) and summarized in the archived v10.0 Historical Baseline.
+- Source: Action items 16–39 in `_bmad-output/initiative-lottery-engine/archive-v6/sprint-status.yaml` (plus remaining spec reconciliation items 6 and 14 from Epics 1–2). Stale v10 story files previously listed in items 24, 32, and 39 were removed on `2026-12-05` (`e5f0da5`) and summarized in the archived v10.0 Historical Baseline.

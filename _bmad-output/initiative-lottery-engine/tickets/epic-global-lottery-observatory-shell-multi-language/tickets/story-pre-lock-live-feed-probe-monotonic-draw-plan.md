@@ -14,8 +14,8 @@ baseline_revision: 'cdedf13e69923d3ddc6d6abc828d317faa258f28'
 review_loop_iteration: 0
 followup_review_recommended: false
 context:
-  - '{project-root}/_bmad-output/implementation-artifacts/epic-6-context.md'
-  - '{project-root}/_bmad-output/planning-artifacts/architecture/web-pwa-contracts.md'
+  - '{project-root}/_bmad-output/initiative-lottery-engine/archive-v6/epic-6-context.md'
+  - '{project-root}/_bmad-output/initiative-lottery-engine/web-pwa-contracts/web-pwa-contracts.md'
 warnings: [oversized]
 deferred:
   - summary: >-

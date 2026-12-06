@@ -8,7 +8,7 @@ baseline_revision: '76c087fe78a4724f0b6fc9302627507d752e3d8e'
 review_loop_iteration: 0
 followup_review_recommended: false
 context:
-  - '{project-root}/_bmad-output/implementation-artifacts/epic-7-context.md'
+  - '{project-root}/_bmad-output/initiative-lottery-engine/archive-v6/epic-7-context.md'
 warnings: [oversized]
 deferred:
   - summary: >-

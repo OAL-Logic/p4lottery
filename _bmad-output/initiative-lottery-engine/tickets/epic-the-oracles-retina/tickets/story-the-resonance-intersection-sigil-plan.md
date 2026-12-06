@@ -70,7 +70,7 @@ So that I can map numeric vibrations and topic intentions directly as highlighte
 
 - [Source: engine/strategies/fun/kabbalistic.py#L55-L85]
 - [Source: docs/USER_GUIDE.md#L485-L510]
-- [Source: _bmad-output/planning-artifacts/ux-design-specification.md#2.1 `SpatialRetina`]
+- [Source: _bmad-output/initiative-lottery-engine/ux-design-specification/ux-design-specification.md#2.1 `SpatialRetina`]
 
 ## Dev Agent Record
 
