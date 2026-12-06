@@ -47,7 +47,7 @@ So that my predictions resonate with real-time cosmic geometry.
 ### References
 
 - [Source: docs/architecture/architecture.md#2.3 Astro-Cartography Hub]
-- [Source: _bmad-output/planning-artifacts/prd.md#8. Functional Requirements (FR1, FR4)]
+- [Source: _bmad-output/initiative-lottery-engine/prd-lottery-engine/prd-lottery-engine.md#8. Functional Requirements (FR1, FR4)]
 
 ## Dev Agent Record
 

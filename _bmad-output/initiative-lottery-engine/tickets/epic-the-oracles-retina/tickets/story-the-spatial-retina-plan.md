@@ -45,7 +45,7 @@ So that I can identify geodesic minima in the high-dimensional manifold.
 ### References
 
 - [Source: docs/architecture/architecture.md#2.4 Oracle's Retina]
-- [Source: _bmad-output/planning-artifacts/ux-design-specification.md#2.1 `SpatialRetina`]
+- [Source: _bmad-output/initiative-lottery-engine/ux-design-specification/ux-design-specification.md#2.1 `SpatialRetina`]
 
 ## Dev Agent Record
 

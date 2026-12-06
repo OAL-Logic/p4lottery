@@ -8,7 +8,7 @@ baseline_revision: '8242b3dbe00de3e8a9b404b6098d555d0c67cacf'
 review_loop_iteration: 0
 followup_review_recommended: false
 context:
-  - '{project-root}/_bmad-output/implementation-artifacts/epic-7-context.md'
+  - '{project-root}/_bmad-output/initiative-lottery-engine/archive-v6/epic-7-context.md'
 warnings: [oversized]
 deferred:
   - summary: >-
@@ -214,7 +214,7 @@ Status: done
 
 **Files changed (since baseline):**
 - `CHANGELOG.md`: `[Unreleased]` Story 7.1 summary updated to include Lotofácil 15/25 and `rpc-noexecutor.test.ts`.
-- `_bmad-output/implementation-artifacts/epic-7-context.md`: compiled Epic 7 context with `pool.min` / `pool.minNumber` naming-drift note.
+- `_bmad-output/initiative-lottery-engine/archive-v6/epic-7-context.md`: compiled Epic 7 context with `pool.min` / `pool.minNumber` naming-drift note.
 - `web/src/worker/client.ts` (renamed from `rpcClient.ts`): crash replay, `onmessageerror`, `init()` dedupe (`designs`-aware) and `this.ready`/`disposed` guards, stale `initFlight` cleanup on unavailable fallback, synchronous-cancel short-circuit in `flush()`, safe `dispose()`, and injectable `workerFactory`.
 - `web/src/worker/executor.ts`: `MainThreadChunkedExecutor` with post-dispose timer guard in `hop()`.
 - `web/src/worker/host.ts`: cooperative `RANK`, `cancelAll()`, `buildDataset`-first `INIT`, and malformed-request guard.

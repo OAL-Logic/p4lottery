@@ -44,7 +44,7 @@ So that my private vibrational inputs (Name/Birth Date) never leave my device.
 
 ### References
 
-- [Source: _bmad-output/planning-artifacts/prd.md#8. Functional Requirements (FR17)]
+- [Source: _bmad-output/initiative-lottery-engine/prd-lottery-engine/prd-lottery-engine.md#8. Functional Requirements (FR17)]
 - [Source: docs/architecture/architecture.md#3. Authentication & Security]
 
 ## Dev Agent Record

@@ -44,7 +44,7 @@ So that my predictive swarm uses true quantum uncertainty instead of simulated n
 ### References
 
 - [Source: docs/architecture/architecture.md#2.2 Quantum Bridge]
-- [Source: _bmad-output/planning-artifacts/research/technical-quantum-astro-agentic-synthesis-for-v110-research-2026-05-14.md]
+- [Source: _bmad-output/initiative-lottery-engine/technical-quantum-astro-agentic-synthesis-for-v110-research-2026-05-14/technical-quantum-astro-agentic-synthesis-for-v110-research-2026-05-14.md]
 
 ## Dev Agent Record
 

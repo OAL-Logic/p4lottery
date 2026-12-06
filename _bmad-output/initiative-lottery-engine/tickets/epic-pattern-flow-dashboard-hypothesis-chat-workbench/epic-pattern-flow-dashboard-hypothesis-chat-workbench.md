@@ -45,4 +45,4 @@ Extend the existing Web PWA Dashboard with locked structural slices and FDR-corr
 ## Notes
 
 - Decision: Migrated from v6 `epics.md` Epic 15 on 2026-12-06.
-- Source: `_bmad-output/specs/spec-pattern-flow-dashboard-and-chat/SPEC.md` (`CAP-1`–`CAP-5`), `flow-tool-contract-and-runtime.md`, and `stories.yaml`.
+- Source: `_bmad-output/initiative-lottery-engine/tickets/epic-pattern-flow-dashboard-hypothesis-chat-workbench/spec-pattern-flow-dashboard-and-chat/SPEC.md` (`CAP-1`–`CAP-5`), `flow-tool-contract-and-runtime.md`, and `stories.yaml`.

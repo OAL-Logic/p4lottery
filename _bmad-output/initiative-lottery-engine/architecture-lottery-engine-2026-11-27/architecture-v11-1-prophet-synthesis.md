@@ -4,9 +4,9 @@ title: "Architecture Decision Document v11.1: Prophet Synthesis (companion)"
 created: 2026-12-06
 stepsCompleted: [1, 2, 3, 4, 5, 6, 7]
 inputDocuments: [
-  '_bmad-output/planning-artifacts/prd.md',
-  '_bmad-output/planning-artifacts/ux-design-specification.md',
-  '_bmad-output/planning-artifacts/research/technical-quantum-astro-agentic-synthesis-for-v110-research-2026-05-14.md',
+  '_bmad-output/initiative-lottery-engine/prd-lottery-engine/prd-lottery-engine.md',
+  '_bmad-output/initiative-lottery-engine/ux-design-specification/ux-design-specification.md',
+  '_bmad-output/initiative-lottery-engine/technical-quantum-astro-agentic-synthesis-for-v110-research-2026-05-14/technical-quantum-astro-agentic-synthesis-for-v110-research-2026-05-14.md',
   '_bmad-output/project-context.md',
   'docs/architecture/project-overview.md',
   'mnt/c/ws/prj-lotto.LottoProphet'

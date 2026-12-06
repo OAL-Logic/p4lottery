@@ -74,7 +74,7 @@ covers = []
 id = 11
 slug = "epic-shared-core-remediation-from-the-epic"
 title = "Shared-Core Remediation from the Epic 1 & Epic 2 Retrospectives"
-description = "Close the live shared-core defects that the Epic 2 retrospective (`_bmad-output/implementation-artifacts/epic-2-retro-2026-12-05.md`, verdict `rejected`) and Epic 1 retrospective (`_bmad-output/implementation-artifacts/epic-1-retro-2026-12-05.md`, verdict `accepted-with-open-items`) marked **Fix now**: raw PII in strategy metadata and sovereign-hash length, the gateway WebSocket/cache-auth/rotation path, unconditional muon/Kp side effects, multi-archetype API contract gaps, `data/` hygiene, and `QuantumSidecar`/`EnvironmentalService` resilience & CI coverage. Each story adds boundary tests that exercise the real call path (no stubs at the boundary under test), so the fix cannot regress silently."
+description = "Close the live shared-core defects that the Epic 2 retrospective (`_bmad-output/initiative-lottery-engine/tickets/epic-the-oracles-retina/epic-the-oracles-retina-retrospective.md`, verdict `rejected`) and Epic 1 retrospective (`_bmad-output/initiative-lottery-engine/tickets/epic-the-resonance-bridge/epic-the-resonance-bridge-retrospective.md`, verdict `accepted-with-open-items`) marked **Fix now**: raw PII in strategy metadata and sovereign-hash length, the gateway WebSocket/cache-auth/rotation path, unconditional muon/Kp side effects, multi-archetype API contract gaps, `data/` hygiene, and `QuantumSidecar`/`EnvironmentalService` resilience & CI coverage. Each story adds boundary tests that exercise the real call path (no stubs at the boundary under test), so the fix cannot regress silently."
 covers = []
 
 [[epic]]

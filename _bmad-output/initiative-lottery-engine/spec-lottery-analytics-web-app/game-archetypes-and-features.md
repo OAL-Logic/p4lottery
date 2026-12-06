@@ -1,6 +1,6 @@
 # Game Archetypes, Feature Catalog & Design/i18n Alignment
 
-Companion to [`SPEC.md`](./SPEC.md), [`DESIGN.md`](../../../DESIGN.md), and [`ARCHITECTURE-SPINE.md`](../../planning-artifacts/architecture/architecture-lottery-engine-2026-11-27/ARCHITECTURE-SPINE.md) (`AD-3`, `AD-4`, `AD-5`, `AD-8`, `AD-10`, `AD-11`). Defines the universal game-archetype contract, absorbed competitive and `p4lottery` capabilities, and visual/i18n bindings for the `p4lottery` Web Edition.
+Companion to [`SPEC.md`](./SPEC.md), [`DESIGN.md`](../../../DESIGN.md), and [`ARCHITECTURE-SPINE.md`](../architecture-lottery-engine-2026-11-27/architecture-lottery-engine-2026-11-27.md) (`AD-3`, `AD-4`, `AD-5`, `AD-8`, `AD-10`, `AD-11`). Defines the universal game-archetype contract, absorbed competitive and `p4lottery` capabilities, and visual/i18n bindings for the `p4lottery` Web Edition.
 
 ---
 

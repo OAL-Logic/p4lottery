@@ -1,6 +1,6 @@
 ---
 reviewer: adversarial-divergence
-target: ../ARCHITECTURE-SPINE.md
+target: ../architecture-lottery-engine-2026-11-27.md
 date: '2026-11-28'
 verdict: NEEDS FIXES
 summary:
@@ -12,7 +12,7 @@ summary:
 
 # Adversarial Divergence Review — `lottery-analytics-web-pwa`
 
-**Target Spine:** [ARCHITECTURE-SPINE.md](../ARCHITECTURE-SPINE.md)
+**Target Spine:** [ARCHITECTURE-SPINE.md](../architecture-lottery-engine-2026-11-27.md)
 **Verdict:** **NEEDS FIXES**
 **Counts:** 3 Critical · 4 High · 4 Medium · 2 Low
 

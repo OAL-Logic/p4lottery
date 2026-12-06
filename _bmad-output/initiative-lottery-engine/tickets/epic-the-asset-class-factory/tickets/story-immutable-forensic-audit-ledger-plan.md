@@ -8,7 +8,7 @@ baseline_revision: '7ecd52173e686fad0f0f75557f5b39bd2ec6d6da'
 review_loop_iteration: 0
 followup_review_recommended: false
 context:
-  - '{project-root}/_bmad-output/planning-artifacts/epics.md'
+  - '{project-root}/_bmad-output/initiative-lottery-engine/archive-v6/epics.md'
 warnings: []
 deferred:
   - summary: >-
@@ -106,7 +106,7 @@ Status: done
 **Files changed:**
 - `engine/modules/ledger.py` — `ForensicLedger`, `LedgerEntry`, `VerifyResult`, `LedgerError`
 - `tests/test_forensic_ledger.py` — 36 tests covering every matrix row plus tamper, validation, closed-ledger, rollback and pulse cases
-- `_bmad-output/implementation-artifacts/spec-4-1-immutable-forensic-audit-ledger.md` — this spec
+- `_bmad-output/initiative-lottery-engine/tickets/epic-the-asset-class-factory/tickets/story-immutable-forensic-audit-ledger-plan.md` — this spec
 
 **Review:** patches applied 5 (3 medium, 2 low); deferred 1; rejected 22 (incl. 1 false), reasons in the triage log.
 

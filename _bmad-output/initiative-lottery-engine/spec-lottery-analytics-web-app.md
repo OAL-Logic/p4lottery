@@ -7,10 +7,10 @@ baseline_revision: '9c346ca887d573f616b163b4a01ce28d48a1e522'
 review_loop_iteration: 0
 followup_review_recommended: true
 context:
-  - '{project-root}/_bmad-output/specs/spec-lottery-analytics-web-app/SPEC.md'
-  - '{project-root}/_bmad-output/specs/spec-lottery-analytics-web-app/stack-and-architecture.md'
-  - '{project-root}/_bmad-output/specs/spec-lottery-analytics-web-app/game-archetypes-and-features.md'
-  - '{project-root}/_bmad-output/specs/spec-lottery-analytics-web-app/failure-modes-and-compliance.md'
+  - '{project-root}/_bmad-output/initiative-lottery-engine/spec-lottery-analytics-web-app/SPEC.md'
+  - '{project-root}/_bmad-output/initiative-lottery-engine/spec-lottery-analytics-web-app/stack-and-architecture.md'
+  - '{project-root}/_bmad-output/initiative-lottery-engine/spec-lottery-analytics-web-app/game-archetypes-and-features.md'
+  - '{project-root}/_bmad-output/initiative-lottery-engine/spec-lottery-analytics-web-app/failure-modes-and-compliance.md'
   - '{project-root}/DESIGN.md'
   - '{project-root}/EXPERIENCE.md'
   - '{project-root}/AGENTS.md'

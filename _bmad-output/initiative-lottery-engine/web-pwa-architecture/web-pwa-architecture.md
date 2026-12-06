@@ -4,13 +4,13 @@ title: "Architecture Decision Document — `p4lottery` Web Edition (Static Multi
 created: 2026-12-06
 stepsCompleted: [1, 2, 3, 4, 5, 6, 7, 8]
 inputDocuments:
-  - _bmad-output/specs/spec-lottery-analytics-web-app/SPEC.md
-  - _bmad-output/specs/spec-lottery-analytics-web-app/stack-and-architecture.md
-  - _bmad-output/specs/spec-lottery-analytics-web-app/game-archetypes-and-features.md
-  - _bmad-output/specs/spec-lottery-analytics-web-app/failure-modes-and-compliance.md
+  - _bmad-output/initiative-lottery-engine/spec-lottery-analytics-web-app/SPEC.md
+  - _bmad-output/initiative-lottery-engine/spec-lottery-analytics-web-app/stack-and-architecture.md
+  - _bmad-output/initiative-lottery-engine/spec-lottery-analytics-web-app/game-archetypes-and-features.md
+  - _bmad-output/initiative-lottery-engine/spec-lottery-analytics-web-app/failure-modes-and-compliance.md
   - DESIGN.md
   - EXPERIENCE.md
-  - _bmad-output/planning-artifacts/research/competitive-lottery-analytics-web-app-2026-11-27/research.md
+  - _bmad-output/initiative-lottery-engine/competitive-lottery-analytics-web-app-2026-11-27/competitive-lottery-analytics-web-app-2026-11-27.md
   - AGENTS.md
 workflowType: 'architecture'
 project_name: 'lottery-engine'
@@ -21,9 +21,9 @@ date: '2026-11-27'
 # Architecture Decision Document — `p4lottery` Web Edition (Static Multi-Language PWA)
 
 > [!IMPORTANT]
-> **Precedence Notice (Course Correction `2026-12-05`):** Where this document differs from [`ARCHITECTURE-SPINE.md`](./architecture-lottery-engine-2026-11-27/ARCHITECTURE-SPINE.md) or shipped `web/src/contracts/index.ts` (for example `web/scripts/` build scripts, 6 Dexie stores `games`/`presets`/`analyses`/`settings`/`cache`/`metadata`, 56 SSG routes with `?view=<tool>`, `draws[].pools[][]`, `latestContestId: 0` for empty snapshots, and `web/public/data/covering/` verified covering designs), `ARCHITECTURE-SPINE.md` and `web/src/contracts/index.ts` govern until **Story 12.6** completes full line-by-line reconciliation.
+> **Precedence Notice (Course Correction `2026-12-05`):** Where this document differs from [`ARCHITECTURE-SPINE.md`](../architecture-lottery-engine-2026-11-27/architecture-lottery-engine-2026-11-27.md) or shipped `web/src/contracts/index.ts` (for example `web/scripts/` build scripts, 6 Dexie stores `games`/`presets`/`analyses`/`settings`/`cache`/`metadata`, 56 SSG routes with `?view=<tool>`, `draws[].pools[][]`, `latestContestId: 0` for empty snapshots, and `web/public/data/covering/` verified covering designs), `ARCHITECTURE-SPINE.md` and `web/src/contracts/index.ts` govern until **Story 12.6** completes full line-by-line reconciliation.
 
-> **Contract Cross-Reference:** All exact TypeScript interfaces, JSON Schemas (`DrawRulesV1`, `parity-fixture.v1.json`, `VaultExportV1`, `CoveringDesignV1`, `DrawHistoryV1`, `FeedProbeReportV1`), discriminated Worker RPC unions (`WorkerRequest`, `WorkerResponse`, `WorkerProgress`), and Dexie 4 store definitions live in [`web-pwa-contracts.md`](./web-pwa-contracts.md). Visual tokens and interaction contracts are governed by [`DESIGN.md`](../../../DESIGN.md) and [`EXPERIENCE.md`](../../../EXPERIENCE.md).
+> **Contract Cross-Reference:** All exact TypeScript interfaces, JSON Schemas (`DrawRulesV1`, `parity-fixture.v1.json`, `VaultExportV1`, `CoveringDesignV1`, `DrawHistoryV1`, `FeedProbeReportV1`), discriminated Worker RPC unions (`WorkerRequest`, `WorkerResponse`, `WorkerProgress`), and Dexie 4 store definitions live in [`web-pwa-contracts.md`](../web-pwa-contracts/web-pwa-contracts.md). Visual tokens and interaction contracts are governed by [`DESIGN.md`](../../../DESIGN.md) and [`EXPERIENCE.md`](../../../EXPERIENCE.md).
 
 ---
 
@@ -405,6 +405,6 @@ flowchart TB
 
 - [x] All 9 capabilities (`CAP-1`..`CAP-9`), 8 constraints, and 5 non-goals from `SPEC.md` are mapped to concrete modules.
 - [x] All 5 resolved walkthrough decisions (monorepo `web/`, zero-dep typed `postMessage` RPC, Phase 2 opt-in lazy Pyodide `314.0.8` ML Lab, 10 existing BR/US/EU adapters × 5 launch locales + RTL plumbing, pre-lock GitHub Actions feed probe) are locked into ADRs.
-- [x] Every contract identifier (`DrawRulesV1`, `parity-fixture.v1.json`, `WorkerRequest`..`WorkerProgress`, `VaultExportV1`, `CoveringDesignV1`, `DrawHistoryV1`, `FeedProbeReportV1`, and 7 Dexie stores) aligns cleanly with [`web-pwa-contracts.md`](./web-pwa-contracts.md).
+- [x] Every contract identifier (`DrawRulesV1`, `parity-fixture.v1.json`, `WorkerRequest`..`WorkerProgress`, `VaultExportV1`, `CoveringDesignV1`, `DrawHistoryV1`, `FeedProbeReportV1`, and 7 Dexie stores) aligns cleanly with [`web-pwa-contracts.md`](../web-pwa-contracts/web-pwa-contracts.md).
 - [x] Honors `AGENTS.md`: Global Game Compatibility ($N>64$, zero-index, all 6 archetypes), Single Canonical CLI Policy (zero competing CLI in `web/`), and Strict No-PII Policy.
 - [x] Zero time estimates anywhere in this document.

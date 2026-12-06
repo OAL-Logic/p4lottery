@@ -6,10 +6,10 @@ companions:
   - failure-modes-and-compliance.md
   - ../../../DESIGN.md
   - ../../../EXPERIENCE.md
-  - ../../planning-artifacts/architecture/architecture-lottery-engine-2026-11-27/ARCHITECTURE-SPINE.md
+  - ../architecture-lottery-engine-2026-11-27/architecture-lottery-engine-2026-11-27.md
 sources:
-  - ../../planning-artifacts/research/competitive-lottery-analytics-web-app-2026-11-27/research.md
-  - ../../planning-artifacts/research/competitive-lottery-analytics-web-app-2026-11-27/research-briefing.html
+  - ../competitive-lottery-analytics-web-app-2026-11-27/competitive-lottery-analytics-web-app-2026-11-27.md
+  - ../competitive-lottery-analytics-web-app-2026-11-27/research-briefing.html
 ---
 
 > **Canonical contract.** This SPEC and the files in `companions:` are the complete, preservation-validated contract for what to build, test, and validate. Source documents listed in frontmatter are for traceability — consult them only if you need narrative rationale or prose color this contract intentionally omits.

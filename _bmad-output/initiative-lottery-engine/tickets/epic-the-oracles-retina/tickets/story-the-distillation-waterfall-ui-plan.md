@@ -85,8 +85,8 @@ So that I can monitor the live streaming log stream, hardware-distilled entropy 
 
 - [Source: engine/modules/telemetry.py#L17-L28]
 - [Source: gateway/main.go#L69-L71]
-- [Source: _bmad-output/planning-artifacts/ux-design-specification.md#2.1 `ProphetTelemetryConsole`]
-- [Source: _bmad-output/implementation-artifacts/5-5-real-time-telemetry-websocket.md#L11-L17]
+- [Source: _bmad-output/initiative-lottery-engine/ux-design-specification/ux-design-specification.md#2.1 `ProphetTelemetryConsole`]
+- [Source: _bmad-output/initiative-lottery-engine/tickets/epic-prophet-synthesis/tickets/story-real-time-telemetry-websocket-plan.md#L11-L17]
 
 ## Dev Agent Record
 

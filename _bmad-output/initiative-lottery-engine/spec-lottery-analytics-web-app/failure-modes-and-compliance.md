@@ -8,7 +8,7 @@ updated: 2026-11-28
 
 # Failure Modes, Red-Team Mitigations & Compliance
 
-This companion records the architectural, behavioral, platform, regulatory, and privacy failure modes surfaced by Red-Team review and binds each to a concrete, testable mitigation aligned with [`ARCHITECTURE-SPINE.md`](../../planning-artifacts/architecture/architecture-lottery-engine-2026-11-27/ARCHITECTURE-SPINE.md) (`AD-1`–`AD-11`).
+This companion records the architectural, behavioral, platform, regulatory, and privacy failure modes surfaced by Red-Team review and binds each to a concrete, testable mitigation aligned with [`ARCHITECTURE-SPINE.md`](../architecture-lottery-engine-2026-11-27/architecture-lottery-engine-2026-11-27.md) (`AD-1`–`AD-11`).
 
 ## 1. Red-Team Failure Modes & Mitigations Matrix
 

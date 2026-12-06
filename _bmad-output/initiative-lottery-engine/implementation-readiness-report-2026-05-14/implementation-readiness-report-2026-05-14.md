@@ -6,10 +6,10 @@ stepsCompleted: ['step-01-document-discovery', 'step-02-prd-analysis', 'step-03-
 project_name: 'lottery-engine'
 date: '2026-05-14'
 files_included:
-  prd: '_bmad-output/planning-artifacts/prd.md'
-  architecture: '_bmad-output/planning-artifacts/architecture.md'
-  epics: '_bmad-output/planning-artifacts/epics.md'
-  ux: '_bmad-output/planning-artifacts/ux-design-specification.md'
+  prd: '_bmad-output/initiative-lottery-engine/prd-lottery-engine/prd-lottery-engine.md'
+  architecture: '_bmad-output/initiative-lottery-engine/architecture-lottery-engine-2026-11-27/architecture-v11-1-prophet-synthesis.md'
+  epics: '_bmad-output/initiative-lottery-engine/archive-v6/epics.md'
+  ux: '_bmad-output/initiative-lottery-engine/ux-design-specification/ux-design-specification.md'
 ---
 
 # Implementation Readiness Assessment Report
@@ -20,16 +20,16 @@ files_included:
 ## Document Discovery Inventory
 
 ### PRD Documents
-- **Whole:** `_bmad-output/planning-artifacts/prd.md`
+- **Whole:** `_bmad-output/initiative-lottery-engine/prd-lottery-engine/prd-lottery-engine.md`
 
 ### Architecture Documents
-- **Whole:** `_bmad-output/planning-artifacts/architecture.md`
+- **Whole:** `_bmad-output/initiative-lottery-engine/architecture-lottery-engine-2026-11-27/architecture-v11-1-prophet-synthesis.md`
 
 ### Epics & Stories Documents
-- **Whole:** `_bmad-output/planning-artifacts/epics.md`
+- **Whole:** `_bmad-output/initiative-lottery-engine/archive-v6/epics.md`
 
 ### UX Design Documents
-- **Whole:** `_bmad-output/planning-artifacts/ux-design-specification.md`
+- **Whole:** `_bmad-output/initiative-lottery-engine/ux-design-specification/ux-design-specification.md`
 
 ---
 
@@ -63,7 +63,7 @@ files_included:
 ## UX Alignment Assessment
 
 ### UX Document Status
-**FOUND**. `_bmad-output/planning-artifacts/ux-design-specification.md` is a comprehensive v11.0 artifact.
+**FOUND**. `_bmad-output/initiative-lottery-engine/ux-design-specification/ux-design-specification.md` is a comprehensive v11.0 artifact.
 
 ### Alignment Analysis
 - **UX ↔ PRD Alignment**: **EXCELLENT**.

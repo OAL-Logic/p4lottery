@@ -55,7 +55,7 @@ So that my high-value assets remain secure from future decryption attacks.
 ### References
 
 - [Source: docs/architecture/architecture.md#3. Authentication & Security]
-- [Source: _bmad-output/planning-artifacts/research/technical-quantum-astro-agentic-synthesis-for-v110-research-2026-05-14.md]
+- [Source: _bmad-output/initiative-lottery-engine/technical-quantum-astro-agentic-synthesis-for-v110-research-2026-05-14/technical-quantum-astro-agentic-synthesis-for-v110-research-2026-05-14.md]
 
 ## Dev Agent Record
 

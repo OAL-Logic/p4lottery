@@ -45,4 +45,4 @@ Repair finite-population uniformity math, crowd-avoidance / lag-1 behavioral inv
 ## Notes
 
 - Decision: Migrated from v6 `epics.md` Epic 13 on 2026-12-06.
-- Source: `_bmad-output/specs/spec-empirical-bias-and-validation-upgrades/SPEC.md` (`CAP-1`–`CAP-6`) and `stories.yaml` (companion: `brownfield-remediation.md`, `docs/research/empirical-lottery-bias-and-validation-studies.md`).
+- Source: `_bmad-output/initiative-lottery-engine/tickets/epic-empirical-lottery-bias-remediation-anti-crowd/spec-empirical-bias-and-validation-upgrades/SPEC.md` (`CAP-1`–`CAP-6`) and `stories.yaml` (companion: `brownfield-remediation.md`, `docs/research/empirical-lottery-bias-and-validation-studies.md`).

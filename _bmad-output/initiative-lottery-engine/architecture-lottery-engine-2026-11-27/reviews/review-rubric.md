@@ -1,6 +1,6 @@
 ---
 reviewer: rubric-walker
-target: ../ARCHITECTURE-SPINE.md
+target: ../architecture-lottery-engine-2026-11-27.md
 driving_spec: ../../../specs/spec-lottery-analytics-web-app/SPEC.md
 date: '2026-11-28'
 verdict: NEEDS FIXES

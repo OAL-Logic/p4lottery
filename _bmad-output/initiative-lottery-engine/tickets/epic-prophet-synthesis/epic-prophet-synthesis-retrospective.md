@@ -10,8 +10,8 @@ headless: false
 
 ## Epic summary
 
-- **Epic**: Epic 5 — Prophet Synthesis (Interface & Intelligence) (`_bmad-output/planning-artifacts/epics.md:381-476`)
-- **Stories completed**: 5 of 5 marked `done` in `_bmad-output/implementation-artifacts/sprint-status.yaml:74-79` (`pending_stories: []`, verified via `sprint_status.py detect-epic --epic 5`):
+- **Epic**: Epic 5 — Prophet Synthesis (Interface & Intelligence) (`_bmad-output/initiative-lottery-engine/archive-v6/epics.md:381-476`)
+- **Stories completed**: 5 of 5 marked `done` in `_bmad-output/initiative-lottery-engine/archive-v6/sprint-status.yaml:74-79` (`pending_stories: []`, verified via `sprint_status.py detect-epic --epic 5`):
   - `5-1-game-theoretic-expected-value-model` (`done`)
   - `5-2-sequence-logic-brain-lstm-crf` (`done`)
   - `5-3-extended-ml-hub-xgboost-lightgbm-catboost` (`done`)
@@ -24,7 +24,7 @@ headless: false
   - **Post-baseline evolution (`590e349..HEAD`, `HEAD = 2e96aca`)**: Measured via `git_evidence.py --range 590e349..HEAD --stories 5-1,5-2,5-3,5-4,5-5` (319 commits, `merge_count: 4`, `merges_measured: 4`). Zero commits touched `expected_value.py`, `lstm_crf.py`, `regressor_hub.py`, `feature_engineering.py`, `telemetry.py`, or `telemetry_hub.go` after `590e349`. In contrast, `desktop/src/` underwent 22 post-baseline feature/bugfix commits expanding it to **16,196 lines across 49 Python files**.
 - **Evidence inventory**:
   - **Available**:
-    - Epic spec with declared acceptance criteria: `_bmad-output/planning-artifacts/epics.md:381-476`
+    - Epic spec with declared acceptance criteria: `_bmad-output/initiative-lottery-engine/archive-v6/epics.md:381-476`
     - Story specs: `5-1` through `5-5` in `_bmad-output/implementation-artifacts/` (plus legacy `5-1-modular-test-factory-kgv-baselines.md`)
     - Baseline commit `590e349` and full post-baseline history `590e349..HEAD`
     - Sprint status & previous retros (`sprint-status.yaml`, `epic-1-retro-2026-12-05.md`, `epic-2-retro-2026-12-05.md`, `epic-3-retro-2026-12-05.md`)
@@ -101,7 +101,7 @@ All findings below were verified against primary sources (files, AST inspection,
    - **Disposition**: **Defer** (instance: consolidate theme managers, move `prototype_*.py` out of `desktop/src/`, and decompose `main.py` in a dedicated desktop cleanup task) | **Upstream lesson**: Keep throwaway prototypes in `.scratch/` or `scripts/`, never inside production packages (`desktop/src/`).
 
 9. **[F-09] Spec / Artifact Hygiene Drift: Legacy Duplicate `5-1-*` Story File & Unmet AC 5.2 / 5.3 Benchmarks**
-   - **Sources**: `_bmad-output/implementation-artifacts/5-1-modular-test-factory-kgv-baselines.md` alongside `5-1-game-theoretic-expected-value-model.md`; `_bmad-output/planning-artifacts/epics.md:421` (AC 5.2 requires "sequence-labeling accuracy ≥ v10.0 baselines" — never benchmarked); `epics.md:440` (AC 5.3 requires "optimize parameters for XGBoost, LightGBM, and CatBoost" — `regressor_hub.py:41-48` uses hardcoded hyperparameters with zero tuning).
+   - **Sources**: `_bmad-output/implementation-artifacts/5-1-modular-test-factory-kgv-baselines.md` alongside `5-1-game-theoretic-expected-value-model.md`; `_bmad-output/initiative-lottery-engine/archive-v6/epics.md:421` (AC 5.2 requires "sequence-labeling accuracy ≥ v10.0 baselines" — never benchmarked); `epics.md:440` (AC 5.3 requires "optimize parameters for XGBoost, LightGBM, and CatBoost" — `regressor_hub.py:41-48` uses hardcoded hyperparameters with zero tuning).
    - **Angle**: Spec-to-Implementation Reconciliation.
    - **Details**: Two different stories share the `5-1-*` filename prefix in `_bmad-output/implementation-artifacts/`. Additionally, `epics.md` ACs for Stories 5.2 and 5.3 claim accuracy benchmarks and hyperparameter optimization that were never implemented or measured.
    - **Disposition**: **Fix now** (proposed spec reconciliation: archive/rename `5-1-modular-test-factory-kgv-baselines.md` and reconcile `epics.md` Stories 5.1–5.5 ACs against actual scope) | **Upstream lesson**: Do not write unmeasurable benchmark ACs ("≥ v10.0 baselines") without a runnable benchmark script in the story's verification checklist.
@@ -126,7 +126,7 @@ End-to-end checks executed on `HEAD` (`2e96aca`) inside `.venv` and `gateway/`:
 
 ## Previous-retro follow-through
 
-Checked all 20 open `action_items` from Epics 1–3 in `_bmad-output/implementation-artifacts/sprint-status.yaml` against `HEAD` (`2e96aca`). Commits since the Epic 1–3 retros (`077ff8c..2e96aca`) recorded the retros and scaffolded Epic 11 in `epics.md` and `sprint-status.yaml`; no code remediations have landed yet. Therefore, **no status transitions are proposed** in Phase 5.
+Checked all 20 open `action_items` from Epics 1–3 in `_bmad-output/initiative-lottery-engine/archive-v6/sprint-status.yaml` against `HEAD` (`2e96aca`). Commits since the Epic 1–3 retros (`077ff8c..2e96aca`) recorded the retros and scaffolded Epic 11 in `epics.md` and `sprint-status.yaml`; no code remediations have landed yet. Therefore, **no status transitions are proposed** in Phase 5.
 
 - `epic-2-retro-item-2-exempt-telemetry-and-upgrade-websocket-f` — no evidence found (`gateway/main.go:53,62` still wraps `/telemetry`; scoped in Epic 11 Story 11.2) → proposed status: none (keep `open`).
 - `epic-2-retro-item-3-redact-pii-parameters-in-basestrategy-su` — no evidence found (scoped in Story 11.1) → proposed status: none (keep `open`).
@@ -162,14 +162,14 @@ All items below are **proposed** remediation or spec-reconciliation items awaiti
 3. **Fix `ExpectedValueTab` $5T jackpot scaling bug and wire real EV/odds math** (`[F-03]`) — Remove the double `1,000,000.0` multiplier and hardcoded `10,000,000` odds divisor in `desktop/src/tabs/ev.py:52-57,164-205`, bind odds to `rules.jackpot_odds` / `engine/modules/discrete_math.py`, and either connect `ExpectedValueStrategy` (AC 5.4.1) or relabel the pair co-occurrence view honestly. — **Owner: Amelia** *(proposed remediation)*
 4. **Decouple default Go Gateway telemetry in `desktop/src/`, fix `TelemetryClient`/`TelemetryTab`, and pair `TelemetryHub` buffer-race fix with Story 11.2** (`[F-04]`, `[F-05]`) — Make `TelemetryClient` opt-in in `desktop/src/main.py` (local-only desktop studio scope), replace `asyncio.Event` with `threading.Event` in `desktop/src/telemetry/client.py`, add `DECOHERENCE`/`SUCCESS` styles plus `html.escape()` in `desktop/src/tabs/telemetry.py`, wrap `tests/test_desktop_telemetry.py` cleanup in `try/finally`, and copy `buf[:n]` before `h.Broadcast` + call `c.CloseRead(ctx)` in `gateway/telemetry_hub.go` alongside `epic-2-retro-item-2` / Story 11.2. — **Owner: Amelia** *(proposed remediation)*
 5. **Fix `test_desktop_logic.py` offscreen QThread segfault, replace tautological `test_desktop_gateway.py`, and wire Epic 5 + Go telemetry tests into CI** (`[F-06]`) — Stabilize QThread teardown in `desktop/src/telemetry/manager.py` / `tests/test_desktop_logic.py:377`, replace `tests/test_desktop_gateway.py:20-38` with a real contract/client test, and add `test_strategy_expected_value.py`, `test_python_telemetry.py`, and `go test -race ./...` to `.github/workflows/ci.yml`. — **Owner: Murat** *(proposed remediation)*
-6. **Reconcile Epic 5 spec ACs, document local-only desktop scope, and archive duplicate `5-1-modular-test-factory-kgv-baselines.md`** (`[F-09]`) — Reconcile `_bmad-output/planning-artifacts/epics.md:381-476` (Stories 5.1–5.5, including unbenchmarked AC 5.2 accuracy, AC 5.3 parameter optimization, and local-only `desktop/src/` scope with opt-in gateway telemetry) and archive/rename the colliding `5-1-modular-test-factory-kgv-baselines.md`. — **Owner: John** *(proposed spec reconciliation)*
+6. **Reconcile Epic 5 spec ACs, document local-only desktop scope, and archive duplicate `5-1-modular-test-factory-kgv-baselines.md`** (`[F-09]`) — Reconcile `_bmad-output/initiative-lottery-engine/archive-v6/epics.md:381-476` (Stories 5.1–5.5, including unbenchmarked AC 5.2 accuracy, AC 5.3 parameter optimization, and local-only `desktop/src/` scope with opt-in gateway telemetry) and archive/rename the colliding `5-1-modular-test-factory-kgv-baselines.md`. — **Owner: John** *(proposed spec reconciliation)*
 
 ---
 
 ## Acceptance verdict
 
 - **Verdict**: **`rejected`**
-- **Criteria basis**: **`declared`** (`_bmad-output/planning-artifacts/epics.md:381-476` and Stories `5-1` through `5-5`)
+- **Criteria basis**: **`declared`** (`_bmad-output/initiative-lottery-engine/archive-v6/epics.md:381-476` and Stories `5-1` through `5-5`)
 - **Rationale**: Although all 5 stories are marked `done` in `sprint-status.yaml` (`pending_stories: []`), multiple declared acceptance criteria are demonstrably unmet and blocking runtime defects stand unresolved:
   - **AC 5.1.2 unmet (`[F-01]`)**: `ExpectedValueStrategy` computes `value_dist` for all 5 structural metrics and never reads it.
   - **Story 5.3 blocking runtime defect (`[F-02]`)**: `RegressorHubStrategy` crashes with `IndexError` / misaligns indices on any history missing even one pool number, and shifts inference by one draw.
