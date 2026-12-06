@@ -306,6 +306,10 @@ web/dist-ssr-project/
 .claude/skills/pdf
 .claude/skills/pptx
 .claude/skills/xlsx
+.hermes/skills/docx
+.hermes/skills/pdf
+.hermes/skills/pptx
+.hermes/skills/xlsx
 
 # Skills with a GPL or an unknown license field (SKILL.md `license:`). They are guides for
 # third-party libraries and have no relation to this project. They stay on disk for local use.
@@ -327,6 +331,47 @@ web/dist-ssr-project/
 .agents/skills/phylogenetics/
 .agents/skills/primekg/
 .agents/skills/protocolsio-integration/
+.claude/skills/bioservices
+.claude/skills/cobrapy
+.claude/skills/etetoolkit
+.claude/skills/pathml
+.claude/skills/scikit-survival
+.claude/skills/benchling-integration
+.claude/skills/biopython
+.claude/skills/cellxgene-census
+.claude/skills/dnanexus-integration
+.claude/skills/glycoengineering
+.claude/skills/gtars
+.claude/skills/labarchive-integration
+.claude/skills/latchbio-integration
+.claude/skills/omero-integration
+.claude/skills/opentrons-integration
+.claude/skills/phylogenetics
+.claude/skills/primekg
+.claude/skills/protocolsio-integration
+.hermes/skills/bioservices
+.hermes/skills/cobrapy
+.hermes/skills/etetoolkit
+.hermes/skills/pathml
+.hermes/skills/scikit-survival
+.hermes/skills/benchling-integration
+.hermes/skills/biopython
+.hermes/skills/cellxgene-census
+.hermes/skills/dnanexus-integration
+.hermes/skills/glycoengineering
+.hermes/skills/gtars
+.hermes/skills/labarchive-integration
+.hermes/skills/latchbio-integration
+.hermes/skills/omero-integration
+.hermes/skills/opentrons-integration
+.hermes/skills/phylogenetics
+.hermes/skills/primekg
+.hermes/skills/protocolsio-integration
+
+# Skill licensed under CC BY-NC-SA 4.0 (Non-Commercial + ShareAlike). Stays on disk for local use.
+.agents/skills/what-if-oracle/
+.claude/skills/what-if-oracle
+.hermes/skills/what-if-oracle
 
 # CatBoost training artifacts
 catboost_info/
