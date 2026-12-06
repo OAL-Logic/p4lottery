@@ -21,6 +21,7 @@ companions:
   - _bmad-output/initiative-lottery-engine/web-pwa-architecture/web-pwa-architecture.md
   - _bmad-output/initiative-lottery-engine/web-pwa-contracts/web-pwa-contracts.md
   - _bmad-output/initiative-lottery-engine/ux-design-specification/ux-design-specification.md
+  - _bmad-output/initiative-lottery-engine/requirements-detail.md
 after: []
 status: in-progress
 risk: medium
@@ -38,45 +39,45 @@ Analysts and players explore any supported lottery with honest, transparent, pri
 
 ## Requirements
 
-- R1 (FR1): Serialize planetary data (AC, MC, DC, IC) into agentic context via MCP.
-- R2 (FR2): Ingest real-time hardware-distilled entropy from physical QPUs.
-- R3 (FR3): Visualize "Resonance Intersection" point where planetary transits and quantum entropy converge.
-- R4 (FR4): Auto-adjust sampling temp based on real-time Solar (Kp-Index) and Seismic (USGS) jitter.
-- R5 (FR5): Simulate "Muon Strikes" (quantum bit-flips) during Riemannian projection.
-- R6 (FR6): Deploy distributed swarm of MARL agents to model lottery manifold.
-- R7 (FR7): Agents collaboratively evolve shared Riemannian state-vector based on collective lift.
-- R8 (FR8): Distill complex quantum models into classical-efficient policies (e.g., LSTMs) for edge inference.
-- R9 (FR9): Interactively weight "Expert Agent" priorities in TUI/App.
-- R10 (FR10): Automatically "hibernate" underperforming agents using recursive alpha-pruning.
-- R11 (FR11): Generate "Justified Number" backed by deterministic geodesic audit trail.
-- R12 (FR12): Maintain persistent, append-only Forensic Audit Ledger of all calculations.
-- R13 (FR13): Verify ticket against historical manifold state (Forensic Replay).
-- R14 (FR14): Calculate optimal bet sizes using Kelly Criterion based on swarm confidence.
-- R15 (FR15): Export narratives to Obsidian with deep-links to Geodesic Evidence Panel.
-- R16 (FR16): Terminate PQC-level TLS (Kyber) at gateway to protect agent tunnels.
-- R17 (FR17): Process sensitive hashing data (Name/Birth Date) on local device (Sovereignty).
-- R18 (FR18): Rotate crypto-algorithms without interrupting live predictive swarm.
-- R19 (FR19): Switch between Cloud QPU and Local VAE simulators based on latency/noise thresholds.
-- R20 (FR20): Expected Value: Implement the game-theory based expected value model for combination scoring.
-- R21 (FR21): LSTM-CRF: Implement sequence modeling for inter-number dependency detection.
-- R22 (FR22): ML Ensemble: Integrate XGBoost, LightGBM, and CatBoost into a unified regressor tier.
-- R23 (FR23): Desktop Client: Develop a multi-platform PySide6 interface with tabbed analysis.
-- R24 (FR24): Feature Engineering: Implement sliding window time-series feature extraction.
-- R25 (FR25): Universal 6-Archetype Game Selection & `DrawRulesV1`: Select any of `p4lottery`'s 10 launch adapters across all 6 global archetypes (sparse single-pool, high-density single-pool, zero-indexed `00–99`, multi-pool/bonus ball, multi-draw, categorical attributes) using `<cc>/<game>` canonical internal keys (mapped to `<cc>-<game>` URLs/filenames via `toUrlSlug()`/`fromUrlSlug()`), canonical `contestId` records (`draws: DrawOutcome[]`, ordered `pools: number[][]` + optional `attributes`), and 0-based `BigInt`/multi-word `Uint32Array` bitmasks (`value - pool.minNumber`, $N > 64$).
-- R26 (FR26): Resilient Draw Ingestion & First-Class CSV/JSON Import: Load pre-synced static draw snapshots (CI-ingested from the single-commit force-pushed orphan `data` branch into `web/public/data/`, never browser-fetched from GitHub Releases) with visible `Last Synced: Draw #N (YYYY-MM-DD)` freshness badges, cadence-derived stale-feed alerts, `workflow_dispatch` manual sync triggers, monotonic `contestId` guard rejecting stale regressions, and client-side manual CSV/JSON draw import.
-- R27 (FR27): Exact Statistical Diagnostics & Spatial Heatmap: Compute exact upper-tail $\chi^2$ uniformity p-values (Lanczos `lnGamma` + incomplete gamma), delay/gap Z-scores, p10–p90 bands, 5-bucket cycle-stage tracking, co-occurrence tables (pairs/triples/quads, depth-capped on high-density games), and 2D spatial board heatmaps (defaulting to `eraScope: 'active'`).
-- R28 (FR28): Regional Analytical Slices: Support US matrix-era date filtering, EU day-of-week splits (e.g., Tue vs. Fri) & rolling windows (`20/50/100/All`), and Asia combinatorial metrics (AC value, span, digit/root sums).
-- R29 (FR29): 3-State Pick Grid & Dual-Pool Anchors: Cycle numbers across main and bonus pools through `Variable → Fixed → Excluded` (plus categorical chips for Dia de Sorte and mirror-ticket hook for Lotomania `00–99`).
-- R30 (FR30): Histogram-Overlaid Filter Sliders & 4-Pillar Adherence Scorer: Adjust dual-thumb combinatorial filter bounds overlaid on empirical historical histograms with a 1-click `"Recommended"` p10–p90 snap, and rank/score candidates via the transparent 4-pillar scorer (`cycle 30%`, `repetition 25%`, `delay 20%`, `structure 25%`) emitting per-ticket `reasons[]`/`warnings[]`.
-- R31 (FR31): Verified $C(v,k,t,m)$ Covering Wheels & Budget/Key Modes: Construct mathematically verified covering wheels (`full`, `abbreviated`, `key`, `budget`) from build-compiled exhaustively verified `CoveringDesignV1` tables (`web/public/data/covering/`, `source: 'mit-records' | 'generated-verified'`, with optional MIT `WynandVStaden/covering-design-records` component ingest and `recordSize` annotation) storing 0-based indices (`0..v-1`), explicit secondary/categorical attachment (`fixed`/`round-robin`/`cartesian`), recoverable `WHEEL_DESIGN_UNAVAILABLE` errors, and exact ticket counts/cost savings vs. full wheels.
-- R32 (FR32): 3-Step Live Wheel Walkthrough & Guarantee Simulator: Execute `Pick → Generate → Check` with a `"Draw another simulated result"` button proving the conditional $t$-if-$m$ guarantee live on highlighted wheel tickets.
-- R33 (FR33): *"Have My Numbers Ever Won?"* Full-History Checker: Scan any single or multi-pick ticket (including bonus pools, categorical attributes, and multi-draw sub-draws) against every draw since Draw #1 using per-draw `matrixEra` ruleset lookup, reporting exact tier-by-tier hit counts and draw dates.
-- R34 (FR34): Historical Strategy Backtesting & Monte Carlo EV Simulation: Run multi-era historical backtests (per-draw `matrixEra` lookup) and `O(1)` streaming 100,000-trial Monte Carlo EV convergence simulations safely on desktop and mobile (capping above-100k stress runs on constrained devices with an inline notice) off-main-thread with streaming `PROGRESS`, macrotask `~40 ms` cooperative `CANCEL`, and `SplitMix64` stochastic parity.
-- R35 (FR35): Interactive Hypergeometric Odds/Cost Table & Tax Calculator: Render multi-pick (`minPick` to `maxPick`) exact `BigInt`/log-gamma hypergeometric odds and localized costs with expandable *"How it's calculated"* formula explainers, plus a Cash-vs-Annuity + Federal/State tax calculator.
-- R36 (FR36): Paper-Trading Ledger & Syndicate Split Sheet: Store virtual paper-traded ticket packs (auto-evaluated when new draws load) and multi-member syndicate share/prize split sheets using short non-PII seat aliases (e.g., `Seat 1`, `Member A`) with strict PII allowlist enforcement.
-- R37 (FR37): Plain-Paper A4 Cut-Out Printable Slips: Generate ink-efficient isolated `@media print` A4/Letter cut-out bet slips with exact grid marks, tabular numerals, and game/contest metadata.
-- R38 (FR38): 5-Locale SSG Routes, `?view=` Query Routing, `Intl` & RTL Plumbing: Serve 56 pre-rendered Vite 8 SSR + `react-dom/server` routes (`/`, 5 `/<locale>/` hubs, 50 `/<locale>/<game>/` routes) across 5 launch locales (`en-US`, `pt-BR`, `es`, `fr`, `de`) with `import.meta.env.BASE_URL` resolution, `?view=<tool>` query routing (`dashboard`, `xray`, `wheels`, `ever-won`, `odds`, `vault`, `settings`) reserving `window.location.hash` exclusively for `#v1=` `UrlPackPayloadV1`, deterministic `dashboard` hydration, `Intl.NumberFormat`/`Intl.DateTimeFormat`, localized prize tiers/disclaimers, and `<html dir="rtl|ltr">` logical-layout plumbing.
-- R39 (FR39): Offline PWA & Portable Vault Backup: Operate cached games and tools 100% offline via tiered `vite-plugin-pwa@2.0.0` caching (`Precache` shell/fonts/rules, `NetworkFirst` draws, `CacheFirst` wheels) + Dexie 4 (6 stores + `Map` fallback + `navigator.storage?.persist?.()`), and export/import merge-default `VaultExportV1` JSON (with `BroadcastChannel` multi-tab sync) and PII-free compressed `#v1=` URL-hash ticket packs (`UrlPackPayloadV1`, `<= 4 KB` cap).
+- R1 (FR1): The system shall serialize planetary angles (AC, MC, DC, IC) into agentic context through MCP.
+- R2 (FR2): The system shall ingest real-time hardware-distilled entropy from physical QPUs.
+- R3 (FR3): The system shall visualize the Resonance Intersection where planetary transits and quantum entropy converge.
+- R4 (FR4): The system shall adjust the sampling temperature automatically from real-time Solar (Kp-Index) and Seismic (USGS) jitter.
+- R5 (FR5): The system shall simulate Muon Strikes (quantum bit-flips) during Riemannian projection.
+- R6 (FR6): The system shall deploy a distributed swarm of MARL agents to model the lottery manifold.
+- R7 (FR7): The agents shall collaboratively evolve a shared Riemannian state-vector based on collective lift.
+- R8 (FR8): The system shall distill complex quantum models into classical-efficient policies (for example LSTMs) for edge inference.
+- R9 (FR9): Where the TUI or app is in use, the system shall let the user weight Expert Agent priorities interactively.
+- R10 (FR10): While an agent underperforms, the system shall hibernate it automatically using recursive alpha-pruning.
+- R11 (FR11): The system shall generate a Justified Number backed by a deterministic geodesic audit trail.
+- R12 (FR12): The system shall maintain a persistent, append-only Forensic Audit Ledger of all calculations.
+- R13 (FR13): When the user requests Forensic Replay, the system shall verify a ticket against the historical manifold state.
+- R14 (FR14): The system shall calculate optimal bet sizes with the Kelly Criterion based on swarm confidence.
+- R15 (FR15): The system shall export narratives to Obsidian with deep-links to the Geodesic Evidence Panel.
+- R16 (FR16): The gateway shall terminate PQC-level TLS (Kyber) to protect agent tunnels.
+- R17 (FR17): The system shall process sensitive hashing data (Name, Birth Date) on the local device.
+- R18 (FR18): The system shall rotate crypto-algorithms without interrupting the live predictive swarm.
+- R19 (FR19): When latency or noise exceeds its threshold, the system shall switch between Cloud QPU and Local VAE simulators.
+- R20 (FR20): The system shall score combinations with a game-theory based expected value model.
+- R21 (FR21): The system shall detect inter-number dependencies with LSTM-CRF sequence modeling.
+- R22 (FR22): The system shall integrate XGBoost, LightGBM and CatBoost into one unified regressor tier.
+- R23 (FR23): The desktop client shall provide a multi-platform PySide6 interface with tabbed analysis.
+- R24 (FR24): The system shall extract features from draw history with sliding-window time-series extraction.
+- R25 (FR25): The web app shall let the user select any of the 10 launch adapters across all 6 game archetypes, using canonical `DrawRulesV1` records.
+- R26 (FR26): The web app shall load pre-synced static draw snapshots, show a freshness badge, and accept client-side CSV/JSON draw import.
+- R27 (FR27): The web app shall compute exact chi-square uniformity p-values, delay/gap Z-scores, co-occurrence tables and spatial board heatmaps.
+- R28 (FR28): Where a game has regional analytics, the web app shall provide US era filters, EU weekday and rolling-window splits, and Asia combinatorial metrics.
+- R29 (FR29): The web app shall let the user cycle each number through Variable, Fixed and Excluded states across main and bonus pools.
+- R30 (FR30): The web app shall let the user adjust filter bounds over historical histograms and rank candidates with the transparent 4-pillar adherence scorer.
+- R31 (FR31): The web app shall construct mathematically verified covering wheels in full, abbreviated, key and budget modes, with exact ticket counts and cost savings.
+- R32 (FR32): The web app shall walk the user through Pick, Generate and Check, and prove the wheel guarantee on simulated draws.
+- R33 (FR33): When the user enters a ticket, the web app shall report tier-by-tier hit counts and dates across every draw since Draw #1.
+- R34 (FR34): The web app shall run multi-era historical backtests and 100,000-trial Monte Carlo EV simulations off the main thread, with progress and cancel.
+- R35 (FR35): The web app shall render exact hypergeometric odds and localized costs for each pick size, with formula explainers and a tax calculator.
+- R36 (FR36): The web app shall store paper-trading ticket packs and syndicate split sheets that use non-PII seat aliases only.
+- R37 (FR37): The web app shall generate ink-efficient A4/Letter cut-out bet slips for print with exact grid marks and game metadata.
+- R38 (FR38): The web app shall serve 56 pre-rendered routes in 5 locales with `?view=` tool routing, `Intl` formatting and RTL layout support.
+- R39 (FR39): The web app shall operate cached games and tools fully offline, with portable PII-free Vault backup export and import.
 
 ## Constraints
 
@@ -122,6 +123,7 @@ Analysts and players explore any supported lottery with honest, transparent, pri
 - architecture - _bmad-output/initiative-lottery-engine/web-pwa-architecture/web-pwa-architecture.md (web architecture; the spine and web/src/contracts/index.ts win until Story 12.6)
 - contract - _bmad-output/initiative-lottery-engine/web-pwa-contracts/web-pwa-contracts.md (web wire formats and schemas)
 - design - _bmad-output/initiative-lottery-engine/ux-design-specification/ux-design-specification.md (v11.1 Prophet dashboard UX)
+- detail - _bmad-output/initiative-lottery-engine/requirements-detail.md (original schemas, names and thresholds behind R25-R39)
 - design - DESIGN.md
 - design - EXPERIENCE.md
 
