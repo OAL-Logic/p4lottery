@@ -47,3 +47,27 @@ after = []
 hitl = false
 risk = "low"
 v6_key = "10-4-simplified-chinese-readme-zh-cn-md-language-switcher"
+
+[[entry]]
+id = 5
+type = "story"
+title = "Locale normalization: one code path for `--locale` and `P4_LOCALE`, Traditional Chinese documented"
+description = "As a CLI operator, I want `--locale` and `P4_LOCALE` to normalize through the same function, so that the same tag always selects the same catalog."
+verify = "`resolve_locale` calls `normalize_locale` for `P4_LOCALE`; tests cover `zh-TW`, `zh-HK`, `zh_Hant` (all give `zh_cn`) and the order `--locale` > config > `P4_LOCALE` > game default."
+covers = ["R1"]
+after = []
+hitl = false
+risk = "medium"
+refine = true
+
+[[entry]]
+id = 6
+type = "story"
+title = "Translate untranslated `pt_br` strings and add a parity check for English text in translated catalogs"
+description = "As a Portuguese-speaking CLI user, I want the `detect_patterns` view titles in Portuguese, so that no English text remains in the `pt_br` catalog."
+verify = "No long `pt_br` string equals its `en` string unless it is on a reviewed allowlist; the parity test fails when a new string breaks this rule."
+covers = ["R1"]
+after = []
+hitl = false
+risk = "low"
+refine = true
