@@ -42,6 +42,7 @@ func (h *TelemetryHub) Subscribe(ctx context.Context, w http.ResponseWriter, r *
 	if err != nil {
 		return err
 	}
+	ctx = c.CloseRead(ctx)
 	defer c.Close(websocket.StatusInternalError, "closing")
 
 	s := &subscriber{
@@ -114,7 +115,9 @@ func (h *TelemetryHub) StartUDPListener(port int) {
 			log.Printf("Invalid Telemetry JSON: %v", err)
 			continue
 		}
-		
-		h.Broadcast(buf[:n])
+
+		// buf is reused for the next datagram, so each broadcast gets a copy.
+		msg := append([]byte(nil), buf[:n]...)
+		h.Broadcast(msg)
 	}
 }

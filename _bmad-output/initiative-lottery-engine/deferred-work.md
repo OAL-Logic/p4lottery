@@ -275,3 +275,11 @@ source_spec: `tickets/epic-cli-internationalization-multilingual-repository-docu
 severity: medium
 reason: engine/cli/commands/detect_patterns.py:434 and :465 use f-strings with English text. Only view1, view2, view6 and view7 call t(). The hardcoded text also differs from the catalog text. This predates the change. Fixing it is code wiring, outside this catalog-only story.
 status: open
+
+### DW-33: CacheMiddleware serves cached proxied GET responses before AuthMiddleware runs, and its key ignores X-API-KEY, so an unauthenticated client can read an authenticated response for up to 10 s.
+origin: spec-deferred 94d486003be9
+location: gateway/main.go CacheMiddleware / newRouter
+source_spec: `tickets/epic-shared-core-remediation-from-the-epic/tickets/story-gateway-websocket-telemetry-through-the-real-router-stack-plan.md`
+severity: high
+reason: Pre-existing: r.Use(CacheMiddleware(10s)) is mounted on the root router before the r.Group that applies AuthMiddleware, and cacheKey(r) is URL + X-Lottery-Version only. Story 11.2 forbids changing non-upgrade cache behavior, and no other story of epic 11 owns the epic's "cache-auth" defect.
+status: open
