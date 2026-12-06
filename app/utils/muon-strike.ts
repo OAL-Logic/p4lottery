@@ -21,7 +21,7 @@ const GAME_RULES_MAP: Record<string, GameTicketRules> = {
   'br/dia-de-sorte': { pickCount: 7, lo: 1, hi: 31 },
   'us/powerball': { pickCount: 5, lo: 1, hi: 69 },
   'us/mega-millions': { pickCount: 5, lo: 1, hi: 70 },
-  'eu/euromillions': { pickCount: 5, lo: 1, hi: 50 },
+  'eu/euro-millions': { pickCount: 5, lo: 1, hi: 50 },
 };
 
 const DEFAULT_GAME_RULES: GameTicketRules = { pickCount: 6, lo: 1, hi: 60 };
@@ -43,17 +43,20 @@ function defaultBaseTicket(rules: GameTicketRules): number[] {
 }
 
 /**
- * Simulate a single-event upset (XOR bit-flip) on a valid ticket for `activeGame`.
+ * Simulate a single-event upset (XOR bit-flip) on a valid ticket for `game`.
+ * `game` is a registry slug or explicit `GameTicketRules`.
  * Clamps into [lo, hi], guarantees uniqueness, and preserves accurate mutatedIndex
  * and originalValue even after sorting.
+ * When the ticket already holds every number of the pool, no flip can change it:
+ * the result reports no strike (`bitFlipValue: 0`, unchanged ticket and value).
  */
 export function buildSimulatedMuonStrike(
-  activeGame: string,
+  game: string | GameTicketRules,
   rng: () => number = Math.random,
   nowIso: string = new Date().toISOString(),
   baseTicket?: readonly number[],
 ): MuonStrikeDetails {
-  const rules = getGameTicketRules(activeGame);
+  const rules = typeof game === 'string' ? getGameTicketRules(game) : game;
   const { lo, hi } = rules;
   const originalTicket = (
     baseTicket && baseTicket.length > 0 ? [...baseTicket] : defaultBaseTicket(rules)
@@ -64,6 +67,20 @@ export function buildSimulatedMuonStrike(
     Math.max(0, Math.floor(rng() * originalTicket.length)),
   );
   const originalValue = originalTicket[originalIndex];
+
+  // Full pool: every value in [lo, hi] is taken, so a flip is a no-op. Report no strike.
+  const inRange = new Set(originalTicket.filter((n) => n >= lo && n <= hi));
+  if (inRange.size >= hi - lo + 1) {
+    return {
+      originalTicket,
+      mutatedTicket: [...originalTicket],
+      mutatedIndex: originalIndex,
+      bitFlipValue: 0,
+      originalValue,
+      mutatedValue: originalValue,
+      timestamp: nowIso,
+    };
+  }
 
   // Bitwise XOR flip: bit_flip = 1 << rand(0, maxBit) (0..5 for Mega-Sena 1..60)
   const maxBit = hi > 0 ? Math.floor(Math.log2(hi)) : 0;

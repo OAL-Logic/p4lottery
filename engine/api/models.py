@@ -49,6 +49,7 @@ class SuggestionResponse(BaseModel):
     confidence: float
     metadata: Dict[str, Any]
     strategy_used: str
+    bonus_tickets: List[List[int]] = Field(default_factory=list)
 
 class BacktestRequest(BaseModel):
     strategy: str = "weighted"
