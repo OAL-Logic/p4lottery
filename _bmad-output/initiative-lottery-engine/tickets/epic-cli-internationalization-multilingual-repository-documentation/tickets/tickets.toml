@@ -1,0 +1,49 @@
+# Stories of epic-cli-internationalization-multilingual-repository-documentation, in build order. Migrated from v6 epics.md and sprint-status.yaml.
+
+[[entry]]
+id = 1
+type = "story"
+title = "Expand `engine/i18n` Locale Catalogs (`zh_cn`, `es`, `fr`, `de`) & Parity Test Suite"
+description = "As an international CLI user, I want `engine/i18n` to ship complete, validated translation catalogs for `zh_cn`, `es`, `fr`, and `de` alongside `en` and `pt_br`."
+verify = "`SUPPORTED_LOCALES` includes `(\"en\", \"pt_br\", \"zh_cn\", \"es\", \"fr\", \"de\")` and maps each variant to its canonical locale key (falling back to `\"en\"` for unknown tags)."
+covers = []
+after = []
+hitl = false
+risk = "low"
+v6_key = "10-1-expand-engine-i18n-locale-catalogs-zh_cn-es-fr-de-parity-tes"
+
+[[entry]]
+id = 2
+type = "story"
+title = "Global `--locale` / `-l` Flag & `P4_LOCALE` Environment Fallback on `./p4lottery`"
+description = "As a CLI operator, I want to pass `--locale` / `-l` once at the root `./p4lottery` command or set `P4_LOCALE` in my shell."
+verify = "The root callback resolves and activates the locale via `set_locale(resolve_locale(...))` before command execution."
+covers = []
+after = []
+hitl = false
+risk = "low"
+v6_key = "10-2-global-locale-l-flag-p4_locale-environment-fallback-on-p4lot"
+
+[[entry]]
+id = 3
+type = "story"
+title = "Core CLI Output, Tables & Report Translation Rollout"
+description = "As a non-English CLI user, I want core CLI commands, Rich tables, and generated report headings to render in my active locale while keeping machine-readable JSON output stable."
+verify = "Human-facing headings, table column labels, status banners, and report titles render via `engine.i18n.t()` in the active locale."
+covers = []
+after = []
+hitl = false
+risk = "low"
+v6_key = "10-3-core-cli-output-tables-report-translation-rollout"
+
+[[entry]]
+id = 4
+type = "story"
+title = "Simplified Chinese `README.zh-CN.md` & Language Switcher"
+description = "As a Chinese-speaking developer or researcher discovering the repository on GitHub, I want a Simplified Chinese `README.zh-CN.md` linked from the top of `README.md`."
+verify = "`README.md` displays a top language switcher (`English | [简体中文](README.zh-CN.md)`) and `README.zh-CN.md` displays the reciprocal switcher (`[English](README.md) | 简体中文`)."
+covers = []
+after = []
+hitl = false
+risk = "low"
+v6_key = "10-4-simplified-chinese-readme-zh-cn-md-language-switcher"

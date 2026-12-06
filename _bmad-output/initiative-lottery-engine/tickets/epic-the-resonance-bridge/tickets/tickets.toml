@@ -1,0 +1,61 @@
+# Stories of epic-the-resonance-bridge, in build order. Migrated from v6 epics.md and sprint-status.yaml.
+
+[[entry]]
+id = 1
+type = "story"
+title = "Post-Quantum Gateway Middleware"
+description = "As a **Strategic Custodian**, I want my predictive reasoning trajectories to be encrypted via post-quantum hybrid tunnels."
+verify = "The gateway must negotiate a `X25519MLKEM768` hybrid handshake."
+covers = ["R4"]
+after = []
+hitl = false
+risk = "low"
+v6_key = "1-1-post-quantum-gateway-middleware"
+
+[[entry]]
+id = 2
+type = "story"
+title = "Astro-Cartography MCP Server"
+description = "As a **Chaos Researcher**, I want arcsecond-accurate planetary Great Circle data injected into the agentic context."
+verify = "The server must return coordinates for AC/MC/DC/IC lines using EAA standards."
+covers = ["R1", "R3"]
+after = []
+hitl = false
+risk = "low"
+v6_key = "1-2-astro-cartography-mcp-server"
+
+[[entry]]
+id = 3
+type = "story"
+title = "Quantum Distillation Sidecar"
+description = "As a **Data Alchemist**, I want to ingest hardware-distilled entropy from physical QPUs."
+verify = "The system must fetch hardware-distilled entropy."
+covers = ["R2", "R7"]
+after = []
+hitl = false
+risk = "low"
+v6_key = "1-3-quantum-distillation-sidecar"
+
+[[entry]]
+id = 4
+type = "story"
+title = "Sovereign Local Hashing"
+description = "As a **Sovereign User**, I want my intentional hashing data to be processed locally."
+verify = "The BLAKE2b hash must be calculated on-device."
+covers = ["R5"]
+after = []
+hitl = false
+risk = "low"
+v6_key = "1-4-sovereign-local-hashing"
+
+[[entry]]
+id = 5
+type = "story"
+title = "Zero-Downtime Crypto Rotation"
+description = "As a **Swarm Architect**, I want to rotate cryptographic algorithms and keys without interrupting the live swarm."
+verify = "The gateway must support versioned overlapping validity for old and new hybrid key pairs (`X25519` / `ML-KEM-768` / `ML-DSA-44`) without dropping live trajectories (`FR18`)."
+covers = ["R6"]
+after = []
+hitl = false
+risk = "low"
+v6_key = "1-5-zero-downtime-crypto-rotation"

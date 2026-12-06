@@ -1,0 +1,73 @@
+# Stories of epic-shared-core-remediation-from-the-epic, in build order. Migrated from v6 epics.md and sprint-status.yaml.
+
+[[entry]]
+id = 1
+type = "story"
+title = "Redact PII in Strategy Suggestion Metadata & Stop Raw PII Transmission"
+description = "As a user who enters a name and birth date for esoteric strategies, I want the engine and the API to never echo or transmit my raw personal data."
+verify = "`metadata[\"parameters\"]` contains `\"[REDACTED PII]\"` for every PII field through one central redaction denylist, and never the raw values."
+covers = []
+after = []
+hitl = false
+risk = "low"
+v6_key = "11-1-redact-pii-in-strategy-suggestion-metadata-stop-raw-pii-tran"
+
+[[entry]]
+id = 2
+type = "story"
+title = "Gateway WebSocket `/telemetry` Through the Real Router Stack"
+description = "As a user of the Distillation Waterfall telemetry view, I want `GET /telemetry` to upgrade to a WebSocket through the production gateway router."
+verify = "The handshake succeeds (HTTP 101) and messages flow, because `/telemetry` and all upgrade requests bypass `CacheMiddleware` and the 60 s timeout (or the response recorder implements `http.Hijacker` and `Unwrap()`)."
+covers = []
+after = []
+hitl = false
+risk = "low"
+v6_key = "11-2-gateway-websocket-telemetry-through-the-real-router-stack"
+
+[[entry]]
+id = 3
+type = "story"
+title = "Gate Muon Strikes & Live Solar Kp Behind an Explicit Opt-In"
+description = "As an analyst running deterministic strategies and historical backtests, I want muon-strike mutation and live Solar Kp fetches to run only when I opt in."
+verify = "No muon strike mutates tickets and no live Kp request is made, so two runs with the same seed and inputs return identical tickets."
+covers = []
+after = []
+hitl = false
+risk = "low"
+v6_key = "11-3-gate-muon-strikes-live-solar-kp-behind-an-explicit-opt-in"
+
+[[entry]]
+id = 4
+type = "story"
+title = "Multi-Archetype Suggest API Contract (Lotomania 500, Bonus Tickets, Slug & Full-Pool Guard)"
+description = "As a user of games with zero-indexed pools, bonus pools, or full-pool picks, I want the suggest API and the muon client utility to handle every archetype correctly."
+verify = "It returns HTTP 200 with tickets that respect the 00–99 zero-indexed pool and the game's pick count."
+covers = []
+after = []
+hitl = false
+risk = "low"
+v6_key = "11-4-multi-archetype-suggest-api-contract-lotomania-500-bonus-tic"
+
+[[entry]]
+id = 5
+type = "story"
+title = "Move Generated Data Out of `main` and Isolate Tests from `data/`"
+description = "As a maintainer running the bmad-loop and the test suite, I want generated datasets published only through the orphan `data` branch, and personal runtime state kept local."
+verify = "Published-dataset and local-runtime paths are removed from the `main` index (`git rm --cached`, no history rewrite) and added to `.gitignore`, and source paths stay tracked."
+covers = []
+after = []
+hitl = false
+risk = "low"
+v6_key = "11-5-move-generated-data-out-of-main-and-isolate-tests-from-data"
+
+[[entry]]
+id = 6
+type = "story"
+title = "Harden `QuantumSidecar` Fallback, `EnvironmentalService` Client Lifecycle & Epic 1 CI Tests"
+description = "As a maintainer running the core test suite and CI quality gate, I want `QuantumSidecar` to fall back cleanly when optional quantum libraries are absent, `EnvironmentalService` to close its HTTP client without deprecated UTC calls, and Epic 1's Python tests to run in CI."
+verify = "It returns `_vae_fallback(qubits, ...)` cleanly without raising `ModuleNotFoundError`, creates the local device dynamically for `wires=qubits` when PennyLane is present, and all 3 tests in `tests/test_cosmic_quantum.py` pass without tautological assertions."
+covers = []
+after = []
+hitl = false
+risk = "low"
+v6_key = "11-6-harden-quantumsidecar-fallback-environmentalservice-client-l"

@@ -1,0 +1,49 @@
+# Stories of epic-hypergeometric-odds-tax-calculators-offline-paper, in build order. Migrated from v6 epics.md and sprint-status.yaml.
+
+[[entry]]
+id = 1
+type = "story"
+title = "Interactive Hypergeometric Multi-Pick Odds/Cost Table, Formula Explainer & Jackpot Tax Calculator"
+description = "As an informed player evaluating ticket costs and payouts across global lotteries, I want an exact multi-pick odds/cost table with a mathematical explainer and a Cash-vs-Annuity tax calculator."
+verify = "The table displays exact hypergeometric odds per prize tier computed via `BigInt`/log-gamma combinatorics (preventing `Number.MAX_SAFE_INTEGER` overflow and matching `p4lottery` Python golden-master fixtures within `<= 1e-9` across main + bonus pools per `AD-3`) and total cost in localized currency via `Intl.NumberFormat` (`tabular-nums`)."
+covers = []
+after = []
+hitl = false
+risk = "low"
+v6_key = "9-1-interactive-hypergeometric-multi-pick-odds-cost-table-formul"
+
+[[entry]]
+id = 2
+type = "story"
+title = "Zero-Money Paper-Trading Ledger & PII-Free Syndicate Split Sheet"
+description = "As a weekend syndicate organizer or analytical tester, I want to track virtual paper-traded tickets across future draws and split syndicate shares without accounts or personal data."
+verify = "Dexie 4's `presets` store (keyed by record type for ticket packs, filter presets, paper-trades, and syndicates) and `settings` store save all user-authored state with transparent in-memory `Map` fallback, invoking `navigator.storage?.persist?.()` on initialization and synchronizing open tabs via `BroadcastChannel` (graceful no-op fallback)."
+covers = []
+after = []
+hitl = false
+risk = "low"
+v6_key = "9-2-zero-money-paper-trading-ledger-pii-free-syndicate-split-she"
+
+[[entry]]
+id = 3
+type = "story"
+title = "Offline PWA Resilience, Safari 7-Day ITP Vault Portability & Plain-Paper A4 Cut-Out Printable Slips"
+description = "As a mobile Safari or offline commuter user, I want full offline access, portable Vault JSON and URL-hash backups, and clean plain-paper A4 printable bet slips."
+verify = "The `vite-plugin-pwa@2.0.0` Service Worker serves the `Precache` app shell, self-hosted `.woff2` fonts, and `DrawRulesV1`, `NetworkFirst` draw snapshots (falling back to cache/Dexie), and `CacheFirst` `CoveringDesignV1` wheel tables alongside `{components.status-banner-offline}` (`Offline · Cached Archive Active`) and a non-disruptive SW update prompt when online, keeping X-Ray, Wheel Lab, *\"Ever Won?\"*, and Odds 100% functional."
+covers = []
+after = []
+hitl = false
+risk = "low"
+v6_key = "9-3-offline-pwa-resilience-safari-7-day-itp-vault-portability-pl"
+
+[[entry]]
+id = 4
+type = "story"
+title = "Cross-Archetype E2E Validation (Elena's Flow 3), WCAG 2.2 AA+ & Regulatory Compliance Gate"
+description = "As a maintainer releasing the multi-language Web PWA to GitHub Pages, I want automated end-to-end, accessibility, and compliance verification covering Elena's complete journey."
+verify = "It executes Elena's Flow 3 end-to-end (`/pt-BR/br-mega-sena/` → `/en-US/us-powerball/` matrix-era → `?view=xray` 3-state grid + `Recommended` slider → `?view=wheels` live guarantee proof → `?view=ever-won` → A4 print CSS → `?view=vault` `VaultExportV1` JSON / `#v1=` URL-hash round-trip & offline reload) across Desktop and Mobile viewports."
+covers = ["R1", "R2", "R3", "R4"]
+after = []
+hitl = false
+risk = "low"
+v6_key = "9-4-cross-archetype-e2e-validation-elena-s-flow-3-wcag-2-2-aa-re"

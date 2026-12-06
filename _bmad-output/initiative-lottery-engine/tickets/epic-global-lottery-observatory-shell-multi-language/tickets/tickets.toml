@@ -1,0 +1,49 @@
+# Stories of epic-global-lottery-observatory-shell-multi-language, in build order. Migrated from v6 epics.md and sprint-status.yaml.
+
+[[entry]]
+id = 1
+type = "story"
+title = "Monorepo `web/` Starter, `DrawRulesV1` Contract Export & Adaptive Observatory Tokens"
+description = "As a `p4lottery` user opening the web app, I want a fast, cleanly themed Observatory foundation backed by the exact same universal game rules as `./p4lottery`."
+verify = "`web/scripts/export-draw-rules.py` exports valid `DrawRulesV1` JSON for all 10 existing BR/US/EU adapters covering all 6 archetypes (including `br/lotomania` `00–99` $N=100$, `us/powerball` `5/69+1/26`, `br/dupla-sena` multi-draw, and `br/dia-de-sorte` categorical), and `web/src/contracts/` enforces `<cc>/<game>` as the sole canonical internal key while converting to/from `<cc>-<game>` URL segments and flat filenames exclusively via `toUrlSlug()` / `fromUrlSlug()` (matched against the registered adapter list, never blind regex)."
+covers = []
+after = []
+hitl = false
+risk = "low"
+v6_key = "6-1-monorepo-web-starter-drawrulesv1-contract-export-adaptive-ob"
+
+[[entry]]
+id = 2
+type = "story"
+title = "Responsive Observatory PWA Shell, Global Game Switcher & 5-Locale `Intl`/RTL Navigation"
+description = "As a global lottery player on desktop, tablet, or mobile, I want to switch seamlessly between any supported world lottery, language, tool view, and Light/Dark theme inside a responsive shell."
+verify = "`{components.pwa-topbar}` displays the Global Game Switcher (all 10 adapters grouped by country/vendor), 5-locale switcher (`en-US`, `pt-BR`, `es`, `fr`, `de` with `<html dir=\"ltr|rtl\" lang=\"...\">` plumbing), `{components.freshness-pill}`, and persisted Light/Dark toggle (`prefers-color-scheme` default, mirrored by `web/src/storage/` to `localStorage['p4_theme']` and read once by an inline pre-paint `<script>` in the SSG shell to prevent FOUC per `AD-7`)."
+covers = []
+after = []
+hitl = false
+risk = "low"
+v6_key = "6-2-responsive-observatory-pwa-shell-global-game-switcher-5-loca"
+
+[[entry]]
+id = 3
+type = "story"
+title = "Pre-Lock Live Feed Probe, Monotonic Draw Archive & First-Class CSV/JSON Import"
+description = "As an analytical player relying on up-to-date draw histories, I want transparent draw freshness indicators and first-class manual CSV/JSON draw import backed by probe-verified feeds."
+verify = "It records HTTP status, WAF/timeout failures, and freshness per jurisdiction so only non-WAF-blocked feeds are enabled for automated sync, and the sync workflow persists incremental snapshots exclusively to a **single-commit force-pushed orphan `data` branch** (ingested into `web/public/data/` at Pages build time, never browser-fetched directly from GitHub Releases) with a `workflow_dispatch` manual sync trigger countering GitHub's 60-day cron auto-disable."
+covers = []
+after = []
+hitl = false
+risk = "low"
+v6_key = "6-3-pre-lock-live-feed-probe-monotonic-draw-archive-first-class"
+
+[[entry]]
+id = 4
+type = "story"
+title = "Build-Time 56-Route Vite 8 SSG Pre-Rendering & Zero-Bloat GitHub Pages CI/CD"
+description = "As a user discovering the app via search or sharing a localized game link, I want every localized hub and game URL to return HTTP 200 with localized metadata, tiered offline caching, and zero-bloat GitHub Pages deployment."
+verify = "A zero-extra-framework Vite 8 SSR (`vite build --ssr`) + `react-dom/server` prerender script in `web/src/ssg/` emits **56** real pre-rendered `index.html` files — `/` (site root locale chooser/redirect), 5 `/<locale>/` locale hubs, and 50 `/<locale>/<game>/index.html` routes (using `<cc>-<game>` slugs via `toUrlSlug()`) — with localized `<title>`, `<meta name=\"description\">`, `hreflang` alternates, `<html lang=\"...\" dir=\"ltr|rtl\">`, `import.meta.env.BASE_URL` resolution for root and `/<repo>/` project-site paths, `?view=<tool>` query routing (reserving `window.location.hash` exclusively for `#v1=`), and deterministic `dashboard` hydration before client-only `?view=`/`#v1=` activation (zero `404.html` redirect hacks and zero `HashRouter` URLs per `AD-5`)."
+covers = ["R1", "R2", "R3"]
+after = []
+hitl = false
+risk = "low"
+v6_key = "6-4-build-time-56-route-vite-8-ssg-pre-rendering-zero-bloat-gith"

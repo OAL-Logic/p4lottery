@@ -1,0 +1,49 @@
+# Stories of epic-the-oracles-retina, in build order. Migrated from v6 epics.md and sprint-status.yaml.
+
+[[entry]]
+id = 1
+type = "story"
+title = "The Spatial Retina (Riemannian Manifold)"
+description = "As a **Data Alchemist**, I want an intuitive 3D exploration of non-linear lottery clusters."
+verify = "The system must render a fluid 3D Riemannian surface."
+covers = ["R1"]
+after = []
+hitl = false
+risk = "low"
+v6_key = "2-1-the-spatial-retina-riemannian-manifold"
+
+[[entry]]
+id = 2
+type = "story"
+title = "The Resonance Intersection Sigil"
+description = "As a **Strategic Custodian**, I want clear visual feedback when a high-confidence vector is identified."
+verify = "The `ResonanceSigil` component must transition to a high-luminescence Matrix Green glow."
+covers = []
+after = []
+hitl = false
+risk = "low"
+v6_key = "2-2-the-resonance-intersection-sigil"
+
+[[entry]]
+id = 3
+type = "story"
+title = "The Distillation Waterfall UI"
+description = "As a **Chaos Researcher**, I want to visualize the active learning progress of the quantum distillation."
+verify = "The system must render a cascading hex-bit waterfall."
+covers = []
+after = []
+hitl = false
+risk = "low"
+v6_key = "2-3-the-distillation-waterfall-ui"
+
+[[entry]]
+id = 4
+type = "story"
+title = "Muon Strike Simulation (Cosmic Ray)"
+description = "As a **Nerd Mode User**, I want quantum bit-flips injected into my ticket generation process."
+verify = "A single number in the ticket must undergo a bit-flip mutation."
+covers = ["R2"]
+after = []
+hitl = false
+risk = "low"
+v6_key = "2-4-muon-strike-simulation-cosmic-ray"
