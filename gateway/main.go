@@ -7,6 +7,8 @@ import (
 	"net/http/httputil"
 	"net/url"
 	"os"
+	"strings"
+	"sync"
 	"sync/atomic"
 	"time"
 
@@ -39,18 +41,29 @@ func main() {
 		log.Fatal(err)
 	}
 
-	r := chi.NewRouter()
-
-	// Initialize Telemetry Hub (Story 5.5)
+	// Initialize Telemetry Hub (Story 5.5). The package-level hub also receives
+	// key rotation events from CryptoRegistry.Rotate.
 	telemetryHub = NewTelemetryHub()
 	go telemetryHub.StartUDPListener(9000)
+
+	r := newRouter(telemetryHub, target, apiKey, 60*time.Second)
+
+	log.Printf("Gateway starting on :%s proxying to %s", port, sidecarURL)
+	log.Fatal(http.ListenAndServe(":"+port, r))
+}
+
+// newRouter builds the gateway router that main() serves. Tests mount the same
+// constructor, so the /telemetry route runs through the real middleware stack.
+func newRouter(hub *TelemetryHub, target *url.URL, apiKey string, timeout time.Duration) http.Handler {
+	r := chi.NewRouter()
 
 	// Middlewares
 	r.Use(middleware.RequestID)
 	r.Use(middleware.RealIP)
 	r.Use(middleware.Logger)
 	r.Use(middleware.Recoverer)
-	r.Use(middleware.Timeout(60 * time.Second))
+	// A WebSocket session outlives the request timeout, so upgrades skip it.
+	r.Use(skipOnUpgrade(middleware.Timeout(timeout)))
 
 	// Rate Limiting: 100 requests per minute per IP
 	r.Use(httprate.LimitByIP(100, 1*time.Minute))
@@ -67,7 +80,7 @@ func main() {
 
 	// STORY 5.5: Telemetry Subscription
 	r.Get("/telemetry", func(w http.ResponseWriter, r *http.Request) {
-		err := telemetryHub.Subscribe(r.Context(), w, r)
+		err := hub.Subscribe(r.Context(), w, r)
 		if err != nil {
 			log.Printf("Telemetry subscribe error: %v", err)
 		}
@@ -120,7 +133,7 @@ func main() {
 
 		r.HandleFunc("/*", func(w http.ResponseWriter, r *http.Request) {
 			proxy := httputil.NewSingleHostReverseProxy(target)
-			
+
 			// Update the headers to allow for SSL redirection and correct host
 			r.URL.Host = target.Host
 			r.URL.Scheme = target.Scheme
@@ -136,8 +149,7 @@ func main() {
 		})
 	})
 
-	log.Printf("Gateway starting on :%s proxying to %s", port, sidecarURL)
-	log.Fatal(http.ListenAndServe(":"+port, r))
+	return r
 }
 
 func AuthMiddleware(apiKey string) func(http.Handler) http.Handler {
@@ -160,23 +172,72 @@ type cacheEntry struct {
 }
 
 var (
-	cache = make(map[string]cacheEntry)
+	cache   = make(map[string]cacheEntry)
+	cacheMu sync.RWMutex
 )
+
+// headerHasToken reports whether any value of header name holds token as one
+// of its comma-separated items. The match ignores case and surrounding spaces,
+// the same way the WebSocket library reads the handshake headers.
+func headerHasToken(h http.Header, name, token string) bool {
+	for _, v := range h.Values(name) {
+		for _, t := range strings.Split(v, ",") {
+			if strings.EqualFold(strings.TrimSpace(t), token) {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+// isWebSocketUpgrade reports whether r carries the two header tokens of an
+// HTTP/1.1 WebSocket upgrade request: Connection holds token "upgrade" and
+// Upgrade holds token "websocket". It does not check the method,
+// Sec-WebSocket-Version, or Sec-WebSocket-Key; websocket.Accept or the
+// upstream checks those.
+func isWebSocketUpgrade(r *http.Request) bool {
+	return headerHasToken(r.Header, "Connection", "upgrade") &&
+		headerHasToken(r.Header, "Upgrade", "websocket")
+}
+
+// skipOnUpgrade applies mw to every request except WebSocket upgrades, which
+// go straight to the next handler.
+func skipOnUpgrade(mw func(http.Handler) http.Handler) func(http.Handler) http.Handler {
+	return func(next http.Handler) http.Handler {
+		wrapped := mw(next)
+		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			if isWebSocketUpgrade(r) {
+				next.ServeHTTP(w, r)
+				return
+			}
+			wrapped.ServeHTTP(w, r)
+		})
+	}
+}
+
+// cacheKey returns the response cache key for r.
+func cacheKey(r *http.Request) string {
+	return r.URL.String() + ":" + r.Header.Get("X-Lottery-Version")
+}
 
 func CacheMiddleware(ttl time.Duration) func(http.Handler) http.Handler {
 	return func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-			if r.Method != http.MethodGet || r.URL.Path == "/health" {
+			// A request that asks for a WebSocket upgrade never reads or writes
+			// the cache: the recorder cannot hijack the connection.
+			if r.Method != http.MethodGet || r.URL.Path == "/health" ||
+				headerHasToken(r.Header, "Upgrade", "websocket") {
 				next.ServeHTTP(w, r)
 				return
 			}
 
-			version := r.Header.Get("X-Lottery-Version")
-			key := r.URL.String() + ":" + version
+			key := cacheKey(r)
+			cacheMu.RLock()
 			entry, found := cache[key]
+			cacheMu.RUnlock()
 			if found && time.Now().Before(entry.expiresAt) {
 				for k, v := range entry.header {
-					w.Header()[k] = v
+					w.Header()[k] = append([]string(nil), v...)
 				}
 				w.Header().Set("X-Cache", "HIT")
 				w.Write(entry.body)
@@ -188,11 +249,13 @@ func CacheMiddleware(ttl time.Duration) func(http.Handler) http.Handler {
 			next.ServeHTTP(rec, r)
 
 			if rec.status == http.StatusOK {
+				cacheMu.Lock()
 				cache[key] = cacheEntry{
 					body:      rec.body,
 					expiresAt: time.Now().Add(ttl),
-					header:    rec.Header(),
+					header:    rec.Header().Clone(),
 				}
+				cacheMu.Unlock()
 			}
 		})
 	}

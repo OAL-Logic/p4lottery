@@ -163,6 +163,17 @@ Pre-public internal releases (`1.0.0` through `11.13.0`) live in [docs/CHANGELOG
 
 ### Fixed
 
+- **Gateway WebSocket `/telemetry` through the real router stack (Story 11.2)**:
+  - Fixed `GET /telemetry` on the production router. The route now answers HTTP 101 and not HTTP 501.
+  - Added `newRouter` in `gateway/main.go`. `main()` and the tests mount the same router constructor.
+  - Added `isWebSocketUpgrade`. A request with the two upgrade header tokens (`Connection` token `upgrade` and `Upgrade` token `websocket`) skips the 60 s request timeout.
+  - Changed `CacheMiddleware` to skip each request whose `Upgrade` header holds the token `websocket`. Other GET requests keep the 10 s cache, and `/health` stays outside the cache.
+  - Added a `sync.RWMutex` around the response cache. Stored headers are copies.
+  - Changed `TelemetryHub.Subscribe` to call `CloseRead`. The hub removes the subscriber of a disconnected client at once, without a broadcast.
+  - Changed `TelemetryHub.StartUDPListener` to broadcast a copy of each datagram. The listener reuses its read buffer, so the next datagram could overwrite a queued message.
+  - Added `gateway/router_test.go` with real-router tests for the upgrade, cache, timeout, `/health`, concurrency, disconnect, and UDP datagram cases.
+  - Added the `gateway` CI job. It runs `go vet ./...` and `go test -race ./...` in `gateway/` on every workflow run.
+
 - **`breadth` filter rejected every Lotofácil ticket**: The filter demanded four decades for tickets of ten or more numbers. The 1-25 pool has three decades, so the `balanced` preset could never pass. The filter now caps the demand at the decades the pool offers. A real Lotofácil draw now passes.
 - **`birthday_bias` filter rejected every ticket in pools up to 31**: Every number of Lotofácil and Dia de Sorte is a calendar day. The filter now passes when the pool maximum is 31 or less.
 - **Two fake Lotofácil draws in `data/inspections/br_lotofacil/2026.json`**: Removed rows with `draw_id` 2 and 3 (numbers 1-15, dated 2026-08-21 and 2026-08-22). They duplicated old ids and disturbed the draw order.

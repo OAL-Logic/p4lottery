@@ -65,6 +65,31 @@ jobs:
           PII_BLOCKLIST: ${{ secrets.PII_BLOCKLIST }}
         run: python3 scripts/check_no_pii.py
 
+  # Go gateway: vet and race-enabled tests. No path filter, so it runs on every
+  # workflow run (Story 11.2, R6-c).
+  gateway:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: gateway
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up Go
+        uses: actions/setup-go@v7
+        with:
+          go-version-file: gateway/go.mod
+          cache-dependency-path: gateway/go.sum
+
+      - name: Vet
+        run: go vet ./...
+
+      - name: Race-enabled tests
+        run: go test -race ./...
+
   governance-and-tests:
     needs: changes
     if: needs.changes.outputs.python == 'true'
