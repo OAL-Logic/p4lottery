@@ -267,3 +267,11 @@ source_spec: `tickets/epic-verified-covering-wheel-lab-full-history/tickets/stor
 severity: low
 reason: Reviewer finding; engine lists are uncapped by design (exact dates per the verify line). Mega-Sena 0+0 on about 3000 draws gives about 1500 items, acceptable. Windowing the list would settle it if profiling shows a problem.
 status: open
+
+### DW-32: detect_patterns.py prints hardcoded English for views 3 and 4 and never uses the catalog titles view3 to view5.
+origin: spec-deferred c4566969c9e5
+location: engine/cli/commands/detect_patterns.py:434
+source_spec: `tickets/epic-cli-internationalization-multilingual-repository-documentation/tickets/story-translate-untranslated-pt-br-strings-and-add-a-parity-check-plan.md`
+severity: medium
+reason: engine/cli/commands/detect_patterns.py:434 and :465 use f-strings with English text. Only view1, view2, view6 and view7 call t(). The hardcoded text also differs from the catalog text. This predates the change. Fixing it is code wiring, outside this catalog-only story.
+status: open
