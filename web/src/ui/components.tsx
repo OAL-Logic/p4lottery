@@ -10,7 +10,9 @@ export function Ball({ value, bonus, tag, pad = 0, fmt }: { value: number; bonus
   const text = pad ? String(value).padStart(pad, '0') : fmt ? fmt.n(value) : String(value);
   return (
     <span className={css.ballWrap}>
-      <span className={`${css.ball} ${bonus ? css.ballBonus : ''}`}>{text}</span>
+      <span className={`${css.ball} ${bonus ? css.ballBonus : ''}`} data-testid="ball" data-value={value}>
+        {text}
+      </span>
       {tag ? <span className={css.ballTag}>{tag}</span> : null}
     </span>
   );

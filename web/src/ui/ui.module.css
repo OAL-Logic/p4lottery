@@ -2,6 +2,8 @@
 .shell {
   min-block-size: 100vh;
   display: grid;
+  /* One column that may shrink below its content: the header can then shrink with the viewport (WCAG 1.4.10 reflow). */
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: var(--topbar-h) 1fr;
 }
 .topbar {
@@ -190,6 +192,13 @@
   .select {
     max-inline-size: 7.5rem;
   }
+  .controls {
+    min-inline-size: 0;
+  }
+  .controls .select {
+    min-inline-size: 0;
+    flex: 0 1 auto;
+  }
   .brand {
     font-size: 14px;
   }
@@ -374,6 +383,12 @@
 }
 .pillProse {
   white-space: nowrap;
+}
+/* A pill that carries a sentence (iOS install hint): wrap instead of widening the page (WCAG 1.4.10 reflow). */
+.pillWrap {
+  white-space: normal;
+  border-radius: var(--r);
+  max-inline-size: 100%;
 }
 .dot {
   flex: none;

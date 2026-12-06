@@ -127,8 +127,10 @@ describe('package.json policy', () => {
     expect(pkg.bin).toBeUndefined();
   });
 
-  it('has no comlink, pyodide or playwright dependency', () => {
-    for (const name of Object.keys(deps)) expect(name).not.toMatch(/comlink|pyodide|playwright/i);
+  it('has no comlink, pyodide or playwright dependency (the e2e suite may use the @playwright/test dev dependency only)', () => {
+    const e2eTooling = new Set(['@playwright/test']);
+    for (const name of Object.keys({ ...pkg.dependencies, ...pkg.optionalDependencies, ...pkg.peerDependencies })) expect(name).not.toMatch(/comlink|pyodide|playwright/i);
+    for (const name of Object.keys(deps)) if (!e2eTooling.has(name)) expect(name).not.toMatch(/comlink|pyodide|playwright/i);
   });
 
   it('no Playwright code in web/src', () => {

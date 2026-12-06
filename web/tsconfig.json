@@ -14,5 +14,5 @@
     "types": ["vite/client", "node"],
     "noFallthroughCasesInSwitch": true
   },
-  "include": ["src", "tests", "scripts/run-parity-ci.ts", "vite.config.ts", "vitest.config.ts"]
+  "include": ["src", "tests", "scripts/run-parity-ci.ts", "vite.config.ts", "vitest.config.ts", "e2e", "playwright.config.ts"]
 }

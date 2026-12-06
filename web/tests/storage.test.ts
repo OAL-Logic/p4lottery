@@ -372,3 +372,17 @@ describe('Settings import feedback mapping', () => {
     expect(t('settings.importRejected', { n: '1' })).toBe('Rejected rows: 1');
   });
 });
+
+describe('scanPii and random preset ids', () => {
+  it('does not flag a UUID `id` whose digit run looks like a phone or CPF number', async () => {
+    const { scanPii } = await import('../src/storage/pii');
+    const lookalike = ['12345678-1234-4abc-8def-123456789012', '30451289-3b6c-4d5e-9f01-0a1b2c3d4e5f'];
+    for (const id of lookalike) expect(scanPii({ presets: [{ id, name: 'Seat 1' }] })).toEqual([]);
+  });
+
+  it('still flags the same digits in any other field and non-UUID ids', async () => {
+    const { scanPii } = await import('../src/storage/pii');
+    expect(scanPii({ presets: [{ id: '12345678-1234', name: 'x' }] }).map((f) => f.path)).toEqual(['$.presets[0].id']);
+    expect(scanPii({ presets: [{ id: 'a', name: '12345678-1234-4abc-8def-123456789012' }] }).map((f) => f.path)).toEqual(['$.presets[0].name']);
+  });
+});

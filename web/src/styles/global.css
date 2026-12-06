@@ -40,6 +40,19 @@ textarea {
   font: inherit;
   color: inherit;
 }
+/* The fixed bottom bar (< 768px) must not hide a focused control (WCAG 2.2 SC 2.4.11). */
+@media (max-width: 767px) {
+  html {
+    scroll-padding-block-end: calc(var(--bottom-nav-h) + env(safe-area-inset-bottom, 0px));
+  }
+}
+/* Native checkboxes meet the WCAG 2.2 minimum target size (2.5.8) in every view. */
+input[type='checkbox'] {
+  inline-size: 24px;
+  block-size: 24px;
+  margin: 0;
+  flex: none;
+}
 :focus-visible {
   outline: 2px solid var(--primary);
   outline-offset: 2px;
