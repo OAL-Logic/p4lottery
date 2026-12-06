@@ -9,8 +9,9 @@ verify = "`SwarmCluster.evolve()` filters out hibernated `agent_ids`, `record_li
 covers = ["R1", "R2"]
 after = []
 hitl = false
-risk = "low"
+risk = "medium"
 v6_key = "12-1-swarm-hibernation-lifecycle-distillation-fallback-store-guar"
+refine = true
 
 [[entry]]
 id = 2
@@ -21,8 +22,9 @@ verify = "The PII redaction guard strips raw PII before writing to disk, reads `
 covers = ["R3", "R4"]
 after = []
 hitl = false
-risk = "low"
+risk = "high"
 v6_key = "12-2-forensic-obsidian-pii-guard-deferred-ledger-restore-epic-4-c"
+refine = true
 
 [[entry]]
 id = 3
@@ -35,6 +37,7 @@ after = []
 hitl = false
 risk = "low"
 v6_key = "12-3-ml-statistical-strategy-multi-archetype-fixes-expectedvalue"
+refine = true
 
 [[entry]]
 id = 4
@@ -45,8 +48,9 @@ verify = "The hardcoded `1,000,000x` multiplier and `10,000,000` divisor are rem
 covers = ["R7"]
 after = []
 hitl = false
-risk = "low"
+risk = "high"
 v6_key = "12-4-desktop-studio-odds-honesty-opt-in-telemetry-client-offscree"
+refine = true
 
 [[entry]]
 id = 5
@@ -57,8 +61,9 @@ verify = "It pins `refs/heads/data` in `git ls-remote`, fails on non-2 exit code
 covers = ["R9", "R10", "R11"]
 after = []
 hitl = false
-risk = "low"
+risk = "medium"
 v6_key = "12-5-web-pwa-pages-sync-guard-user-import-preservation-i18n-parit"
+refine = true
 
 [[entry]]
 id = 6
@@ -71,3 +76,4 @@ after = []
 hitl = false
 risk = "low"
 v6_key = "12-6-as-built-spec-architecture-reconciliation-epics-1-6"
+refine = true

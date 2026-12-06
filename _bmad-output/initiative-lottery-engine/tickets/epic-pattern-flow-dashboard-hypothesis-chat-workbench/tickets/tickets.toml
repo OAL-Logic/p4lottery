@@ -11,6 +11,7 @@ after = []
 hitl = false
 risk = "low"
 v6_key = "15-1-fold-structural-slices-fdr-conditional-pairs-into-dashboard"
+refine = true
 
 [[entry]]
 id = 2
@@ -21,8 +22,9 @@ verify = "All tools honor `(jobId, gameSlug, datasetRevision)` fencing and coope
 covers = ["R2", "R3"]
 after = []
 hitl = false
-risk = "low"
+risk = "medium"
 v6_key = "15-2-define-flow_tools-v1-json-contract-web-worker-flow-tools"
+refine = true
 
 [[entry]]
 id = 3
@@ -35,6 +37,7 @@ after = []
 hitl = false
 risk = "low"
 v6_key = "15-3-build-universal-longitudinal-cycle-flow-matrix-on-flow-route"
+refine = true
 
 [[entry]]
 id = 4
@@ -43,10 +46,11 @@ title = "Build Hypothesis Chat Workbench & Compiled Inline SVG Widgets"
 description = "As a Web PWA user interrogating flow patterns interactively, I want a Hypothesis Chat Workbench on `/<locale>/<game>/flow` with compiled inline SVG widgets, session-memory BYOK tool-calling, and read-only Chrome Built-in AI Q&A."
 verify = "BYOK runs full tool-calling against local Worker tools with reusable compiled inline SVG widgets and strictly zero `localStorage`/IndexedDB key persistence, Chrome Built-in AI stays degraded to read-only plain-text Q&A over pre-computed summary JSON with zero tool execution, and prompts asking for higher win odds or \"overdue guarantees\" are reframed around $1/\\binom{N}{k}$ invariance."
 covers = ["R2"]
-after = []
+after = [2, 3]
 hitl = false
-risk = "low"
+risk = "high"
 v6_key = "15-4-build-hypothesis-chat-workbench-compiled-inline-svg-widgets"
+refine = true
 
 [[entry]]
 id = 5
@@ -55,7 +59,8 @@ title = "Implement Local `./p4lottery mcp` Server & MCP UI App Host"
 description = "As a developer using external MCP-capable chat clients, I want a Phase 2 `./p4lottery mcp` subcommand implementing `flow_tools.v1.json` and serving the pre-compiled `web/` interactive SVG widgets as static HTML MCP UI App resources."
 verify = "It exposes every tool defined in `flow_tools.v1.json`, passes Python-vs-TypeScript parity CI against `web/` Worker outputs on golden-master fixtures, serves the pre-compiled `web/` interactive SVG widgets as static HTML MCP UI App resources, and enforces identical epistemic, FDR, and Zero-PII guardrails."
 covers = ["R3"]
-after = []
+after = [2, 4]
 hitl = false
-risk = "low"
+risk = "medium"
 v6_key = "15-5-implement-local-p4lottery-mcp-server-mcp-ui-app-host"
+refine = true
