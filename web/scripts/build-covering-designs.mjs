@@ -5,7 +5,7 @@
  * Source policy (AD-4):
  *  1. MIT `WynandVStaden/covering-design-records` publishes record SIZES and construction recipes.
  *     Its block lists come from La Jolla components that the repository does not redistribute.
- *     When `COVERING_RECORDS_DIR` holds component files `components/C_<v>_<k>_<t>_<m>_<b>.txt`
+ *     When `COVERING_RECORDS_DIR` holds component files `derived/components/C_<v>_<k>_<t>_<m>_<b>.txt`
  *     (one block per line, 1-based), the script verifies and ingests them as `source: 'mit-records'`.
  *     The record size table (`data/*.tsv`) annotates every design with `recordSize` when known.
  *  2. For every other tuple the script builds a greedy cover with a redundancy-removal pass and
@@ -19,7 +19,8 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url));
-const OUT = join(here, '..', 'public', 'data', 'covering');
+/** `COVERING_OUT_DIR` redirects the output (used by the compiler tests). */
+const OUT = process.env.COVERING_OUT_DIR || join(here, '..', 'public', 'data', 'covering');
 const RECORDS = process.env.COVERING_RECORDS_DIR || '';
 
 const pop = (x) => {
