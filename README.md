@@ -1,3 +1,5 @@
+English | [简体中文](README.zh-CN.md)
+
 # p4lottery (Prediction Engine v0.1.0 — Singularity) 🚀🌌
 
 > **Mathematical & Cross-Disciplinary Lottery Prediction Engine** with 160 CLI commands, 103 prediction strategies, 121 structural filters, and 2,360 combinatorial covering designs. It includes a 30-document frontier architecture series (90 scientific faculties), a browser simulation laboratory, and PII guardrails in the pre-commit hook and in CI.
