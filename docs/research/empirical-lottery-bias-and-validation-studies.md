@@ -3,7 +3,7 @@
 > **Document Type:** Academic Literature Review & Engine Feature Mapping  
 > **Date:** 2026-11-27  
 > **Master Bibliography:** [`docs/research/references.bib`](./references.bib) (BibTeX — canonical source for scalable citation management)  
-> **Deep Recon Run Workspace:** [`_bmad-output/planning-artifacts/research/academic-lit-lottery-choice-bias-validation-2026-11-27/research.md`](../../_bmad-output/planning-artifacts/research/academic-lit-lottery-choice-bias-validation-2026-11-27/research.md)
+> **Deep Recon Run Workspace:** [`_bmad-output/initiative-lottery-engine/academic-lit-lottery-choice-bias-validation-2026-11-27/academic-lit-lottery-choice-bias-validation-2026-11-27.md`](../../_bmad-output/initiative-lottery-engine/academic-lit-lottery-choice-bias-validation-2026-11-27/academic-lit-lottery-choice-bias-validation-2026-11-27.md)
 
 ---
 

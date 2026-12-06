@@ -53,5 +53,5 @@ Three independent Reviewer Gate subagents audited `ARCHITECTURE-SPINE.md` in par
 ## Upstream Sync Recommendations
 
 Because `AD-5` (Option B: `?view=<tool>` query routing on 56 SSG routes) and `AD-2`/`AD-3`/`AD-6` tightened contracts referenced in downstream documents, consider syncing:
-1. [epics.md](file:///mnt/c/ws/lottery/_bmad-output/planning-artifacts/epics.md) (Epics 6–9 route strings `/<locale>/<game>/xray` → `/<locale>/<game>/?view=xray` and 56-route SSG count).
-2. [SPEC.md](file:///mnt/c/ws/lottery/_bmad-output/specs/spec-lottery-analytics-web-app/SPEC.md) (adopt `ARCHITECTURE-SPINE.md` as a companion so downstream stories cite `AD-1`–`AD-11` directly).
+1. [epics.md](../archive-v6/epics.md) (Epics 6–9 route strings `/<locale>/<game>/xray` → `/<locale>/<game>/?view=xray` and 56-route SSG count).
+2. [SPEC.md](../spec-lottery-analytics-web-app/SPEC.md) (adopt `ARCHITECTURE-SPINE.md` as a companion so downstream stories cite `AD-1`–`AD-11` directly).
