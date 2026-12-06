@@ -270,9 +270,12 @@ def collect_outcome(run_dir: Path, ref: str) -> dict | None:
     done = any(e.get("kind") == "story-done" for e in events)
     verify_fail = sum(1 for e in events if e.get("kind") == "verify-command-result" and e.get("returncode") not in (0, None))
     try:
-        task = json.loads((run_dir / "state.json").read_text(encoding="utf-8")).get("tasks", {}).get(ref, {})
+        state = json.loads((run_dir / "state.json").read_text(encoding="utf-8"))
+        task = state.get("tasks", {}).get(ref, {})
     except (OSError, ValueError):
-        task = {}
+        state, task = {}, {}
+    if not done and state.get("stopped"):
+        return None  # The operator stopped the run. That says nothing about the model.
     attempts = max(len(starts), int(task.get("attempt") or 1))
     review_cycles = int(task.get("review_cycle") or 0)
     return {
