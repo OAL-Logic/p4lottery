@@ -24,6 +24,7 @@ from __future__ import annotations
 import argparse
 import fnmatch
 import os
+import glob as globmod
 from datetime import datetime
 import json
 import re
@@ -67,6 +68,9 @@ def load_config(path: Path | None) -> dict:
         if not (lim.get("budget_tokens") or lim.get("max_sessions")):
             sys.exit(f"{chosen}: limits[{i}] needs 'budget_tokens' or 'max_sessions'")
         parse_window(lim["window"])
+    pp = cfg.setdefault("probe_policy", {})
+    pp.setdefault("min_remaining_5h", 0.10)
+    pp.setdefault("min_remaining_7d", 0.10)
     pol = cfg.setdefault("limits_policy", {})
     pol.setdefault("prefer", "stronger")
     pol.setdefault("allow_cheaper", False)
@@ -471,13 +475,134 @@ def limit_usage(lim: dict, events: list, now: float) -> tuple[float, int, list]:
     return sum(e[3] for e in inside), len(inside), inside
 
 
-def tier_block(cfg: dict, tier: dict, events: list, cools: list, now: float, est: float) -> tuple[bool, str, float | None]:
+# --- Real quota from the harness itself ----------------------------------------------------
+# Each probe reads a first-party surface of one harness and returns buckets:
+#   {"adapter", "models": [globs], "window": "5h" | "7d", "remaining": 0..1, "reset": epoch | None}
+# Surfaces used (all documented or built into the harness, none uses a stored login token):
+#   antigravity: the `agy usage --json` command.
+#   claude:      the `rate_limits` field of the status line input, cached by
+#                `scripts/claude_statusline_usage.py`.
+#   codex:       `rate_limits` snapshots that the Codex CLI writes into its own session logs.
+# `remaining` counts ALL use of the account (chats, other tools, other machines), unlike [[limits]].
+
+
+def _iso_epoch(text) -> float | None:
+    try:
+        value = datetime.fromisoformat(str(text).replace("Z", "+00:00")).timestamp()
+    except ValueError:
+        return None
+    return value if value > 86400 else None  # 1970-01-01 means "no reset time"
+
+
+def _window_name(minutes: float) -> str | None:
+    return "5h" if 240 <= minutes <= 360 else "7d" if 9000 <= minutes <= 11000 else None
+
+
+def probe_agy(spec: dict) -> list[dict]:
+    cmd = spec.get("command") or ["agy", "usage", "--json"]
+    out = subprocess.run(cmd, capture_output=True, text=True, timeout=int(spec.get("timeout_s", 30)), cwd=ROOT).stdout
+    groups = json.loads(out)["command"]["data"]["groups"]
+    mapping = spec.get("group_models", {})
+    buckets = []
+    for g in groups:
+        name = g.get("name", "")
+        low = name.lower()
+        models = mapping.get(name) or (["gemini-*"] if "gemini" in low else ["claude-*", "gpt-*"] if "claude" in low or "gpt" in low else [])
+        for b in g.get("buckets", []):
+            window = {"weekly": "7d", "5h": "5h"}.get(b.get("window"))
+            if window and b.get("remaining_fraction") is not None:
+                buckets.append({"adapter": "antigravity", "models": models, "window": window,
+                                "remaining": float(b["remaining_fraction"]), "reset": _iso_epoch(b.get("reset_time"))})
+    return buckets
+
+
+def probe_claude(spec: dict, now: float) -> list[dict]:
+    path = Path(spec.get("path", "~/.cache/bmad-loop/claude-rate-limits.json")).expanduser()
+    if not path.exists() or now - path.stat().st_mtime > float(spec.get("max_age_min", 30)) * 60:
+        return []  # no fresh reading: unknown, so never block on it
+    limits = json.loads(path.read_text(encoding="utf-8")).get("rate_limits") or {}
+    buckets = []
+    for key, window in (("five_hour", "5h"), ("seven_day", "7d")):
+        w = limits.get(key)
+        if not isinstance(w, dict) or w.get("used_percentage") is None:
+            continue
+        reset = _to_epoch(w.get("resets_at"))
+        used = float(w["used_percentage"]) / 100
+        if reset and reset <= now:
+            used = 0.0  # the window has reset since the reading
+        buckets.append({"adapter": "claude", "models": spec.get("models", []), "window": window,
+                        "remaining": max(0.0, 1 - used), "reset": reset})
+    return buckets
+
+
+def probe_codex(spec: dict, now: float) -> list[dict]:
+    root = Path(spec.get("dir", "~/.codex/sessions")).expanduser()
+    files = sorted(globmod.glob(str(root / "**" / "rollout-*.jsonl"), recursive=True), key=os.path.getmtime)
+    if not files or now - os.path.getmtime(files[-1]) > float(spec.get("max_age_min", 60)) * 60:
+        return []
+    snap = None
+    with open(files[-1], encoding="utf-8", errors="replace") as fh:
+        for line in fh:
+            if "rate_limits" in line:
+                try:
+                    payload = json.loads(line).get("payload") or {}
+                except ValueError:
+                    continue
+                if isinstance(payload.get("rate_limits"), dict):
+                    snap = payload["rate_limits"]
+    buckets = []
+    for key in ("primary", "secondary"):
+        w = (snap or {}).get(key)
+        if not isinstance(w, dict) or w.get("used_percent") is None:
+            continue
+        window = _window_name(float(w.get("window_minutes") or 0))
+        if not window:
+            continue
+        reset = _to_epoch(w.get("resets_at"))
+        used = float(w["used_percent"]) / 100
+        if reset and reset <= now:
+            used = 0.0
+        buckets.append({"adapter": "codex", "models": spec.get("models", []), "window": window,
+                        "remaining": max(0.0, 1 - used), "reset": reset})
+    return buckets
+
+
+PROBE_TYPES = {"agy-usage": lambda spec, now: probe_agy(spec), "claude-statusline-cache": probe_claude,
+               "codex-sessions": probe_codex}
+
+
+def probe_buckets(cfg: dict, now: float) -> list[dict]:
+    """Run every configured probe. A probe that fails is reported and skipped, never fatal."""
+    buckets = []
+    for spec in cfg.get("probes", []):
+        fn = PROBE_TYPES.get(spec.get("type"))
+        if not fn:
+            print(f"  probe: unknown type '{spec.get('type')}' (known: {', '.join(PROBE_TYPES)})")
+            continue
+        try:
+            buckets += fn(spec, now)
+        except (OSError, ValueError, KeyError, subprocess.SubprocessError) as exc:
+            print(f"  probe {spec.get('type')} failed ({type(exc).__name__}: {exc}); ignoring it")
+    return buckets
+
+
+def tier_block(cfg: dict, tier: dict, events: list, cools: list, now: float, est: float, buckets: list | None = None) -> tuple[bool, str, float | None]:
     """Is the tier blocked now? Returns (blocked, reason, time it frees up or None if unknown)."""
     reasons, frees = [], []
     for adapter, model, until in cools:
         if _match(tier["adapter"], tier["model"], adapter, model):
             reasons.append(f"usage-limit pause until {datetime.fromtimestamp(until):%m-%d %H:%M}")
             frees.append(until)
+    for b in buckets or []:
+        if b["adapter"] != tier["adapter"]:
+            continue
+        if b["models"] and not any(fnmatch.fnmatch(tier["model"] or "", g) for g in b["models"]):
+            continue
+        floor = float(cfg["probe_policy"][f"min_remaining_{b['window']}"])
+        if b["remaining"] < floor and not (b["reset"] and b["reset"] <= now):
+            when = f", resets {datetime.fromtimestamp(b['reset']):%m-%d %H:%M}" if b["reset"] else ""
+            reasons.append(f"{b['adapter']} {b['window']} quota {b['remaining']:.0%} left (floor {floor:.0%}{when})")
+            frees.append(b["reset"])
     for lim in cfg.get("limits", []):
         if not _match(tier["adapter"], tier["model"], lim["adapter"], lim.get("model")):
             continue
@@ -510,7 +635,7 @@ def tier_estimate(cfg: dict, tier: dict, records: list[dict]) -> float:
     return sum(recent) / len(recent) if recent else float(tier.get("est_tokens", 0))
 
 
-def pick_available(cfg: dict, idx: int, events: list, cools: list, now: float, records: list[dict]):
+def pick_available(cfg: dict, idx: int, events: list, cools: list, now: float, records: list[dict], buckets: list | None = None):
     """Return (tier index or None, note, earliest free time or None).
 
     A blocked tier gives way to the nearest free tier. Direction order comes from
@@ -527,7 +652,7 @@ def pick_available(cfg: dict, idx: int, events: list, cools: list, now: float, r
         order += (cheaper if pol["allow_cheaper"] else []) + stronger
     frees, first_reason = [], ""
     for cand in order:
-        blocked, reason, free_at = tier_block(cfg, tiers[cand], events, cools, now, tier_estimate(cfg, tiers[cand], records))
+        blocked, reason, free_at = tier_block(cfg, tiers[cand], events, cools, now, tier_estimate(cfg, tiers[cand], records), buckets)
         if not blocked:
             note = "" if cand == idx else f"limits: tier {idx} '{tiers[idx]['name']}' is blocked ({first_reason}); using tier {cand}"
             return cand, note, None
@@ -541,8 +666,15 @@ def pick_available(cfg: dict, idx: int, events: list, cools: list, now: float, r
 def print_usage(cfg: dict) -> None:
     now = datetime.now().timestamp()
     limits = cfg.get("limits", [])
+    if not limits and not cfg.get("probes"):
+        print("No [[limits]] or [[probes]] in the config.")
+        return
+    for b in probe_buckets(cfg, now):
+        reset = f", resets {datetime.fromtimestamp(b['reset']):%m-%d %H:%M}" if b["reset"] else ""
+        floor = float(cfg["probe_policy"][f"min_remaining_{b['window']}"])
+        flag = " BLOCKED" if b["remaining"] < floor and not (b["reset"] and b["reset"] <= now) else ""
+        print(f"  probe {b['adapter']}/{','.join(b['models']) or '*'} {b['window']}: {b['remaining']:.0%} left{reset}{flag}")
     if not limits:
-        print("No [[limits]] in the config.")
         return
     longest = max(parse_window(lim["window"]) for lim in limits)
     events = usage_events(now - longest)
@@ -697,15 +829,16 @@ def main() -> int:
             print(f"\n[{row['ref']}] {row['title'][:80]}")
             if adaptive_on and row["ref"] not in forced:
                 idx, note = adapt_tier(cfg, history, idx)
-            if cfg.get("limits") and not args.no_limits:
+            if (cfg.get("limits") or cfg.get("probes")) and not args.no_limits:
                 if row["ref"] in forced:
                     pass  # A forced tier is obeyed, even over a limit.
                 else:
                     while True:
                         now = datetime.now().timestamp()
-                        longest = max(parse_window(lim["window"]) for lim in cfg["limits"])
+                        longest = max([parse_window(lim["window"]) for lim in cfg.get("limits", [])] or [0])
                         new_idx, lim_note, free_at = pick_available(
-                            cfg, idx, usage_events(now - longest), cooldowns(now), now, history
+                            cfg, idx, usage_events(now - longest) if longest else [], cooldowns(now), now, history,
+                            probe_buckets(cfg, now),
                         )
                         if new_idx is not None:
                             if lim_note:

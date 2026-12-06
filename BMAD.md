@@ -140,6 +140,22 @@ python3 scripts/bmad_loop_router.py --no-limits  # ignore limits for one run
 - A forced tier (`--force`) ignores the limits.
 - A run that a harness usage limit paused makes that adapter and model blocked until the reset time.
 
+### Real quota probes
+
+A probe reads the remaining quota from the harness itself. It sees all use of the account, which `[[limits]]` cannot.
+
+| Probe type | Source | Status |
+|---|---|---|
+| `agy-usage` | `agy usage --json` | Verified on a real account |
+| `claude-statusline-cache` | `rate_limits` in the status line input, cached by `scripts/claude_statusline_usage.py` | Tested with synthetic input. Needs a Pro or Max plan |
+| `codex-sessions` | `rate_limits` in `~/.codex/sessions/**/rollout-*.jsonl` | Tested with a synthetic file only |
+
+- A tier is blocked when the remaining fraction is below `[probe_policy]` `min_remaining_5h` or `min_remaining_7d`. The blocked tier gives way to a free tier, as with `[[limits]]`.
+- A missing, stale or failed probe means "unknown". The router never blocks on unknown. A failed probe prints one line and the router goes on.
+- `--usage` prints every probe bucket.
+- No probe reads a stored login token or calls a private endpoint. Check your plan terms before you rely on a probe.
+- To feed the Claude probe, set `statusLine` in your own Claude Code settings to `python3 scripts/claude_statusline_usage.py`. Add it to the `--settings` file of the dev tier for sessions that `bmad-loop` starts. The repo does not edit your settings.
+
 Known limits:
 
 - A budget is your own estimate. Providers do not publish exact token quotas.

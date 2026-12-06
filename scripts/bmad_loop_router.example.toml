@@ -99,6 +99,52 @@ when_all_blocked = "stop"
 max_wait_hours = 6
 
 # ---------------------------------------------------------------------------------------
+# PROBES: read the REAL remaining quota from the harness, instead of guessing a budget.
+#
+# A probe reads one first-party surface of a harness and reports, per window (5h, 7d), the
+# fraction of quota that is left. This counts ALL use of the account: your chats, other tools
+# and other machines. [[limits]] above cannot see those.
+# No probe reads a stored login token or calls a private endpoint.
+#
+#   type = "agy-usage"                the `agy usage --json` command (Antigravity CLI).
+#                                     Verified on a real account. Quota groups map to models:
+#                                     "Gemini..." -> gemini-*, "Claude..."/"GPT..." -> claude-*, gpt-*.
+#                                     Override with group_models = { "Group name" = ["glob"] }.
+#   type = "claude-statusline-cache"  the `rate_limits` field of the Claude Code status line input,
+#                                     cached by scripts/claude_statusline_usage.py (see its header).
+#                                     The field exists only for Pro and Max subscribers, after the
+#                                     first response of a session. A stale or missing cache means
+#                                     "unknown", and the router never blocks on unknown.
+#   type = "codex-sessions"           the `rate_limits` snapshot that the Codex CLI writes into its
+#                                     session logs (~/.codex/sessions/**/rollout-*.jsonl).
+#                                     Written from the documented layout. Untested on a real
+#                                     Codex install. The snapshot is only as fresh as the last turn.
+# opencode-http has no probe: it uses your provider's own key and billing.
+#
+# Common keys: models (globs, claude and codex only), max_age_min (reject an older reading).
+# A tier is blocked when its remaining fraction is under the floor in [probe_policy].
+# Check the terms of your plan before you rely on any probe. These use only the surfaces above.
+#
+# [[probes]]
+# type = "agy-usage"
+#
+# [[probes]]
+# type = "claude-statusline-cache"
+# path = "~/.cache/bmad-loop/claude-rate-limits.json"
+# max_age_min = 30
+#
+# [[probes]]
+# type = "codex-sessions"
+# dir = "~/.codex/sessions"
+# max_age_min = 60
+
+[probe_policy]
+# Block a tier when less than this fraction of the window is left. Keep headroom for your
+# own interactive use of the same account.
+min_remaining_5h = 0.10
+min_remaining_7d = 0.10
+
+# ---------------------------------------------------------------------------------------
 # ADAPTERS: how each harness receives flags. Used only when a tier names that adapter.
 #
 # Keys, all optional:
