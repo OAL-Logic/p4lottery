@@ -1,11 +1,13 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { CoveringDesignV1, SecondaryAttach, Ticket } from '../../contracts';
+import type { CoveringDesignV1, DrawRulesV1, SecondaryAttach, Ticket } from '../../contracts';
 import { fetchCoveringDesigns, fetchCoveringIndex, type CoveringIndexEntry } from '../../storage/loader';
 import type { SecondaryOption, SimulateResult, WheelBuildResult } from '../../engine/wheels';
+import type { Formatter } from '../../i18n';
 import { useGame } from '../GameContext';
 import { Ball, Card, HonestyNotice, PickGrid, PrintSlips } from '../components';
 import { useStates } from './XRay';
+import { isDesignUnavailable, pickDesign, wheelComparison, wheelPresets } from './wheelLab';
 import css from '../ui.module.css';
 
 export default function Wheels() {
@@ -24,6 +26,7 @@ export default function Wheels() {
   const [wheel, setWheel] = useState<WheelBuildResult | null>(null);
   const [wheelDesign, setWheelDesign] = useState<CoveringDesignV1 | null>(null);
   const [error, setError] = useState('');
+  const [simError, setSimError] = useState('');
   const [sim, setSim] = useState<SimulateResult | null>(null);
   const [simAll, setSimAll] = useState<SimulateResult | null>(null);
   const k = rules.mainPool.minPick;
@@ -42,14 +45,7 @@ export default function Wheels() {
   const poolNoKeys = pool.filter((v) => !keys.includes(v));
   const kPrime = k - keys.length;
   const vPrime = poolNoKeys.length;
-  const tuples = useMemo(() => {
-    const all = (index ?? []).filter((e) => e.k === kPrime);
-    const combos = new Map<string, { t: number; m: number }>();
-    for (const e of all) combos.set(`${e.t},${e.m}`, { t: e.t, m: e.m });
-    return [...combos.values()]
-      .sort((a, b) => a.m - b.m || b.t - a.t)
-      .map((c) => ({ ...c, entry: all.find((e) => e.v === vPrime && e.t === c.t && e.m === c.m) }));
-  }, [index, kPrime, vPrime]);
+  const tuples = useMemo(() => wheelPresets(index ?? [], kPrime, vPrime), [index, kPrime, vPrime]);
   const chosen = tuples.find((x) => `${x.t},${x.m}` === preset && x.entry);
 
   const poolKey = pool.join(',');
@@ -58,6 +54,8 @@ export default function Wheels() {
     setWheel(null);
     setSim(null);
     setSimAll(null);
+    setError('');
+    setSimError('');
   }, [poolKey, keyKey, preset]);
   useEffect(() => {
     if (preset && !tuples.some((x) => `${x.t},${x.m}` === preset && x.entry)) setPreset('');
@@ -96,8 +94,7 @@ export default function Wheels() {
     setError('');
     try {
       const file = await fetchCoveringDesigns(kPrime, hashes[String(kPrime)]);
-      const design = file.designs.find((d) => d.v === vPrime && d.t === chosen.t && d.m === chosen.m);
-      if (!design) throw Object.assign(new Error('unavailable'), { code: 'WHEEL_DESIGN_UNAVAILABLE' });
+      const design = pickDesign(file.designs, vPrime, chosen.t, chosen.m);
       const b = Number(budget);
       const res = (await rpc.call('WHEEL', {
         op: 'build',
@@ -114,35 +111,35 @@ export default function Wheels() {
       setWheel(res);
       g.setTickets(res.tickets);
     } catch (e) {
-      const code = (e as { code?: string }).code;
-      setError(code === 'WHEEL_DESIGN_UNAVAILABLE' ? t('wheels.unavailable') : String(e));
+      const detail = e instanceof Error && e.message ? ` ${e.message}` : '';
+      setError(isDesignUnavailable(e) ? t('wheels.unavailable') : `${t('wheels.buildFailed')}${detail}`);
     }
   };
 
   const simulate = async (trials: number) => {
     if (!rpc || !wheel || !wheelDesign) return;
-    const res = (await rpc.call('WHEEL', {
-      op: 'simulate',
-      params: {
-        tickets: wheel.tickets.map((tk) => tk.pools[0]!),
-        pool: poolNoKeys,
-        keyNumbers: keys,
-        m: wheelDesign.m,
-        t: wheelDesign.t,
-        trials,
-        seed: Math.floor(Math.random() * 2 ** 31),
-      },
-    }).promise) as SimulateResult;
-    if (trials === 1) setSim(res);
-    else setSimAll(res);
+    setSimError('');
+    try {
+      const res = (await rpc.call('WHEEL', {
+        op: 'simulate',
+        params: {
+          tickets: wheel.tickets.map((tk) => tk.pools[0]!),
+          pool: poolNoKeys,
+          keyNumbers: keys,
+          m: wheelDesign.m,
+          t: wheelDesign.t,
+          trials,
+          seed: Math.floor(Math.random() * 2 ** 31),
+        },
+      }).promise) as SimulateResult;
+      if (trials === 1) setSim(res);
+      else setSimAll(res);
+    } catch {
+      setSimError(t('wheels.simulateFailed'));
+    }
   };
 
   const text = (v: number) => (rules.mainPool.zeroPad ? String(v).padStart(rules.mainPool.zeroPad, '0') : fmt.n(v));
-  const guaranteeText = wheel?.guarantee
-    ? keys.length
-      ? t('wheels.keyGuarantee', { keys: keys.map(text).join(', '), m: wheel.guarantee.m, t2: wheel.guarantee.t + keys.length })
-      : t('wheels.guarantee', { m: wheel.guarantee.m, v: wheel.guarantee.v, t: wheel.guarantee.t })
-    : '';
 
   return (
     <>
@@ -262,34 +259,7 @@ export default function Wheels() {
 
       {wheel ? (
         <Card title={t('wheels.step3')}>
-          <table className={css.table}>
-            <tbody>
-              <tr>
-                <th scope="row">{t('wheels.tickets')}</th>
-                <td className="r">{fmt.n(wheel.tickets.length)}</td>
-              </tr>
-              <tr>
-                <th scope="row">{t('wheels.cost')}</th>
-                <td className="r">{fmt.cur(wheel.cost)}</td>
-              </tr>
-              <tr>
-                <th scope="row">{t('wheels.fullWheel')}</th>
-                <td className="r">
-                  {fmt.int(wheel.fullWheelBlocks)} · {fmt.cur(wheel.fullWheelCost)}
-                </td>
-              </tr>
-            </tbody>
-          </table>
-          {wheel.guaranteeHolds ? (
-            <p>{t('wheels.savings', { pct: fmt.n(wheel.savingsPct, { maximumFractionDigits: 1 }) })}</p>
-          ) : (
-            <p className={`${css.banner} ${css.bannerStale}`}>{t('wheels.budgetNote', { pct: fmt.n((wheel.coverageFraction || 0) * 100, { maximumFractionDigits: 1 }) })}</p>
-          )}
-          {wheel.guaranteeHolds ? (
-            <p>
-              <strong>{guaranteeText}</strong>
-            </p>
-          ) : null}
+          <WheelSummary wheel={wheel} keys={keys} rules={rules} fmt={fmt} />
           {wheel.recordSize ? <p className={css.small}>{t('wheels.recordSize', { n: wheel.recordSize })}</p> : null}
           <div className={css.row}>
             <button type="button" className={`${css.btn} ${css.btnPrimary}`} onClick={() => simulate(1)}>
@@ -302,6 +272,7 @@ export default function Wheels() {
               {t('wheels.print')}
             </button>
           </div>
+          {simError ? <p role="alert">{simError}</p> : null}
           {sim?.example ? (
             <div role="status" className={css.panel}>
               <p>{t('wheels.simResult', { drawn: sim.example.drawn.map(text).join(' '), ticket: sim.example.bestTicket + 1, hits: sim.example.bestHits })}</p>
@@ -336,6 +307,54 @@ export default function Wheels() {
         </Card>
       ) : null}
       <PrintSlips tickets={g.tickets} rules={rules} title={rules.displayName} />
+    </>
+  );
+}
+
+/** Step 3 figures: ticket count, cost, exact savings against the full wheel, the conditional guarantee and the honesty notice. */
+export function WheelSummary({ wheel, keys, rules, fmt }: { wheel: WheelBuildResult; keys: number[]; rules: DrawRulesV1; fmt: Formatter }) {
+  const { t } = useTranslation();
+  const text = (v: number) => (rules.mainPool.zeroPad ? String(v).padStart(rules.mainPool.zeroPad, '0') : fmt.n(v));
+  const cmp = wheelComparison(wheel);
+  const gt = wheel.guarantee;
+  const guaranteeText = gt
+    ? keys.length
+      ? t('wheels.keyGuarantee', { keys: keys.map(text).join(', '), m: gt.m, t2: gt.t + keys.length })
+      : t('wheels.guarantee', { m: gt.m, v: gt.v, t: gt.t })
+    : '';
+  const pct = cmp.fullCost > 0 ? (cmp.saving / cmp.fullCost) * 100 : 0;
+  return (
+    <>
+      <HonestyNotice kind="wheel" />
+      <table className={css.table}>
+        <tbody>
+          <tr>
+            <th scope="row">{t('wheels.tickets')}</th>
+            <td className="r">{fmt.n(wheel.tickets.length)}</td>
+          </tr>
+          <tr>
+            <th scope="row">{t('wheels.cost')}</th>
+            <td className="r">{fmt.cur(wheel.cost)}</td>
+          </tr>
+          <tr>
+            <th scope="row">{t('wheels.fullWheel')}</th>
+            <td className="r">
+              {fmt.int(cmp.fullTickets)} · {fmt.cur(cmp.fullCost)}
+            </td>
+          </tr>
+        </tbody>
+      </table>
+      <p>
+        {t('wheels.savings', { pct: fmt.n(pct, { maximumFractionDigits: 1 }) })}{' '}
+        {t('wheels.savingsAmount', { amount: fmt.cur(cmp.saving), full: fmt.cur(cmp.fullCost) })}
+      </p>
+      {wheel.guaranteeHolds ? (
+        <p>
+          <strong>{guaranteeText}</strong>
+        </p>
+      ) : (
+        <p className={`${css.banner} ${css.bannerStale}`}>{t('wheels.budgetNote', { pct: fmt.n((wheel.coverageFraction || 0) * 100, { maximumFractionDigits: 1 }) })}</p>
+      )}
     </>
   );
 }

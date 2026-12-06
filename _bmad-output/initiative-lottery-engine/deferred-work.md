@@ -243,3 +243,11 @@ source_spec: `tickets/epic-verified-covering-wheel-lab-full-history/tickets/stor
 severity: low
 reason: ingestComponents pushes every valid file while `seen` is keyed on the tuple only. Pre-existing; no real records dir is available to show it occurs.
 status: open
+
+### DW-29: Several wheel-lab strings the view already used (unavailablePreset, keyGuarantee, recordSize, budgetNote) exist only in en-US, so de, es, fr and pt-BR fall back to English there.
+origin: spec-deferred c28d9ecaba99
+location: web/src/i18n/locales/{de,es,fr,pt-BR}.json
+source_spec: `tickets/epic-verified-covering-wheel-lab-full-history/tickets/story-3-step-interactive-covering-wheel-lab-live-conditional-guara-plan.md`
+severity: low
+reason: Reviewer grep of src/i18n/locales; those keys predate this change and the locales are partial by design with an en-US fallback.
+status: open
