@@ -152,4 +152,6 @@ Known limits:
 - The router changes only the dev stage. Review, triage and retro keep their own tables.
 - The router does not work with sprint-status or stories mode.
 - The router does not retry a failed ticket on a stronger model. It stops on a failure or a stop request.
-- Two runs on the same checkout can collide in git. Do not overlap them.
+- `bmad-loop` does not mark a ticket as taken until it is built. A second run with no story filter, such as a resumed run, can pick the same ticket as a running run. This happened with ticket 10.3.
+- The router refuses to start while another `bmad-loop` run of the project is live (exit code 5). It also refuses to start while another router is live. `--allow-concurrent` skips the run check.
+- Resume or start other runs with `--story` or `--epic` while the router works, or stop the router first.

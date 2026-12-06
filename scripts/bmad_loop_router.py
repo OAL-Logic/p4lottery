@@ -23,6 +23,7 @@ from __future__ import annotations
 
 import argparse
 import fnmatch
+import os
 from datetime import datetime
 import json
 import re
@@ -561,6 +562,64 @@ def print_usage(cfg: dict) -> None:
         print(f"  usage-limit pause: {adapter}/{model} until {datetime.fromtimestamp(until):%m-%d %H:%M}")
 
 
+# --- Concurrency guard ---------------------------------------------------------------------
+
+LOCK = ROOT / ".bmad-loop" / "router.lock"
+
+
+def _alive(pid: int) -> bool:
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        return False
+    except PermissionError:
+        return True
+    return True
+
+
+def live_runs() -> list[dict]:
+    """bmad-loop runs of this project whose engine process is alive and that are not finished.
+
+    bmad-loop does not mark a ticket as taken until it is built. A second run with no story
+    filter (for example a resumed run) can therefore pick the same ticket as a running run.
+    """
+    found = []
+    for run_dir in RUNS_DIR.glob("*"):
+        try:
+            state = json.loads((run_dir / "state.json").read_text(encoding="utf-8"))
+            pid = int((run_dir / "engine.pid").read_text(encoding="utf-8").strip().split()[0])
+        except (OSError, ValueError, IndexError):
+            continue
+        if state.get("finished") or state.get("stopped") or state.get("crashed"):
+            continue
+        if _alive(pid):
+            found.append({"run_id": state.get("run_id") or run_dir.name, "story_filter": state.get("story_filter"),
+                          "tasks": sorted(state.get("tasks", {}))})
+    return found
+
+
+def take_router_lock() -> str:
+    """Refuse to start when another router is alive. Returns an error text or ''."""
+    if LOCK.exists():
+        try:
+            other = int(LOCK.read_text(encoding="utf-8").strip())
+            if other != os.getpid() and _alive(other):
+                return f"another router is running (pid {other})"
+        except (OSError, ValueError):
+            pass
+    LOCK.parent.mkdir(parents=True, exist_ok=True)
+    LOCK.write_text(str(os.getpid()), encoding="utf-8")
+    return ""
+
+
+def release_router_lock() -> None:
+    try:
+        if LOCK.read_text(encoding="utf-8").strip() == str(os.getpid()):
+            LOCK.unlink()
+    except OSError:
+        pass
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--epic", help="only tickets whose ref starts with '<epic>.'")
@@ -570,6 +629,8 @@ def main() -> int:
     ap.add_argument("--adaptive", action="store_true", help="raise a tier when its recent rework rate is too high")
     ap.add_argument("--report", action="store_true", help="print outcome statistics per tier, then exit")
     ap.add_argument("--suggest", action="store_true", help="print config change hints from the history, then exit")
+    ap.add_argument("--allow-concurrent", action="store_true",
+                    help="start tickets even when another bmad-loop run is live (can pick the same ticket)")
     ap.add_argument("--usage", action="store_true", help="print usage against [[limits]], then exit")
     ap.add_argument("--no-limits", action="store_true", help="ignore [[limits]] for this run")
     ap.add_argument("--backfill", action="store_true", help="import past bmad-loop runs into the history, then exit")
@@ -604,11 +665,23 @@ def main() -> int:
             print(dirty)
             return 2
 
+    if not args.dry_run:
+        err = take_router_lock()
+        if err:
+            print(f"{err}. Stopping.")
+            return 5
     entries = load_entries()
     original = POLICY.read_text(encoding="utf-8")
     done: list[str] = []
     try:
         while len(done) < args.max:
+            if not args.allow_concurrent:
+                live = live_runs()
+                if live:
+                    names = ", ".join(f"{r['run_id']} ({r['story_filter'] or 'all tickets'})" for r in live)
+                    print(f"Another bmad-loop run is live: {names}.")
+                    print("It can pick the same ticket as the router. Stop it first, or use --allow-concurrent.")
+                    return 5
             ready = run_json(["next"])["ready_to_start"]
             ready = [r for r in ready if r["ref"] not in done and not r.get("hitl")]
             if args.epic:
@@ -684,6 +757,7 @@ def main() -> int:
     finally:
         if not args.dry_run:
             POLICY.write_text(original, encoding="utf-8")
+            release_router_lock()
     return 0
 
 
