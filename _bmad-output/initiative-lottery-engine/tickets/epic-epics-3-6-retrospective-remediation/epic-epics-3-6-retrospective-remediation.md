@@ -4,8 +4,14 @@ type: epic
 title: "Epics 3–6 Retrospective Remediation"
 parent: initiative-lottery-engine
 covers: []
-sources: []
-companions: []
+sources:
+  - _bmad-output/initiative-lottery-engine/tickets/epic-epics-3-6-retrospective-remediation/spec-epic-5-remediation/SPEC.md
+  - _bmad-output/initiative-lottery-engine/tickets/epic-epics-3-6-retrospective-remediation/spec-epic-6-remediation/SPEC.md
+companions:
+  - _bmad-output/initiative-lottery-engine/tickets/epic-epics-3-6-retrospective-remediation/spec-epic-5-remediation/.memlog.md
+  - _bmad-output/initiative-lottery-engine/tickets/epic-epics-3-6-retrospective-remediation/spec-epic-5-remediation/remediation-map.md
+  - _bmad-output/initiative-lottery-engine/tickets/epic-epics-3-6-retrospective-remediation/spec-epic-6-remediation/.memlog.md
+  - _bmad-output/initiative-lottery-engine/tickets/epic-epics-3-6-retrospective-remediation/spec-epic-6-remediation/remediation-scope.md
 after: []
 refined: false
 risk: low
@@ -36,6 +42,8 @@ Close the remaining open defects, PII/architecture guardrails, CI coverage gaps,
 
 ## References
 
+- spec - _bmad-output/initiative-lottery-engine/tickets/epic-epics-3-6-retrospective-remediation/spec-epic-5-remediation/SPEC.md (contract and stories.yaml; migrated as written)
+- spec - _bmad-output/initiative-lottery-engine/tickets/epic-epics-3-6-retrospective-remediation/spec-epic-6-remediation/SPEC.md (contract and stories.yaml; migrated as written)
 - parent - _bmad-output/initiative-lottery-engine/initiative-lottery-engine.md
 
 ## Notes

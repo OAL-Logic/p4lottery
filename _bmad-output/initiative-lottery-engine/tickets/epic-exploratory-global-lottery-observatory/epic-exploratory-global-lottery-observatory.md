@@ -4,8 +4,12 @@ type: epic
 title: "Exploratory Global Lottery Observatory (Waves 1–3)"
 parent: initiative-lottery-engine
 covers: []
-sources: []
-companions: []
+sources:
+  - _bmad-output/initiative-lottery-engine/tickets/epic-exploratory-global-lottery-observatory/spec-lottery-observatory/SPEC.md
+companions:
+  - _bmad-output/initiative-lottery-engine/tickets/epic-exploratory-global-lottery-observatory/spec-lottery-observatory/.memlog.md
+  - _bmad-output/initiative-lottery-engine/tickets/epic-exploratory-global-lottery-observatory/spec-lottery-observatory/observatory-concepts.md
+  - _bmad-output/initiative-lottery-engine/tickets/epic-exploratory-global-lottery-observatory/spec-lottery-observatory/validation-protocol.md
 after: []
 status: in-progress
 refined: false
@@ -37,6 +41,7 @@ Evolve `p4lottery` into a transparent, 3-altitude (*Ritual / Explorer / Lab*) mu
 
 ## References
 
+- spec - _bmad-output/initiative-lottery-engine/tickets/epic-exploratory-global-lottery-observatory/spec-lottery-observatory/SPEC.md (contract and stories.yaml; migrated as written)
 - parent - _bmad-output/initiative-lottery-engine/initiative-lottery-engine.md
 
 ## Notes
