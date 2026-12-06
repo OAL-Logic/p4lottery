@@ -28,9 +28,12 @@ sources:
 companions:
   - ../../../../DESIGN.md
   - ../../../../EXPERIENCE.md
+  - architecture-v11-1-prophet-synthesis.md
 ---
 
 # Architecture Spine — lottery-analytics-web-pwa
+
+> Companion: `architecture-v11-1-prophet-synthesis.md` holds the v6 architecture decision document for Epics 1–5 (desktop client, ML hub, swarm). This spine governs the web PWA (Epics 6+).
 
 ## Design Paradigm
 
