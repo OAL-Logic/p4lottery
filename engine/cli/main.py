@@ -296,7 +296,7 @@ def suggest(
     window_check:    Annotated[bool,          typer.Option("--window-check",  help="Abort with a warning if the current signal window is NOISE")] = False,
     filter_anomalies: Annotated[bool, typer.Option("--filter-anomalies", help="Automatically restrict generation to correct statistical pattern anomalies")] = False,
     kelly: Annotated[Optional[float], typer.Option("--kelly", help="Calculate optimal bet size using Kelly Criterion for this bankroll")] = None,
-    chaos: Annotated[bool, typer.Option("--chaos", help="Enable Real-time Environmental Jitter (Solar/Seismic)")] = False,
+    chaos: Annotated[bool, typer.Option("--chaos", help="Enable Real-time Environmental Jitter (Solar/Seismic), live Solar Kp and muon strikes")] = False,
     weather_seed: Annotated[bool, typer.Option("--weather-seed",
         help="Derive a deterministic RNG seed from today's real weather/lunar/solar data at the "
              "draw location (Open-Meteo + NOAA), instead of unseeded OS-entropy randomness. "

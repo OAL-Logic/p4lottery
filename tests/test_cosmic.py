@@ -173,43 +173,145 @@ def test_get_solar_kp_error_fallback():
         assert get_solar_kp() == 3.0
 
 
-def test_suggest_emits_structured_muon_metadata_and_respects_seed_determinism():
-    rules = _make_rules(1, 60, 6)
-    df = pd.DataFrame({"numbers": [[1, 2, 3, 4, 5, 6]]})
+_GAME_SLUGS = ("br/mega-sena", "br/lotofacil", "us/powerball")
+
+_FLAT_JITTER = {
+    "kp": 3.0,
+    "f107": 120.0,
+    "seismic_mag": 0.0,
+    "j_solar": 0.0,
+    "j_seismic": 0.0,
+    "total_boost": 0.0,
+}
+
+
+def _game_rules_and_df(slug: str):
+    from engine.cli.utils import get_adapter
+
+    rules = get_adapter(slug).rules
+    lo, _hi = rules.number_range
+    df = pd.DataFrame(
+        {
+            "draw_id": [1, 2, 3],
+            "numbers": [
+                list(range(lo + i, lo + i + rules.pick_count)) for i in range(3)
+            ],
+        }
+    )
+    return rules, df
+
+
+def _chaos_env_patch():
+    """Patch the jitter service so chaos=True never touches the network or CACHE_FILE."""
+    mock_env = MagicMock()
+    mock_env.get_jitter.return_value = dict(_FLAT_JITTER)
+    return patch("engine.modules.environment.EnvironmentalService", return_value=mock_env)
+
+
+def _assert_valid_ticket(ticket, rules, pool=None, keys=()):
+    lo, hi = rules.number_range
+    assert len(ticket) == rules.pick_count
+    assert len(set(ticket)) == len(ticket)
+    assert all(lo <= n <= hi for n in ticket)
+    if pool is not None:
+        assert set(ticket).issubset(pool)
+    assert set(keys).issubset(ticket)
+
+
+def _offline_kp():
+    return patch(
+        "engine.modules.cosmic.get_solar_kp",
+        side_effect=AssertionError("live Solar Kp must not be fetched"),
+    )
+
+
+@pytest.mark.parametrize("slug", _GAME_SLUGS)
+def test_suggest_default_has_no_muon_strike_and_no_kp_fetch(slug):
+    rules, df = _game_rules_and_df(slug)
     strat = _DummyUniformStrategy()
 
-    def _force_strike(ticket, r, local_rng, **kwargs):
-        orig = list(ticket)
-        mut = sorted([99 if i == 0 else v for i, v in enumerate(orig)])
-        # keep valid inside 1..60
-        new_val = 1 if orig[0] != 1 else 2
-        while new_val in orig:
-            new_val += 1
-        mut = sorted([new_val] + orig[1:])
-        return mut, {
-            "original_ticket": orig,
-            "mutated_ticket": mut,
-            "original_index": 0,
-            "mutated_index": mut.index(new_val),
-            "original_value": orig[0],
-            "mutated_value": new_val,
-            "bit_flip_value": orig[0] ^ new_val,
-        }
+    with _offline_kp() as kp_mock:
+        for i in range(200):
+            seed = i if i % 2 == 0 else None  # seeded and unseeded, chaos off
+            res = strat.suggest(df, rules, count=1, temperature=1.0, seed=seed)
+            for key in ("muon_strike", "cosmic_ray_detected", "original_ticket", "_last_muon_strike"):
+                assert key not in res.metadata
+            assert "solar_kp" not in res.metadata
+            _assert_valid_ticket(res.tickets[0], rules)
 
-    with patch("engine.modules.environment.EnvironmentalService") as mock_env_cls, patch(
-        "engine.modules.cosmic.simulate_muon_strike_detailed", side_effect=_force_strike
-    ):
-        res = strat.suggest(df, rules, count=1, temperature=1.0, seed=42)
+    kp_mock.assert_not_called()
 
-    # Seeded suggest must never hit EnvironmentalService
-    mock_env_cls.assert_not_called()
+
+@pytest.mark.parametrize("slug", _GAME_SLUGS)
+def test_suggest_seeded_chaos_off_is_deterministic(slug):
+    rules, df = _game_rules_and_df(slug)
+    strat = _DummyUniformStrategy()
+
+    with _offline_kp():
+        first = strat.suggest(df, rules, count=3, temperature=1.0, seed=42)
+        second = strat.suggest(df, rules, count=3, temperature=1.0, seed=42)
+
+    assert first.tickets == second.tickets
+
+
+@pytest.mark.parametrize("slug", _GAME_SLUGS)
+def test_suggest_chaos_reads_live_kp_once_even_with_seed(slug):
+    rules, df = _game_rules_and_df(slug)
+    strat = _DummyUniformStrategy()
+
+    with _chaos_env_patch(), patch("engine.modules.cosmic.get_solar_kp", return_value=7.5) as kp_mock:
+        unseeded = strat.suggest(df, rules, count=1, temperature=1.0, chaos=True)
+        assert kp_mock.call_count == 1
+        seeded = strat.suggest(df, rules, count=1, temperature=1.0, seed=42, chaos=True)
+        assert kp_mock.call_count == 2
+
+    assert unseeded.metadata["solar_kp"] == 7.5
+    assert seeded.metadata["solar_kp"] == 7.5
+
+
+@pytest.mark.parametrize("slug", _GAME_SLUGS)
+def test_suggest_chaos_forced_strike_uses_real_simulation(slug):
+    rules, df = _game_rules_and_df(slug)
+    strat = _DummyUniformStrategy()
+
+    # Kp 1000 lifts the real strike rate above 1.0, so every candidate is struck.
+    with _chaos_env_patch(), patch("engine.modules.cosmic.get_solar_kp", return_value=1000.0):
+        res = strat.suggest(df, rules, count=1, temperature=1.0, seed=42, chaos=True)
+
     assert res.metadata["muon_strike"] is True
     assert res.metadata["cosmic_ray_detected"] is True
+    assert res.metadata["solar_kp"] == 1000.0
     assert res.metadata["original_ticket"] == res.metadata["_last_muon_strike"]["original_ticket"]
     strike = res.metadata["_last_muon_strike"]
     assert strike["mutated_ticket"] == res.tickets[0]
     assert strike["mutated_ticket"][strike["mutated_index"]] == strike["mutated_value"]
     assert strike["ticket_index"] == 0
+    assert strike["original_ticket"] != strike["mutated_ticket"]
+    _assert_valid_ticket(res.tickets[0], rules)
+    _assert_valid_ticket(strike["original_ticket"], rules)
+
+
+def test_suggest_chaos_low_kp_without_strike_has_no_muon_keys():
+    rules = _make_rules(1, 60, 6)
+    df = pd.DataFrame({"numbers": [[1, 2, 3, 4, 5, 6]]})
+    strat = _DummyUniformStrategy()
+
+    real_detailed = simulate_muon_strike_detailed
+    never_strike = MagicMock()
+    never_strike.random.return_value = 0.99  # above any strike rate at Kp 3.0 (0.005)
+
+    def _real_call_without_strike(ticket, r, local_rng, **kwargs):
+        return real_detailed(ticket, r, never_strike, **kwargs)
+
+    with _chaos_env_patch(), patch("engine.modules.cosmic.get_solar_kp", return_value=3.0), patch(
+        "engine.modules.cosmic.simulate_muon_strike_detailed", side_effect=_real_call_without_strike
+    ) as sim_mock:
+        res = strat.suggest(df, rules, count=1, temperature=1.0, chaos=True)
+
+    assert sim_mock.called  # the real simulation ran, it just did not strike
+    assert res.metadata["solar_kp"] == 3.0
+    for key in ("muon_strike", "cosmic_ray_detected", "original_ticket", "_last_muon_strike"):
+        assert key not in res.metadata
 
 
 def test_suggest_does_not_flag_rejected_struck_candidate():
@@ -217,21 +319,17 @@ def test_suggest_does_not_flag_rejected_struck_candidate():
     df = pd.DataFrame({"numbers": [[1, 2, 3, 4, 5, 6]]})
     strat = _DummyUniformStrategy()
 
+    real_detailed = simulate_muon_strike_detailed
+    never_strike = MagicMock()
+    never_strike.random.return_value = 0.99
     call_count = {"n": 0}
 
     def _strike_first_attempt_only(ticket, r, local_rng, **kwargs):
+        # Real simulation: the first attempt strikes (Kp 1000), later attempts never do.
         call_count["n"] += 1
         if call_count["n"] == 1:
-            return ticket, {
-                "original_ticket": list(ticket),
-                "mutated_ticket": list(ticket),
-                "original_index": 0,
-                "mutated_index": 0,
-                "original_value": ticket[0],
-                "mutated_value": ticket[0],
-                "bit_flip_value": 4,
-            }
-        return ticket, None
+            return real_detailed(ticket, r, local_rng, **kwargs)
+        return real_detailed(ticket, r, never_strike, **{**kwargs, "kp": 3.0})
 
     harmony_calls = {"n": 0}
 
@@ -239,15 +337,34 @@ def test_suggest_does_not_flag_rejected_struck_candidate():
         harmony_calls["n"] += 1
         return harmony_calls["n"] > 1
 
-    with patch(
+    with _chaos_env_patch(), patch(
+        "engine.modules.cosmic.get_solar_kp", return_value=1000.0
+    ), patch(
         "engine.modules.cosmic.simulate_muon_strike_detailed",
         side_effect=_strike_first_attempt_only,
     ), patch.object(_DummyUniformStrategy, "is_harmonious", _reject_first):
-        res = strat.suggest(df, rules, count=1, temperature=1.0, seed=7, filters=["sum_range"])
+        res = strat.suggest(df, rules, count=1, temperature=1.0, seed=7, chaos=True, filters=["sum_range"])
 
     assert len(res.tickets) == 1
     assert "muon_strike" not in res.metadata
     assert "_last_muon_strike" not in res.metadata
+
+
+@pytest.mark.parametrize("slug", _GAME_SLUGS)
+def test_suggest_chaos_strike_preserves_key_and_pool(slug):
+    rules, df = _game_rules_and_df(slug)
+    lo, _hi = rules.number_range
+    pool = list(range(lo, lo + rules.pick_count + 6))
+    keys = [lo, lo + 1]
+    strat = _DummyUniformStrategy()
+
+    with _chaos_env_patch(), patch("engine.modules.cosmic.get_solar_kp", return_value=1000.0):
+        for seed in range(25):
+            res = strat.suggest(
+                df, rules, count=1, temperature=1.0, seed=seed, chaos=True, pool=pool, key=keys
+            )
+            assert res.metadata["muon_strike"] is True
+            _assert_valid_ticket(res.tickets[0], rules, pool=pool, keys=keys)
 
 
 def test_suggest_preserves_key_and_pool_under_muon_strike():
@@ -273,41 +390,22 @@ def test_suggest_preserves_key_and_pool_under_muon_strike():
     assert len(set(mutated)) == 6
 
 
-def test_api_suggest_propagates_muon_strike_metadata():
+def test_api_suggest_default_has_no_muon_strike_metadata():
     from fastapi.testclient import TestClient
 
     from engine.api.main import app
 
     client = TestClient(app)
 
-    def _force_strike(ticket, r, local_rng, **kwargs):
-        orig = list(ticket)
-        new_val = 1
-        while new_val in orig:
-            new_val += 1
-        mut = sorted([new_val] + orig[1:])
-        return mut, {
-            "original_ticket": orig,
-            "mutated_ticket": mut,
-            "original_index": 0,
-            "mutated_index": mut.index(new_val),
-            "original_value": orig[0],
-            "mutated_value": new_val,
-            "bit_flip_value": 4,
-        }
-
-    with patch("engine.modules.cosmic.simulate_muon_strike_detailed", side_effect=_force_strike):
+    # The API request model has no chaos field (story 11.4), so the default surface is chaos off.
+    with _offline_kp() as kp_mock:
         resp = client.post(
             "/games/br/mega-sena/suggest",
             json={"strategy": "weighted", "count": 1, "temperature": 1.0, "seed": 42},
         )
 
     assert resp.status_code == 200
-    body = resp.json()
-    meta = body["metadata"]
-    assert meta["muon_strike"] is True
-    assert meta["cosmic_ray_detected"] is True
-    assert isinstance(meta["original_ticket"], list)
-    assert isinstance(meta["_last_muon_strike"], dict)
-    assert meta["_last_muon_strike"]["mutated_ticket"] == body["tickets"][0]
-    assert meta["_last_muon_strike"]["bit_flip_value"] == 4
+    meta = resp.json()["metadata"]
+    for key in ("muon_strike", "cosmic_ray_detected", "original_ticket", "_last_muon_strike"):
+        assert key not in meta
+    kp_mock.assert_not_called()
