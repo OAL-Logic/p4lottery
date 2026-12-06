@@ -1,7 +1,7 @@
-import { useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { DrawRulesV1, Ticket } from '../contracts';
-import type { Formatter } from '../i18n';
+import { makeFormatter, type Formatter } from '../i18n';
 import css from './ui.module.css';
 
 export function Ball({ value, bonus, tag, pad = 0, fmt }: { value: number; bonus?: boolean; tag?: string; pad?: number; fmt?: Formatter }) {
@@ -41,17 +41,62 @@ export function Card({ title, children, actions, id }: { title?: ReactNode; chil
   );
 }
 
-export function Progress({ fraction, onCancel, label }: { fraction: number; onCancel?: () => void; label?: string }) {
-  const { t } = useTranslation();
+/** A plain `Escape` key press (modifier keys are not checked), not composing, and not already handled by another widget (a native `<dialog>` keeps its own). */
+export function isCancelKey(e: { key: string; defaultPrevented?: boolean; isComposing?: boolean }): boolean {
+  return e.key === 'Escape' && !e.defaultPrevented && !e.isComposing;
+}
+
+/** Runs `onCancel` once for a cancel key; a bar without a handler ignores every key. Returns whether it ran. */
+export function cancelOnKey(e: { key: string; defaultPrevented?: boolean; isComposing?: boolean }, onCancel?: () => void): boolean {
+  if (!onCancel || !isCancelKey(e)) return false;
+  onCancel();
+  return true;
+}
+
+export function Progress({
+  fraction,
+  processed,
+  total,
+  onCancel,
+  label,
+}: {
+  fraction: number;
+  /** Work done so far and the work total (trials or draws); shown as `processed / total` when both are given. */
+  processed?: number;
+  total?: number;
+  onCancel?: () => void;
+  label?: string;
+}) {
+  const { t, i18n } = useTranslation();
   const pct = Math.round(Math.min(1, Math.max(0, fraction)) * 100);
+  const counts = processed !== undefined && total !== undefined;
+  const fmt = makeFormatter(i18n.language);
+  // the listener exists only while a handler does and reads the latest one without re-binding on every frame
+  const cancelRef = useRef(onCancel);
+  cancelRef.current = onCancel;
+  const cancellable = !!onCancel;
+  useEffect(() => {
+    if (!cancellable) return;
+    const onKey = (e: globalThis.KeyboardEvent) => {
+      if (document.querySelector('dialog[open]')) return;
+      cancelOnKey(e, cancelRef.current);
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [cancellable]);
   return (
     <div className={css.progress} role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} aria-label={label ?? 'Progress'}>
       <div className={css.track}>
         <div className={css.fill} style={{ inlineSize: `${pct}%` }} />
       </div>
       <span className={css.num}>{pct}%</span>
+      {counts ? (
+        <span className={css.num} data-testid="progress-count">
+          {t('dash.progressCount', { processed: fmt.n(processed, { maximumFractionDigits: 0 }), total: fmt.n(total, { maximumFractionDigits: 0 }) })}
+        </span>
+      ) : null}
       {onCancel ? (
-        <button type="button" className={css.btn} onClick={onCancel}>
+        <button type="button" className={css.btn} onClick={onCancel} aria-keyshortcuts="Escape">
           {t('dash.cancel')}
         </button>
       ) : null}

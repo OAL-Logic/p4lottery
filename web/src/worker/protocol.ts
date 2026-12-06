@@ -51,9 +51,15 @@ export type Request =
   | ({ type: 'CANCEL'; fence: Fence; targetJobId?: number })
   | { [K in WorkerKind]: { type: K; fence: Fence; params: ParamsMap[K] } }[WorkerKind];
 
+/** Integer work counters carried by `PROGRESS` frames: trials for Monte Carlo, tested draws for the backtest. */
+export interface ProgressInfo {
+  processed: number;
+  total: number;
+}
+
 export type ResponseOf = Response;
 export type Response =
-  | { type: 'PROGRESS'; fence: Fence; fraction: number }
+  | ({ type: 'PROGRESS'; fence: Fence; fraction: number } & Partial<ProgressInfo>)
   | { type: 'RESULT'; fence: Fence; kind: WorkerKind; result: unknown }
   | { type: 'ERROR'; fence: Fence; error: RpcError }
   | { type: 'CANCELLED'; fence: Fence };

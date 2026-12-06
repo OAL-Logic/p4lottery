@@ -42,7 +42,7 @@ const yieldMacrotask = () => new Promise<void>((r) => setTimeout(r, 0));
 /** Drive a cooperative engine generator with ~40 ms macrotask yields so CANCEL frames are serviced. */
 const coop = <T>(g: Parameters<typeof drive<T>>[0], stop: () => boolean) => drive(g, { shouldStop: stop, yieldNow: yieldMacrotask, sliceMs: YIELD_MS });
 
-export function createHost(post: (r: Response) => void) {
+export function createHost(post: (r: Response) => void, hooks: { now?: () => number } = {}) {
   let state: GameState | null = null;
   const jobs = new Map<number, Job>();
 
@@ -113,8 +113,8 @@ export function createHost(post: (r: Response) => void) {
     }
     jobs.set(fence.jobId, job);
     const stop = () => job.cancelled;
-    const progress = async (fraction: number) => {
-      post({ type: 'PROGRESS', fence, fraction });
+    const progress = async (fraction: number, processed: number, total: number) => {
+      post({ type: 'PROGRESS', fence, fraction, processed, total });
       await yieldMacrotask();
     };
 
@@ -151,10 +151,10 @@ export function createHost(post: (r: Response) => void) {
         void run(job, () => coop(everWonSteps(st.ds, req.params), stop), 'EVER_WON');
         break;
       case 'BACKTEST':
-        void run(job, () => backtest(st.ds, req.params, { shouldStop: stop, onYield: progress }), 'BACKTEST');
+        void run(job, () => backtest(st.ds, req.params, { shouldStop: stop, onYield: progress, now: hooks.now }), 'BACKTEST');
         break;
       case 'MONTE_CARLO':
-        void run(job, () => monteCarlo(st.ds, req.params, { shouldStop: stop, onYield: progress }), 'MONTE_CARLO');
+        void run(job, () => monteCarlo(st.ds, req.params, { shouldStop: stop, onYield: progress, now: hooks.now }), 'MONTE_CARLO');
         break;
       case 'ODDS':
         void run(job, () => oddsTable(st.ds.rules), 'ODDS');

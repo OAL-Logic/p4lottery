@@ -107,6 +107,8 @@
     "trials": "Trials",
     "run": "Run",
     "cancel": "Cancel",
+    "progressCount": "{{processed}} / {{total}}",
+    "btCancelled": "Backtest cancelled after {{n}} of {{total}} draws.",
     "cancelled": "Cancelled after {{n}} trials.",
     "meanHits": "Mean main hits",
     "expectedHits": "Expected under H₀",
