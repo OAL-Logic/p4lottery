@@ -36,6 +36,7 @@ from rich.table import Table
 from rich import print as rprint
 
 from engine.cli.utils import get_adapter
+from engine.i18n import t
 from engine.strategies import  get_strategy
 from engine.modules import frequency
 
@@ -180,11 +181,11 @@ def scan(
         results = await asyncio.gather(*tasks, return_exceptions=True)
         return adapter, results[0], (results[1] if len(results) > 1 and not isinstance(results[1], Exception) else [])
 
-    with (console.status(f"[bold green]Loading {lottery} data...") if not quiet else __import__('contextlib').nullcontext()):
+    with (console.status(f"[bold green]{t('scan.loading', lottery=lottery)}") if not quiet else __import__('contextlib').nullcontext()):
         adapter, df, seismic_events = asyncio.run(fetch_all())
 
     if isinstance(df, Exception):
-        rprint(f"[red]Error loading data: {df}[/red]")
+        rprint(f"[red]{t('scan.err_loading', error=df)}[/red]")
         raise typer.Exit(1)
 
     rules = adapter.rules
@@ -202,40 +203,40 @@ def scan(
     p = f_res.chi2_p_value
     if p < 0.05:
         scores["fairness"] = 0
-        details["fairness"] = f"NON-UNIFORM (p={p:.4f}) — possible anomaly"
+        details["fairness"] = t("scan.fairness_non_uniform", p=p)
     elif p > 0.5:
         scores["fairness"] = 2
-        details["fairness"] = f"UNIFORM (p={p:.4f}) — fair distribution"
+        details["fairness"] = t("scan.fairness_uniform", p=p)
     else:
         scores["fairness"] = 1
-        details["fairness"] = f"BORDERLINE (p={p:.4f})"
+        details["fairness"] = t("scan.fairness_borderline", p=p)
 
     # ── Layer 2: Stability ────────────────────────────────────────────────────
     with (console.status("") if not quiet else __import__('contextlib').nullcontext()):
         stab = _rolling_stable_pct(df, adapter, strategy, window, n_windows=6)
     if stab is None:
         scores["stability"] = 1
-        details["stability"] = "INSUFFICIENT DATA"
+        details["stability"] = t("scan.stability_insufficient")
     elif stab >= 0.5:
         scores["stability"] = 2
-        details["stability"] = f"STABLE — {stab:.0%} of windows consistent"
+        details["stability"] = t("scan.stability_stable", pct=f"{stab:.0%}")
     elif stab >= 0.25:
         scores["stability"] = 1
-        details["stability"] = f"MIXED — {stab:.0%} stability"
+        details["stability"] = t("scan.stability_mixed", pct=f"{stab:.0%}")
     else:
         scores["stability"] = 0
-        details["stability"] = f"NOISY — {stab:.0%} stability (high entropy)"
+        details["stability"] = t("scan.stability_noisy", pct=f"{stab:.0%}")
 
     # ── Layer 3: Cluster ─────────────────────────────────────────────────────
     with (console.status("") if not quiet else __import__('contextlib').nullcontext()):
         cluster_result = _current_cluster(df, adapter)
     if cluster_result is None:
         scores["cluster"] = 1
-        details["cluster"] = "UNAVAILABLE"
+        details["cluster"] = t("scan.unavailable")
     else:
         c_id, c_desc = cluster_result
         scores["cluster"] = 1
-        details["cluster"] = f"Cluster C{c_id}: {c_desc}"
+        details["cluster"] = t("scan.cluster_detail", cid=c_id, desc=c_desc)
 
     # ── Layer 4: Esoteric ─────────────────────────────────────────────────────
     m_name = phase_name(today)
@@ -249,7 +250,7 @@ def scan(
     if kp is not None and kp >= 5: esoteric_score = 0
     if has_tremors: esoteric_score = max(0, esoteric_score - 1)
     
-    seismic_txt = f" | 🫨 Seismic Resonance active" if has_tremors else ""
+    seismic_txt = t("scan.seismic_active") if has_tremors else ""
     scores["esoteric"] = esoteric_score
     details["esoteric"] = f"{m_name} ({m_ratio*100:.0f}%) | Kp: {kp if kp else '—'}{seismic_txt}"
 
@@ -258,16 +259,16 @@ def scan(
         delta = _stress_delta(df, adapter, strategy)
     if delta is None:
         scores["discrimination"] = 1
-        details["discrimination"] = "UNAVAILABLE"
+        details["discrimination"] = t("scan.unavailable")
     elif delta > 0.02:
         scores["discrimination"] = 2
-        details["discrimination"] = f"Strong Signal - REAL > RANDOM (Δ={delta:+.4f}) — strategy detects structure"
+        details["discrimination"] = t("scan.disc_strong", delta=delta)
     elif delta < -0.005:
         scores["discrimination"] = 0
-        details["discrimination"] = f"INVERTED (Δ={delta:+.4f}) — possible overfit"
+        details["discrimination"] = t("scan.disc_inverted", delta=delta)
     else:
         scores["discrimination"] = 1
-        details["discrimination"] = f"Weak Signal - MARGINAL (Δ={delta:+.4f})"
+        details["discrimination"] = t("scan.disc_weak", delta=delta)
 
     # ── Layer 6: Regime ───────────────────────────────────────────────────────
     lo, hi = rules.number_range
@@ -275,7 +276,7 @@ def scan(
     js_val, regime_verdict = _regime_js(df, lo, pool_size, recent=50)
     scores["regime"] = 2 if regime_verdict == "STABLE" else 1 if regime_verdict == "DRIFT" else 0
     
-    regime_desc = "consistent with history" if regime_verdict == "STABLE" else "mild statistical drift" if regime_verdict == "DRIFT" else "regime shift detected"
+    regime_desc = t("scan.regime_stable_desc") if regime_verdict == "STABLE" else t("scan.regime_drift_desc") if regime_verdict == "DRIFT" else t("scan.regime_shift_desc")
     details["regime"] = f"{regime_verdict} — {regime_desc} (JS={js_val:.4f})"
 
     # ── Render Summary ────────────────────────────────────────────────────────
@@ -283,13 +284,13 @@ def scan(
     max_score = len(scores) * 2
 
     if not quiet:
-        table = ui_table(columns=["Layer", "Status", "Insight"])
+        table = ui_table(columns=[t("scan.col_layer"), t("scan.col_status"), t("scan.col_insight")])
         for layer, score in scores.items():
             status = "●●" if score == 2 else "●○" if score == 1 else "○○"
             color = "green" if score == 2 else "yellow" if score == 1 else "red"
-            table.add_row(layer.capitalize(), f"[{color}]{status}[/]", details[layer])
+            table.add_row(t(f"scan.layer_{layer}"), f"[{color}]{status}[/]", details[layer])
         
-        console.print(ui_panel(table, title="Diagnostic Matrix"))
+        console.print(ui_panel(table, title=t("scan.matrix_title")))
 
     pct = total / max_score
     if pct >= 0.7:
@@ -303,12 +304,12 @@ def scan(
         verdict_str = f"[bold red]✘ NO-GO[/bold red]  ({total}/{max_score})"
 
     advice_map = {
-        "GO": "Conditions are favourable! This is as good as it gets for a statistical approach.",
-        "CAUTION": "Mixed signals. Think of it as a 'yellow light'—play for fun, but don't bet the farm.",
-        "NO-GO": "Poor conditions. The math says 'not today.' Consider saving your tokens for a clearer signal."
+        "GO": t("scan.advice_go"),
+        "CAUTION": t("scan.advice_caution"),
+        "NO-GO": t("scan.advice_nogo"),
     }
     
-    advice = advice_map.get(verdict, "Proceed with your own judgment.")
+    advice = advice_map.get(verdict, t("scan.advice_default"))
 
     if not quiet:
         # 1. Entropy Alert
@@ -316,19 +317,18 @@ def scan(
         entropy_reasons = []
         if kp is not None and kp >= 5.0:
             is_high_entropy = True
-            entropy_reasons.append("High Solar Activity (Solar Storm)")
+            entropy_reasons.append(t("scan.reason_solar"))
         if m_name in ("Full Moon", "New Moon"):
             is_high_entropy = True
-            entropy_reasons.append(f"Lunar Tide ({m_name})")
+            entropy_reasons.append(t("scan.reason_lunar", moon=m_name))
         if has_tremors:
             is_high_entropy = True
-            entropy_reasons.append("Seismic Resonance")
+            entropy_reasons.append(t("scan.reason_seismic"))
             
         if is_high_entropy:
             console.print(ui_panel(
-                f"Reasons: {', '.join(entropy_reasons)}\n\n"
-                f"Perfect time for [bold cyan]VIX Jitter[/bold cyan] or [bold cyan]Hedge[/bold cyan] strategies.",
-                title="🌀 HIGH ENTROPY REGIME",
+                t("scan.high_entropy_body", reasons=", ".join(entropy_reasons)),
+                title=t("scan.high_entropy_title"),
                 style="yellow"
             ))
 
@@ -336,20 +336,20 @@ def scan(
         style = "green" if verdict == "GO" else "yellow" if verdict == "CAUTION" else "red"
         console.print(ui_panel(
             f"{verdict_str}\n[dim]{advice}[/dim]",
-            title="SYSTEM RECOMMENDATION",
+            title=t("scan.recommendation_title"),
             style=style
         ))
         
         # 3. Dummies Tip
         if verdict == "GO":
-            ui_dummy_block("tip", "Since everything is aligned, try a [bold]Voting[/bold] ensemble to see where strategies converge.")
+            ui_dummy_block("tip", t("scan.tip_go"))
         elif verdict == "NO-GO":
-            ui_dummy_block("tip", "On NO-GO days, [bold]Chaos[/bold] strategies are statistically just as likely as data-driven ones.")
+            ui_dummy_block("tip", t("scan.tip_nogo"))
 
     # ── Auto-suggest ──────────────────────────────────────────────────────────
     if auto_suggest and verdict == "GO":
         if not quiet:
-            ui_section("Auto-Suggest")
+            ui_section(t("scan.auto_suggest_section"))
         try:
             strat = get_strategy(strategy)
             result = strat.suggest(df, rules, count=1, temperature=0.8)
@@ -357,18 +357,14 @@ def scan(
                 t_str = ", ".join(map(str, sorted(result.tickets[0])))
                 console.print(ui_panel(
                     f"→ [bold green]{t_str}[/]  (sum={sum(result.tickets[0])})",
-                    title=f"{strategy.upper()} TARGET",
+                    title=t("scan.target_title", strategy=strategy.upper()),
                     subtitle=f"confidence={result.confidence:.3f}"
                 ))
         except Exception as exc:
             if not quiet:
-                rprint(f"  [red]Auto-suggest failed: {exc}[/red]")
+                rprint(f"  [red]{t('scan.auto_suggest_failed', error=exc)}[/red]")
     elif auto_suggest and verdict != "GO" and not quiet:
-        console.print(
-            "\n[yellow]Auto-suggest skipped — conditions not GO.[/yellow] "
-            "Use --no-suggest to suppress this message or run "
-            "`lottery suggest` directly to override."
-        )
+        console.print(f"\n[yellow]{t('scan.auto_suggest_skipped')}[/yellow]")
 
     # ── Export ────────────────────────────────────────────────────────────────
     if export_md:
@@ -376,7 +372,7 @@ def scan(
                    m_name, m_ratio, kp, delta, stab, cluster_result,
                    js_val=js_val, regime_verdict=regime_verdict)
         if not quiet:
-            console.print(f"\n[green]✔ Condition log appended to {export_md}[/green]")
+            console.print(f"\n[green]{t('scan.export_done', path=export_md)}[/green]")
 
     return verdict
 
@@ -429,16 +425,16 @@ regime: {regime_verdict}
 fairness_p: {details.get("fairness", "").split("p=")[-1].split()[0] if "p=" in details.get("fairness", "") else "null"}
 ```
 
-| Layer | Signal |
+| {t("scan.md_col_layer")} | {t("scan.md_col_signal")} |
 |-------|--------|
 """
     # Strip rich markup for md
     _markup_re = re.compile(r"\[/?[^\]]*\]")
     for layer, detail in details.items():
         clean = _markup_re.sub("", detail)
-        entry += f"| {layer.capitalize()} | {clean} |\n"
+        entry += f"| {t(f'scan.layer_{layer}')} | {clean} |\n"
 
-    entry += f"\n**Verdict: {verdict}** ({total}/{max_score})\n"
+    entry += f"\n**{t('scan.md_verdict', verdict=verdict)}** ({total}/{max_score})\n"
 
     # Prepend frontmatter if new file
     if not p.exists():
@@ -449,7 +445,7 @@ fairness_p: {details.get("fairness", "").split("p=")[-1].split()[0] if "p=" in d
             f"strategy: {strategy}\n"
             "tags: [prediction-engine, condition-log, scan]\n"
             "---\n\n"
-            f"# Condition Log: {game}\n"
+            f"{t('scan.md_title', game=game)}\n"
         )
         p.write_text(header, encoding="utf-8")
 

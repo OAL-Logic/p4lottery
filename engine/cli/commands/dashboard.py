@@ -19,6 +19,7 @@ from rich.columns import Columns
 from rich.text import Text
 
 from engine.cli.utils import get_adapter, bar_chart
+from engine.i18n import t
 from engine.modules import frequency, deviation, sum_range, insights as insight_mod
 from engine.modules.patterns import (
     analyze_cycle, analyze_voids, get_pattern_string,
@@ -74,24 +75,24 @@ def render_dashboard(df_full, rules, limit=100, view="alerts"):
         render_single_pattern_view(df_full, rules, limit, view)
     elif view == "odd_even":
         # Special case for combined odd/even view
-        render_combined_view(df_full, rules, limit, ["odd", "even"], "Odd & Even Analysis")
+        render_combined_view(df_full, rules, limit, ["odd", "even"], t("dashboard.odd_even_title"))
     elif view == "legacy" or view == "overview":
         render_legacy_dashboard(df_full, rules, limit)
     else:
-        console.print(f"[bold red]Unknown view '{view}'.[/bold red] Showing alerts instead.")
+        console.print(f"[bold red]{t('dashboard.unknown_view', view=view)}[/bold red]")
         render_alerts_view(df_full, rules, limit)
 
 # --- Renderers ---
 
 def create_tendency_table(res: TendencyResult) -> Table:
     """Create a rich Table for a TendencyResult."""
-    table = Table(title=f"{res.pattern_name} Tendency", box=None, header_style="bold cyan")
-    table.add_column("QTY", justify="center")
-    table.add_column("OCCURRENCE", justify="right")
-    table.add_column("AVERAGE (%)", justify="right")
-    table.add_column("AVG FREQ", justify="right")
-    table.add_column("DELAY", justify="right")
-    table.add_column("TREND (Last 20)", justify="center")
+    table = Table(title=t("dashboard.tendency_title", pattern=res.pattern_name), box=None, header_style="bold cyan")
+    table.add_column(t("dashboard.col_qty"), justify="center")
+    table.add_column(t("dashboard.col_occurrence"), justify="right")
+    table.add_column(t("dashboard.col_average_pct"), justify="right")
+    table.add_column(t("dashboard.col_avg_freq"), justify="right")
+    table.add_column(t("dashboard.col_delay"), justify="right")
+    table.add_column(t("dashboard.col_trend"), justify="center")
 
     for s in res.stats:
         # High delay alert (Atraso >= 1.5 * Average Frequency)
@@ -105,16 +106,21 @@ def create_tendency_table(res: TendencyResult) -> Table:
             str(s.qty),
             str(s.occurrence),
             f"{s.average_pct:.1f}%",
-            f"1 in {s.avg_frequency:.1f}",
+            t("dashboard.one_in_freq", freq=s.avg_frequency),
             str(s.delay),
             trend_str,
             style=row_style
         )
     return table
 
+def _pattern_name(pattern_key: str) -> str:
+    """Return the localized display name for a PATTERN_CONFIG key."""
+    return t(f"dashboard.pattern_{pattern_key}")
+
+
 def render_single_pattern_view(df_full, rules, limit, pattern_key):
     config = PATTERN_CONFIG[pattern_key]
-    res = analyze_pattern_tendency(df_full, config["func"], config["name"])
+    res = analyze_pattern_tendency(df_full, config["func"], _pattern_name(pattern_key))
     table = create_tendency_table(res)
     console.print(Panel(table, border_style="green", expand=False))
 
@@ -122,7 +128,7 @@ def render_combined_view(df_full, rules, limit, pattern_keys, title):
     tables = []
     for pk in pattern_keys:
         config = PATTERN_CONFIG[pk]
-        res = analyze_pattern_tendency(df_full, config["func"], config["name"])
+        res = analyze_pattern_tendency(df_full, config["func"], _pattern_name(pk))
         tables.append(create_tendency_table(res))
     
     console.print(Panel(Columns(tables, equal=True), title=title, border_style="magenta"))
@@ -130,13 +136,13 @@ def render_combined_view(df_full, rules, limit, pattern_keys, title):
 def render_alerts_view(df_full, rules, limit):
     insights = insight_mod.get_automated_insights(df_full, rules, limit=limit)
     if insights:
-        console.print(Panel("\n".join(insights), title="Automated Insight Ribbon", border_style="cyan"))
+        console.print(Panel("\n".join(insights), title=t("dashboard.insights_title"), border_style="cyan"))
         console.print()
 
-    console.print(Rule("[bold red]Statistical Anomalies & Alerts[/bold red]"))
+    console.print(Rule(f"[bold red]{t('dashboard.alerts_rule')}[/bold red]"))
     all_alerts = []
     for pk, config in PATTERN_CONFIG.items():
-        res = analyze_pattern_tendency(df_full, config["func"], config["name"])
+        res = analyze_pattern_tendency(df_full, config["func"], _pattern_name(pk))
         for s in res.stats:
             if s.delay >= (s.avg_frequency * 1.5) and s.avg_frequency > 0 and s.average_pct > 5:
                 all_alerts.append({
@@ -148,15 +154,15 @@ def render_alerts_view(df_full, rules, limit):
                 })
     
     if not all_alerts:
-        console.print("[green]No major statistical anomalies detected in current draw cycle.[/green]")
+        console.print(f"[green]{t('dashboard.no_anomalies')}[/green]")
         return
 
     table = Table(box=None, header_style="bold yellow")
-    table.add_column("Pattern")
-    table.add_column("QTY", justify="center")
-    table.add_column("Delay", justify="right")
-    table.add_column("Avg Freq", justify="right")
-    table.add_column("Probability", justify="right")
+    table.add_column(t("dashboard.col_pattern"))
+    table.add_column(t("dashboard.col_qty"), justify="center")
+    table.add_column(t("dashboard.col_delay_short"), justify="right")
+    table.add_column(t("dashboard.col_avg_freq_short"), justify="right")
+    table.add_column(t("dashboard.col_probability"), justify="right")
     
     for a in sorted(all_alerts, key=lambda x: x["delay"]/x["avg"], reverse=True):
         prob = min(99, int((a["delay"] / a["avg"]) * 50)) # Simplistic probability score
@@ -164,33 +170,33 @@ def render_alerts_view(df_full, rules, limit):
             a["pattern"],
             str(a["qty"]),
             f"[bold red]{a['delay']}[/]",
-            f"1 in {a['avg']:.1f}",
+            t("dashboard.one_in_freq", freq=a["avg"]),
             f"{prob}%"
         )
     
     console.print(table)
-    console.print("\n[dim]Action: lottery suggest --filter-anomalies[/dim]")
+    console.print(f"\n[dim]{t('dashboard.action_hint')}[/dim]")
 
 def render_complete_view(df_full, rules, limit):
     """The 'Everything Everywhere' view with intelligent layout."""
-    console.print(Rule(f"[bold gold1]Complete Pattern Intelligence — {rules.name}[/bold gold1]"))
+    console.print(Rule(f"[bold gold1]{t('dashboard.complete_rule', name=rules.name)}[/bold gold1]"))
     
     # 1. Summary Ribbon
     last_draw = df_full.iloc[-1]
     last_nums = last_draw["numbers"]
     
     summary_table = Table(box=None, padding=(0, 2))
-    summary_table.add_column("Draw", style="bold yellow")
-    summary_table.add_column("Numbers", style="green")
-    summary_table.add_column("Sum", justify="right")
-    summary_table.add_column("Cycle Progress", justify="right")
-    summary_table.add_column("Missing", justify="left")
+    summary_table.add_column(t("dashboard.col_draw"), style="bold yellow")
+    summary_table.add_column(t("dashboard.col_numbers"), style="green")
+    summary_table.add_column(t("dashboard.col_sum"), justify="right")
+    summary_table.add_column(t("dashboard.col_cycle_progress"), justify="right")
+    summary_table.add_column(t("dashboard.col_missing"), justify="left")
     
     lo_r, hi_r = rules.number_range
     cycle_data = analyze_cycle(df_full["numbers"].tolist(), list(range(lo_r, hi_r + 1)))
     prog = cycle_data['current_cycle_progress']
     missing = cycle_data['missing_in_current']
-    missing_str = " ".join(f"{n:02d}" for n in missing) if missing else "CYCLE COMPLETE"
+    missing_str = " ".join(f"{n:02d}" for n in missing) if missing else t("dashboard.cycle_complete")
     
     summary_table.add_row(
         str(last_draw["draw_id"]),
@@ -205,7 +211,7 @@ def render_complete_view(df_full, rules, limit):
     all_tables = []
     for pk in ["primes", "fibonacci", "magic", "multiples_3", "repeated", "frame", "odd", "even"]:
         config = PATTERN_CONFIG[pk]
-        res = analyze_pattern_tendency(df_full, config["func"], config["name"])
+        res = analyze_pattern_tendency(df_full, config["func"], _pattern_name(pk))
         all_tables.append(Panel(create_tendency_table(res), border_style="blue", padding=(0,1)))
     
     console.print(Columns(all_tables))
@@ -242,11 +248,11 @@ def render_legacy_dashboard(df_full, rules, limit):
     
     p_val = f_res.chi2_p_value
     p_style = "green" if p_val >= 0.05 else "red"
-    p_badge = f"[{p_style}]P-Value: {p_val:.4f}[/{p_style}]"
+    p_badge = f"[{p_style}]{t('dashboard.p_value', val=p_val)}[/{p_style}]"
     
-    layout["insights"].update(Panel("\n".join(insights) + f"\n\n  {p_badge}", title="Automated Insight Ribbon", border_style="cyan"))
-    layout["header"].update(Panel(f"[bold gold1]LottoLogic Terminal Dashboard: {rules.name}[/bold gold1] [dim](Window: last {limit})[/dim]", border_style="gold1"))
-    layout["footer"].update(Panel("[dim]Press Ctrl+C to exit. View: Legacy Overview.[/dim]", border_style="dim"))
+    layout["insights"].update(Panel("\n".join(insights) + f"\n\n  {p_badge}", title=t("dashboard.insights_title"), border_style="cyan"))
+    layout["header"].update(Panel(t("dashboard.legacy_header", name=rules.name, limit=limit), border_style="gold1"))
+    layout["footer"].update(Panel(t("dashboard.legacy_footer"), border_style="dim"))
     
     # Tables for Stats, Anomalies, Voids, etc. (same as original code)
     # ... (skipping repetition for brevity in this tool call, but I will include it in the real file)
@@ -254,61 +260,61 @@ def render_legacy_dashboard(df_full, rules, limit):
     
     # Stats
     s_table = Table(box=None)
-    s_table.add_column("Rank", style="dim")
-    s_table.add_column("Num", style="bold yellow")
-    s_table.add_column("Z-Score", justify="right")
+    s_table.add_column(t("dashboard.col_rank"), style="dim")
+    s_table.add_column(t("dashboard.col_num"), style="bold yellow")
+    s_table.add_column(t("dashboard.col_zscore"), justify="right")
     for i, n in enumerate(f_res.hot):
         row = f_res.table[f_res.table["number"] == n].iloc[0]
         s_table.add_row(str(i+1), str(n), f"{row['z_score']:+.2f}")
-    layout["stats"].update(Panel(s_table, title="Top Performers (Z-Score)"))
+    layout["stats"].update(Panel(s_table, title=t("dashboard.top_performers_title")))
     
     # Anomalies
     a_table = Table(box=None)
-    a_table.add_column("Num", style="bold red")
-    a_table.add_column("Delay", justify="right")
-    a_table.add_column("Max", justify="right", style="dim")
+    a_table.add_column(t("dashboard.col_num"), style="bold red")
+    a_table.add_column(t("dashboard.col_delay_short"), justify="right")
+    a_table.add_column(t("dashboard.col_max"), justify="right", style="dim")
     for n in d_res.streak_free:
         row = d_res.table[d_res.table["number"] == n].iloc[0]
         max_d = d_res.gap_stats.get(n, {}).get("max", "-")
         a_table.add_row(str(n), f"{int(row['draws_since_last'])}d", str(max_d))
-    layout["anomalies"].update(Panel(a_table, title="Overdue vs Max Delay"))
+    layout["anomalies"].update(Panel(a_table, title=t("dashboard.overdue_max_title")))
 
     # Voids
     draws_list = df_full["numbers"].tolist()
     lo_r, hi_r = rules.number_range
     v_data = analyze_voids(draws_list, cols=rules.board_cols, max_n=hi_r)
     v_table = Table(box=None)
-    v_table.add_column("Sector", style="dim")
-    v_table.add_column("Delay", justify="right")
+    v_table.add_column(t("dashboard.col_sector"), style="dim")
+    v_table.add_column(t("dashboard.col_delay_short"), justify="right")
     for r in sorted(v_data["row_delays"].keys()):
         delay = v_data["row_delays"][r]
-        if delay >= 3: v_table.add_row(f"Row {r}", f"[bold red]{delay}d[/bold red]")
-    layout["voids"].update(Panel(v_table, title="Spatial Voids (Cold Rows)"))
+        if delay >= 3: v_table.add_row(t("dashboard.row_label", row=r), f"[bold red]{delay}d[/bold red]")
+    layout["voids"].update(Panel(v_table, title=t("dashboard.voids_title")))
 
     # Structural
     last_nums = draws_list[-1]
     st_table = Table(box=None, show_header=False)
-    st_table.add_row("AC Value", f"[bold cyan]{f_mod.get_ac_value(last_nums)}[/bold cyan]")
-    st_table.add_row("Root Sum", f"[bold yellow]{f_mod.get_root_sum(last_nums)}[/bold yellow]")
-    st_table.add_row("Unit Sum", f"[bold magenta]{f_mod.get_unit_metrics(last_nums)['sum']}[/bold magenta]")
-    layout["structural"].update(Panel(st_table, title="Structural Harmony"))
+    st_table.add_row(t("dashboard.ac_value"), f"[bold cyan]{f_mod.get_ac_value(last_nums)}[/bold cyan]")
+    st_table.add_row(t("dashboard.root_sum"), f"[bold yellow]{f_mod.get_root_sum(last_nums)}[/bold yellow]")
+    st_table.add_row(t("dashboard.unit_sum"), f"[bold magenta]{f_mod.get_unit_metrics(last_nums)['sum']}[/bold magenta]")
+    layout["structural"].update(Panel(st_table, title=t("dashboard.structural_title")))
 
     # Clusters
     c_table = Table(box=None, show_header=False)
     succ = f_mod.get_successive_metrics(last_nums)
     dist = f_mod.get_distance_metrics(last_nums)
-    c_table.add_row("Max Gap", f"[bold yellow]{dist['max']}[/bold yellow]")
-    c_table.add_row("Succ. Groups", f"[bold cyan]{succ['groups']}[/bold cyan]")
-    c_table.add_row("Spread", f"[bold green]{dist['spread']}[/bold green]")
+    c_table.add_row(t("dashboard.max_gap"), f"[bold yellow]{dist['max']}[/bold yellow]")
+    c_table.add_row(t("dashboard.succ_groups"), f"[bold cyan]{succ['groups']}[/bold cyan]")
+    c_table.add_row(t("dashboard.spread"), f"[bold green]{dist['spread']}[/bold green]")
     
     # (v10.0) 30-day Gap History Sparkline
     from engine.cli.utils import sparkline
     gap_history = []
     for d in draws_list[-30:]:
         gap_history.append(float(f_mod.get_distance_metrics(d)["max"]))
-    c_table.add_row("Gap History", sparkline(gap_history, width=15))
+    c_table.add_row(t("dashboard.gap_history"), sparkline(gap_history, width=15))
     
-    layout["clusters"].update(Panel(c_table, title="Clusters & Gaps"))
+    layout["clusters"].update(Panel(c_table, title=t("dashboard.clusters_title")))
 
     # Right panel
     lo_s, hi_s, _, _ = sum_range.most_probable_range(rules)
@@ -325,15 +331,16 @@ def render_legacy_dashboard(df_full, rules, limit):
     cycle_data = analyze_cycle(draws_list, list(range(lo_r, hi_r + 1)))
     prog = cycle_data['current_cycle_progress']
     missing = cycle_data['missing_in_current']
-    missing_str = " ".join(f"{n:02d}" for n in missing) if missing else "COMPLETE"
+    missing_str = " ".join(f"{n:02d}" for n in missing) if missing else t("dashboard.complete_short")
     
+    band_str = t("dashboard.band_in") if lo_s <= s_val <= hi_s else f"[red]{t('dashboard.band_out')}[/red]"
     main_content = (
-        f"\n[bold]Latest Draw:[/bold] {sorted(last_nums)}\n"
-        f"[bold]Latest Sum:[/bold]  {s_val} ({'IN' if lo_s<=s_val<=hi_s else '[red]OUT[/red]'} band)\n\n"
-        f"[bold]Row Pattern:[/bold] {last_p} (Rarity: {rarity_str})\n\n"
-        f"[bold]Cycle Progress:[/bold]\n{bar_chart(prog, width=25)} {prog*100:.1f}%\n"
-        f"[bold]Missing:[/bold] [bold red]{missing_str}[/bold red]\n"
+        f"\n[bold]{t('dashboard.latest_draw')}[/bold] {sorted(last_nums)}\n"
+        f"[bold]{t('dashboard.latest_sum')}[/bold]  {s_val} ({band_str} {t('dashboard.band_label')})\n\n"
+        f"[bold]{t('dashboard.row_pattern')}[/bold] {last_p} ({t('dashboard.rarity')} {rarity_str})\n\n"
+        f"[bold]{t('dashboard.cycle_progress_label')}[/bold]\n{bar_chart(prog, width=25)} {prog*100:.1f}%\n"
+        f"[bold]{t('dashboard.missing_label')}[/bold] [bold red]{missing_str}[/bold red]\n"
     )
-    layout["right"].update(Panel(main_content, title="Market Overview"))
+    layout["right"].update(Panel(main_content, title=t("dashboard.market_overview_title")))
     
     console.print(layout)

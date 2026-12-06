@@ -29,7 +29,7 @@ def test_suggest_kelly_smoke():
         mock_get_adapter.return_value = mock_adapter
 
         # Run command
-        result = runner.invoke(app, ["suggest", "br/mega-sena", "--kelly", "1000"])
+        result = runner.invoke(app, ["--locale", "en", "suggest", "br/mega-sena", "--kelly", "1000"])
         print(f"DEBUG CLI OUTPUT: {result.stdout}")
         assert result.exit_code == 0
         assert "Bankroll Optimization (Kelly)" in result.stdout

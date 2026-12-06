@@ -16,6 +16,7 @@ from rich.table import Table
 from rich.markup import escape
 
 from engine.cli.utils import get_adapter, print_command_summary
+from engine.i18n import t
 from engine.services.backtest import BacktestResult, DrawResult, UnknownStrategyError, run_backtest
 
 console = Console()
@@ -44,7 +45,7 @@ def backtest(
     Supports multiple strategies (comma-separated), IDs, and ranges.
     """
     if draw_id is None and prev is None:
-        raise typer.BadParameter("Provide either DRAW_ID(s) or use --prev/-p. Run 'lottery backtest --help' for examples.")
+        raise typer.BadParameter(t("backtest.err_missing_draw"))
 
     # Resolve strategy names + per-strategy kwargs (config YAML stays a CLI-only concern)
     strategy_names: list[str] = []
@@ -64,7 +65,7 @@ def backtest(
             strategy_names = [e["name"] for e in entries if "name" in e]
             strategy_kwargs = {e["name"]: e.get("params", {}) for e in entries if "name" in e}
         except Exception as exc:
-            console.print(f"[red]Failed to load config: {exc}[/red]")
+            console.print(f"[red]{t('backtest.err_load_config', error=exc)}[/red]")
             raise typer.Exit(1)
 
     if not strategy_names:
@@ -78,15 +79,15 @@ def backtest(
     game_name = get_adapter(lottery).rules.name
 
     def _on_draw(draw: DrawResult) -> None:
-        console.rule(f"[bold cyan]BACKTEST — {game_name} Draw {draw.draw_id} ({draw.date})[/bold cyan]")
-        console.print(f"  [bold]Winning Numbers:[/bold] [green]{escape(str(draw.winning_numbers))}[/green]\n")
+        console.rule(f"[bold cyan]{t('backtest.rule_draw', game_name=game_name, draw_id=draw.draw_id, draw_date=draw.date)}[/bold cyan]")
+        console.print(f"  [bold]{t('backtest.winning_numbers')}[/bold] [green]{escape(str(draw.winning_numbers))}[/green]\n")
         for s_name in draw.attempted_strategies:
-            console.print(f"\n[bold]Simulating strategy:[/bold] [cyan]{s_name}[/cyan]")
+            console.print(f"\n[bold]{t('backtest.simulating')}[/bold] [cyan]{s_name}[/cyan]")
             if s_name in draw.errors:
-                console.print(f"[red]Failed: {draw.errors[s_name]}[/red]")
+                console.print(f"[red]{t('backtest.failed', error=draw.errors[s_name])}[/red]")
                 continue
             data = draw.strategies[s_name]
-            console.print(f"  [dim]Result:[/dim] Avg Rank: [bold]{data.avg_rank:.1f}[/bold] | Top-N Hits: [bold]{data.top_n}[/bold] | Ticket Hits: [bold]{data.hits}[/bold]")
+            console.print(f"  [dim]{t('backtest.result_label')}[/dim] {t('backtest.result_metrics', avg_rank=data.avg_rank, top_n=data.top_n, hits=data.hits)}")
 
     try:
         result = run_backtest(
@@ -101,19 +102,19 @@ def backtest(
             on_draw=_on_draw,
         )
     except UnknownStrategyError as exc:
-        console.print(f"[red]✗ {exc} Run 'lottery strategies' for available options.[/red]")
+        console.print(f"[red]{t('backtest.err_unknown_strategy', error=exc)}[/red]")
         raise typer.Exit(1)
     except ValueError as exc:
         console.print(f"[red]✗ {exc}[/red]")
         raise typer.Exit(1)
 
     if summary and result.summary:
-        summary_table = Table(title="BACKTEST COMPARISON SUMMARY", header_style="bold cyan")
-        summary_table.add_column("Strategy", style="cyan")
-        summary_table.add_column("Avg Rank", justify="right")
-        summary_table.add_column("Top-N Capture", justify="right")
-        summary_table.add_column("Best Hit", justify="right")
-        summary_table.add_column("Win Rate", justify="right")
+        summary_table = Table(title=t("backtest.summary_title"), header_style="bold cyan")
+        summary_table.add_column(t("backtest.col_strategy"), style="cyan")
+        summary_table.add_column(t("backtest.col_avg_rank"), justify="right")
+        summary_table.add_column(t("backtest.col_top_n_capture"), justify="right")
+        summary_table.add_column(t("backtest.col_best_hit"), justify="right")
+        summary_table.add_column(t("backtest.col_win_rate"), justify="right")
 
         for s_name in result.strategy_names:
             s = result.summary.get(s_name)
@@ -127,7 +128,7 @@ def backtest(
 
     if export_md and result.draws:
         _append_md_backtest(export_md, result)
-        console.print(f"[green]✔ Backtest report appended to {export_md}[/green]")
+        console.print(f"[green]{t('backtest.export_done', path=export_md)}[/green]")
 
 
 def _append_md_backtest(path: str, result: BacktestResult) -> None:
@@ -153,11 +154,11 @@ draws_tested: {draws_tested}
 tags: [prediction-engine, backtest, evaluation, pattern-log]
 ---
 
-## Backtest: {result.game_name} ({today})
+{t("backtest.md_heading", game_name=result.game_name, today=today)}
 
-**Strategies:** {', '.join(result.strategy_names)}  ·  **Draws tested:** {draws_tested}
+**{t("backtest.md_strategies")}** {', '.join(result.strategy_names)}  ·  **{t("backtest.md_draws_tested")}** {draws_tested}
 
-| Strategy | Avg Rank | Top-N Capture | Best Hit | Win Rate |
+| {t("backtest.col_strategy")} | {t("backtest.col_avg_rank")} | {t("backtest.col_top_n_capture")} | {t("backtest.col_best_hit")} | {t("backtest.col_win_rate")} |
 |----------|----------|---------------|----------|----------|
 {rows}
 """

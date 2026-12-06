@@ -55,6 +55,7 @@ from rich.console import Console
 from rich.rule import Rule
 
 from engine.cli.utils import get_adapter, print_command_summary, load_local_config
+from engine.i18n import t
 from engine.strategies import get_strategy
 
 console = Console()
@@ -245,16 +246,16 @@ def _step_suggest(step: dict, adapter_cache: dict, global_config: dict) -> str:
             master_strat = strat_instances[0]
 
         res = master_strat.suggest(df, adapter.rules, **suggest_kwargs)
-        out = f"# {name}\n\nLottery: {lottery}\nStrategies: {strat_names}\nEnsemble: {ensemble_type}\n\n"
-        for i, t in enumerate(res.tickets):
-            out += f"Ticket {i+1}: {t} (Confidence: {res.confidence:.2f})\n"
+        out = f"# {name}\n\n{t('report.md_lottery', lottery=lottery)}\n{t('report.md_strategies', strategies=strat_names)}\n{t('report.md_ensemble', ensemble=ensemble_type)}\n\n"
+        for i, tkt in enumerate(res.tickets):
+            out += t("report.md_ticket_line", idx=i+1, ticket=tkt, conf=res.confidence) + "\n"
     else:
-        out = f"# {name}\n\nLottery: {lottery}\n\n"
+        out = f"# {name}\n\n{t('report.md_lottery', lottery=lottery)}\n\n"
         for s_name, strat in zip(strat_names, strat_instances):
             res = strat.suggest(df, adapter.rules, **suggest_kwargs)
-            out += f"## Strategy: {s_name}\n"
-            for i, t in enumerate(res.tickets):
-                out += f"Ticket {i+1}: {t} (Confidence: {res.confidence:.2f})\n"
+            out += t("report.md_strategy_heading", strategy=s_name) + "\n"
+            for i, tkt in enumerate(res.tickets):
+                out += t("report.md_ticket_line", idx=i+1, ticket=tkt, conf=res.confidence) + "\n"
             out += "\n"
 
     return out
@@ -346,7 +347,7 @@ def _save_report_state(state: dict) -> None:
 def run_report(config_path: str, force: bool = False, overrides: dict | None = None):
     path = Path(config_path)
     if not path.exists():
-        console.print(f"[red]Error: Configuration file not found at {path}[/red]")
+        console.print(f"[red]{t('report.err_config_not_found', path=path)}[/red]")
         raise typer.Exit(1)
 
     # ── Configuration & State ────────────────────────────────────────────────
@@ -359,14 +360,14 @@ def run_report(config_path: str, force: bool = False, overrides: dict | None = N
     today = date.today().isoformat()
     
     if not force and state.get(config_id) == today:
-        console.print(f"[green]✓ Pipeline '{path.name}' already executed today. Use --force to re-run.[/green]")
+        console.print(f"[green]{t('report.already_executed', name=path.name)}[/green]")
         return
 
     try:
         with open(path, "r") as f:
             config = yaml.safe_load(f)
     except Exception as e:
-        console.print(f"[red]Error parsing {path}: {e}[/red]")
+        console.print(f"[red]{t('report.err_parse', path=path, error=e)}[/red]")
         raise typer.Exit(1)
 
     state[config_id] = today
@@ -378,7 +379,7 @@ def run_report(config_path: str, force: bool = False, overrides: dict | None = N
     steps = config.get("steps", [])
     if steps:
         pipeline_name = config.get("name", path.stem)
-        console.print(Rule(f"[bold cyan]Pipeline: {pipeline_name}[/bold cyan]"))
+        console.print(Rule(f"[bold cyan]{t('report.pipeline_rule', name=pipeline_name)}[/bold cyan]"))
 
         _STEP_TYPES = {"fetch", "daily", "alert", "scan", "forecast", "watchlist-run", "suggest", "narrative"}
         adapter_cache: dict = {}
@@ -387,10 +388,10 @@ def run_report(config_path: str, force: bool = False, overrides: dict | None = N
             step_type = step.get("type", "suggest")
             step_name = step.get("name") or step.get("lottery") or step_type
             if step_type not in _STEP_TYPES:
-                console.print(f"[yellow]Step {i}: Unknown type '{step_type}' — skipping.[/yellow]")
+                console.print(f"[yellow]{t('report.unknown_step', idx=i, step_type=step_type)}[/yellow]")
                 continue
 
-            console.print(Rule(f"[dim]Step {i}/{len(steps)}: {step_type} — {step_name}[/dim]"))
+            console.print(Rule(f"[dim]{t('report.step_rule', idx=i, total=len(steps), step_type=step_type, step_name=step_name)}[/dim]"))
 
             if step_type == "fetch":
                 _step_fetch(step)
@@ -399,9 +400,9 @@ def run_report(config_path: str, force: bool = False, overrides: dict | None = N
             elif step_type == "alert":
                 triggered = _step_alert(step)
                 if triggered:
-                    console.print(f"[green]✓ Alert triggered for {step.get('lottery', '?')}[/green]")
+                    console.print(f"[green]{t('report.alert_triggered', lottery=step.get('lottery', '?'))}[/green]")
                 else:
-                    console.print(f"[dim]No alert for {step.get('lottery', '?')}[/dim]")
+                    console.print(f"[dim]{t('report.no_alert', lottery=step.get('lottery', '?'))}[/dim]")
             elif step_type == "scan":
                 _step_scan(step)
             elif step_type == "forecast":
@@ -415,7 +416,7 @@ def run_report(config_path: str, force: bool = False, overrides: dict | None = N
                     out_path = Path(output_file)
                     out_path.parent.mkdir(parents=True, exist_ok=True)
                     out_path.write_text(output_text)
-                    console.print(f"[green]✓ Saved to {output_file}[/green]")
+                    console.print(f"[green]{t('report.saved_to', path=output_file)}[/green]")
                 else:
                     console.print(output_text)
             elif step_type == "narrative":
@@ -425,30 +426,30 @@ def run_report(config_path: str, force: bool = False, overrides: dict | None = N
                     out_path = Path(output_file)
                     out_path.parent.mkdir(parents=True, exist_ok=True)
                     out_path.write_text(output_text)
-                    console.print(f"[green]✓ Narrative saved to {output_file}[/green]")
+                    console.print(f"[green]{t('report.narrative_saved', path=output_file)}[/green]")
                 else:
                     console.print(output_text)
 
-        console.print(Rule(f"[bold green]Pipeline complete[/bold green]"))
+        console.print(Rule(f"[bold green]{t('report.pipeline_complete')}[/bold green]"))
         return
 
     # ── Legacy reports format ─────────────────────────────────────────────────
     reports = config.get("reports", [])
     if not reports:
-        console.print("[yellow]No reports or steps defined in configuration.[/yellow]")
+        console.print(f"[yellow]{t('report.no_reports')}[/yellow]")
         return
 
     adapter_cache: dict = {}
     for r in reports:
         name = r.get("name", "Unnamed Report")
-        console.rule(f"[bold cyan]Executing Report: {name}[/bold cyan]")
+        console.rule(f"[bold cyan]{t('report.executing_report', name=name)}[/bold cyan]")
         output_text = _step_suggest(r, adapter_cache, global_config)
         output_file = r.get("output")
         if output_file:
             out_path = Path(output_file)
             out_path.parent.mkdir(parents=True, exist_ok=True)
             out_path.write_text(output_text)
-            console.print(f"[green]✓ Report saved to {output_file}[/green]")
+            console.print(f"[green]{t('report.report_saved', path=output_file)}[/green]")
         else:
             console.print(output_text)
 

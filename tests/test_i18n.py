@@ -397,3 +397,167 @@ def test_cli_root_locale_flag_and_p4_locale_env(monkeypatch):
         assert observed == {"active": "zh_cn", "resolved": "pt_br"}
     finally:
         set_locale(original)
+
+
+def test_cli_games_and_strategies_localized(monkeypatch):
+    """Verify root --locale and P4_LOCALE localize Rich tables in games and strategies."""
+    from typer.testing import CliRunner
+    from engine.cli.main import app
+
+    runner = CliRunner()
+    monkeypatch.delenv("P4_LOCALE", raising=False)
+
+    res_pt = runner.invoke(app, ["--locale", "pt_br", "games"])
+    assert res_pt.exit_code == 0
+    assert "Registro Global de Loterias" in res_pt.output
+    assert "Disponível" in res_pt.output
+
+    monkeypatch.setenv("P4_LOCALE", "zh_cn")
+    res_zh = runner.invoke(app, ["strategies"])
+    assert res_zh.exit_code == 0
+    assert "可用策略" in res_zh.output
+
+
+def test_cli_check_and_frequency_localized(monkeypatch):
+    """Verify check and frequency.print_report localize table titles, columns, and status labels."""
+    from typer.testing import CliRunner
+    import pandas as pd
+    from engine.cli.main import app
+    from engine.cli.utils import get_adapter
+    from engine.modules import frequency
+
+    runner = CliRunner()
+    monkeypatch.delenv("P4_LOCALE", raising=False)
+
+    res_fr = runner.invoke(app, ["--locale", "fr", "check", "br/mega-sena", "1,2,3,4,5,6"])
+    assert res_fr.exit_code == 0
+    assert "Rapport d'Audit" in res_fr.output
+    assert "Score Structurel" in res_fr.output
+
+    adapter = get_adapter("br/mega-sena")
+    df = pd.DataFrame({
+        "draw_id": list(range(1, 21)),
+        "date": [f"2025-10-{i:02d}" for i in range(1, 21)],
+        "numbers": [list(range(1, 7)) for _ in range(20)],
+    })
+    f_res = frequency.analyze(df, adapter.rules, top_n=3)
+
+    original = get_locale()
+    try:
+        set_locale("de")
+        from io import StringIO
+        from rich.console import Console
+        buf = StringIO()
+        monkeypatch.setattr("rich.console.Console", lambda *a, **kw: Console(file=buf, force_terminal=False, width=120))
+        frequency.print_report(f_res)
+        out = buf.getvalue()
+        assert "Häufigkeitsanalyse" in out
+        assert "Chi-Quadrat P-Wert" in out
+    finally:
+        set_locale(original)
+
+
+def test_markdown_reports_localized_and_data_payload_canonical(tmp_path):
+    """Verify scan, backtest, and suggest Markdown reports localize headings while keeping data-payload canonical."""
+    import json
+    from datetime import date
+    from types import SimpleNamespace
+    from engine.cli.commands.scan import _append_md
+    from engine.cli.commands.backtest import _append_md_backtest
+    from engine.cli.commands.suggest import _write_md
+    from engine.services.backtest import BacktestResult, StrategySummary
+
+    original = get_locale()
+    try:
+        set_locale("es")
+
+        # 1. scan._append_md
+        scan_md = tmp_path / "scan_es.md"
+        _append_md(
+            str(scan_md),
+            game="Mega-Sena",
+            strategy="bayesian",
+            today=date(2026, 12, 6),
+            scores={"fairness": 2},
+            details={"fairness": "UNIFORME"},
+            verdict="GO",
+            total=2,
+            max_score=2,
+            moon_name="Full Moon",
+            moon_ratio=0.5,
+            kp=2.0,
+            delta=0.05,
+            stab=0.8,
+            cluster_result=(1, "test"),
+        )
+        scan_text = scan_md.read_text(encoding="utf-8")
+        assert "# Registro de Condiciones: Mega-Sena" in scan_text
+        assert "| Capa | Señal |" in scan_text
+        assert "**Veredicto: GO**" in scan_text
+
+        # 2. backtest._append_md_backtest
+        bt_md = tmp_path / "backtest_es.md"
+        bt_res = BacktestResult(
+            lottery="br/mega-sena",
+            game_name="Mega-Sena",
+            strategy_names=["weighted"],
+            draws=[SimpleNamespace(draw_id=1)],
+            summary={"weighted": StrategySummary(avg_rank=12.3, top_n_capture=2, capture_pct=33.3, best_hit=3, win_rate_pct=10.0)},
+        )
+        _append_md_backtest(str(bt_md), bt_res)
+        bt_text = bt_md.read_text(encoding="utf-8")
+        assert "## Backtest: Mega-Sena" in bt_text
+        assert "| Estrategia | Rango Promedio | Captura Top-N | Mejor Acierto | Tasa de Éxito |" in bt_text
+
+        # 3. suggest._write_md
+        sug_md = tmp_path / "suggest_es.md"
+        dummy_result = SimpleNamespace(strategy_name="weighted", confidence=0.75, tickets=[[1, 2, 3, 4, 5, 6]], bonus_tickets=None)
+        _write_md(str(sug_md), "br/mega-sena", "Mega-Sena", "2026-12-06", [dummy_result], 0.75, [[1, 2, 3, 4, 5, 6]])
+        sug_text = sug_md.read_text(encoding="utf-8")
+        assert "# Informe de Sugerencias: Mega-Sena — 2026-12-06" in sug_text
+        assert "## Boletos Generados" in sug_text
+        assert "**Confianza Promedio:**" in sug_text
+        # data-payload JSON must remain canonical
+        payload_line = [ln for ln in sug_text.splitlines() if ln.startswith("data-payload:")][0]
+        payload = json.loads(payload_line.split("data-payload:", 1)[1].strip())
+        assert payload == [{"strategy": "weighted", "confidence": 0.75, "tickets": [[1, 2, 3, 4, 5, 6]]}]
+    finally:
+        set_locale(original)
+
+
+def test_json_outputs_identical_across_locales(monkeypatch):
+    """Verify quick --json and export --format json produce identical JSON across locales."""
+    import json
+    import pandas as pd
+    from typer.testing import CliRunner
+    from engine.cli.main import app
+
+    runner = CliRunner()
+    monkeypatch.delenv("P4_LOCALE", raising=False)
+
+    class _FakeAdapter:
+        def __init__(self):
+            from engine.cli.utils import get_adapter
+            self.rules = get_adapter("br/mega-sena").rules
+
+        def fetch(self, limit=None):
+            return pd.DataFrame({
+                "draw_id": list(range(1, 31)),
+                "date": pd.date_range("2025-01-01", periods=30, freq="D"),
+                "numbers": [list(range(1 + (i % 5), 7 + (i % 5))) for i in range(30)],
+            })
+
+    monkeypatch.setattr("engine.cli.commands.quick.get_adapter", lambda _l: _FakeAdapter())
+    monkeypatch.setattr("engine.cli.commands.management.get_adapter", lambda _l: _FakeAdapter())
+
+    q_en = runner.invoke(app, ["--locale", "en", "quick", "br/mega-sena", "--force", "--json"])
+    q_zh = runner.invoke(app, ["--locale", "zh_cn", "quick", "br/mega-sena", "--force", "--json"])
+    assert q_en.exit_code == 0 and q_zh.exit_code == 0
+    assert q_en.output == q_zh.output
+    parsed = json.loads(q_zh.output)
+    assert parsed["verdict"] in ("GO", "FORCED", "NO-GO")
+
+    e_en = runner.invoke(app, ["--locale", "en", "export", "br/mega-sena", "--format", "json", "--console"])
+    e_zh = runner.invoke(app, ["--locale", "zh_cn", "export", "br/mega-sena", "--format", "json", "--console"])
+    assert e_en.exit_code == 0 and e_zh.exit_code == 0
+    assert e_en.output == e_zh.output

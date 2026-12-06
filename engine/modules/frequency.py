@@ -135,19 +135,20 @@ def print_report(res: FrequencyResult) -> None:
     """Print a rich-formatted table of the frequency analysis."""
     from rich.console import Console
     from rich.table import Table
+    from engine.i18n import t
 
     console = Console()
     
     table = Table(
-        title=f"Frequency Analysis — top/bottom {len(res.hot)}",
+        title=t("analyze.freq_title", count=len(res.hot)),
         box=None,
         padding=(0, 2)
     )
-    table.add_column("Rank", style="dim")
-    table.add_column("Number", style="bold yellow")
-    table.add_column("Count", justify="right")
-    table.add_column("Freq %", justify="right")
-    table.add_column("Z-score", justify="right")
+    table.add_column(t("analyze.col_rank"), style="dim")
+    table.add_column(t("analyze.col_number"), style="bold yellow")
+    table.add_column(t("analyze.col_count"), justify="right")
+    table.add_column(t("analyze.col_freq_pct"), justify="right")
+    table.add_column(t("analyze.col_zscore"), justify="right")
 
     # Show top N and bottom N
     top_rows = res.table.head(len(res.hot))
@@ -175,10 +176,10 @@ def print_report(res: FrequencyResult) -> None:
         )
 
     console.print(table)
-    console.print(f"\n🔥 [bold]Hot:[/bold]  {res.hot}")
-    console.print(f"🧊 [bold]Cold:[/bold] {res.cold}")
+    console.print(f"\n🔥 [bold]{t('analyze.hot_label')}[/bold]  {res.hot}")
+    console.print(f"🧊 [bold]{t('analyze.cold_label')}[/bold] {res.cold}")
     
     p_style = "green" if res.chi2_p_value >= 0.05 else "red"
-    console.print(f"\n[dim]Chi-squared P-value:[/dim] [{p_style}]{res.chi2_p_value:.4f}[/{p_style}]")
+    console.print(f"\n[dim]{t('analyze.chi2_pvalue')}[/dim] [{p_style}]{res.chi2_p_value:.4f}[/{p_style}]")
     if res.chi2_p_value < 0.05:
-        console.print("[red]⚠ Significant non-uniformity detected.[/red]")
+        console.print(f"[red]{t('analyze.non_uniform_warn')}[/red]")
