@@ -561,3 +561,87 @@ def test_json_outputs_identical_across_locales(monkeypatch):
     e_zh = runner.invoke(app, ["--locale", "zh_cn", "export", "br/mega-sena", "--format", "json", "--console"])
     assert e_en.exit_code == 0 and e_zh.exit_code == 0
     assert e_en.output == e_zh.output
+
+
+# --- Story 10.5: one normalization path for --locale and P4_LOCALE -----------------------------
+
+
+@pytest.mark.parametrize("tag", ["zh-TW", "zh-HK", "zh_Hant", "zh-Hant-TW", "ZH_tw"])
+def test_traditional_chinese_uses_simplified_catalog(tag):
+    assert normalize_locale(tag) == "zh_cn"
+
+
+def test_normalize_locale_default_parameter():
+    assert normalize_locale("ja") == DEFAULT_LOCALE
+    assert normalize_locale("ja", default=None) is None
+    assert normalize_locale("", default=None) is None
+    assert normalize_locale(None, default=None) is None
+    assert normalize_locale("pt-BR", default=None) == "pt_br"
+    assert "Traditional Chinese" in (normalize_locale.__doc__ or "")
+
+
+@pytest.mark.parametrize("game_id", ["br/mega-sena", "br/lotofacil", "us/powerball"])
+@pytest.mark.parametrize("tag", ["pt-BR", "zh-TW", "zh_Hant", "es-MX", "de_DE", "fr", "en-GB"])
+def test_flag_and_env_same_tag_same_locale(monkeypatch, game_id, tag):
+    monkeypatch.delenv("LOTTERY_LOCALE", raising=False)
+    monkeypatch.delenv("LANG", raising=False)
+    monkeypatch.delenv("P4_LOCALE", raising=False)
+    from_flag = resolve_locale(cli_locale=tag, game_id=game_id)
+    monkeypatch.setenv("P4_LOCALE", tag)
+    from_env = resolve_locale(game_id=game_id)
+    assert from_flag == from_env == normalize_locale(tag)
+
+
+@pytest.mark.parametrize("game_id", ["br/mega-sena", "br/lotofacil", "us/powerball"])
+def test_resolve_locale_precedence_order(monkeypatch, game_id):
+    monkeypatch.delenv("LOTTERY_LOCALE", raising=False)
+    monkeypatch.delenv("LANG", raising=False)
+    monkeypatch.setenv("P4_LOCALE", "fr")
+    assert resolve_locale(cli_locale="de", config_locale="es", game_id=game_id) == "de"
+    assert resolve_locale(config_locale="es", game_id=game_id) == "es"
+    assert resolve_locale(game_id=game_id) == "fr"
+    monkeypatch.delenv("P4_LOCALE")
+    expected = "pt_br" if game_id.startswith("br/") else "en"
+    assert resolve_locale(game_id=game_id) == expected
+
+
+@pytest.mark.parametrize(
+    ("game_id", "expected"),
+    [("us/powerball", "en"), ("br/mega-sena", "pt_br"), ("eu/euro-millions", "en")],
+)
+def test_resolve_locale_skips_unsupported_p4_locale(monkeypatch, game_id, expected):
+    monkeypatch.delenv("LOTTERY_LOCALE", raising=False)
+    monkeypatch.delenv("LANG", raising=False)
+    monkeypatch.setenv("P4_LOCALE", "ja")
+    assert resolve_locale(game_id=game_id) == expected
+    monkeypatch.setenv("LOTTERY_LOCALE", "de")
+    assert resolve_locale(game_id=game_id) == ("pt_br" if game_id.startswith("br/") else "de")
+
+
+@pytest.mark.parametrize("game_id", ["br/mega-sena", "br/lotofacil", "br/quina"])
+def test_resolve_locale_br_default_without_p4_locale(monkeypatch, game_id):
+    monkeypatch.delenv("P4_LOCALE", raising=False)
+    monkeypatch.delenv("LOTTERY_LOCALE", raising=False)
+    monkeypatch.delenv("LANG", raising=False)
+    assert resolve_locale(game_id=game_id) == "pt_br"
+
+
+def test_resolve_locale_p4_locale_uses_normalize_locale(monkeypatch):
+    """R1-a: the P4_LOCALE branch calls normalize_locale instead of repeating its prefix loop."""
+    import engine.i18n as i18n_mod
+
+    calls = []
+    real = i18n_mod.normalize_locale
+
+    def spy(locale, *args, **kwargs):
+        calls.append(locale)
+        return real(locale, *args, **kwargs)
+
+    monkeypatch.setattr(i18n_mod, "normalize_locale", spy)
+    monkeypatch.setenv("P4_LOCALE", " zh-TW ")
+    assert i18n_mod.resolve_locale() == "zh_cn"
+    assert " zh-TW " in calls
+    monkeypatch.setenv("P4_LOCALE", "   ")
+    monkeypatch.delenv("LOTTERY_LOCALE", raising=False)
+    monkeypatch.delenv("LANG", raising=False)
+    assert i18n_mod.resolve_locale() == DEFAULT_LOCALE

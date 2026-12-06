@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import os
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, overload
 import yaml
 
 from engine._paths import PROJECT_ROOT
@@ -32,17 +32,31 @@ _BUNDLED_LOCALES_DIR = PROJECT_ROOT / "engine" / "i18n" / "locales"
 _LOCALES_DIR = _BUNDLED_LOCALES_DIR if _BUNDLED_LOCALES_DIR.exists() else Path(__file__).parent / "locales"
 
 
-def normalize_locale(locale: Optional[str]) -> str:
-    """Normalizes language/locale strings (e.g. 'pt-BR', 'zh-CN', 'es-MX' -> 'pt_br', 'zh_cn', 'es')."""
+@overload
+def normalize_locale(locale: Optional[str]) -> str: ...
+@overload
+def normalize_locale(locale: Optional[str], default: Optional[str]) -> Optional[str]: ...
+def normalize_locale(locale: Optional[str], default: Optional[str] = DEFAULT_LOCALE) -> Optional[str]:
+    """Normalizes language/locale strings (e.g. 'pt-BR', 'zh-CN', 'es-MX' -> 'pt_br', 'zh_cn', 'es').
+
+    This is the single normalization path for ``--locale``, ``P4_LOCALE`` and config values.
+    The function matches the language prefix, so 'pt-PT' returns 'pt_br'.
+
+    Traditional Chinese tags ('zh-TW', 'zh-HK', 'zh_Hant') use the Simplified Chinese catalog
+    and return 'zh_cn'. The engine has no Traditional Chinese catalog.
+
+    An empty or unsupported tag (for example 'ja') returns ``default``, which is 'en' unless
+    the caller passes another value. Pass ``default=None`` to detect an unsupported tag.
+    """
     if not locale:
-        return DEFAULT_LOCALE
+        return default
     clean = locale.lower().strip().replace("-", "_")
     if not clean:
-        return DEFAULT_LOCALE
+        return default
     for prefix, canonical in _LOCALE_PREFIX_MAP:
         if clean == prefix or clean.startswith(f"{prefix}_"):
             return canonical
-    return clean if clean in SUPPORTED_LOCALES else DEFAULT_LOCALE
+    return clean if clean in SUPPORTED_LOCALES else default
 
 
 def _load_catalog(locale: str) -> Dict[str, Any]:
@@ -98,7 +112,7 @@ def resolve_locale(
     Resolves the appropriate locale using the priority hierarchy:
     1. Explicit CLI argument (--locale / -l, including root CLI --locale)
     2. User configuration file (config.yaml / personal.local.yaml)
-    3. P4_LOCALE environment variable (if set to a supported locale)
+    3. P4_LOCALE environment variable (normalized like --locale; an unsupported tag is skipped)
     4. Game jurisdiction heuristic (e.g. 'br/*' lotteries default to 'pt_br', others to 'en')
     5. Environment variable fallback (LOTTERY_LOCALE or LANG)
     6. Default fallback ('en')
@@ -110,12 +124,9 @@ def resolve_locale(
     if config_locale:
         return normalize_locale(config_locale)
 
-    p4_loc = os.environ.get("P4_LOCALE")
-    if p4_loc:
-        clean_p4 = p4_loc.lower().strip().replace("-", "_")
-        for prefix, canonical in _LOCALE_PREFIX_MAP:
-            if clean_p4 == prefix or clean_p4.startswith(f"{prefix}_"):
-                return canonical
+    p4_locale = normalize_locale(os.environ.get("P4_LOCALE"), default=None)
+    if p4_locale:
+        return p4_locale
 
     if game_id:
         gid = game_id.lower().strip()
