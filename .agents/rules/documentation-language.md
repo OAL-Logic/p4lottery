@@ -13,4 +13,5 @@
    - Commands and workflows may also select another language via a language parameter (for example, `--lang` or language config).
    - Historical chat transcripts (`docs/sessions/`, `docs/gemini-session/`) and raw external clippings (`docs/raw/`) are exempt from retroactive translation.
    - Historical Portuguese reports in `docs/wiki/04-reports-and-forecasts/` remain tolerated as migration debt until moved to `reports/<country_code>/`.
-4. **No Mixed-Language Sections in Core Docs**: Never add non-English sections to `README.md` or core English reference docs. Write Mermaid diagram labels in English docs in English. See `docs/agents/documentation-language.md`.
+   - The file `README.zh-CN.md` is a Simplified Chinese translation of `README.md`. The language switcher line on the first line of `README.md` links to it.
+4. **No Mixed-Language Sections in Core Docs**: Never add non-English sections to `README.md` or core English reference docs. The switcher line and `README.zh-CN.md` are permitted exceptions. Write Mermaid diagram labels in English docs in English. See `docs/agents/documentation-language.md`.

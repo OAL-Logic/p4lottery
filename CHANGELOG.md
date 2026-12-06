@@ -12,6 +12,12 @@ Pre-public internal releases (`1.0.0` through `11.13.0`) live in [docs/CHANGELOG
 
 ### Added
 
+- **Simplified Chinese README and language switcher (Story 10.4)**:
+  - Added `README.zh-CN.md`, a Simplified Chinese translation of `README.md`. Commands, code blocks, paths, URLs, and official lottery names stay unchanged. Mermaid labels are translated.
+  - Added a language switcher on the first line of `README.md` and of `README.zh-CN.md`.
+  - Added `tests/test_readme_language_switcher.py` to check the switchers, the section parity, the code blocks, and the links.
+  - Recorded the translated README as a permitted exception in the documentation language policy.
+
 - **Diverse Top-N ranking, histogram range sliders and the `r` shortcut in the Bet-Slip X-Ray (Story 7.4)**:
   - Added `diversifyRanked`, `DiversityParams` and `ticketKey` to `web/src/engine/rank.ts`. The step deduplicates tickets on every pool and attribute, then keeps the best by score. It drops a ticket that shares `>= maxShared` main-pool numbers with a kept ticket (the Python `same_number_reduction` rule) or reaches `maxJaccard`.
   - Added the optional `diversity` parameter to `RANK`. Without it the result is unchanged. With it each entry carries `index`.
