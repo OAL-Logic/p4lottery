@@ -272,6 +272,13 @@
   },
   "print": {
     "mark": "Marque estes números à mão no volante oficial.",
-    "ticket": "Bilhete {{n}}"
+    "ticket": "Bilhete {{n}}",
+    "paper": "Tamanho do papel",
+    "a4": "A4",
+    "letter": "Carta",
+    "truncated": "Mostrando {{shown}} de {{total}} volantes. Imprima os bilhetes restantes em um segundo lote.",
+    "next": "Próximo concurso: {{id}}",
+    "ticketOf": "Bilhete {{n}} / {{total}}",
+    "price": "Custo: {{cost}}"
   }
 }

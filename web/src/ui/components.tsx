@@ -2,6 +2,8 @@ import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type R
 import { useTranslation } from 'react-i18next';
 import type { DrawRulesV1, Ticket } from '../contracts';
 import { makeFormatter, type Formatter } from '../i18n';
+import { ticketPrice } from '../storage';
+import { useGame } from './GameContext';
 import css from './ui.module.css';
 
 export function Ball({ value, bonus, tag, pad = 0, fmt }: { value: number; bonus?: boolean; tag?: string; pad?: number; fmt?: Formatter }) {
@@ -791,44 +793,123 @@ export function tierKeyLabel(key: string, t: (k: string) => string): string {
   return `${m} ${t('everWon.mainHits')}${b && b !== '0' ? ` + ${b} ${t('everWon.bonusHits')}` : ''}${c && c !== '0' ? ' + ✓' : ''}`;
 }
 
-/** Plain-paper A4 cut-out slips. Visible only in print. */
-export function PrintSlips({ tickets, rules, title }: { tickets: Ticket[]; rules: DrawRulesV1; title: string }) {
+/** Paper sizes the print stylesheet supports. */
+export type Paper = 'a4' | 'letter';
+
+/** Hard cap of slips per print job. The slip sheet states the cap when it applies. */
+export const MAX_SLIPS = 200;
+
+/** US English prints on Letter paper. Every other locale prints on A4. */
+export function paperForLocale(locale: string | undefined): Paper {
+  return locale === 'en-US' ? 'letter' : 'a4';
+}
+
+/** Unknown values fall back to A4. */
+export function normalizePaper(x: unknown): Paper {
+  return x === 'letter' ? 'letter' : 'a4';
+}
+
+/** The `@page` rule for a paper size. The injected `<style>` owns the page size. */
+export function pageRule(paper: Paper): string {
+  return `@page { size: ${paper === 'letter' ? 'Letter' : 'A4'}; margin: 12mm; }`;
+}
+
+export interface SlipMeta {
+  /** Game slug, for example `us/powerball`. */
+  slug?: string;
+  /** Next contest id (`lastContestId + 1`). The contest line is omitted without it. */
+  nextContestId?: number;
+  /** Formatted real cost of each ticket (same order as `tickets`). */
+  costs?: string[];
+}
+
+/**
+ * Plain-paper cut-out slips (A4 or Letter). Visible only in print.
+ * One dashed slip per ticket: fixed square cells, marks by border and weight (no background graphics).
+ */
+export function PrintSlips({
+  tickets,
+  rules,
+  title,
+  paper,
+  meta,
+}: {
+  tickets: Ticket[];
+  rules: DrawRulesV1;
+  title: string;
+  paper?: Paper;
+  meta?: SlipMeta;
+}) {
   const { t } = useTranslation();
   if (!tickets.length) return null;
   const pools = [rules.mainPool, ...rules.bonusPools];
+  const shown = tickets.slice(0, MAX_SLIPS);
+  const total = tickets.length;
   return (
-    <div className={`print-only ${css.slips}`} aria-hidden="true" data-testid="print-slips">
-      {tickets.slice(0, 40).map((tk, ti) => (
-        <div key={ti} className={css.slip}>
-          <strong>{title}</strong>
-          <div>{t('print.ticket', { n: ti + 1 })}</div>
-          {pools.map((p, pi) => {
-            const size = p.max - p.min + 1;
-            const on = new Set(tk.pools[pi] ?? []);
-            return (
-              <div key={pi} style={{ marginBlockStart: '2mm' }}>
-                <div className={css.slipGrid} style={{ ['--cols' as string]: pi === 0 ? rules.boardCols : Math.min(size, 10) }}>
-                  {Array.from({ length: size }, (_, i) => p.min + i).map((v) => (
-                    <span key={v} className={`${css.slipCell} ${on.has(v) ? css.slipCellOn : ''}`}>
-                      {p.zeroPad ? String(v).padStart(p.zeroPad, '0') : v}
+    <div className="print-only" aria-hidden="true" data-testid="print-slips" data-paper={normalizePaper(paper)}>
+      <style>{pageRule(normalizePaper(paper))}</style>
+      <div className={css.slips}>
+        {shown.map((tk, ti) => (
+          <div key={ti} className={css.slip} data-testid="print-slip">
+            <div className={css.slipHead}>
+              <strong>{title}</strong>
+              {meta?.slug ? <span className={css.slipSlug}>{meta.slug}</span> : null}
+            </div>
+            <div className={css.slipMeta}>
+              <span>{t('print.ticketOf', { n: ti + 1, total })}</span>
+              {meta?.costs?.[ti] ? <span>{t('print.price', { cost: meta.costs[ti] })}</span> : null}
+              {meta?.nextContestId != null ? <span>{t('print.next', { id: meta.nextContestId })}</span> : null}
+            </div>
+            {pools.map((p, pi) => {
+              const size = p.max - p.min + 1;
+              const on = new Set(tk.pools[pi] ?? []);
+              return (
+                <div key={pi} className={css.slipPool}>
+                  <div className={css.slipGrid} style={{ ['--cols' as string]: Math.min(pi === 0 ? rules.boardCols : size, 10) }}>
+                    {Array.from({ length: size }, (_, i) => p.min + i).map((v) => (
+                      <span key={v} className={`${css.slipCell} ${on.has(v) ? css.slipCellOn : ''}`}>
+                        {p.zeroPad ? String(v).padStart(p.zeroPad, '0') : v}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              );
+            })}
+            {rules.categoricalPools.map((cp) => (
+              <div key={cp.id} className={css.slipPool}>
+                <div className={css.slipGrid} style={{ ['--cols' as string]: Math.min(cp.values.length, 10) }}>
+                  {cp.values.map((v) => (
+                    <span key={v.code} className={`${css.slipCell} ${Number(tk.attributes?.[cp.id]) === v.code ? css.slipCellOn : ''}`}>
+                      {v.code}
                     </span>
                   ))}
                 </div>
               </div>
-            );
-          })}
-          {rules.categoricalPools.map((cp) => (
-            <div key={cp.id} style={{ marginBlockStart: '2mm' }}>
-              {cp.values.map((v) => (
-                <span key={v.code} className={`${css.slipCell} ${Number(tk.attributes?.[cp.id]) === v.code ? css.slipCellOn : ''}`} style={{ display: 'inline-block', minInlineSize: '7mm', marginInlineEnd: '1mm' }}>
-                  {v.code}
-                </span>
-              ))}
-            </div>
-          ))}
-          <div style={{ fontSize: '8pt', marginBlockStart: '2mm' }}>{t('print.mark')}</div>
-        </div>
-      ))}
+            ))}
+            <div className={css.slipFoot}>{t('print.mark')}</div>
+          </div>
+        ))}
+      </div>
+      {total > shown.length ? (
+        <p className={css.slipNote} data-testid="print-truncated">
+          {t('print.truncated', { shown: shown.length, total })}
+        </p>
+      ) : null}
     </div>
   );
+}
+
+/**
+ * `PrintSlips` bound to the current game: locale paper default, real ticket cost and next contest id.
+ * The element is memoized, so context updates that leave tickets, rules, paper and locale alone
+ * (worker progress, for example) do not rebuild up to 200 hidden slips.
+ */
+export function GameSlips({ paper }: { paper?: Paper }) {
+  const { rules, fmt, tickets, game, locale } = useGame();
+  const nextContestId = game ? game.lastContestId + 1 : undefined;
+  return useMemo(() => {
+    const costs = tickets.slice(0, MAX_SLIPS).map((tk) => fmt.cur(ticketPrice(rules, tk)));
+    const meta: SlipMeta = { slug: rules.slug, costs, ...(nextContestId != null ? { nextContestId } : {}) };
+    return <PrintSlips tickets={tickets} rules={rules} title={rules.displayName} paper={paper ?? paperForLocale(locale)} meta={meta} />;
+  }, [tickets, rules, fmt, nextContestId, paper, locale]);
 }

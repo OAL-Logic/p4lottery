@@ -6,7 +6,7 @@ import type { GenResult } from '../../engine/generate';
 import type { DiverseRank, RankResult, Msg } from '../../engine/rank';
 import type { ParamsMap, ResultMap } from '../../worker/protocol';
 import { useGame } from '../GameContext';
-import { Ball, Card, HonestyNotice, PickGrid, PrintSlips, RangeSlider, isRecommendKey, type PickState } from '../components';
+import { Ball, Card, GameSlips, HonestyNotice, PickGrid, RangeSlider, isRecommendKey, type PickState } from '../components';
 import { useOdds } from './hooks';
 import css from '../ui.module.css';
 
@@ -389,7 +389,7 @@ export default function XRay() {
         </div>
       ) : null}
       {canMirror(rules) && g.tickets.length ? <p className={`${css.small} ${css.muted}`}>{t('xray.mirrorNote')}</p> : null}
-      <PrintSlips tickets={g.tickets} rules={rules} title={rules.displayName} />
+      <GameSlips />
     </>
   );
 }

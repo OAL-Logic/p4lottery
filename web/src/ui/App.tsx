@@ -163,6 +163,30 @@ function currentDark(): boolean {
   return typeof window.matchMedia === 'function' && window.matchMedia('(prefers-color-scheme: dark)').matches;
 }
 
+/** `Offline · Cached Archive Active` while the browser is offline. */
+export function OfflineBanner({ online }: { online: boolean }) {
+  const { t } = useTranslation();
+  if (online) return null;
+  return (
+    <div className={`${css.banner} ${css.bannerOffline}`} role="status" data-testid="offline-banner">
+      {t('app.offline')}
+    </div>
+  );
+}
+
+/** Reload prompt for a waiting service worker. It never reloads by itself. */
+export function UpdateBanner({ onReload }: { onReload: () => void }) {
+  const { t } = useTranslation();
+  return (
+    <div className={css.banner} role="status" data-testid="update-banner">
+      {t('app.updateReady')}{' '}
+      <button type="button" className={css.btn} onClick={onReload}>
+        {t('app.reload')}
+      </button>
+    </div>
+  );
+}
+
 function Shell({ boot }: { boot: Boot }) {
   const { t, i18n } = useTranslation();
   const g = useGame();
@@ -394,15 +418,8 @@ function Shell({ boot }: { boot: Boot }) {
               <span dir="ltr">{sig}</span> · <span dir="ltr">{fmt.cur(rules.ticketCost)}</span>
             </p>
           </header>
-          {!g.online ? <div className={css.banner} role="status">{t('app.offline')}</div> : null}
-          {swUpdate ? (
-            <div className={css.banner} role="status">
-              {t('app.updateReady')}{' '}
-              <button type="button" className={css.btn} onClick={() => (window as unknown as { __p4UpdateSW?: (r: boolean) => void }).__p4UpdateSW?.(true)}>
-                {t('app.reload')}
-              </button>
-            </div>
-          ) : null}
+          <OfflineBanner online={g.online} />
+          {swUpdate ? <UpdateBanner onReload={() => (window as unknown as { __p4UpdateSW?: (r: boolean) => void }).__p4UpdateSW?.(true)} /> : null}
           {g.status === 'empty' ? (
             <div className={`${css.banner} ${css.bannerStale}`} role="status">
               {t('fresh.noDraws')}

@@ -272,6 +272,13 @@
   },
   "print": {
     "mark": "Markieren Sie diese Zahlen von Hand auf dem offiziellen Schein.",
-    "ticket": "Schein {{n}}"
+    "ticket": "Schein {{n}}",
+    "paper": "Papierformat",
+    "a4": "A4",
+    "letter": "Letter",
+    "truncated": "{{shown}} von {{total}} Scheinen werden angezeigt. Drucken Sie die übrigen Scheine in einem zweiten Durchgang.",
+    "next": "Nächste Ziehung: {{id}}",
+    "ticketOf": "Schein {{n}} / {{total}}",
+    "price": "Kosten: {{cost}}"
   }
 }
