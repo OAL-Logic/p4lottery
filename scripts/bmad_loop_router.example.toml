@@ -126,7 +126,7 @@ max_wait_hours = 6
 # TERMS OF USE. Read this before you enable a probe.
 #   - `agy-usage` runs the harness's own command, which contacts the vendor's account service.
 #     It is OFF unless you enable it. The router calls it at most once per `min_interval_s`
-#     (default 900). Reports say Antigravity enforces its terms with account actions. They also say
+#     (default 1800, never below 300). Reports say Antigravity enforces its terms with account actions. They also say
 #     that running the unmodified `agy` CLI is allowed, and that using its login token outside the
 #     official runtime is not. This project never reads a token. These are secondary sources: read
 #     the current official terms yourself, and leave the probe off if you are unsure.

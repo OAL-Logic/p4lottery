@@ -154,7 +154,7 @@ A probe reads the remaining quota from the harness itself. It sees all use of th
 - A missing, stale or failed probe means "unknown". The router never blocks on unknown. A failed probe prints one line and the router goes on.
 - `--usage` prints every probe bucket.
 - No probe reads a stored login token or calls a private endpoint.
-- `agy-usage` runs the `agy` command, which contacts the vendor's account service. It is off unless you enable it, and the router calls it at most once per `min_interval_s` (default 900). The other two probes only read files that the harness writes.
+- `agy-usage` runs the `agy` command, which contacts the vendor's account service. It is off unless you enable it, and the router calls it at most once per `min_interval_s` (default 1800, never below 300). The other two probes only read files that the harness writes.
 - Reports say Antigravity enforces its terms with account actions. They also say that running the unmodified `agy` CLI is allowed, and that using its login token outside the official runtime is not. These are secondary sources. Read the current official terms. If you are unsure, leave the probe off and use `[[limits]]`, which make no call.
 - To feed the Claude probe, set `statusLine` in your own Claude Code settings to `python3 scripts/claude_statusline_usage.py`. Add it to the `--settings` file of the dev tier for sessions that `bmad-loop` starts. The repo does not edit your settings.
 

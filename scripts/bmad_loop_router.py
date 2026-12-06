@@ -601,21 +601,43 @@ PROBE_TYPES = {"agy-usage": lambda spec, now: probe_agy(spec), "claude-statuslin
                "codex-sessions": probe_codex}
 
 
-_PROBE_CACHE: dict[str, tuple[float, list[dict]]] = {}
-# Probes that run a harness command are called at most once per interval (default 15 minutes),
-# so the router never polls an account service more often than that.
+REFRESH = False  # set from --refresh-probes
+PROBE_CACHE_FILE = ROOT / ".bmad-loop" / "probe-cache.local.json"  # git-ignored
+# Probes that run a harness command (they contact a vendor service) are rate limited:
+#   - one call per `min_interval_s` (default 30 minutes), shared by every router process
+#     through a cache file, so restarting the router never repeats a recent call;
+#   - never below 5 minutes, even if the config asks for less.
 COMMAND_PROBES = {"agy-usage"}
+DEFAULT_PROBE_INTERVAL_S = 1800
+MIN_PROBE_INTERVAL_S = 300
 
 
-def probe_buckets(cfg: dict, now: float) -> list[dict]:
+def _read_probe_cache() -> dict:
+    try:
+        return json.loads(PROBE_CACHE_FILE.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+
+
+def _write_probe_cache(cache: dict) -> None:
+    try:
+        PROBE_CACHE_FILE.parent.mkdir(parents=True, exist_ok=True)
+        PROBE_CACHE_FILE.write_text(json.dumps(cache), encoding="utf-8")
+    except OSError:
+        pass
+
+
+def probe_buckets(cfg: dict, now: float, refresh: bool = False) -> list[dict]:
     """Run every configured probe. A probe that fails is reported and skipped, never fatal."""
     buckets = []
     for spec in cfg.get("probes", []):
         key = json.dumps(spec, sort_keys=True)
-        interval = float(spec.get("min_interval_s", 900))
-        if spec.get("type") in COMMAND_PROBES and key in _PROBE_CACHE and now - _PROBE_CACHE[key][0] < interval:
-            buckets += _PROBE_CACHE[key][1]
-            continue
+        interval = max(MIN_PROBE_INTERVAL_S, float(spec.get("min_interval_s", DEFAULT_PROBE_INTERVAL_S)))
+        if spec.get("type") in COMMAND_PROBES:
+            hit = _read_probe_cache().get(key)
+            if hit and 0 <= now - hit["at"] < interval and not (refresh and now - hit["at"] >= MIN_PROBE_INTERVAL_S):
+                buckets += hit["buckets"]
+                continue
         fn = PROBE_TYPES.get(spec.get("type"))
         if not fn:
             print(f"  probe: unknown type '{spec.get('type')}' (known: {', '.join(PROBE_TYPES)})")
@@ -623,7 +645,9 @@ def probe_buckets(cfg: dict, now: float) -> list[dict]:
         try:
             got = fn(spec, now)
             if spec.get("type") in COMMAND_PROBES:
-                _PROBE_CACHE[key] = (now, got)
+                cache = _read_probe_cache()
+                cache[key] = {"at": now, "buckets": got}
+                _write_probe_cache(cache)
             buckets += got
         except (OSError, ValueError, KeyError, subprocess.SubprocessError) as exc:
             print(f"  probe {spec.get('type')} failed ({type(exc).__name__}: {exc}); ignoring it")
@@ -776,7 +800,7 @@ def print_usage(cfg: dict) -> None:
     if not limits and not cfg.get("probes"):
         print("No [[limits]] or [[probes]] in the config.")
         return
-    for b in probe_buckets(cfg, now):
+    for b in probe_buckets(cfg, now, refresh=REFRESH):
         reset = f", resets {datetime.fromtimestamp(b['reset']):%m-%d %H:%M}" if b["reset"] else ""
         floor = float(cfg["probe_policy"][f"min_remaining_{b['window']}"])
         flag = " BLOCKED" if b["remaining"] < floor and not (b["reset"] and b["reset"] <= now) else ""
@@ -871,6 +895,8 @@ def main() -> int:
     ap.add_argument("--allow-concurrent", action="store_true",
                     help="start tickets even when another bmad-loop run is live (can pick the same ticket)")
     ap.add_argument("--usage", action="store_true", help="print usage against [[limits]], then exit")
+    ap.add_argument("--refresh-probes", action="store_true",
+                    help="allow --usage to refresh a command probe once its cache is older than 5 minutes")
     ap.add_argument("--no-limits", action="store_true", help="ignore [[limits]] for this run")
     ap.add_argument("--backfill", action="store_true", help="import past bmad-loop runs into the history, then exit")
     ap.add_argument("--force", action="append", default=[], metavar="REF=TIER", help="fixed tier index")
@@ -889,6 +915,8 @@ def main() -> int:
             print_suggestions(cfg, records)
         return 0
     if args.usage:
+        global REFRESH
+        REFRESH = args.refresh_probes
         print_usage(cfg)
         return 0
     adaptive_on = args.adaptive or bool(cfg.get("adaptive", {}).get("enabled"))
