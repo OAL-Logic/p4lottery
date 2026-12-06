@@ -1,5 +1,7 @@
 ---
 id: SPEC-epic-6-remediation
+status: consolidated-into-epic-12
+consolidated_into: ../../planning-artifacts/epics.md#epic-12-epics-36-retrospective-remediation
 companions:
   - remediation-scope.md
   - ../../implementation-artifacts/epic-6-context.md
@@ -8,7 +10,7 @@ sources:
   - ../../implementation-artifacts/epic-6-retro-2026-12-05.md
 ---
 
-> **Canonical contract.** This SPEC and the files in `companions:` are the complete, preservation-validated contract for what to build, test, and validate. Source documents listed in frontmatter are for traceability — consult them only if you need narrative rationale or prose color this contract intentionally omits.
+> **Consolidated into Epic 12 (`2026-12-05`, SCP-2026-12-05).** **Epic 12** (`Stories 12.5` and `12.6` in `_bmad-output/planning-artifacts/epics.md` and `sprint-status.yaml`) is the sole active tracking and scheduling unit for these fixes. This SPEC and `remediation-scope.md` remain as technical reference companions. Note: the four obsolete v10 `6-1..6-4` stubs mentioned in `CAP-5` were already removed in commit `e5f0da5`.
 
 # Epic 6 Web PWA Remediation & Hardening
 

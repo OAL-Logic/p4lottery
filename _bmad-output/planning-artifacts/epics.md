@@ -13,6 +13,11 @@ inputDocuments: [
   '_bmad-output/planning-artifacts/architecture/web-pwa-architecture.md',
   '_bmad-output/planning-artifacts/architecture/web-pwa-contracts.md',
   '_bmad-output/planning-artifacts/architecture/architecture-lottery-engine-2026-11-27/ARCHITECTURE-SPINE.md',
+  '_bmad-output/specs/spec-empirical-bias-and-validation-upgrades/SPEC.md',
+  '_bmad-output/specs/spec-lottery-observatory/SPEC.md',
+  '_bmad-output/specs/spec-pattern-flow-dashboard-and-chat/SPEC.md',
+  '_bmad-output/specs/spec-epic-5-remediation/SPEC.md',
+  '_bmad-output/specs/spec-epic-6-remediation/SPEC.md',
   'DESIGN.md',
   'EXPERIENCE.md'
 ]
@@ -113,17 +118,23 @@ UX-DR7: Adhere to "Forensic Neon" color palette across TUI and App.
 - FR15: Epic 4 Story 4.4 - Intelligence Narrative Obsidian Export
 - FR16: Epic 1 Story 1.1 - Post-Quantum Gateway Middleware
 - FR17: Epic 1 Story 1.4 - Sovereign Local Hashing
-- FR18: Epic 4 Story 4.1 - Immutable Forensic Audit Ledger
+- FR18: Epic 1 Story 1.5 - Zero-Downtime Crypto Rotation
 - FR19: Epic 1 Story 1.3 - Quantum Distillation Sidecar
 
 ## Epic List
 
-### Epic 0: Pre-Public v10.0 Baseline (Historical — Done)
-**Goal**: Archived pre-public internal milestone (`v10.0.0`, `2026-05-14`; superseded by the `0.1.0` public SemVer restart on `2026-11-27`, see `CHANGELOG.md` and `docs/CHANGELOG-legacy.md`). Summarizes the already-shipped cognitive narrative/Kelly core, 100+ vectorized filters, Go–Python bridge, TUI cockpit prototypes, sequential deep models (`v10-epic-7`), and regime/environmental telemetry modules (`v10-epic-8`).
+> **Execution Priority & Sequencing (Course Correction `2026-12-05` — see `sprint-change-proposal-2026-12-05.md`):**
+> All numeric Epic IDs (`epic-1`–`epic-15`) remain unchanged to preserve git, retrospective, and story traceability. Active execution follows this priority queue:
+> 1. **Finish Epic 7** (`7-4` `ready-for-dev`)
+> 2. **Pull Epic 11 ahead** (`11-1`–`11-6`, Shared-Core Remediation from Epics 1 & 2 Retrospectives) immediately after Story `7-4`, ahead of Epics 8–10. *(Tracker note: `sprint_plan.py` sorts `development_status` numerically; stage `11-1` to `ready-for-dev` as soon as `7-4` closes so `sprint_plan.py status` routes to Epic 11 ahead of `8-1`.)*
+> 3. **Resume Web PWA & Backlog:** **Epic 8** → **Epic 9** → **Epic 10** → **Epic 12** → **Epics 13–15**.
+
+### Historical Baseline (v10.0 Pre-Public — Archived)
+**Goal**: Archived pre-public internal milestone (`epic-0` in `historical_sprints`; `v10.0.0`, `2026-05-14`; superseded by the `0.1.0` public SemVer restart on `2026-11-27`, see `CHANGELOG.md` and `docs/CHANGELOG-legacy.md`). Summarizes the already-shipped cognitive narrative/Kelly core, 100+ vectorized filters, Go–Python bridge, TUI cockpit prototypes, sequential deep models (`v10-epic-7`), and regime/environmental telemetry modules (`v10-epic-8`).
 
 ### Epic 1: The Resonance Bridge (Foundation)
 **Goal**: Synchronize the engine with physical planetary and quantum entropy sources via a secure Go Gateway hub.
-**FRs covered**: FR1, FR2, FR4, FR16, FR17, FR19.
+**FRs covered**: FR1, FR2, FR4, FR16, FR17, FR18, FR19.
 
 ### Epic 2: The Oracle’s Retina (Spatial Visualization)
 **Goal**: Visually explore the "Resonance Intersection" in a 3D high-dimensional manifold across TUI and App.
@@ -135,15 +146,27 @@ UX-DR7: Adhere to "Forensic Neon" color palette across TUI and App.
 
 ### Epic 4: The Asset Class Factory (Forensic Integrity)
 **Goal**: Manage "Justified Numbers" backed by a deterministic, immutable audit trail and optimized bet sizing.
-**FRs covered**: FR11, FR12, FR13, FR14, FR15, FR18.
+**FRs covered**: FR11, FR12, FR13, FR14, FR15.
 
 ### Epic 5: Prophet Synthesis (Interface & Intelligence)
 **Goal**: Integrate the full analytical depth and GUI capabilities of LottoProphet as a cross-platform desktop alternative.
 **FRs covered**: FR20, FR21, FR22, FR23, FR24.
 
+### Epics 6–15 Overview Index
+- **Epic 6:** Global Lottery Observatory Shell, Multi-Language SSG & Resilient Draw Archive *(done)*
+- **Epic 7:** Off-Main-Thread Statistical Diagnostics, Bet-Slip X-Ray & Smart Filter Studio *(in-progress — finish `7-4` next)*
+- **Epic 11 *(Pulled Ahead — Next after Epic 7)*:** Shared-Core Remediation from the Epic 1 & Epic 2 Retrospectives
+- **Epic 8:** Verified Covering Wheel Lab, Full-History Checker & Monte Carlo Simulator
+- **Epic 9:** Hypergeometric Odds/Tax Calculators, Offline Paper-Trade Vault & A4 Printable Slips
+- **Epic 10:** CLI Internationalization & Multilingual Repository Documentation
+- **Epic 12:** Epics 3–6 Retrospective Remediation
+- **Epic 13:** Empirical Lottery Bias Remediation, Anti-Crowd Scorer & Validation Stack
+- **Epic 14:** Exploratory Global Lottery Observatory (Waves 1–3)
+- **Epic 15:** Pattern Flow Dashboard, Hypothesis Chat Workbench & Local MCP Server
+
 ---
 
-## Epic 0: Pre-Public v10.0 Baseline (Historical — Done)
+## Historical Baseline: Pre-Public v10.0 (Archived — Done)
 
 **Status:** `done` (Closed historical baseline — completed `2026-05-14`; retired individual v10 story files removed `2026-12-05` to eliminate prefix collisions with active Epics 1–8).  
 **Traceability:** Preserved in `historical_sprints` in `_bmad-output/implementation-artifacts/sprint-status.yaml`, `_bmad-output/implementation-artifacts/legacy-v10-golden-master-report-2026-05-14.md`, and `docs/CHANGELOG-legacy.md`.
@@ -213,6 +236,19 @@ So that my private vibrational inputs (Name/Birth Date) never leave my device.
 **When** the "Capture" button is triggered
 **Then** the BLAKE2b hash must be calculated on-device
 **And** only the resulting fingerprint is transmitted to the gateway.
+
+### Story 1.5: Zero-Downtime Crypto Rotation
+
+As a **Swarm Architect**,
+I want to rotate cryptographic algorithms and keys without interrupting the live swarm,
+So that the platform remains secure from quantum threats without predictive downtime.
+
+**Acceptance Criteria:**
+
+**Given** the Go Gateway `PQCMiddleware` and `CryptoRegistry`
+**When** a key or algorithm rotation event is triggered during active sessions
+**Then** the gateway must support versioned overlapping validity for old and new hybrid key pairs (`X25519` / `ML-KEM-768` / `ML-DSA-44`) without dropping live trajectories (`FR18`)
+**And** broadcast a `ROTATION_EVENT` signal to the Telemetry Hub.
 
 ## Epic 2: The Oracle’s Retina (Spatial Visualization)
 
@@ -505,7 +541,7 @@ class LogEmitter(QObject):
 - **FR28 (Regional Analytical Slices):** Support US matrix-era date filtering, EU day-of-week splits (e.g., Tue vs. Fri) & rolling windows (`20/50/100/All`), and Asia combinatorial metrics (AC value, span, digit/root sums).
 - **FR29 (3-State Pick Grid & Dual-Pool Anchors):** Cycle numbers across main and bonus pools through `Variable → Fixed → Excluded` (plus categorical chips for Dia de Sorte and mirror-ticket hook for Lotomania `00–99`).
 - **FR30 (Histogram-Overlaid Filter Sliders & 4-Pillar Adherence Scorer):** Adjust dual-thumb combinatorial filter bounds overlaid on empirical historical histograms with a 1-click `"Recommended"` p10–p90 snap, and rank/score candidates via the transparent 4-pillar scorer (`cycle 30%`, `repetition 25%`, `delay 20%`, `structure 25%`) emitting per-ticket `reasons[]`/`warnings[]`.
-- **FR31 (Verified $C(v,k,t,m)$ Covering Wheels & Budget/Key Modes):** Construct mathematically verified covering wheels (`full`, `abbreviated`, `key`, `budget`) from build-compiled MIT `WynandVStaden/covering-design-records` `CoveringDesignV1` tables storing 0-based indices (`0..v-1`), explicit secondary/categorical attachment (`fixed`/`round-robin`/`cartesian`), recoverable `WHEEL_DESIGN_UNAVAILABLE` errors, and exact ticket counts/cost savings vs. full wheels.
+- **FR31 (Verified $C(v,k,t,m)$ Covering Wheels & Budget/Key Modes):** Construct mathematically verified covering wheels (`full`, `abbreviated`, `key`, `budget`) from build-compiled exhaustively verified `CoveringDesignV1` tables (`web/public/data/covering/`, `source: 'mit-records' | 'generated-verified'`, with optional MIT `WynandVStaden/covering-design-records` component ingest and `recordSize` annotation) storing 0-based indices (`0..v-1`), explicit secondary/categorical attachment (`fixed`/`round-robin`/`cartesian`), recoverable `WHEEL_DESIGN_UNAVAILABLE` errors, and exact ticket counts/cost savings vs. full wheels.
 - **FR32 (3-Step Live Wheel Walkthrough & Guarantee Simulator):** Execute `Pick → Generate → Check` with a `"Draw another simulated result"` button proving the conditional $t$-if-$m$ guarantee live on highlighted wheel tickets.
 - **FR33 (*"Have My Numbers Ever Won?"* Full-History Checker):** Scan any single or multi-pick ticket (including bonus pools, categorical attributes, and multi-draw sub-draws) against every draw since Draw #1 using per-draw `matrixEra` ruleset lookup, reporting exact tier-by-tier hit counts and draw dates.
 - **FR34 (Historical Strategy Backtesting & Monte Carlo EV Simulation):** Run multi-era historical backtests (per-draw `matrixEra` lookup) and `O(1)` streaming 100,000-trial Monte Carlo EV convergence simulations safely on desktop and mobile (capping above-100k stress runs on constrained devices with an inline notice) off-main-thread with streaming `PROGRESS`, macrotask `~40 ms` cooperative `CANCEL`, and `SplitMix64` stochastic parity.
@@ -516,6 +552,8 @@ class LogEmitter(QObject):
 - **FR39 (Offline PWA & Portable Vault Backup):** Operate cached games and tools 100% offline via tiered `vite-plugin-pwa@2.0.0` caching (`Precache` shell/fonts/rules, `NetworkFirst` draws, `CacheFirst` wheels) + Dexie 4 (6 stores + `Map` fallback + `navigator.storage?.persist?.()`), and export/import merge-default `VaultExportV1` JSON (with `BroadcastChannel` multi-tab sync) and PII-free compressed `#v1=` URL-hash ticket packs (`UrlPackPayloadV1`, `<= 4 KB` cap).
 
 ### Non-Functional Requirements (Web PWA)
+
+> **Scope Note:** `NFR8`–`NFR16` below apply strictly to the Web PWA (`web/`) and are distinct from legacy Desktop v11.1 `NFR8`/`NFR9` in `_bmad-output/planning-artifacts/architecture.md`.
 
 - **NFR8 (Static Hosting Envelope):** Published site strictly `< 1 GB` (`< 50 MB` initial artifact budget) and fits GitHub Pages' `100 GB/month` soft bandwidth envelope; zero backend servers, zero custom HTTP headers (`SharedArrayBuffer`/`coi-serviceworker` not required for default bundle; `AD-9`).
 - **NFR9 (UI Responsiveness & Cooperative Cancellation):** All heavy compute (`INIT`, `ANALYZE`, `GENERATE`, `RANK`, `EVER_WON`, `BACKTEST`, `MONTE_CARLO`, `WHEEL`, `CANCEL`) runs in pure-TS Web Workers (with lazy dynamic `import()` chunked main-thread fallback; UI never imports `web/src/engine/` directly), fencing every request/response with `(jobId, gameSlug, datasetRevision)`, loading draws solely via `web/src/storage/` (`INIT` once per revision), yielding to the macrotask queue (`setTimeout(resolve, 0)` / `MessageChannel`) every `~40 ms` for prompt `CANCEL`, and using latest-wins superseding on `RANK`/`GENERATE` (`AD-2`).
@@ -532,7 +570,7 @@ class LogEmitter(QObject):
 - **Starter Template (Epic 6 Story 6.1):** Initialize monorepo `web/` with `node >= 22.12.0` (`npm`), `vite@8.4.0`, `react`/`react-dom@19.3.1`, `typescript@5.x` (strict mode), `vitest@4.x`, `react-i18next@18.0.3`, `i18next@27.2.10`, `dexie@4.4.7`, `vite-plugin-pwa@2.0.0`, CSS Modules (`*.module.css`) + `DESIGN.md` tokens, and self-hosted `.woff2` Observatory fonts (zero external font CDNs, zero `comlink`, zero Pyodide in default bundle; Phase 2 opt-in `pyodide@314.0.8` ML Lab deferred per `AD-9`).
 - **Pre-Lock Live GitHub Actions Feed-Availability Probe:** Build and run a probe script generating `FeedProbeReportV1` across candidate global lottery endpoints to verify which official feeds are non-WAF-blocked from Actions runners before locking automated sync workflows (`AD-6`).
 - **Contract Export & Parity Pipeline (`web/scripts/`):** Export `DrawRulesV1` JSON and `parity-fixture.v1.json` from Python `engine/adapters/`, enforce `<cc>/<game>` canonical internal keys vs. `<cc>-<game>` URL/filename slugs via `toUrlSlug()`/`fromUrlSlug()`, and run Python-vs-TS golden-master parity tests in CI (`AD-3`).
-- **MIT Covering-Design Build Compiler:** Compile compact verified `CoveringDesignV1` (`index.json` + `<id>.json`) tables storing 0-based block indices (`0..v-1`) from MIT-licensed `WynandVStaden/covering-design-records` (~960 KB source), supporting explicit secondary/categorical attachment (`fixed`/`round-robin`/`cartesian`) and recoverable `WHEEL_DESIGN_UNAVAILABLE` errors (`AD-4`).
+- **Verified Covering-Design Build Compiler (`AD-4`):** Compile compact, exhaustively verified `CoveringDesignV1` (`web/public/data/covering/index.json` + `<id>.json`) tables storing 0-based block indices (`0..v-1`) via `web/scripts/build-covering-designs.mjs` — ingesting MIT `WynandVStaden/covering-design-records` component files when supplied via `COVERING_RECORDS_DIR` (`source: 'mit-records'`) and annotating `recordSize` from MIT `data/*.tsv`, and otherwise constructing exhaustively verified greedy covers with redundancy removal (`source: 'generated-verified'`), supporting explicit secondary/categorical attachment (`fixed`/`round-robin`/`cartesian`) and recoverable `WHEEL_DESIGN_UNAVAILABLE` errors (`AD-4`).
 - **Zero-Dependency Typed `postMessage` Worker RPC:** Implement discriminated unions (`INIT`, `ANALYZE`, `GENERATE`, `RANK`, `EVER_WON`, `BACKTEST`, `MONTE_CARLO`, `WHEEL`, `CANCEL` → `PROGRESS`, `RESULT`, `ERROR`, `CANCELLED`) fenced by `(jobId, gameSlug, datasetRevision)`, `web/src/storage/` as sole draw loader (`INIT` once per revision), macrotask `~40 ms` yields (`setTimeout(resolve, 0)` / `MessageChannel`), latest-wins `RANK`/`GENERATE`, and lazy dynamic `import()` `MainThreadChunkedExecutor` fallback in `web/src/worker/client.ts` (`AD-2`).
 - **Single Storage Repository Facade (`web/src/storage/`):** Encapsulate Dexie 4 (6 stores: `games`, `presets`, `analyses` keyed by `(gameSlug, datasetRevision)`, `settings`, `cache`, `metadata`) + in-memory `Map` fallback, `navigator.storage?.persist?.()`, `localStorage['p4_theme']` pre-paint mirror, merge-default `VaultExportV1` (`presets` + `settings`) + `BroadcastChannel` multi-tab sync, and `#v1=` `UrlPackPayloadV1` (`<= 4 KB` cap) (`AD-7`).
 - **Zero-Bloat GitHub Pages CI/CD:** Deploy via `actions/configure-pages` → `actions/upload-pages-artifact` (`retention-days: 1`) → `actions/deploy-pages` with incremental snapshots persisted exclusively on a **single-commit force-pushed orphan `data` branch** ingested into `web/public/data/` at CI build time (never browser-fetched from GitHub Releases), `workflow_dispatch` manual sync trigger, cadence-derived stale-feed alerts, and tiered `vite-plugin-pwa@2.0.0` caching (`Precache` shell/fonts/rules, `NetworkFirst` draws, `CacheFirst` wheels) (`AD-6`).
@@ -581,7 +619,7 @@ class LogEmitter(QObject):
 **FRs covered:** FR27, FR28, FR29, FR30.
 
 ### Epic 8: Verified Covering Wheel Lab, Full-History Checker & Monte Carlo Simulator
-**Goal:** Users construct mathematically verified $C(v,k,t,m)$ covering wheels (compiled from MIT `covering-design-records` with 0-based indices, explicit secondary/categorical attachment, and recoverable `WHEEL_DESIGN_UNAVAILABLE` handling) with exact cost-savings vs. full wheels on `?view=wheels`, prove conditional win guarantees live via `"Draw another simulated result"`, run 1-click *"Have My Numbers Ever Won?"* scans since Draw #1 (per-draw `matrixEra` lookup) on `?view=ever-won`, and execute cancellable `O(1)` streaming 100,000-trial Monte Carlo EV simulations (Jetsam-safe on mobile) and historical backtests.
+**Goal:** Users construct mathematically verified $C(v,k,t,m)$ covering wheels (compiled via `web/scripts/build-covering-designs.mjs` into `web/public/data/covering/` with 0-based indices, exhaustively verified `mit-records` / `generated-verified` provenance, explicit secondary/categorical attachment, and recoverable `WHEEL_DESIGN_UNAVAILABLE` handling) with exact cost-savings vs. full wheels on `?view=wheels`, prove conditional win guarantees live via `"Draw another simulated result"`, run 1-click *"Have My Numbers Ever Won?"* scans since Draw #1 (per-draw `matrixEra` lookup) on `?view=ever-won`, and execute cancellable `O(1)` streaming 100,000-trial Monte Carlo EV simulations (Jetsam-safe on mobile) and historical backtests.
 **FRs covered:** FR31, FR32, FR33, FR34.
 
 ### Epic 9: Hypergeometric Odds/Tax Calculators, Offline Paper-Trade Vault & A4 Printable Slips
@@ -704,16 +742,16 @@ So that I can explore play styles and inspect per-ticket rationales without ever
 
 ## Epic 8: Verified Covering Wheel Lab, Full-History Checker & Monte Carlo Simulator
 
-### Story 8.1: MIT `covering-design-records` Build-Time Compiler & Verified $C(v,k,t,m)$ Wheel Engine
+### Story 8.1: Verified Covering Design Build-Time Compiler & $C(v,k,t,m)$ Wheel Engine
 
 As a combinatorial player building lottery wheels,
-I want mathematically verified covering designs compiled from an open MIT repository rather than unverified random closures,
+I want mathematically verified covering designs compiled at build time with exhaustive verification rather than unverified random closures,
 So that every wheel's ticket count, cost savings, secondary-pool attachments, and $t$-if-$m$ guarantee are provably accurate.
 
 **Acceptance Criteria:**
-- **Given** MIT-licensed `WynandVStaden/covering-design-records` source tables (~960 KB source, `AD-4`)
-- **When** `web/scripts/compile-wheels.ts` runs at build time
-- **Then** it emits compact verified `CoveringDesignV1` JSON files (`web/public/data/wheels/index.json` + `<id>.json`, direct records plus recipe-derived verified constructions) storing **0-based block indices (`0..v-1`)** mapping into the sorted user selection of the primary pool, with verification checksums and conditional-guarantee metadata, staying well within GitHub Pages' 1 GB site limit
+- **Given** the build-time compiler `web/scripts/build-covering-designs.mjs` and optional local `COVERING_RECORDS_DIR` (MIT `WynandVStaden/covering-design-records` `data/*.tsv` record-size tables and component files when supplied, `AD-4`)
+- **When** `web/scripts/build-covering-designs.mjs` runs at build time
+- **Then** it emits compact, exhaustively verified `CoveringDesignV1` JSON files (`web/public/data/covering/index.json` + `<id>.json`) matching `web/src/contracts/index.ts`, storing **0-based block indices (`0..v-1`)** mapping into the sorted user selection of the primary pool, `verified: true`, `source: 'mit-records' | 'generated-verified'` (ingesting verified component files when `COVERING_RECORDS_DIR` is supplied, annotating `recordSize` from MIT `data/*.tsv` when known, and otherwise constructing exhaustively verified greedy covers with redundancy removal), staying well within GitHub Pages' 1 GB site limit
 - **And** the `WHEEL` worker handler supports `full`, `abbreviated` (verified $C(v,k,t,m)$ lookup), `key` (fixed anchors), and `budget`-constrained wheel modes across supported archetypes, attaching secondary/categorical picks for multi-pool or categorical games via an explicit user-selected strategy (`fixed`, `round-robin`, or `cartesian`), calculating exact ticket counts and cost savings vs. a full wheel, and returning a recoverable `RpcError` (`code: 'WHEEL_DESIGN_UNAVAILABLE'`) whenever no verified design exists for a requested `(v, k, t, m)` tuple rather than substituting an unverified random closure (`AD-4`).
 
 ### Story 8.2: 3-Step Interactive Covering Wheel Lab & Live Conditional-Guarantee Simulator
@@ -813,6 +851,7 @@ So that every release meets WCAG 2.2 AA+, multi-archetype accuracy, RTL parity, 
 ## Epic 10: CLI Internationalization & Multilingual Repository Documentation
 
 **Goal:** Enable international users to operate the `./p4lottery` CLI in English, Portuguese (`pt_br`), Simplified Chinese (`zh_cn`), Spanish (`es`), French (`fr`), and German (`de`) via a global `--locale` / `P4_LOCALE` mechanism backed by parity-tested YAML catalogs, and provide a Simplified Chinese `README.zh-CN.md` with a GitHub-standard language switcher.
+**Source:** Operator CLI internationalization & multilingual documentation scope (commit `44f828a`), grounded in `engine/i18n/` and `AGENTS.md` (Single Canonical CLI & Documentation Language Policy).
 
 ### Story 10.1: Expand `engine/i18n` Locale Catalogs (`zh_cn`, `es`, `fr`, `de`) & Parity Test Suite
 
@@ -973,7 +1012,8 @@ So that optional dependencies never break core tests, sockets do not leak, and E
 ## Epic 12: Epics 3–6 Retrospective Remediation
 
 **Goal:** Close the remaining open defects, PII/architecture guardrails, CI coverage gaps, and documentation drifts surfaced by the Epic 3, Epic 4, Epic 5, and Epic 6 retrospectives (`epic-3-retro-2026-12-05.md` through `epic-6-retro-2026-12-05.md`).
-**Source:** Action items 16–39 in `_bmad-output/implementation-artifacts/sprint-status.yaml` (plus remaining spec reconciliation items 6 and 14 from Epics 1–2). Stale v10 story files previously listed in items 24, 32, and 39 were removed on `2026-12-05` and summarized in Epic 0.
+**Source:** Action items 16–39 in `_bmad-output/implementation-artifacts/sprint-status.yaml` (plus remaining spec reconciliation items 6 and 14 from Epics 1–2). Stale v10 story files previously listed in items 24, 32, and 39 were removed on `2026-12-05` (`e5f0da5`) and summarized in the archived v10.0 Historical Baseline.
+**Reference Companions:** `_bmad-output/specs/spec-epic-5-remediation/` (technical reference for Stories `12.3`, `12.4`, `12.6`) and `_bmad-output/specs/spec-epic-6-remediation/` (technical reference for Stories `12.5`, `12.6`). Epic 12 is the sole active tracking unit.
 **Cross-cutting requirements:** Comply with the No-PII policy (`AGENTS.md`, `docs/agents/pii-policy.md`) and validate engine/strategy/desktop/web changes across at least 3 distinct game archetypes (`br/mega-sena` 6/60, `br/lotofacil` 15/25, `us/powerball` 5/69+1/26).
 
 ### Story 12.1: Swarm Hibernation Lifecycle, Distillation Fallback & Store Guards
@@ -1050,7 +1090,7 @@ So that user-imported histories are never overwritten and static bundle invarian
 - **Given** `.github/workflows/web-pages.yml:44-50`
 - **When** the workflow checks the `data` branch before building Pages
 - **Then** it pins `refs/heads/data` in `git ls-remote`, fails on non-2 exit codes (matching `web-data-sync.yml:53-67`), and removes the redundant `web/scripts/export-draw-rules.py` path filter
-- **And** `P4Storage.loadGame()` in `web/src/storage/index.ts` preserves explicit user CSV/JSON imports (`source=import`) even when `lastContestId < bundledLast`, verified by a regression test in `web/tests/storage.test.ts`
+- **And** `P4Storage.loadGame()` in `web/src/storage/index.ts` preserves explicit user CSV/JSON imports (`source=import`) even when `lastContestId < bundledLast`, Settings displays an active-import indicator with a "Reset to official archive" control that restores official draws and invalidates cached analyses, `parseJson` strips leading UTF-8 BOM bytes cleanly, and regression tests in `web/tests/storage.test.ts` cover all three behaviors
 - **And** missing Epic 6 Settings, Storage, Game, and Month keys in `web/src/i18n/locales/{pt-BR,es,fr,de}.json` are translated and `web/tests/site.test.tsx` fails on untranslated `en-US.json` key drift
 - **And** `web/scripts/verify-dist.mjs` (or Vitest) automatically enforces zero runtime `web/src/ui` -> `web/src/engine` imports and engine-free entry chunks (`DW-22`).
 
@@ -1068,3 +1108,285 @@ So that planning documents, story headers, and retro boundaries stay consistent 
 - **Then** Story 1.1–1.3, 2.1–2.4, 3.1–3.5, 4.1–4.4, and 5.1–5.5 ACs reflect as-built Phase 1 / library-primitive / local-only `desktop/src/` boundaries (including `FR18` SHA-256 ledger scope, legacy Expo/TUI vs. Epics 6–9 Web PWA scoping, and explicit integration decisions for Epics 3 & 4)
 - **And** completed story headers (`1-1`..`1-3`, `2-1`, `3-1`) match `sprint-status.yaml` (`done`)
 - **And** `web-pwa-architecture.md` and `web-pwa-contracts.md` match Epic 6 as-built contracts (`56` routes with `?view=`, `web/scripts/`, `6` Dexie stores, `draws[].pools[][]`, `latestContestId: 0` for empty snapshots).
+
+---
+
+## Epic 13: Empirical Lottery Bias Remediation, Anti-Crowd Scorer & Validation Stack
+
+**Goal:** Repair finite-population uniformity math, crowd-avoidance / lag-1 behavioral inversions, and multi-strategy backtest data-snooping controls in place across `engine/` and `./p4lottery`.
+**Source:** `_bmad-output/specs/spec-empirical-bias-and-validation-upgrades/SPEC.md` (`CAP-1`–`CAP-6`) and `stories.yaml` (companion: `brownfield-remediation.md`, `docs/research/empirical-lottery-bias-and-validation-studies.md`).
+**Cross-cutting requirements:** Repair in place (no parallel v2 shadow modules), single canonical `./p4lottery` CLI, pari-mutuel honesty gate, zero PII (`scripts/check_no_pii.py`), and verification across at least 3 distinct archetypes (`br/mega-sena` 6/60, `br/lotofacil` 15/25, `us/powerball` 5/69+1/26).
+
+### Story 13.1: Add `payout_structure` Metadata Across `DrawRules` & All Adapters
+
+As an analytical player using anti-crowd expected-value features,
+I want every registered lottery adapter to declare its payout structure (`parimutuel`, `hybrid`, or `fixed`),
+So that fixed-odds games suppress EV crowd multipliers and hybrid games scope anti-crowd claims to pari-mutuel tiers only (`CAP-1`).
+
+**Acceptance Criteria:**
+- **Given** `DrawRules` and all registered BR, US, and EU adapters under `engine/adapters/`
+- **When** payout metadata is loaded for any game
+- **Then** every adapter exposes a valid `payout_structure` (`parimutuel`, `hybrid`, or `fixed`) and optional `parimutuel_tiers`
+- **And** fixed-odds games suppress or warn on EV claims, while hybrid games explicitly scope anti-crowd protection to pari-mutuel prize tiers.
+
+### Story 13.2: Repair Per-Ball Popularity/Lag-1 Weights & Isolate Opt-In Regional Priors
+
+As a player using anti-crowd scoring across global games,
+I want research-grounded per-ball popularity and recency weights with unverified cultural priors isolated behind an opt-in adapter hook,
+So that default scoring avoids contradictory heuristics and clearly labels regional priors (`CAP-2`, `CAP-3`).
+
+**Acceptance Criteria:**
+- **Given** `crowd_avoidance.py` and `nash_equilibrium.py` in `engine/strategies/`
+- **When** per-ball anti-crowd weights are computed
+- **Then** `crowd_avoidance.py` applies adaptive calendar bias (`1–31` only when pool ceiling $> 31$, plus `1–12` month tier), normalized bet-slip row decay, a mild contrarian boost strictly for individual `lag-1` numbers, a penalty for multi-week hot streaks, and zero trailing-`0` penalty, while `nash_equilibrium.py` delegates directly to `crowd_avoidance`
+- **And** unverified regional cultural priors live strictly inside opt-in jurisdiction adapter hooks carrying an `unverified empirical prior` provenance label
+- **And** unit tests verify behavior across `br/mega-sena` (6/60), `br/lotofacil` (15/25), and `us/powerball` (5/69+1/26).
+
+### Story 13.3: Build Ticket-Level Anti-Crowd Post-Scorer & Wire Into CLI
+
+As a `./p4lottery` user generating or ranking candidate tickets,
+I want a ticket-level anti-crowd post-scorer and `--regional-priors` opt-in wired into core CLI commands,
+So that geometrically crowded slips and exact historical winners are penalized across any grid layout (`CAP-3`, `CAP-4`).
+
+**Acceptance Criteria:**
+- **Given** a candidate ticket and game layout (`board_cols`)
+- **When** the ticket-level anti-crowd post-scorer evaluates candidates in `./p4lottery suggest`, `combo-rank`, `wheel`, and `observatory`
+- **Then** it computes multiplicative unpopularity ($\prod F_i$), flags/penalizes geometric diagonal, vertical, and full-row patterns, and blocks or heavily penalizes exact historical winning combinations
+- **And** `--regional-priors` activates opt-in jurisdiction priors with provenance labeling, verified across at least 3 grid layouts (`10-col`, `5-col`, `7-col`) and passing `python3 scripts/check_no_pii.py`.
+
+### Story 13.4: Upgrade Uniformity Chi-Squared/ACF Diagnostics & Backtest Significance/FDR
+
+As an analyst auditing drum fairness and multi-strategy backtests,
+I want finite-population-calibrated uniformity statistics and Benjamini–Hochberg FDR correction on backtests,
+So that high-density games and multi-strategy comparisons distinguish genuine signal from chance variance (`CAP-5`, `CAP-6`).
+
+**Acceptance Criteria:**
+- **Given** `frequency.py` and `backtest.py` in `engine/`
+- **When** uniformity diagnostics and walk-forward backtests execute
+- **Then** `frequency.py` applies Joe (1993) $\frac{N-1}{N-k}$ $\chi^2$ scaling (exactly $2.4\times$ on `15/25` Lotofácil), finite-population ball $z$-scores, exact `chi2.sf` $p$-values, Wilson–Hilferty cross-game $Z$-score (with pure-Python fallback), lag-1 ACF ($\pm 1.96/\sqrt{N}$), and Ljung–Box $Q$
+- **And** `backtest.py` reports exact hypergeometric hit $z$-scores/$p$-values (with FPC $\frac{N-k}{N-1}$), computes Benjamini–Hochberg FDR $q$-values automatically whenever $>1$ strategy runs, and supports an optional chronological train/test holdout split with zero test-draw leakage.
+
+---
+
+## Epic 14: Exploratory Global Lottery Observatory (Waves 1–3)
+
+**Goal:** Evolve `p4lottery` into a transparent, 3-altitude (*Ritual / Explorer / Lab*) multi-disciplinary global lottery observatory uniting lens blending, orthodox combinatorial hygiene, 3-second Ticket X-Ray, Popperian falsification, responsible-play guardrails, and an extensible 30-line Hypothesis Plugin SDK.
+**Source:** `_bmad-output/specs/spec-lottery-observatory/SPEC.md` (`CAP-1`–`CAP-8`), `stories.yaml` (1:1 story numbering `14.1`–`14.14`), `DESIGN.md`, `EXPERIENCE.md`, `ADR-0004`, and `ADR-0005`.
+**Cross-cutting requirements:** Single canonical `./p4lottery` CLI, universal `DrawRules` compatibility across $\ge 3$ archetypes (`br/mega-sena`, `br/lotofacil`, `us/powerball`), Popperian tier isolation (`ADR-0005`), offline-first default, zero win-hype, and passing `python3 scripts/check_no_pii.py`.
+
+### Story 14.1: Thin-Slice Pilot Prototype: End-to-End Observatory CLI/TUI Flow
+
+As a Strategic Gambler testing the Observatory concept,
+I want a working interactive `./p4lottery` CLI/TUI prototype exercising 3-Altitude Patchbay, Ticket X-Ray, Spaghetti Comparison, Blind Taste Test, Streak Cool-Down A/B variants, and offline CSV correlation,
+So that the 6-participant pilot protocol can validate core UX assumptions before Wave 1 polish (`CAP-1`–`CAP-8`; **landed in `126db41`**).
+
+**Acceptance Criteria:**
+- **Given** `./p4lottery` CLI/TUI with `br/mega-sena`, `br/lotofacil`, and `us/powerball`
+- **When** a pilot user walks through Ritual, Explorer, and Lab flows offline
+- **Then** Ritual generates rule-valid tickets in one step with zero Lab clutter, Explorer/Lab render Ticket X-Ray, Spaghetti Comparison vs. Pure Random, Blind Taste Test reveal, Streak Cool-Down Variant A/B, and stubbed offline CSV correlation with `NO_COLOR`/`--plain` fallback and zero PII.
+
+### Story 14.2: Wave 1: 3-Altitude Progressive Disclosure & Bookmarked Game Collections
+
+As an Observatory player switching between quick draw-night play and deep analysis,
+I want non-destructive `Ritual / Explorer / Lab` mode switching and Bookmarked Atlas collections grouped by Individual, Country, or Vendor/Party,
+So that active game, lens blend, and budget persist across altitudes without clutter (`CAP-1`, `CAP-2`).
+
+**Acceptance Criteria:**
+- **Given** CLI/TUI, Desktop, and Web Observatory surfaces
+- **When** the user switches between Altitudes `1/2/3` or toggles collection grouping (`Individual`, `Country`, `Vendor/Party`)
+- **Then** active game, lens weights, and fun budget persist non-destructively, Altitude 1 hides Lab controls, and single/multi-game workflows execute cleanly across `br/mega-sena`, `br/lotofacil`, and `us/powerball`.
+
+### Story 14.3: Wave 1: Modular Lens Patchbay & Selectable Entropy Flavors
+
+As a player blending multiple analytical and random approaches,
+I want a game-agnostic Modular Lens Patchbay covering all 8 lens categories and $\ge 4$ offline Pure Random entropy flavors with deterministic auto-normalization,
+So that I can weight and combine lenses transparently under `ADR-0005` tier isolation (`CAP-3`).
+
+**Acceptance Criteria:**
+- **Given** the Modular Lens Patchbay in `engine/` exposed via `./p4lottery`
+- **When** a user selects and adjusts weights across Pure Random (OS hardware, Lorenz chaos, local quantum sim, fractal noise), Weighted, Analytical, Algorithmic, Heuristic, Statistical, Scientific-Paper, and Esoteric lenses
+- **Then** unlocked weights auto-normalize to 100% deterministically, speculative/esoteric lenses remain isolated from production auto-ensembles per `ADR-0005`, and all 8 categories execute offline across $\ge 3$ archetypes.
+
+### Story 14.4: Wave 1: Dual-Layer Orthodox Combinatorial Hygiene & Contrarian Filtering
+
+As a player guarding against structurally extreme or crowded slips,
+I want an adjustable post-scoring Hygiene guardrail (`Off / Balanced / Strict`) and optional anti-crowding filter with prune telemetry,
+So that tickets are filtered cleanly without mutating the underlying scorer weight vector (`CAP-4`).
+
+**Acceptance Criteria:**
+- **Given** any scorer weight vector and `DrawRules`
+- **When** Hygiene toggles between `Off`, `Balanced`, and `Strict`
+- **Then** out-of-band tickets (sum, parity, AC complexity, crowding) are pruned with exact prune counts, top prune reasons, and a recovery prompt when all candidates are pruned, while leaving the scorer weight vector byte-for-byte unchanged across $\ge 3$ archetypes.
+
+### Story 14.5: Wave 1: Spaghetti Comparison Matrix & Multi-Lens Budget Wheel Builder
+
+As a Strategic Gambler comparing approaches on the same upcoming draw,
+I want a side-by-side Spaghetti Comparison Matrix pinning Pure Random (OS Hardware) as a peer baseline alongside a fun-budget-bounded Multi-Lens Wheel Builder,
+So that I can compare lenses reproducibly and allocate tickets without exceeding my budget cap (`CAP-3`).
+
+**Acceptance Criteria:**
+- **Given** $\ge 2$ distinct lens categories on a target draw
+- **When** the comparison and wheel builder run via `./p4lottery`
+- **Then** Pure Random (OS Hardware) appears pinned as an explicit peer reference row, and the budget wheel enforces ticket cost and fun-budget limits dynamically from `GameDefinition`/`LotteryAdapter` across $\ge 3$ archetypes.
+
+### Story 14.6: Wave 1: 3-Second Ticket X-Ray & Mobile Draw-Day Handoff Relay
+
+As a player reviewing tickets before draw night,
+I want a 3-Second Ticket X-Ray nutrition label across CLI/TUI, Desktop, Web, and Mobile plus a PII-free local payload/QR Mobile Handoff Relay,
+So that lens blend, hygiene, contrarian score, and exact hypergeometric odds are legible at a glance (`CAP-5`).
+
+**Acceptance Criteria:**
+- **Given** any generated ticket across CLI/TUI and App surfaces
+- **When** the Ticket X-Ray renders or relays via local payload/QR (`Send to Mobile`)
+- **Then** it displays Game/Vendor, Specimen Balls (`ODD`/`EVN`, distinct bonus styling), Lens Blend, Hygiene strip, Contrarian score, and exact rational odds with zero PII and preserved Blind lock state across $\ge 3$ archetypes.
+
+### Story 14.7: Wave 1: Friendly Science-Fair Syndicate PII-Free Export Cards
+
+As a syndicate participant sharing draw-night explorations,
+I want shareable Experiment Cards exported in Markdown, PNG, and TUI ANSI formats with automatic PII redaction,
+So that friends can inspect Ticket X-Rays and comparisons safely (`CAP-5`, `CAP-8`).
+
+**Acceptance Criteria:**
+- **Given** an Observatory ticket or Spaghetti Comparison session
+- **When** exported via `./p4lottery` to Markdown, PNG, or TUI ANSI (with `NO_COLOR`/`--plain` ASCII fallback)
+- **Then** all runtime personal inputs are redacted to `[REDACTED PII]`, saved reports follow `reports/<country_code>/<game_slug>/` taxonomy, and `python3 scripts/check_no_pii.py` exits `0`.
+
+### Story 14.8: Wave 2: Devil's Advocate Monte Carlo Falsifier & Pattern-in-Randomness Visualizer
+
+As an analytical player stress-testing a favorite lens,
+I want an offline Devil's Advocate Monte Carlo falsifier with Bonferroni-corrected $H_0$ $p$-values and a Pattern-in-Randomness visualizer,
+So that I can see whether a lens beats pure randomness and inspect natural streaks in fair noise (`CAP-6`).
+
+**Acceptance Criteria:**
+- **Given** any lens or blend in `./p4lottery`
+- **When** Devil's Advocate and Pattern-in-Randomness run offline
+- **Then** reproducible Monte Carlo trials report Bonferroni-corrected $p$-values and a warm Popperian verdict (`ADR-0005`), and the visualizer renders emergent clusters/streaks from OS hardware randomness across $\ge 3$ archetypes.
+
+### Story 14.9: Wave 2: Blind Taste Test & Zero-Money Lens Paper League
+
+As a player avoiding confirmation bias,
+I want a Blind Taste Test (`SPECIMEN ALPHA` / `SPECIMEN BETA`) with post-draw reveal and a multi-draw zero-money Lens Paper League standings ledger,
+So that lenses compete fairly offline without real-money wagers (`CAP-6`).
+
+**Acceptance Criteria:**
+- **Given** the `CAP-6` persistence decision (SQLite vs. JSON/TOML recorded before implementation)
+- **When** a user generates Blind Taste Test specimens and tracks multi-draw Paper League standings
+- **Then** hygiene-matched unlabeled tickets preserve lock state across handoffs until reveal, and Paper League tracks virtual standings across $\ge 2$ lenses plus Pure Random offline across $\ge 3$ archetypes.
+
+### Story 14.10: Wave 2: Honest Odds Transparency, Fun-Budget Meter, Time-Machine Regret Shield & Streak Cool-Down
+
+As a player who wants calm responsible-play guardrails,
+I want exact hypergeometric odds, voluntary fun-budget tracking, a 100-draw historical variance replay, and a Dome Shutter Streak Cool-Down mirror during lucky streaks,
+So that play stays grounded with zero win-percentage hype (`CAP-7`).
+
+**Acceptance Criteria:**
+- **Given** active Observatory play across CLI/TUI, Desktop, Web, and Mobile
+- **When** odds, 100-draw variance replay, budget cap, or a simulated 4/6 hot streak trigger
+- **Then** exact `DrawRules`-derived odds and calm Dome Shutter Cool-Down render without predatory badges, and hitting the voluntary fun-budget cap locks real-ticket generation while keeping zero-money Paper League open across $\ge 3$ archetypes.
+
+### Story 14.11: Wave 3: Global Lottery Atlas, Universal Lens Teleport & Draw-Fairness Observatory
+
+As a player exploring world lotteries,
+I want a Global Lottery Atlas with rules, exact odds, and Draw-Fairness diagnostics plus one-click Universal Lens Teleport,
+So that any saved lens recipe runs across jurisdictions without manual reconfiguration (`CAP-1`, `CAP-8`).
+
+**Acceptance Criteria:**
+- **Given** a saved lens recipe in `./p4lottery`
+- **When** inspected in the Global Atlas and teleported across `br/mega-sena`, `br/lotofacil`, and `us/powerball`
+- **Then** the Atlas renders rules, exact hypergeometric odds, and entropy/fairness diagnostics, teleportation produces rule-valid tickets with zero hardcoded pool assumptions, and assisted Caixa dispatch stays strictly scoped to `br/*`.
+
+### Story 14.12: Wave 3: Paper-to-Strategy Recipe Book with Explicit Null Hypotheses
+
+As an Altitude 3 (Lab) user exploring published lottery studies,
+I want cited scientific-paper recipes packaged as Paper Cards with explicit Null Hypotheses ($H_0$) and Bonferroni thresholds,
+So that I can launch and falsify peer-reviewed hypotheses offline (`CAP-8`).
+
+**Acceptance Criteria:**
+- **Given** Altitude 3 (Lab) in `./p4lottery`
+- **When** a Paper Card is inspected and launched into Patchbay / Devil's Advocate
+- **Then** it renders citation, explicit $H_0$, methodology summary, and Bonferroni threshold (hidden in Altitude 1 Ritual), executes offline against `DrawRules` across $\ge 3$ archetypes, and passes `check_no_pii.py`.
+
+### Story 14.13: Wave 3: External World-Correlation Sandbox with Bundled Offline CSVs & Opt-In Fetcher Plugins
+
+As a curious researcher testing external time-series hypotheses,
+I want a World-Correlation Sandbox running lag-correlation and permutation significance tests on bundled offline CSVs and opt-in fetcher plugins,
+So that external claims (lunar, geomagnetic, weather, seismic) can be tested rigorously offline (`CAP-8`).
+
+**Acceptance Criteria:**
+- **Given** bundled offline sample CSVs and optional isolated fetcher plugins
+- **When** lag-correlation and permutation significance tests run against historical draws
+- **Then** both bundled CSVs and opt-in plugins produce permutation $p$-values under `ADR-0005` isolation, invalid CSVs surface plain-English column errors with 1-click bundled fallback, and $\ge 3$ archetypes pass without mandatory network API keys.
+
+### Story 14.14: Wave 3: 30-Line Game-Agnostic Hypothesis Plugin SDK
+
+As an advanced user authoring custom lottery hypotheses,
+I want a universal $\le 30$-line `DrawRules`-to-weight-vector Hypothesis Plugin SDK inside `./p4lottery`,
+So that custom hypotheses integrate with Hygiene, Ticket X-Ray, and Devil's Advocate without touching core engine code (`CAP-1`, `CAP-8`).
+
+**Acceptance Criteria:**
+- **Given** a $\le 30$-line custom plugin implementing the universal scorer contract
+- **When** loaded and executed via `./p4lottery`
+- **Then** it runs cleanly across `br/mega-sena`, `br/lotofacil`, and `us/powerball`, stays isolated from production auto-ensembles per `ADR-0005`, integrates with Hygiene / X-Ray / Devil's Advocate, and fails gracefully with clear diagnostics on non-conforming plugins.
+
+---
+
+## Epic 15: Pattern Flow Dashboard, Hypothesis Chat Workbench & Local MCP Server
+
+**Goal:** Extend the existing Web PWA Dashboard with locked structural slices and FDR-corrected conditional pairs, launch the dedicated `/<locale>/<game>/flow` Longitudinal Cycle & Flow Matrix + Hypothesis Chat Workbench (session-memory BYOK tool-calling + Chrome Built-in AI read-only Q&A), and ship Phase 2 local `./p4lottery mcp` with shared `flow_tools.v1.json` parity and compiled interactive SVG MCP UI App resources.
+**Source:** `_bmad-output/specs/spec-pattern-flow-dashboard-and-chat/SPEC.md` (`CAP-1`–`CAP-5`), `flow-tool-contract-and-runtime.md`, and `stories.yaml`.
+**Cross-cutting requirements:** Epistemic falsifier posture ($1/\binom{N}{k}$ win-odds invariance), mandatory Benjamini–Hochberg FDR $q$-values on every pair/flow finding, `DESIGN.md` 3-step archival ramp (no rainbow tables), static GitHub Pages PWA with strictly session-memory-only BYOK keys, single canonical `./p4lottery` CLI, and `python3 scripts/check_no_pii.py` passing.
+
+### Story 15.1: Fold Structural Slices & FDR Conditional Pairs Into Dashboard
+
+As a Web PWA player inspecting a game's historical distributions,
+I want structural number-class slices (primes, Fibonacci, multiples of 3, conditional 2D grid frame/center) and same-draw conditional pair $P(j \mid i)$ tables with Benjamini–Hochberg FDR $q$-values folded into the existing Dashboard,
+So that I can explore common structural slices honestly without a duplicate dashboard (`CAP-1`, `CAP-4`).
+
+**Acceptance Criteria:**
+- **Given** `/<locale>/<game>/` Dashboard and Worker `ANALYZE` pipeline across `br/lotofacil`, `br/mega-sena`, and `us/powerball`
+- **When** diagnostics run
+- **Then** all applicable structural slices render (omitting 2D frame/center when `DrawRules` has no 2D grid) alongside conditional pair $P(j \mid i)$ with exact Benjamini–Hochberg FDR $q$-values matching Python golden-master fixtures.
+
+### Story 15.2: Define `flow_tools.v1.json` Contract & Web Worker Flow Tools
+
+As a developer building both the PWA workbench and local MCP server,
+I want one canonical `flow_tools.v1.json` tool contract implemented by typed Web Worker handlers with cooperative cancellation and parity fixtures,
+So that web and CLI MCP analytical semantics never drift (`CAP-2`–`CAP-5`).
+
+**Acceptance Criteria:**
+- **Given** `flow_tools.v1.json` specifying mandatory FDR $q$-values, invariant-odds notes, and restricted anti-crowd/hygiene/wheel optimization scope
+- **When** typed TypeScript Worker tool handlers execute
+- **Then** all tools honor `(jobId, gameSlug, datasetRevision)` fencing and cooperative `~40 ms` cancellation, and pass Python-vs-TypeScript golden-master parity fixtures across $\ge 3$ archetypes.
+
+### Story 15.3: Build Universal Longitudinal Cycle & Flow Matrix on `/flow` Route
+
+As a player studying draw-by-draw number flow, repeats, and active cycles on desktop or mobile,
+I want a pre-rendered `/<locale>/<game>/flow` route deriving bands dynamically from `DrawRules` with adaptive pagination and colorblind-safe archival styling,
+So that flow exploration scales across any pool size without rainbow clutter (`CAP-2`).
+
+**Acceptance Criteria:**
+- **Given** build-time Vite 8 SSG across all 5 launch locales and 10 adapters (extending `AD-5`'s initial 56-route baseline with 50 `/<locale>/<game>/flow` routes)
+- **When** `/<locale>/<game>/flow` renders across Mega-Sena, Lotofácil, and Powerball
+- **Then** bands derive from `DrawRules` (2D grid rows if defined, else 10-ball decades; bonus pools in a collapsible tray), support `10/20/30` windows plus adaptive-cap paginated Active Cycle (`30` draws/page for $N > 40$, `60` for $N \le 40$), collapse to tap-to-expand sparkbars below `768px`, and encode hit (`●`), $t-1$ repeat (`◎`), and missing (`○`) using only `DESIGN.md`'s 3-step archival ramp.
+
+### Story 15.4: Build Hypothesis Chat Workbench & Compiled Inline SVG Widgets
+
+As a Web PWA user interrogating flow patterns interactively,
+I want a Hypothesis Chat Workbench on `/<locale>/<game>/flow` with compiled inline SVG widgets, session-memory BYOK tool-calling, and read-only Chrome Built-in AI Q&A,
+So that I can falsify hypotheses and shape anti-crowd or wheel tickets with zero backend servers or persisted API keys (`CAP-3`, `CAP-4`).
+
+**Acceptance Criteria:**
+- **Given** `/<locale>/<game>/flow` in the static GitHub Pages PWA
+- **When** a user supplies a session-memory BYOK key for an allowlisted CORS-safe provider (OpenRouter, OpenAI, Anthropic direct CORS, Google Gemini) or uses Chrome Built-in AI (`LanguageModel`)
+- **Then** BYOK runs full tool-calling against local Worker tools with reusable compiled inline SVG widgets and strictly zero `localStorage`/IndexedDB key persistence, Chrome Built-in AI stays degraded to read-only plain-text Q&A over pre-computed summary JSON with zero tool execution, and prompts asking for higher win odds or "overdue guarantees" are reframed around $1/\binom{N}{k}$ invariance.
+
+### Story 15.5: Implement Local `./p4lottery mcp` Server & MCP UI App Host
+
+As a developer using external MCP-capable chat clients,
+I want a Phase 2 `./p4lottery mcp` subcommand implementing `flow_tools.v1.json` and serving the pre-compiled `web/` interactive SVG widgets as static HTML MCP UI App resources,
+So that external MCP clients share identical analytical semantics, FDR guardrails, and visuals with the Web PWA (`CAP-4`, `CAP-5`).
+
+**Acceptance Criteria:**
+- **Given** the single canonical `./p4lottery` CLI in `engine/` (zero standalone CLI binaries)
+- **When** `./p4lottery mcp` runs
+- **Then** it exposes every tool defined in `flow_tools.v1.json`, passes Python-vs-TypeScript parity CI against `web/` Worker outputs on golden-master fixtures, serves the pre-compiled `web/` interactive SVG widgets as static HTML MCP UI App resources, and enforces identical epistemic, FDR, and Zero-PII guardrails.

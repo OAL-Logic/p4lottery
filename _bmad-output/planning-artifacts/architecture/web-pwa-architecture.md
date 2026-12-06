@@ -17,6 +17,9 @@ date: '2026-11-27'
 
 # Architecture Decision Document — `p4lottery` Web Edition (Static Multi-Language PWA)
 
+> [!IMPORTANT]
+> **Precedence Notice (Course Correction `2026-12-05`):** Where this document differs from [`ARCHITECTURE-SPINE.md`](./architecture-lottery-engine-2026-11-27/ARCHITECTURE-SPINE.md) or shipped `web/src/contracts/index.ts` (for example `web/scripts/` build scripts, 6 Dexie stores `games`/`presets`/`analyses`/`settings`/`cache`/`metadata`, 56 SSG routes with `?view=<tool>`, `draws[].pools[][]`, `latestContestId: 0` for empty snapshots, and `web/public/data/covering/` verified covering designs), `ARCHITECTURE-SPINE.md` and `web/src/contracts/index.ts` govern until **Story 12.6** completes full line-by-line reconciliation.
+
 > **Contract Cross-Reference:** All exact TypeScript interfaces, JSON Schemas (`DrawRulesV1`, `parity-fixture.v1.json`, `VaultExportV1`, `CoveringDesignV1`, `DrawHistoryV1`, `FeedProbeReportV1`), discriminated Worker RPC unions (`WorkerRequest`, `WorkerResponse`, `WorkerProgress`), and Dexie 4 store definitions live in [`web-pwa-contracts.md`](./web-pwa-contracts.md). Visual tokens and interaction contracts are governed by [`DESIGN.md`](../../../DESIGN.md) and [`EXPERIENCE.md`](../../../EXPERIENCE.md).
 
 ---

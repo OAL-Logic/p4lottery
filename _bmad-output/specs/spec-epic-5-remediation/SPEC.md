@@ -1,12 +1,14 @@
 ---
 id: SPEC-epic-5-remediation
+status: consolidated-into-epic-12
+consolidated_into: ../../planning-artifacts/epics.md#epic-12-epics-36-retrospective-remediation
 companions:
   - remediation-map.md
 sources:
   - ../../implementation-artifacts/epic-5-retro-2026-12-05.md
 ---
 
-> **Canonical contract.** This SPEC and the files in `companions:` are the complete, preservation-validated contract for what to build, test, and validate. Source documents listed in frontmatter are for traceability — consult them only if you need narrative rationale or prose color this contract intentionally omits.
+> **Consolidated into Epic 12 (`2026-12-05`, SCP-2026-12-05).** **Epic 12** (`Stories 12.3`, `12.4`, and `12.6` in `_bmad-output/planning-artifacts/epics.md` and `sprint-status.yaml`) is the sole active tracking and scheduling unit for these fixes. This SPEC and `remediation-map.md` remain as technical reference companions. Note: the duplicate legacy v10 stub `5-1-modular-test-factory-kgv-baselines.md` mentioned in `CAP-6` was already removed in commit `e5f0da5`.
 
 # Epic 5 Remediation: Prophet Synthesis
 

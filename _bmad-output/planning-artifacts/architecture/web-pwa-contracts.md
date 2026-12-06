@@ -1162,77 +1162,50 @@ export interface UrlPackPayloadV1 {
 
 ## 4. Compact Covering Design Table Schema (`CoveringDesignV1`)
 
-Static JSON tables compiled at build time from MIT-licensed `WynandVStaden/covering-design-records` covering standard designs $C(v,k,t)$ (where $m=t$) and lottery coverings $L(v,k,t,m)$ (where $m \ge t$).
+Static JSON tables compiled at build time by `web/scripts/build-covering-designs.mjs` into `web/public/data/covering/` (`index.json` + per-$k$ `k<k>.json` bundles with SHA-256 content hashes for CacheFirst versioning) covering standard designs $C(v,k,t)$ (where $m=t$) and lottery coverings $L(v,k,t,m)$ (where $m \ge t$).
+
+> **Reconciled (`2026-12-05`, SCP-2026-12-05):** Matches shipped `web/src/contracts/index.ts` and `web/scripts/build-covering-designs.mjs`. MIT `WynandVStaden/covering-design-records` publishes record sizes (`data/*.tsv`) and recipes without redistributing La Jolla block lists; blocks are ingested as `source: 'mit-records'` when local `COVERING_RECORDS_DIR` supplies component files, and otherwise built via greedy cover + redundancy removal and verified exhaustively (`source: 'generated-verified'`). Unverified random closures are never substituted.
 
 ### 4.1 TypeScript Interfaces
 
 ```ts
-export interface CoveringDesignParams {
+export interface CoveringDesignV1 {
+  schema: 'p4lottery.covering-design';
+  version: 1;
   /** Pool size chosen by the player (v). */
   v: number;
   /** Numbers per generated ticket/block (k). */
   k: number;
   /** Guaranteed minimum matches on at least one ticket (t). */
   t: number;
-  /** Condition: minimum winning numbers that must fall within the player's v-pool (m >= t). */
+  /** Condition: minimum winning numbers falling within the player's v-pool (m >= t). */
   m: number;
-}
-
-export interface CoveringDesignV1 {
-  schemaVersion: 'covering-design.v1';
-  /** Canonical ID: "L-<v>-<k>-<t>-<m>" (or "C-<v>-<k>-<t>" when m === t). */
-  id: string;
-  params: CoveringDesignParams;
-  /** Number of tickets/blocks in this covering design (b). */
-  blockCount: number;
-  /** Equivalent full-wheel ticket count C(v, k). */
-  fullWheelCount: number;
-  /** Fractional cost reduction vs. full wheel: 1 - (blockCount / fullWheelCount). */
-  savingsRatio: number;
-  source: {
-    repository: 'WynandVStaden/covering-design-records';
-    license: 'MIT';
-    recordPath: string;
-    upstreamCommit: string;
-  };
   /**
-   * 1-indexed canonical positions in [1..v].
-   * Each block is sorted ascending; blocks array is lexicographically sorted.
-   * Instantiation maps position p -> sortedSelectedNumbers[p - 1].
+   * 0-based canonical positions in [0..v-1].
+   * Each block is sorted ascending and indexes directly into sortedSelectedNumbers[pos].
    */
   blocks: number[][];
-  verification: {
-    verified: boolean;
-    method: 'exhaustive' | 'sampled';
-    verifiedAt: string; // ISO-8601 UTC
-    sampleCount: number | null;
-    /** SHA-256 hex digest of JSON.stringify(blocks). */
-    checksumSha256: string;
-  };
-  conditionalGuarantee: {
-    /** i18n key explaining the exact conditional guarantee (never unconditional win claim). */
-    guaranteeKey: string;
-    minHitsInPool: number; // m
-    guaranteedTier: number; // t
-    /** Minimum number of blocks guaranteed to hit >= t when m numbers fall in the v-pool. */
-    minimumWinningBlocks: number;
-    /** Exact conditional coverage ratio at m hits (1.0 for 100% covering designs). */
-    coverageProbabilityAtM: number;
-  };
+  source: 'generated-verified' | 'mit-records';
+  verified: true;
+  /** Best published size from MIT `WynandVStaden/covering-design-records`, when known. */
+  recordSize?: number;
+}
+
+export interface CoveringDesignIndexEntryV1 {
+  v: number;
+  k: number;
+  t: number;
+  m: number;
+  size: number;
+  source: 'generated-verified' | 'mit-records';
+  recordSize?: number;
 }
 
 export interface CoveringDesignIndexV1 {
-  schemaVersion: 'covering-design-index.v1';
-  generatedAt: string;
-  designs: Array<{
-    id: string;
-    params: CoveringDesignParams;
-    blockCount: number;
-    savingsRatio: number;
-    /** Relative static asset path served under /data/wheels/<id>.json. */
-    assetPath: string;
-    bytes: number;
-  }>;
+  version: 1;
+  designs: CoveringDesignIndexEntryV1[];
+  /** Content hashes keyed by String(k) for CacheFirst URL versioning (/data/covering/k<k>.json?v=<hash>). */
+  hashes: Record<string, string>;
 }
 ```
 
@@ -1246,78 +1219,35 @@ export interface CoveringDesignIndexV1 {
   "type": "object",
   "additionalProperties": false,
   "required": [
-    "schemaVersion",
-    "id",
-    "params",
-    "blockCount",
-    "fullWheelCount",
-    "savingsRatio",
-    "source",
+    "schema",
+    "version",
+    "v",
+    "k",
+    "t",
+    "m",
     "blocks",
-    "verification",
-    "conditionalGuarantee"
+    "source",
+    "verified"
   ],
   "properties": {
-    "schemaVersion": { "const": "covering-design.v1" },
-    "id": { "type": "string", "pattern": "^[CL]-[0-9]+-[0-9]+-[0-9]+(-[0-9]+)?$" },
-    "params": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": ["v", "k", "t", "m"],
-      "properties": {
-        "v": { "type": "integer", "minimum": 2 },
-        "k": { "type": "integer", "minimum": 1 },
-        "t": { "type": "integer", "minimum": 1 },
-        "m": { "type": "integer", "minimum": 1 }
-      }
-    },
-    "blockCount": { "type": "integer", "minimum": 1 },
-    "fullWheelCount": { "type": "integer", "minimum": 1 },
-    "savingsRatio": { "type": "number", "minimum": 0, "maximum": 1 },
-    "source": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": ["repository", "license", "recordPath", "upstreamCommit"],
-      "properties": {
-        "repository": { "const": "WynandVStaden/covering-design-records" },
-        "license": { "const": "MIT" },
-        "recordPath": { "type": "string", "minLength": 1 },
-        "upstreamCommit": { "type": "string", "pattern": "^[a-f0-9]{7,40}$" }
-      }
-    },
+    "schema": { "const": "p4lottery.covering-design" },
+    "version": { "const": 1 },
+    "v": { "type": "integer", "minimum": 2 },
+    "k": { "type": "integer", "minimum": 1 },
+    "t": { "type": "integer", "minimum": 1 },
+    "m": { "type": "integer", "minimum": 1 },
     "blocks": {
       "type": "array",
       "minItems": 1,
       "items": {
         "type": "array",
         "minItems": 1,
-        "items": { "type": "integer", "minimum": 1 }
+        "items": { "type": "integer", "minimum": 0 }
       }
     },
-    "verification": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": ["verified", "method", "verifiedAt", "sampleCount", "checksumSha256"],
-      "properties": {
-        "verified": { "type": "boolean" },
-        "method": { "enum": ["exhaustive", "sampled"] },
-        "verifiedAt": { "type": "string", "format": "date-time" },
-        "sampleCount": { "type": ["integer", "null"], "minimum": 1 },
-        "checksumSha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" }
-      }
-    },
-    "conditionalGuarantee": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": ["guaranteeKey", "minHitsInPool", "guaranteedTier", "minimumWinningBlocks", "coverageProbabilityAtM"],
-      "properties": {
-        "guaranteeKey": { "type": "string", "minLength": 1 },
-        "minHitsInPool": { "type": "integer", "minimum": 1 },
-        "guaranteedTier": { "type": "integer", "minimum": 1 },
-        "minimumWinningBlocks": { "type": "integer", "minimum": 1 },
-        "coverageProbabilityAtM": { "type": "number", "minimum": 0, "maximum": 1 }
-      }
-    }
+    "source": { "enum": ["generated-verified", "mit-records"] },
+    "verified": { "const": true },
+    "recordSize": { "type": "integer", "minimum": 1 }
   }
 }
 ```

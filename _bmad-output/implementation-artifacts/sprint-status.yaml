@@ -35,7 +35,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 
 generated: '2026-05-14'
-last_updated: '2026-12-05 23:18'
+last_updated: '2026-12-05 23:42'
 project: lottery-engine
 project_key: NOKEY
 tracking_system: file-system
@@ -91,11 +91,12 @@ development_status:
   7-1-zero-dependency-typed-postmessage-worker-rpc-mainthreadchunk: done
   7-2-exact-statistical-diagnostics-regional-slices-python-vs-ts-g: done
   7-3-observatory-dashboard-with-zero-dependency-inline-svg-charts: done
-  7-4-interactive-3-state-bet-slip-x-ray-histogram-overlaid-filter: ready-for-dev
+  7-4-interactive-3-state-bet-slip-x-ray-histogram-overlaid-filter: 
+    ready-for-dev
   epic-7-retrospective: optional
 
   epic-8: backlog
-  8-1-mit-covering-design-records-build-time-compiler-verified-c-v: backlog
+  8-1-verified-covering-design-build-time-compiler-c-v-k-t-m-wheel: backlog
   8-2-3-step-interactive-covering-wheel-lab-live-conditional-guara: backlog
   8-3-1-click-have-my-numbers-ever-won-full-history-checker: backlog
   8-4-historical-strategy-backtester-jetsam-safe-monte-carlo-ev-si: backlog
@@ -125,13 +126,45 @@ development_status:
   epic-11-retrospective: optional
 
   epic-12: backlog
-  12-1-swarm-hibernation-lifecycle-distillation-fallback-store-guards: backlog
-  12-2-forensic-obsidian-pii-guard-deferred-ledger-restore-epic-4-ci: backlog
-  12-3-ml-statistical-strategy-multi-archetype-fixes: backlog
-  12-4-desktop-studio-odds-honesty-opt-in-telemetry-offscreen-tests: backlog
-  12-5-web-pwa-pages-sync-guard-import-preservation-i18n-boundary: backlog
+  12-1-swarm-hibernation-lifecycle-distillation-fallback-store-guar: backlog
+  12-2-forensic-obsidian-pii-guard-deferred-ledger-restore-epic-4-c: backlog
+  12-3-ml-statistical-strategy-multi-archetype-fixes-expectedvalue: backlog
+  12-4-desktop-studio-odds-honesty-opt-in-telemetry-client-offscree: backlog
+  12-5-web-pwa-pages-sync-guard-user-import-preservation-i18n-parit: backlog
   12-6-as-built-spec-architecture-reconciliation-epics-1-6: backlog
   epic-12-retrospective: optional
+
+  epic-13: backlog
+  13-1-add-payout_structure-metadata-across-drawrules-all-adapters: backlog
+  13-2-repair-per-ball-popularity-lag-1-weights-isolate-opt-in-regi: backlog
+  13-3-build-ticket-level-anti-crowd-post-scorer-wire-into-cli: backlog
+  13-4-upgrade-uniformity-chi-squared-acf-diagnostics-backtest-sign: backlog
+  epic-13-retrospective: optional
+
+  epic-14: in-progress
+  14-1-thin-slice-pilot-prototype-end-to-end-observatory-cli-tui-fl: done
+  14-2-wave-1-3-altitude-progressive-disclosure-bookmarked-game-col: backlog
+  14-3-wave-1-modular-lens-patchbay-selectable-entropy-flavors: backlog
+  14-4-wave-1-dual-layer-orthodox-combinatorial-hygiene-contrarian: backlog
+  14-5-wave-1-spaghetti-comparison-matrix-multi-lens-budget-wheel-b: backlog
+  14-6-wave-1-3-second-ticket-x-ray-mobile-draw-day-handoff-relay: backlog
+  14-7-wave-1-friendly-science-fair-syndicate-pii-free-export-cards: backlog
+  14-8-wave-2-devil-s-advocate-monte-carlo-falsifier-pattern-in-ran: backlog
+  14-9-wave-2-blind-taste-test-zero-money-lens-paper-league: backlog
+  14-10-wave-2-honest-odds-transparency-fun-budget-meter-time-machin: backlog
+  14-11-wave-3-global-lottery-atlas-universal-lens-teleport-draw-fai: backlog
+  14-12-wave-3-paper-to-strategy-recipe-book-with-explicit-null-hypo: backlog
+  14-13-wave-3-external-world-correlation-sandbox-with-bundled-offli: backlog
+  14-14-wave-3-30-line-game-agnostic-hypothesis-plugin-sdk: backlog
+  epic-14-retrospective: optional
+
+  epic-15: backlog
+  15-1-fold-structural-slices-fdr-conditional-pairs-into-dashboard: backlog
+  15-2-define-flow_tools-v1-json-contract-web-worker-flow-tools: backlog
+  15-3-build-universal-longitudinal-cycle-flow-matrix-on-flow-route: backlog
+  15-4-build-hypothesis-chat-workbench-compiled-inline-svg-widgets: backlog
+  15-5-implement-local-p4lottery-mcp-server-mcp-ui-app-host: backlog
+  epic-15-retrospective: optional
 action_items:
   - id: "epic-2-retro-item-1-fix-github-workflows-ci-yml-90-to-instal"
     epic: 2
