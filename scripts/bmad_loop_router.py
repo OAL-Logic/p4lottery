@@ -22,6 +22,7 @@ or pass `--config <path>`. The score is a heuristic. It is not validated against
 from __future__ import annotations
 
 import argparse
+from datetime import datetime
 import json
 import re
 import subprocess
@@ -161,12 +162,29 @@ def write_policy(original: str, cfg: dict, tier: dict) -> None:
     POLICY.write_text(pattern.sub(dev_block(cfg, tier) + "\n", original, count=1), encoding="utf-8")
 
 
-def stop_requested_since(started: float) -> bool:
-    """True if a run touched after `started` holds a stop request (for example a graceful stop)."""
-    for marker in (ROOT / ".bmad-loop" / "runs").glob("*/stop-request.json"):
-        if marker.stat().st_mtime >= started:
-            return True
-    return False
+def run_stop_reason(started: float, ref: str) -> str:
+    """Return why a run of ticket `ref`, started after `started`, ended early. "" if it did not.
+
+    The stop-request file is deleted when a stop completes, so read the run state instead:
+    `stopped` is true after a hard or graceful stop, and `paused_reason` is set after a pause.
+    """
+    begin = datetime.fromtimestamp(started - 5)
+    for state_file in (ROOT / ".bmad-loop" / "runs").glob("*/state.json"):
+        try:
+            state = json.loads(state_file.read_text(encoding="utf-8"))
+            if str(state.get("story_filter")) != str(ref):
+                continue
+            if datetime.fromisoformat(state["started_at"]) < begin:
+                continue
+        except (OSError, ValueError, KeyError):
+            continue
+        if state.get("stopped"):
+            return f"run {state.get('run_id')} was stopped"
+        if state.get("paused_reason"):
+            return f"run {state.get('run_id')} is paused: {state['paused_reason']}"
+        if state.get("crashed"):
+            return f"run {state.get('run_id')} crashed"
+    return ""
 
 
 def main() -> int:
@@ -219,9 +237,10 @@ def main() -> int:
                 ["bmad-loop", "run", "--story", str(row["ref"]), "--max-stories", "1"], cwd=ROOT
             ).returncode
             done.append(row["ref"])
-            if stop_requested_since(started):
-                print(f"A stop was requested during {row['ref']}. Stopping the router.")
-                return rc
+            reason = run_stop_reason(started, str(row["ref"]))
+            if reason:
+                print(f"{reason}. Stopping the router.")
+                return rc or 3
             if rc != 0:
                 print(f"bmad-loop exited {rc} on {row['ref']}. Stopping. Use `bmad-loop resolve`/`resume`.")
                 return rc
