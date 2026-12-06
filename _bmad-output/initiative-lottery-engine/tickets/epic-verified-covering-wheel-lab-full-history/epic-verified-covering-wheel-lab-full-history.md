@@ -23,10 +23,10 @@ Verified Covering Wheel Lab, Full-History Checker & Monte Carlo Simulator
 
 ## Requirements
 
-- R1 (parent R31): Verified $C(v,k,t,m)$ Covering Wheels & Budget/Key Modes: Construct mathematically verified covering wheels (`full`, `abbreviated`, `key`, `budget`) from build-compiled exhaustively verified `CoveringDesignV1` tables (`web/public/data/covering/`, `source: 'mit-records' | 'generated-verified'`, with optional MIT `WynandVStaden/covering-design-records` component ingest and `recordSize` annotation) storing 0-based indices (`0..v-1`), explicit secondary/categorical attachment (`fixed`/`round-robin`/`cartesian`), recoverable `WHEEL_DESIGN_UNAVAILABLE` errors, and exact ticket counts/cost savings vs. full wheels.
-- R2 (parent R32): 3-Step Live Wheel Walkthrough & Guarantee Simulator: Execute `Pick → Generate → Check` with a `"Draw another simulated result"` button proving the conditional $t$-if-$m$ guarantee live on highlighted wheel tickets.
-- R3 (parent R33): *"Have My Numbers Ever Won?"* Full-History Checker: Scan any single or multi-pick ticket (including bonus pools, categorical attributes, and multi-draw sub-draws) against every draw since Draw #1 using per-draw `matrixEra` ruleset lookup, reporting exact tier-by-tier hit counts and draw dates.
-- R4 (parent R34): Historical Strategy Backtesting & Monte Carlo EV Simulation: Run multi-era historical backtests (per-draw `matrixEra` lookup) and `O(1)` streaming 100,000-trial Monte Carlo EV convergence simulations safely on desktop and mobile (capping above-100k stress runs on constrained devices with an inline notice) off-main-thread with streaming `PROGRESS`, macrotask `~40 ms` cooperative `CANCEL`, and `SplitMix64` stochastic parity.
+- R1 (parent R31): The web app shall construct mathematically verified covering wheels in full, abbreviated, key and budget modes, with exact ticket counts and cost savings.
+- R2 (parent R32): The web app shall walk the user through Pick, Generate and Check, and prove the wheel guarantee on simulated draws.
+- R3 (parent R33): When the user enters a ticket, the web app shall report tier-by-tier hit counts and dates across every draw since Draw #1.
+- R4 (parent R34): The web app shall run multi-era historical backtests and 100,000-trial Monte Carlo EV simulations off the main thread, with progress and cancel.
 
 ## Done when
 

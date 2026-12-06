@@ -23,10 +23,10 @@ Hypergeometric Odds/Tax Calculators, Offline Paper-Trade Vault & A4 Printable Sl
 
 ## Requirements
 
-- R1 (parent R35): Interactive Hypergeometric Odds/Cost Table & Tax Calculator: Render multi-pick (`minPick` to `maxPick`) exact `BigInt`/log-gamma hypergeometric odds and localized costs with expandable *"How it's calculated"* formula explainers, plus a Cash-vs-Annuity + Federal/State tax calculator.
-- R2 (parent R36): Paper-Trading Ledger & Syndicate Split Sheet: Store virtual paper-traded ticket packs (auto-evaluated when new draws load) and multi-member syndicate share/prize split sheets using short non-PII seat aliases (e.g., `Seat 1`, `Member A`) with strict PII allowlist enforcement.
-- R3 (parent R37): Plain-Paper A4 Cut-Out Printable Slips: Generate ink-efficient isolated `@media print` A4/Letter cut-out bet slips with exact grid marks, tabular numerals, and game/contest metadata.
-- R4 (parent R39): Offline PWA & Portable Vault Backup: Operate cached games and tools 100% offline via tiered `vite-plugin-pwa@2.0.0` caching (`Precache` shell/fonts/rules, `NetworkFirst` draws, `CacheFirst` wheels) + Dexie 4 (6 stores + `Map` fallback + `navigator.storage?.persist?.()`), and export/import merge-default `VaultExportV1` JSON (with `BroadcastChannel` multi-tab sync) and PII-free compressed `#v1=` URL-hash ticket packs (`UrlPackPayloadV1`, `<= 4 KB` cap).
+- R1 (parent R35): The web app shall render exact hypergeometric odds and localized costs for each pick size, with formula explainers and a tax calculator.
+- R2 (parent R36): The web app shall store paper-trading ticket packs and syndicate split sheets that use non-PII seat aliases only.
+- R3 (parent R37): The web app shall generate ink-efficient A4/Letter cut-out bet slips for print with exact grid marks and game metadata.
+- R4 (parent R39): The web app shall operate cached games and tools fully offline, with portable PII-free Vault backup export and import.
 
 ## Done when
 
