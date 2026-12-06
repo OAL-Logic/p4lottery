@@ -397,10 +397,19 @@ def golden_odds(rules, picks: int) -> list[dict[str, Any]]:
     return out
 
 
-def golden_ever_won(rules, draws, ticket: list[list[int]]) -> dict[str, Any]:
+def golden_ever_won(rules, draws, ticket: list[list[int]], attributes: dict[str, int] | None = None) -> dict[str, Any]:
+    """Scan every outcome of every draw under the era ruleset of its date.
+
+    A draw is `{contestId, date, pools}` (one outcome) or `{contestId, date, outcomes: [{pools, attributes?}]}`
+    (multi-draw or categorical games). Tier keys are `main+bonus`, or `main+bonus+cat` when the game has
+    categorical pools. `hitsByTier[key]` lists `[contestId, date, outcome]` rows in draw order.
+    """
     eras, edays = era_info(rules)
     sets = [set(p) for p in ticket]
+    cat_pools = rules["categoricalPools"]
+    attrs = attributes or {}
     combined: dict[str, int] = {}
+    hits: dict[str, list[list[Any]]] = {}
     eligible = 0
     skipped = 0
     for d in draws:
@@ -414,13 +423,20 @@ def golden_ever_won(rules, draws, ticket: list[list[int]]) -> dict[str, Any]:
             skipped += 1
             continue
         eligible += 1
-        main = sum(1 for v in d["pools"][0] if v in sets[0])
-        bonus = 0
-        for p in range(1, len(d["pools"])):
-            bonus += sum(1 for v in d["pools"][p] if v in sets[p])
-        key = f"{main}+{bonus}"
-        combined[key] = combined.get(key, 0) + 1
-    return {"eligible": eligible, "skippedByEra": skipped, "combined": combined}
+        for o, oc in enumerate(d.get("outcomes") or [{"pools": d["pools"]}]):
+            main = sum(1 for v in oc["pools"][0] if v in sets[0])
+            bonus = 0
+            for p in range(1, len(oc["pools"])):
+                bonus += sum(1 for v in oc["pools"][p] if v in sets[p])
+            key = f"{main}+{bonus}"
+            if cat_pools:
+                cat = sum(
+                    1 for cp in cat_pools if cp["id"] in attrs and oc.get("attributes", {}).get(cp["id"], -1) == attrs[cp["id"]]
+                )
+                key = f"{key}+{cat}"
+            combined[key] = combined.get(key, 0) + 1
+            hits.setdefault(key, []).append([d["contestId"], d["date"], o])
+    return {"eligible": eligible, "skippedByEra": skipped, "combined": combined, "hitsByTier": hits}
 
 
 def golden_backtest(rules, draws, strategy: str) -> dict[str, Any]:
@@ -539,6 +555,13 @@ PARITY_SCHEMA = "p4lottery.parity-fixture.v1"
 PARITY_TOLERANCE = 1e-9
 PARITY_WINDOWS: list[Any] = [20, 50, 100, "all", 100000]  # 100000 exceeds every fixture: clamps to all
 PARITY_MANIFEST = "parity-fixture.v1.json"
+
+# Ever-won-only golden for the archetypes the four parity fixtures cannot express: multi-draw
+# (Dupla Sena), categorical (Dia de Sorte) and a bonus pool with matrix eras (Euro Millions).
+# It stays out of the manifest and out of PARITY_SLUGS: every parity pipeline still applies to four games.
+ARCHETYPES_SCHEMA = "p4lottery.ever-won-archetypes.v1"
+ARCHETYPES_FILE = "ever-won-archetypes.v1.json"
+ARCHETYPE_SLUGS = ["br/dupla-sena", "br/dia-de-sorte", "eu/euro-millions"]
 MATH_DFS = [1, 2, 3, 5, 10, 24, 59, 68, 79, 99]
 MATH_LGAMMA_ARGS = [0.1, 0.25, 0.5, 1, 1.5, 2]  # below 0.5 runs the reflection branch
 MATH_STEPS = 15
@@ -765,6 +788,60 @@ def build_golden(rules, wire) -> dict[str, Any]:
     return g
 
 
+def archetype_draws(slug: str, rules, n: int, seed: int) -> tuple[list[dict[str, Any]], str]:
+    """DrawRecord-shaped draws: `{contestId, date, draws: [{pools, attributes?}]}`. Synthetic unless official data exists."""
+    if slug in DRAW_FILES:
+        wire = build_wire(slug, rules)[0][-n:]
+        return [{"contestId": w[0], "date": w[1], "draws": [{"pools": p} for p in w[2]]} for w in wire], "official"
+    rng = SplitMix64(seed)
+    main = rules["mainPool"]
+    items = list(range(main["min"], main["max"] + 1))
+    start = date(2020, 1, 4)
+    out = []
+    for i in range(n):
+        outcomes = []
+        for _ in range(rules["drawsPerEvent"]):
+            oc: dict[str, Any] = {"pools": [sorted(sample_k(rng, items, main["drawCount"]))]}
+            if rules["categoricalPools"]:
+                oc["attributes"] = {cp["id"]: cp["values"][rng.int(len(cp["values"]))]["code"] for cp in rules["categoricalPools"]}
+            outcomes.append(oc)
+        out.append({"contestId": i + 1, "date": date.fromordinal(start.toordinal() + 7 * i).isoformat(), "draws": outcomes})
+    return out, "synthetic"
+
+
+def spread_pick(pd: dict[str, Any], k: int, offset: int = 0) -> list[int]:
+    size = pd["max"] - pd["min"] + 1
+    return [pd["min"] + (offset + (i * size) // k) % size for i in range(k)]
+
+
+def archetype_tickets(slug: str, rules) -> list[dict[str, Any]]:
+    main = rules["mainPool"]
+    if slug == "eu/euro-millions":
+        stars = rules["bonusPools"][0]
+        top = [stars["max"] - 1, stars["max"]]  # star 12 did not exist before the 2016 era
+        return [
+            {"pools": [spread_pick(main, main["minPick"]), spread_pick(stars, 2)]},
+            {"pools": [spread_pick(main, main["minPick"], 3), top]},
+        ]
+    tickets: list[dict[str, Any]] = [{"pools": [spread_pick(main, main["minPick"])]}, {"pools": [spread_pick(main, main["maxPick"])]}]
+    if rules["categoricalPools"]:
+        for t, code in zip(tickets, (3, 7)):
+            t["attributes"] = {cp["id"]: code for cp in rules["categoricalPools"]}
+    return tickets
+
+
+def build_archetypes() -> dict[str, Any]:
+    games = []
+    for slug in ARCHETYPE_SLUGS:
+        rules = build_rules(slug)
+        draws, source = archetype_draws(slug, rules, 1200 if slug in DRAW_FILES else 300, 20260202)
+        flat = [{"contestId": d["contestId"], "date": d["date"], "outcomes": d["draws"]} for d in draws]
+        tickets = archetype_tickets(slug, rules)
+        golden = [golden_ever_won(rules, flat, t["pools"], t.get("attributes")) for t in tickets]
+        games.append({"slug": slug, "rules": rules, "source": source, "draws": draws, "tickets": tickets, "golden": golden})
+    return {"schema": ARCHETYPES_SCHEMA, "games": games}
+
+
 # ---------------------------------------------------------------------------
 # Main
 # ---------------------------------------------------------------------------
@@ -816,6 +893,8 @@ def main() -> None:
         compact=False,
     )
     print(f"manifest {PARITY_MANIFEST}: {len(manifest_games)} games")
+    write_json(fx / ARCHETYPES_FILE, build_archetypes())
+    print(f"fixture {ARCHETYPES_FILE}: {', '.join(ARCHETYPE_SLUGS)}")
 
 
 if __name__ == "__main__":

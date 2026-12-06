@@ -16,6 +16,7 @@ import { isDeepStrictEqual } from 'node:util';
 import {
   analyze,
   backtest,
+  buildDataset,
   chi2Sf,
   everWon,
   generate,
@@ -27,6 +28,7 @@ import {
   sampleK,
   tierOdds,
 } from '../src/engine';
+import { packDraws, type DrawRecord, type DrawRulesV1, type Ticket } from '../src/contracts';
 import { ARCHETYPES, fixtureDataset, type Fixture } from './helpers';
 
 export interface ParityManifest {
@@ -73,6 +75,23 @@ export function fixturesDir(): string {
 }
 
 export const MANIFEST_FILE = 'parity-fixture.v1.json';
+
+/** Ever-won-only golden for the archetypes the four manifest fixtures cannot express. Not part of the manifest. */
+export const ARCHETYPES_FILE = 'ever-won-archetypes.v1.json';
+export const ARCHETYPES_SCHEMA = 'p4lottery.ever-won-archetypes.v1';
+export const ARCHETYPE_PIPELINE = 'ever-won-archetypes';
+
+interface EverWonGolden {
+  eligible: number;
+  skippedByEra: number;
+  combined: Record<string, number>;
+  hitsByTier: Record<string, [number, string, number][]>;
+}
+
+export interface ArchetypesFixture {
+  schema: string;
+  games: { slug: string; rules: DrawRulesV1; source: string; draws: DrawRecord[]; tickets: Ticket[]; golden: EverWonGolden[] }[];
+}
 
 export function loadManifest(dir = fixturesDir()): ParityManifest {
   return JSON.parse(readFileSync(join(dir, MANIFEST_FILE), 'utf-8')) as ParityManifest;
@@ -161,6 +180,11 @@ class Pipe {
   }
 }
 
+/** Engine hits as the golden's `[contestId, date, outcome]` rows. */
+function rowsOf(hits: Record<string, { contestId: number; date: string; outcome: number }[]>): Record<string, [number, string, number][]> {
+  return Object.fromEntries(Object.entries(hits).map(([k, v]) => [k, v.map((h) => [h.contestId, h.date, h.outcome] as [number, string, number])]));
+}
+
 const BAND_KEYS = ['p10', 'p90', 'mean', 'sd'] as const;
 
 /** Run every pipeline of one game fixture and return one row per pipeline. */
@@ -242,6 +266,7 @@ export async function runParity(name: string, dir = fixturesDir()): Promise<Pari
       p.exact(`ticket[${i}].combined`, r.combined, g.everWon[i].combined);
       p.exact(`ticket[${i}].eligibleDraws`, r.eligibleDraws, g.everWon[i].eligible);
       p.exact(`ticket[${i}].skippedByEra`, r.skippedByEra, g.everWon[i].skippedByEra);
+      p.exact(`ticket[${i}].hitsByTier`, rowsOf(r.hitsByTier), g.everWon[i].hitsByTier);
     });
     rows.push(p.row());
   }
@@ -347,6 +372,33 @@ export async function runParity(name: string, dir = fixturesDir()): Promise<Pari
   return rows;
 }
 
+/** Ever-won pipeline over every game of the archetype fixture: one row per game. */
+export function runArchetypesParity(dir = fixturesDir()): ParityRow[] {
+  const tol = loadManifest(dir).tolerance;
+  const fx = JSON.parse(readFileSync(join(dir, ARCHETYPES_FILE), 'utf-8')) as ArchetypesFixture;
+  const head = new Pipe('-', `${ARCHETYPE_PIPELINE}.schema`, 0);
+  head.exact('schema', fx.schema, ARCHETYPES_SCHEMA);
+  head.exact('games not empty', fx.games.length > 0, true);
+  const rows = [head.row()];
+  for (const game of fx.games) {
+    const p = new Pipe(game.slug.replace('/', '-'), ARCHETYPE_PIPELINE, tol);
+    const ds = buildDataset(game.rules, packDraws(game.rules, game.draws));
+    p.exact('tickets === golden', game.tickets.length, game.golden.length);
+    game.tickets.forEach((ticket, i) => {
+      const r = everWon(ds, { ticket });
+      const gold = game.golden[i]!;
+      p.exact(`ticket[${i}].combined`, r.combined, gold.combined);
+      p.exact(`ticket[${i}].eligibleDraws`, r.eligibleDraws, gold.eligible);
+      p.exact(`ticket[${i}].skippedByEra`, r.skippedByEra, gold.skippedByEra);
+      p.exact(`ticket[${i}].hitsByTier`, rowsOf(r.hitsByTier), gold.hitsByTier);
+      // the chance baseline sums to one scored outcome per eligible draw outcome
+      p.num(`ticket[${i}].expected.total`, Object.values(r.expected).reduce((x, y) => x + y, 0), gold.eligible * game.rules.drawsPerEvent);
+    });
+    rows.push(p.row());
+  }
+  return rows;
+}
+
 /** Chi-square tail and log-gamma grid against scipy / `math.lgamma`. */
 export function runMathParity(m: ParityManifest = loadManifest()): ParityRow[] {
   const sf = new Pipe('-', 'math.chi2Sf', m.tolerance);
@@ -395,6 +447,12 @@ export async function runParityAll(dir = fixturesDir()): Promise<ParityRow[]> {
       const label = err instanceof Error ? err.message : String(err);
       rows.push({ game: name, pipeline: '<error>', label, maxDiff: Infinity, ok: false, checks: 0 });
     }
+  }
+  try {
+    rows.push(...runArchetypesParity(dir));
+  } catch (err) {
+    const label = err instanceof Error ? err.message : String(err);
+    rows.push({ game: '-', pipeline: ARCHETYPE_PIPELINE, label, maxDiff: Infinity, ok: false, checks: 0 });
   }
   return rows;
 }

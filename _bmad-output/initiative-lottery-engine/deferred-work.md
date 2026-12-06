@@ -251,3 +251,19 @@ source_spec: `tickets/epic-verified-covering-wheel-lab-full-history/tickets/stor
 severity: low
 reason: Reviewer grep of src/i18n/locales; those keys predate this change and the locales are partial by design with an en-US fallback.
 status: open
+
+### DW-30: A tier with exactly one hit reads "Show 1 draws"; everWon.datesToggle has no singular form in any locale.
+origin: spec-deferred cdedbebd8f9c
+location: web/src/i18n/locales/*.json (everWon.datesToggle)
+source_spec: `tickets/epic-verified-covering-wheel-lab-full-history/tickets/story-1-click-have-my-numbers-ever-won-full-history-checker-plan.md`
+severity: low
+reason: Reviewer finding; the keys use plain {{n}} interpolation. Cosmetic, fixing needs i18next plural keys in five locales.
+status: open
+
+### DW-31: EverWonResults mounts every uncapped hit as a <li> inside <details>, which can reach about a thousand nodes for a frequent tier on a long history.
+origin: spec-deferred 577c6eaf3e97
+location: web/src/ui/views/EverWon.tsx
+source_spec: `tickets/epic-verified-covering-wheel-lab-full-history/tickets/story-1-click-have-my-numbers-ever-won-full-history-checker-plan.md`
+severity: low
+reason: Reviewer finding; engine lists are uncapped by design (exact dates per the verify line). Mega-Sena 0+0 on about 3000 draws gives about 1500 items, acceptable. Windowing the list would settle it if profiling shows a problem.
+status: open

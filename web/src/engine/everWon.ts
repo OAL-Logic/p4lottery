@@ -21,12 +21,21 @@ export interface Notable {
   key: string;
 }
 
+/** One scored outcome of one draw, listed under its tier key. `outcome` is the sub-draw index (0 for single-draw games). */
+export interface DrawHit {
+  contestId: number;
+  date: string;
+  outcome: number;
+}
+
 export interface EverWonResult {
   drawsScanned: number;
   eligibleDraws: number;
   skippedByEra: number;
   byOutcome: Record<string, number>[];
   combined: Record<string, number>;
+  /** Every hit per tier key, chronological and uncapped: `hitsByTier[key].length === combined[key]`. */
+  hitsByTier: Record<string, DrawHit[]>;
   expected: Record<string, number>;
   notable: Notable[];
 }
@@ -52,6 +61,7 @@ export function* everWonSteps(ds: Dataset, params: EverWonParams): Steps<EverWon
   const maxNotable = params.maxNotable ?? 25;
   const byOutcome: Record<string, number>[] = Array.from({ length: rules.drawsPerEvent }, () => ({}));
   const combined: Record<string, number> = {};
+  const hitsByTier: Record<string, DrawHit[]> = {};
   const notable: Notable[] = [];
   let eligible = 0;
   let skipped = 0;
@@ -74,6 +84,8 @@ export function* everWonSteps(ds: Dataset, params: EverWonParams): Steps<EverWon
       continue;
     }
     eligible++;
+    const contestId = ds.contestIds[i]!;
+    const date = new Date(ds.days[i]! * 86400000).toISOString().slice(0, 10);
     for (let o = 0; o < rules.drawsPerEvent; o++) {
       let main = 0;
       let bonus = 0;
@@ -97,9 +109,10 @@ export function* everWonSteps(ds: Dataset, params: EverWonParams): Steps<EverWon
       const key = tierKey(main, bonus, cat, hasCat);
       byOutcome[o]![key] = (byOutcome[o]![key] ?? 0) + 1;
       combined[key] = (combined[key] ?? 0) + 1;
+      (hitsByTier[key] ??= []).push({ contestId, date, outcome: o });
       notable.push({
-        contestId: ds.contestIds[i]!,
-        date: new Date(ds.days[i]! * 86400000).toISOString().slice(0, 10),
+        contestId,
+        date,
         outcome: o,
         main,
         bonus,
@@ -121,6 +134,7 @@ export function* everWonSteps(ds: Dataset, params: EverWonParams): Steps<EverWon
     skippedByEra: skipped,
     byOutcome,
     combined,
+    hitsByTier,
     expected,
     notable: notable.slice(0, maxNotable),
   };

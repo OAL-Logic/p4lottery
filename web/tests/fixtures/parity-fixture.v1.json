@@ -6,25 +6,25 @@
       "slug": "br/mega-sena",
       "file": "br-mega-sena.json",
       "draws": 500,
-      "sha256": "d2c885d399cc38b3f50352cdbb83c9bdd9299bf16f8a39c7ddb97284cc4f6134"
+      "sha256": "ee7379aea1d61ec18ecdda4bec23e32f0be86d47d5e75dfff60d8e7b0b4d68a1"
     },
     {
       "slug": "br/lotofacil",
       "file": "br-lotofacil.json",
       "draws": 500,
-      "sha256": "84862391a743580d62a911598c887059cec3757942d9a57c8bb7276cc1ac1f6f"
+      "sha256": "e725f76d6de4f3309f91555124fe3b39f9a44c6dd471c9743664be72e4c7e517"
     },
     {
       "slug": "us/powerball",
       "file": "us-powerball.json",
       "draws": 1200,
-      "sha256": "bc80e258c0a930ebc06d7f98400cddf9818c9c2d48e2daa20cd839a92f2c560a"
+      "sha256": "c02cdae3ccc4867a078d1e88012b74cbf4dcf13a2920b03a08b4906f220e5d4a"
     },
     {
       "slug": "br/lotomania",
       "file": "br-lotomania.json",
       "draws": 400,
-      "sha256": "f1720eac33af661c226a04383de7f83c758034bad57b5e3b96c5d3d716270e6d"
+      "sha256": "b501c8e8da90f2977537fa63f319a85a7ef890f78ea90ec04877ff8057a404d3"
     }
   ],
   "math": {

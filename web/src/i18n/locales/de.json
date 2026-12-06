@@ -200,7 +200,11 @@
     "tier": "Treffer",
     "times": "Anzahl",
     "expected": "Zufallserwartung",
-    "notable": "Beste Treffer"
+    "notable": "Beste Treffer",
+    "error": "Die Historie konnte nicht geprüft werden. Bitte erneut versuchen.",
+    "datesToggle": "{{n}} Ziehungen anzeigen",
+    "prizeTier": "Gewinnklasse",
+    "runSaved": "Gespeicherten Schein prüfen"
   },
   "odds": {
     "title": "Chancen, Kosten und Steuern",

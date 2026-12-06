@@ -200,7 +200,11 @@
     "tier": "Aciertos",
     "times": "Veces",
     "expected": "Esperado por azar",
-    "notable": "Mejores aciertos"
+    "notable": "Mejores aciertos",
+    "error": "No se pudo revisar el historial. Inténtalo de nuevo.",
+    "datesToggle": "Mostrar {{n}} sorteos",
+    "prizeTier": "Categoría con premio",
+    "runSaved": "Revisar mi boleto guardado"
   },
   "odds": {
     "title": "Probabilidades, coste e impuestos",
