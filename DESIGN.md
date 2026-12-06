@@ -4,8 +4,8 @@ description: Warm archival science-zine and celestial observatory visual system 
 status: final
 updated: 2026-11-27
 sources:
-  - _bmad-output/specs/spec-lottery-observatory/SPEC.md
-  - _bmad-output/planning-artifacts/research/competitive-lottery-analytics-web-app-2026-11-27/research.md
+  - _bmad-output/initiative-lottery-engine/tickets/epic-exploratory-global-lottery-observatory/spec-lottery-observatory/SPEC.md
+  - _bmad-output/initiative-lottery-engine/competitive-lottery-analytics-web-app-2026-11-27/competitive-lottery-analytics-web-app-2026-11-27.md
 colors:
   # Light Mode — Archival Research Paper (True Warm Cream, zero lavender drift)
   surface-base: '#FAF4EA'
@@ -261,7 +261,7 @@ components:
 
 # p4lottery Observatory — Visual Design (`DESIGN.md`)
 
-> **Spines win on conflict.** Reference visuals live in `_bmad-output/planning-artifacts/ux-designs/ux-lottery-engine-2026-11-26/mockups/observatory-multi-surface.html` and `_bmad-output/planning-artifacts/ux-designs/ux-lottery-engine-2026-11-26/imports/`. Where Stitch imports drifted toward cool lavender (`#fff7ff`) or omitted Dark Mode tokens, this `DESIGN.md` is authoritative.
+> **Spines win on conflict.** Reference visuals live in `_bmad-output/initiative-lottery-engine/ux-lottery-engine-2026-11-26/mockups/observatory-multi-surface.html` and `_bmad-output/initiative-lottery-engine/ux-lottery-engine-2026-11-26/imports/`. Where Stitch imports drifted toward cool lavender (`#fff7ff`) or omitted Dark Mode tokens, this `DESIGN.md` is authoritative.
 
 ## Brand & Style
 

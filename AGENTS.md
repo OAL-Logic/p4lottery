@@ -14,7 +14,7 @@ Single-context — one `CONTEXT.md` + `docs/adr/` at the repo root. See `docs/ag
 
 ### UX & Design contracts
 
-Two-file living UX contract at the repo root — `DESIGN.md` (visual identity, adaptive Light/Dark tokens, CLI/TUI parity) and `EXPERIENCE.md` (IA, Jimmy's journeys, voice/tone, states, accessibility). No separate `UX.md`. Visual archives live in `_bmad-output/planning-artifacts/ux-designs/ux-lottery-engine-2026-11-26/`.
+Two-file living UX contract at the repo root — `DESIGN.md` (visual identity, adaptive Light/Dark tokens, CLI/TUI parity) and `EXPERIENCE.md` (IA, Jimmy's journeys, voice/tone, states, accessibility). No separate `UX.md`. Visual archives live in `_bmad-output/initiative-lottery-engine/ux-lottery-engine-2026-11-26/`.
 
 ### Privacy & No-PII Policy (Zero Personal Identifiable Information)
 

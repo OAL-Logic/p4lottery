@@ -1,7 +1,7 @@
 # Technology & Version Reality-Check Review
 
-- **Target Spine:** [ARCHITECTURE-SPINE.md](file:///mnt/c/ws/lottery/_bmad-output/planning-artifacts/architecture/architecture-lottery-engine-2026-11-27/ARCHITECTURE-SPINE.md)
-- **Memlog:** [.memlog.md](file:///mnt/c/ws/lottery/_bmad-output/planning-artifacts/architecture/architecture-lottery-engine-2026-11-27/.memlog.md)
+- **Target Spine:** [ARCHITECTURE-SPINE.md](../architecture-lottery-engine-2026-11-27.md)
+- **Memlog:** [.memlog.md](../.memlog.md)
 - **Reviewer Role:** Technology & Version Reality-Check Reviewer (BMad Architecture Reviewer Gate)
 - **Verification Date:** 2026-11-28 (live web verification)
 - **Verdict:** **PASS WITH NOTES** (0 Critical, 0 High, 3 Medium, 3 Low)

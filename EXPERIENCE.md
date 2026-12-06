@@ -4,15 +4,15 @@ status: final
 updated: 2026-11-27
 design_ref: DESIGN.md
 sources:
-  - _bmad-output/specs/spec-lottery-observatory/SPEC.md
-  - _bmad-output/specs/spec-lottery-observatory/observatory-concepts.md
-  - _bmad-output/specs/spec-lottery-observatory/validation-protocol.md
-  - _bmad-output/planning-artifacts/research/competitive-lottery-analytics-web-app-2026-11-27/research.md
+  - _bmad-output/initiative-lottery-engine/tickets/epic-exploratory-global-lottery-observatory/spec-lottery-observatory/SPEC.md
+  - _bmad-output/initiative-lottery-engine/tickets/epic-exploratory-global-lottery-observatory/spec-lottery-observatory/observatory-concepts.md
+  - _bmad-output/initiative-lottery-engine/tickets/epic-exploratory-global-lottery-observatory/spec-lottery-observatory/validation-protocol.md
+  - _bmad-output/initiative-lottery-engine/competitive-lottery-analytics-web-app-2026-11-27/competitive-lottery-analytics-web-app-2026-11-27.md
 ---
 
 # p4lottery Observatory — Experience Spine (`EXPERIENCE.md`)
 
-> **Spines win on conflict.** Visual tokens and anatomy live in `DESIGN.md` (referenced via `{path.to.token}`). Composition references: [observatory-multi-surface.html](_bmad-output/planning-artifacts/ux-designs/ux-lottery-engine-2026-11-26/mockups/observatory-multi-surface.html) and Google Stitch screen references in `_bmad-output/planning-artifacts/ux-designs/ux-lottery-engine-2026-11-26/imports/`.
+> **Spines win on conflict.** Visual tokens and anatomy live in `DESIGN.md` (referenced via `{path.to.token}`). Composition references: [observatory-multi-surface.html](_bmad-output/initiative-lottery-engine/ux-lottery-engine-2026-11-26/mockups/observatory-multi-surface.html) and Google Stitch screen references in `_bmad-output/initiative-lottery-engine/ux-lottery-engine-2026-11-26/imports/`.
 
 ## Foundation
 
@@ -34,7 +34,7 @@ Every stated user need maps to a dedicated surface, and every surface is reached
 | **Discovery & Plugin Lab** | Altitude 3 (`Lab`) / Nav (`g l`) | CLI/TUI, Desktop, Web | **Paper-to-Strategy Recipe Book** (citations + $H_0$), **External World-Correlation Sandbox** (bundled or opt-in CSV lag-correlation/permutation tests), and **30-Line Hypothesis Plugin SDK** runner. |
 | **Mobile Draw-Day Handoff** | `Send to Mobile` / QR / Local Relay | Mobile (primary), Web | Portable draw-day view of Jimmy's Ticket X-Ray, Fun-Budget tracker, `Mark as Played`, `Blind Reveal Mode`, and shareable PII-free Experiment Cards (Markdown, PNG, TUI ANSI). |
 
-→ Composition references: [mockups/observatory-multi-surface.html](_bmad-output/planning-artifacts/ux-designs/ux-lottery-engine-2026-11-26/mockups/observatory-multi-surface.html), [imports/desktop_observatory_wizard_spaghetti_comparison/screen.png](_bmad-output/planning-artifacts/ux-designs/ux-lottery-engine-2026-11-26/imports/desktop_observatory_wizard_spaghetti_comparison/screen.png), [imports/desktop_popperian_arena_devil_s_advocate/screen.png](_bmad-output/planning-artifacts/ux-designs/ux-lottery-engine-2026-11-26/imports/desktop_popperian_arena_devil_s_advocate/screen.png), [imports/mobile_draw_day_handoff_3_second_ticket_x_ray/screen.png](_bmad-output/planning-artifacts/ux-designs/ux-lottery-engine-2026-11-26/imports/mobile_draw_day_handoff_3_second_ticket_x_ray/screen.png). **Spines win on conflict.**
+→ Composition references: [mockups/observatory-multi-surface.html](_bmad-output/initiative-lottery-engine/ux-lottery-engine-2026-11-26/mockups/observatory-multi-surface.html), [imports/desktop_observatory_wizard_spaghetti_comparison/screen.png](_bmad-output/initiative-lottery-engine/ux-lottery-engine-2026-11-26/imports/desktop_observatory_wizard_spaghetti_comparison/screen.png), [imports/desktop_popperian_arena_devil_s_advocate/screen.png](_bmad-output/initiative-lottery-engine/ux-lottery-engine-2026-11-26/imports/desktop_popperian_arena_devil_s_advocate/screen.png), [imports/mobile_draw_day_handoff_3_second_ticket_x_ray/screen.png](_bmad-output/initiative-lottery-engine/ux-lottery-engine-2026-11-26/imports/mobile_draw_day_handoff_3_second_ticket_x_ray/screen.png). **Spines win on conflict.**
 
 ### GitHub Pages PWA Route Map (`/<locale>/<game>/`)
 
