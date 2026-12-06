@@ -16,6 +16,10 @@ Single-context — one `CONTEXT.md` + `docs/adr/` at the repo root. See `docs/ag
 
 Two-file living UX contract at the repo root — `DESIGN.md` (visual identity, adaptive Light/Dark tokens, CLI/TUI parity) and `EXPERIENCE.md` (IA, Jimmy's journeys, voice/tone, states, accessibility). No separate `UX.md`. Visual archives live in `_bmad-output/initiative-lottery-engine/ux-lottery-engine-2026-11-26/`.
 
+### BMAD Customization Register
+
+Every change to the BMAD method or to `bmad-loop` is listed in `BMAD.md` at the repo root. Read it before you edit `_bmad/custom/`, `.agents/skills/`, `.bmad-loop/`, or the dev-model router in `scripts/bmad_loop_router.py`. Add or update its register row in the same commit as the change. Keep machine-specific values in git-ignored files (`*.user.toml`, `.bmad-loop/*.local.toml`).
+
 ### Privacy & No-PII Policy (Zero Personal Identifiable Information)
 
 **STRICT RULE — NEVER PERSIST OR COMMIT PII IN REPOSITORY FILES**:

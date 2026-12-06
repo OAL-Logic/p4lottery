@@ -1,0 +1,110 @@
+# BMAD.md — BMAD Customization Register
+
+This file lists every change that this repository makes to the BMAD method and to `bmad-loop`.
+Read it before you change a BMAD file. Update it in the same commit when you add, move or remove a customization.
+
+`AGENTS.md` holds agent rules. `BMAD.md` holds the register of BMAD adaptations. Agents and people find it by this fixed name at the repository root.
+
+## Rules
+
+1. Never edit installed skill directories or the installer-owned `_bmad/config.toml`. The installer overwrites them.
+2. Put team overrides in committed files under `_bmad/custom/`. Put personal overrides in `*.user.toml` files. Git ignores those.
+3. Put machine-specific values in git-ignored files. Examples: model IDs, local paths, quotas, tokens.
+4. Never write PII in these files. See `docs/agents/pii-policy.md`.
+5. Add one row to the register below for each new customization.
+
+## Register
+
+| Surface | Path | Tracked | Purpose |
+|---|---|---|---|
+| Team config overrides | `_bmad/custom/config.toml` | yes | Central settings that apply to every developer |
+| Personal config overrides | `_bmad/custom/config.user.toml` | no | Personal central settings |
+| Per-skill override | `_bmad/custom/<skill>.toml` | yes | Behavior of one skill. Example: `bmad-retrospective.toml` sets the UTC timestamp policy |
+| Personal per-skill override | `_bmad/custom/<skill>.user.toml` | no | Personal behavior of one skill |
+| Agent skills | `.agents/skills/<skill>/` | yes | BMAD and `bmad-loop` skills that agents load |
+| Loop policy | `.bmad-loop/policy.toml` | no | Limits, gates and per-stage adapters for `bmad-loop` |
+| Loop router config | `.bmad-loop/router.local.toml` | no | Your tiers for the dev-model router |
+| Loop router example | `scripts/bmad_loop_router.example.toml` | yes | Template for the router config |
+| Loop router script | `scripts/bmad_loop_router.py` | yes | Chooses the dev model for each ticket |
+| Ticket tree | `_bmad-output/initiative-lottery-engine/tickets/` | yes | Epics and stories that `bmad-loop` runs |
+
+Use the `bmad-customize` skill to author the `_bmad/custom/` files. Use `bmad-toolsmith` to build a new skill.
+
+## Local patches to BMAD scripts
+
+A BMAD reinstall can revert a patch to an installed script. Record each patch here and check it after an update.
+
+| Script | Patch | Check after reinstall |
+|---|---|---|
+| Sprint-planning and retrospective scripts under `_bmad/` | Write `last_updated` as an ISO UTC timestamp | Run the script and read the `last_updated` field |
+
+## bmad-loop dev-model router
+
+`scripts/bmad_loop_router.py` chooses the dev model for each ticket. `bmad-loop` reads only one fixed `[adapter.dev]` table. The router rewrites that table for one run and restores the file afterwards.
+
+### Requirements
+
+- `bmad-loop` is installed. Run `bmad-loop adapters` to list the adapters.
+- `[stories] source = "tickets"` is set in `.bmad-loop/policy.toml`.
+- The git worktree is clean. `bmad-loop` refuses to start on a dirty tree.
+
+### Set up
+
+```bash
+cp scripts/bmad_loop_router.example.toml .bmad-loop/router.local.toml
+# Edit the copy: tiers, thresholds, keywords, adapter flags.
+python3 scripts/bmad_loop_router.py --dry-run --max 5
+```
+
+### Run
+
+```bash
+python3 scripts/bmad_loop_router.py --max 3 --epic 10
+python3 scripts/bmad_loop_router.py --force 11.2=3
+python3 scripts/bmad_loop_router.py --config path/to/other.toml
+```
+
+| Flag | Meaning |
+|---|---|
+| `--dry-run` | Print the plan. Change nothing. |
+| `--max N` | Run at most N tickets. The default is 1. |
+| `--epic N` | Use only tickets of epic N. |
+| `--force REF=TIER` | Use tier index TIER for ticket REF. |
+| `--config PATH` | Use this config file. |
+
+Config lookup order: `--config`, `.bmad-loop/router.local.toml`, then the example file.
+
+### How the router scores a ticket
+
+The score is a heuristic. Nobody has validated it against real outcomes.
+
+1. Risk: points for the ticket `risk` value.
+2. Length: one point for each word-count breakpoint that the title, description and verify text reach.
+3. Links: one point for each covered requirement and each dependency after the first.
+4. Keywords: hard words add points. Easy words subtract points. Both have caps.
+5. Tier: the first `thresholds[i]` at or above the score selects tier `i`.
+
+### Config file
+
+| Table | Content |
+|---|---|
+| `[settings]` | Thresholds, risk points, length breakpoints, keyword caps |
+| `[adapters.<name>]` | How to pass flags to one harness: `base_args`, `effort_args`, `effort_key`, `settings_args` |
+| `[[tiers]]` | Tiers from cheapest to strongest: `name`, `adapter`, `model`, `effort`, `settings`, `options` |
+| `[keywords.hard]`, `[keywords.easy]` | Words and their points |
+
+The number of tiers must be the number of thresholds plus one. The router stops with an error when a tier sets `effort` for an adapter that has no `effort_args` or `effort_key`.
+
+### Add a harness
+
+1. Run `bmad-loop adapters` and confirm that the adapter exists. For a new harness, add `.bmad-loop/profiles/<name>.toml`.
+2. Add an `[adapters.<name>]` table. Copy the permission flags from the harness profile into `base_args`.
+3. Add one or more `[[tiers]]` that use the adapter.
+4. Run the router with `--dry-run`.
+
+### Limits
+
+- The router changes only the dev stage. Review, triage and retro keep their own tables.
+- The router does not work with sprint-status or stories mode.
+- The router does not retry a failed ticket on a stronger model. It stops on a failure or a stop request.
+- Two runs on the same checkout can collide in git. Do not overlap them.

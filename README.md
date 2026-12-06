@@ -418,6 +418,10 @@ Use the unified executable launcher [`./p4lottery`](./p4lottery):
 
 ---
 
+## 🧩 BMAD Customization
+
+The repository adapts the BMAD method and `bmad-loop`. `BMAD.md` lists each adaptation: config overrides, skills, loop policy, and the dev-model router. The router chooses a model and effort for each ticket from a TOML config. Start with `scripts/bmad_loop_router.example.toml`.
+
 ## 🍀 Teimosinha, Cycle & Assisted Dispatch
 
 A Teimosinha repeats the same ticket for several consecutive draws. These commands build the tickets and fill the Caixa cart.
