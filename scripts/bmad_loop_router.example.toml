@@ -177,6 +177,19 @@ min_score = 2                 # smaller tickets keep their normal tier
 reorder = false
 
 # ---------------------------------------------------------------------------------------
+# ON LIMIT: what the router does when bmad-loop pauses a run on a harness usage limit.
+#
+# wait: when the reset is within max_wait_hours, run `bmad-loop resolve <run> --at-reset` and
+#       carry on after the reset. A farther reset, a credit-exhaustion pause or a pause with no
+#       reset time stops the router (exit code 6) and prints the resume and scheduler commands.
+# stop: always stop and print them. The router never installs a timer.
+# ---------------------------------------------------------------------------------------
+[on_limit]
+mode = "wait"
+max_wait_hours = 6
+margin_min = 2                # minutes to wait after the reset time
+
+# ---------------------------------------------------------------------------------------
 # ADAPTERS: how each harness receives flags. Used only when a tier names that adapter.
 #
 # Keys, all optional:

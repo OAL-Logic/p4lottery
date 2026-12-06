@@ -87,6 +87,12 @@ def load_config(path: Path | None) -> dict:
             msg = effort_conflict(cfg, cand) if cand else ""
             if msg:
                 sys.exit(f"{chosen}: {msg}")
+    ol = cfg.setdefault("on_limit", {})
+    ol.setdefault("mode", "wait")
+    ol.setdefault("max_wait_hours", 6)
+    ol.setdefault("margin_min", 2)
+    if ol["mode"] not in ("wait", "stop"):
+        sys.exit(f"{chosen}: on_limit.mode must be 'wait' or 'stop'")
     pol = cfg.setdefault("limits_policy", {})
     pol.setdefault("prefer", "stronger")
     pol.setdefault("allow_cheaper", False)
@@ -441,6 +447,25 @@ LEDGER = ROOT / ".bmad-loop" / "usage-ledger.local.jsonl"  # git-ignored, append
 ARCHIVE_DIR = ROOT / ".bmad-loop" / "archive"
 
 
+def sibling_roots() -> list[Path]:
+    """Other git worktrees of this repository (for example lanes). Their runs use the same quota.
+
+    bmad-loop unit worktrees live under `.bmad-loop/runs/` and are skipped.
+    """
+    try:
+        out = subprocess.run(["git", "worktree", "list", "--porcelain"], cwd=ROOT, capture_output=True,
+                             text=True, timeout=20, check=True).stdout
+    except (OSError, subprocess.SubprocessError):
+        return []
+    roots = []
+    for line in out.splitlines():
+        if line.startswith("worktree "):
+            path = Path(line[9:])
+            if path != ROOT and ".bmad-loop" not in path.parts and (path / ".bmad-loop" / "runs").is_dir():
+                roots.append(path)
+    return roots
+
+
 def _session_entries(run_id: str, events: list[dict]) -> list[dict]:
     """One ledger entry per finished session of a run journal."""
     sessions: dict[str, tuple[str, str]] = {}
@@ -498,7 +523,10 @@ def usage_events(since: float) -> list[tuple[float, str, str, float]]:
     except OSError:
         pass
     fresh: list[dict] = []
-    for journal in RUNS_DIR.glob("*/journal.jsonl"):
+    journals = list(RUNS_DIR.glob("*/journal.jsonl"))
+    for root in sibling_roots():  # other worktrees of this repo share the same account quota
+        journals += list((root / ".bmad-loop" / "runs").glob("*/journal.jsonl"))
+    for journal in journals:
         for row in _session_entries(journal.parent.name, read_journal(journal.parent)):
             if row["k"] not in known:
                 known[row["k"]] = row
@@ -995,6 +1023,239 @@ def release_router_lock() -> None:
         pass
 
 
+# --- Runs paused on a usage limit ------------------------------------------------------------
+# bmad-loop pauses a run when a harness reports a usage limit that its own wait cannot cover
+# (`quota_wait_max_min`). The pause records `paused_limit_class` ("wait" or "blocked") and
+# `paused_reset_at` (an ISO time). `bmad-loop resolve <run> --at-reset` waits for the reset and
+# resumes the run. Credit exhaustion ("blocked") never resumes on its own.
+
+
+def limit_pause(state: dict) -> dict | None:
+    cls = state.get("paused_limit_class")
+    if not cls:
+        return None
+    reset = None
+    if state.get("paused_reset_at"):
+        try:
+            reset = datetime.fromisoformat(state["paused_reset_at"]).timestamp()
+        except ValueError:
+            reset = None
+    return {"class": cls, "reset": reset, "run_id": state.get("run_id"), "story": state.get("paused_story_key")}
+
+
+def schedule_hint(wake: float) -> str:
+    """Commands that restart this router at `wake`. Printed only: nothing is installed."""
+    import shlex
+    argv = [a for a in sys.argv[1:] if a not in ("--dry-run",)]
+    inner = ["python3", str(Path(__file__).resolve()), *argv]
+    when = datetime.fromtimestamp(wake)
+    cmd = " ".join(shlex.quote(a) for a in inner)
+    return (
+        f"  To restart the router at {when:%Y-%m-%d %H:%M}, run one of these yourself:\n"
+        f"    systemd-run --user --unit=bmad-router-resume --on-calendar='{when:%Y-%m-%d %H:%M:%S}' "
+        f"--working-directory={shlex.quote(str(ROOT))} {cmd}\n"
+        f"    (crontab, one shot: {when.minute} {when.hour} {when.day} {when.month} * cd {shlex.quote(str(ROOT))} && {cmd})\n"
+        "  The WSL machine must be running at that time. Remove the timer afterwards: "
+        "systemctl --user stop bmad-router-resume.timer"
+    )
+
+
+def handle_limit_pause(cfg: dict, mode: str, run_dir: Path, state: dict, now: float) -> tuple[str, int]:
+    """React to a run paused on a usage limit. Returns ("resumed", rc) or ("stop", exit code)."""
+    pause = limit_pause(state)
+    rid = pause["run_id"]
+    ol = cfg["on_limit"]
+    if pause["class"] == "blocked":
+        print(f"  Run {rid} is paused on a blocking limit (credit exhaustion). It never resumes by itself.")
+        print(f"  Add credit or change the model, then: bmad-loop resolve {rid} --no-interactive")
+        return "stop", 6
+    if pause["reset"] is None:
+        print(f"  Run {rid} is paused on a usage limit with no usable reset time.")
+        print(f"  Wait it out, then: bmad-loop resolve {rid} --no-interactive")
+        return "stop", 6
+    margin = int(ol["margin_min"])
+    wake = pause["reset"] + margin * 60
+    wait_s = wake - now
+    cap_s = float(ol["max_wait_hours"]) * 3600
+    when = datetime.fromtimestamp(pause["reset"])
+    if mode == "stop" or wait_s > cap_s:
+        why = "on-limit is 'stop'" if mode == "stop" else f"the reset is {wait_s / 3600:.1f}h away (max_wait_hours {ol['max_wait_hours']})"
+        print(f"  Run {rid} is paused on a usage limit that resets {when:%m-%d %H:%M}; not waiting ({why}).")
+        print(f"  Resume it by hand after the reset: bmad-loop resolve {rid} --at-reset")
+        print(schedule_hint(max(wake, now + 60)))
+        return "stop", 6
+    cap_min = int(((state.get("policy_snapshot") or {}).get("limits") or {}).get("quota_wait_max_min", 300) or 0)
+    if wait_s <= 0 or not cap_min or wait_s / 60 <= cap_min:
+        cmd = ["bmad-loop", "resolve", rid, "--at-reset", "--margin-min", str(margin)]
+        print(f"  Run {rid} is paused on a usage limit (reset {when:%m-%d %H:%M}). Waiting with bmad-loop, then resuming.")
+    else:
+        print(f"  Run {rid} is paused on a usage limit (reset {when:%m-%d %H:%M}). Sleeping {wait_s / 60:.0f} min here, then resuming.")
+        while (left := wake - datetime.now().timestamp()) > 0:
+            time.sleep(min(left, 60))
+        cmd = ["bmad-loop", "resolve", rid, "--no-interactive"]
+    rc = subprocess.run(cmd, cwd=ROOT).returncode
+    return "resumed", rc
+
+
+def paused_runs() -> list[tuple[Path, dict]]:
+    """Runs that are paused or stopped, not finished, and whose engine is gone. They wait for a person or a reset."""
+    found = []
+    for run_dir in RUNS_DIR.glob("*"):
+        try:
+            state = json.loads((run_dir / "state.json").read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        if state.get("finished") or state.get("crashed") or not state.get("paused_reason"):
+            continue
+        try:
+            pid = int((run_dir / "engine.pid").read_text(encoding="utf-8").strip().split()[0])
+            if _alive(pid):
+                continue
+        except (OSError, ValueError, IndexError):
+            pass
+        found.append((run_dir, state))
+    return found
+
+
+def paused_refs(runs: list[tuple[Path, dict]]) -> set[str]:
+    refs: set[str] = set()
+    for _, state in runs:
+        if state.get("story_filter"):
+            refs.add(str(state["story_filter"]))
+        refs.update(str(k) for k, t in (state.get("tasks") or {}).items() if t.get("phase") not in ("done", None))
+    return refs
+
+
+# --- Lanes: one checkout per parallel epic ----------------------------------------------------
+# bmad-loop runs one ticket at a time per checkout. Two writers in one checkout race on the
+# merge and on shared data files. A lane is a git worktree on its own `lane/<name>` branch with
+# its own copy of the local config. Each lane runs its own router. Usage from every lane counts
+# against the same quota, because `usage_events` also reads the journals of sibling worktrees.
+
+LANE_FILES = [".bmad-loop/policy.toml", ".bmad-loop/router.local.toml", ".pii-blocklist.local"]
+LANE_MARK = ".bmad-loop/lane.local.json"
+
+
+def story_contexts(epic: str) -> dict[str, list[str]]:
+    """Map story ref to its `context:` paths, for the not finished stories of an epic number."""
+    rows = [r for r in run_json(["next"])["ready_to_start"] + run_json(["next"]).get("blocked", [])
+            if str(r["ref"]).startswith(f"{epic}.")]
+    out: dict[str, list[str]] = {str(r["ref"]): [] for r in rows}
+    for row in rows:
+        for f in ROOT.glob(f"_bmad-output/**/{row['epic']}/tickets/story-*.md"):
+            text = f.read_text(encoding="utf-8")
+            if re.search(rf"^id:\s*{re.escape(str(row['id']))}\s*$", text, re.M):
+                m = re.search(r"^context:\s*\[(.*?)\]", text, re.M)
+                out[str(row["ref"])] = re.findall(r"[\"']([^\"']+)[\"']", m.group(1)) if m else []
+    return out
+
+
+def paths_overlap(a: str, b: str) -> bool:
+    a, b = a.rstrip("/"), b.rstrip("/")
+    return a == b or a.startswith(b + "/") or b.startswith(a + "/")
+
+
+def lane_worktrees() -> list[dict]:
+    lanes = []
+    for root in sibling_roots_all():
+        mark = root / LANE_MARK
+        if mark.is_file():
+            try:
+                lanes.append({"path": root, **json.loads(mark.read_text(encoding="utf-8"))})
+            except ValueError:
+                pass
+    return lanes
+
+
+def sibling_roots_all() -> list[Path]:
+    try:
+        out = subprocess.run(["git", "worktree", "list", "--porcelain"], cwd=ROOT, capture_output=True,
+                             text=True, timeout=20, check=True).stdout
+    except (OSError, subprocess.SubprocessError):
+        return []
+    return [Path(l[9:]) for l in out.splitlines() if l.startswith("worktree ") and ".bmad-loop" not in Path(l[9:]).parts]
+
+
+def lane_add(name: str, epic: str | None, vs: list[str]) -> int:
+    if not epic:
+        print("--lane-add needs --epic <number>: the epic this lane owns.")
+        return 2
+    if not re.fullmatch(r"[A-Za-z0-9._-]+", name):
+        print("Lane names use letters, digits, dot, dash and underscore only.")
+        return 2
+    dirty = subprocess.run(["git", "status", "--porcelain", "--untracked-files=no"], cwd=ROOT,
+                           capture_output=True, text=True).stdout.strip()
+    if dirty:
+        print("The git tree is not clean. Commit or stash first: the lane starts from HEAD.")
+        return 2
+    mine = story_contexts(epic)
+    if not mine:
+        print(f"No open ticket found for epic {epic}.")
+        return 2
+    others = {e: story_contexts(e) for e in set(vs) | {str(l["epic"]) for l in lane_worktrees()} if e != epic}
+    clash = []
+    for e, stories in others.items():
+        for ref_a, ctx_a in mine.items():
+            for ref_b, ctx_b in stories.items():
+                for pa in ctx_a:
+                    for pb in ctx_b:
+                        if paths_overlap(pa, pb):
+                            clash.append(f"{ref_a} ({pa}) and {ref_b} ({pb})")
+    if clash:
+        print(f"Overlap between epic {epic} and the other lane epics. Parallel writers would conflict on these paths:")
+        for line in sorted(set(clash))[:12]:
+            print(f"  - {line}")
+        print("Pick epics that touch different paths, or run these tickets in series. Nothing was created.")
+        return 2
+    unknown = sorted(r for e, st in {epic: mine, **others}.items() for r, c in st.items() if not c)
+    if unknown:
+        print(f"Warning: {len(unknown)} tickets have no `context:` paths (not refined), so overlap cannot be checked for them:")
+        print("  " + ", ".join(unknown[:14]) + (" ..." if len(unknown) > 14 else ""))
+        print("  Refine them first for a real check, or confirm by hand that the epics touch different code.")
+    path = ROOT.parent / f"{ROOT.name}-lane-{name}"
+    branch = f"lane/{name}"
+    if path.exists():
+        print(f"{path} already exists.")
+        return 2
+    rc = subprocess.run(["git", "worktree", "add", "-b", branch, str(path)], cwd=ROOT).returncode
+    if rc:
+        return rc
+    for rel in LANE_FILES:
+        src, dst = ROOT / rel, path / rel
+        if src.is_file() and not dst.exists():
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            dst.write_bytes(src.read_bytes())
+            print(f"  copied {rel}")
+    (path / LANE_MARK).parent.mkdir(parents=True, exist_ok=True)
+    (path / LANE_MARK).write_text(json.dumps({"name": name, "epic": epic, "branch": branch}) + "\n", encoding="utf-8")
+    print(f"Lane '{name}' ready: {path}  (branch {branch}, epic {epic}, {len(mine)} open tickets)")
+    print(f"  Run it:   cd {path} && python3 scripts/bmad_loop_router.py --epic {epic}")
+    print(f"  Merge it: from {ROOT}, when the lane has no live run: git merge {branch}")
+    print("  Tickets of the other epics stay with their own lane. Usage from all lanes counts on one quota.")
+    return 0
+
+
+def lane_list() -> int:
+    lanes = lane_worktrees()
+    if not lanes:
+        print("No lanes. Create one with: --lane-add NAME --epic N")
+        return 0
+    for lane in lanes:
+        root = lane["path"]
+        ahead = subprocess.run(["git", "rev-list", "--count", f"HEAD..{lane['branch']}"], cwd=ROOT,
+                               capture_output=True, text=True).stdout.strip() or "?"
+        live = 0
+        for rd in (root / ".bmad-loop" / "runs").glob("*"):
+            try:
+                pid = int((rd / "engine.pid").read_text(encoding="utf-8").split()[0])
+                live += _alive(pid)
+            except (OSError, ValueError, IndexError):
+                pass
+        print(f"{lane['name']}: epic {lane['epic']}, branch {lane['branch']}, {ahead} commits to merge, "
+              f"{'LIVE run' if live else 'no live run'}\n  {root}")
+    return 0
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--epic", help="only tickets whose ref starts with '<epic>.'")
@@ -1009,11 +1270,23 @@ def main() -> int:
     ap.add_argument("--usage", action="store_true", help="print usage against [[limits]], then exit")
     ap.add_argument("--refresh-probes", action="store_true",
                     help="allow --usage to refresh a command probe once its cache is older than 5 minutes")
+    ap.add_argument("--on-limit", choices=["wait", "stop"],
+                    help="when a run pauses on a usage limit: wait for the reset and resume, or stop (default: config)")
+    ap.add_argument("--lane-add", metavar="NAME", help="create a parallel lane (git worktree) for --epic; see --lanes")
+    ap.add_argument("--lane-vs", action="append", default=[], metavar="EPIC",
+                    help="also check the lane epic for overlap with this epic (repeatable), for example the main checkout's epic")
+    ap.add_argument("--lanes", action="store_true", help="list lanes with their epic, branch and live runs")
     ap.add_argument("--no-limits", action="store_true", help="ignore [[limits]] for this run")
     ap.add_argument("--backfill", action="store_true", help="import past bmad-loop runs into the history, then exit")
     ap.add_argument("--force", action="append", default=[], metavar="REF=TIER", help="fixed tier index")
     args = ap.parse_args()
     cfg = load_config(args.config)
+    if args.on_limit:
+        cfg["on_limit"]["mode"] = args.on_limit
+    if args.lanes:
+        return lane_list()
+    if args.lane_add:
+        return lane_add(args.lane_add, args.epic, args.lane_vs)
     tiers = cfg["tiers"]
     print(f"Router config: {cfg['_path'].relative_to(ROOT) if cfg['_path'].is_relative_to(ROOT) else cfg['_path']}")
     if args.backfill:
@@ -1054,6 +1327,27 @@ def main() -> int:
     done: list[str] = []
     if args.dry_run and (cfg.get("probes") or cfg.get("limits")) and not args.no_limits:
         print_usage(cfg)
+    skip_refs: set[str] = set()
+    for run_dir, state in paused_runs():
+        pause = limit_pause(state)
+        label = f"{state.get('run_id')} ({state.get('story_filter') or 'all tickets'})"
+        if not pause:
+            print(f"Skipping tickets of paused run {label}: {state.get('paused_reason')}. Resolve it with bmad-loop resolve.")
+            skip_refs |= paused_refs([(run_dir, state)])
+            continue
+        if args.dry_run:
+            reset = f" (resets {datetime.fromtimestamp(pause['reset']):%m-%d %H:%M})" if pause["reset"] else ""
+            print(f"Run {label} is paused on a usage limit{reset}. Its ticket is skipped.")
+            skip_refs |= paused_refs([(run_dir, state)])
+            continue
+        print(f"Recovering run {label}, paused on a usage limit.")
+        action, rc0 = handle_limit_pause(cfg, cfg["on_limit"]["mode"], run_dir, state, datetime.now().timestamp())
+        if action == "stop":
+            print("  Its ticket is skipped. The router goes on with other tickets.")
+            skip_refs |= paused_refs([(run_dir, state)])
+        elif rc0 != 0:
+            print(f"  The resumed run exited {rc0}. Stopping.")
+            return rc0
     try:
         while len(done) < args.max:
             if not args.allow_concurrent and not args.dry_run:
@@ -1064,7 +1358,7 @@ def main() -> int:
                     print("It can pick the same ticket as the router. Stop it first, or use --allow-concurrent.")
                     return 5
             ready = run_json(["next"])["ready_to_start"]
-            ready = [r for r in ready if r["ref"] not in done and not r.get("hitl")]
+            ready = [r for r in ready if r["ref"] not in done and r["ref"] not in skip_refs and not r.get("hitl")]
             if args.epic:
                 ready = [r for r in ready if str(r["ref"]).startswith(f"{args.epic}.")]
             if not ready:
@@ -1135,6 +1429,12 @@ def main() -> int:
                 ["bmad-loop", "run", "--story", str(row["ref"]), "--max-stories", "1"], cwd=ROOT
             ).returncode
             done.append(row["ref"])
+            for run_dir, state in find_runs(started, str(row["ref"])):
+                if limit_pause(state):
+                    action, rc2 = handle_limit_pause(cfg, cfg["on_limit"]["mode"], run_dir, state, datetime.now().timestamp())
+                    if action == "stop":
+                        return rc2
+                    rc = rc2
             for run_dir, _ in find_runs(started, str(row["ref"])):
                 out = collect_outcome(run_dir, str(row["ref"]))
                 if out:

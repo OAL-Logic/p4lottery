@@ -25,7 +25,7 @@ Read it before you change a BMAD file. Update it in the same commit when you add
 | Loop policy | `.bmad-loop/policy.toml` | no | Limits, gates and per-stage adapters for `bmad-loop` |
 | Loop router config | `.bmad-loop/router.local.toml` | no | Your tiers for the dev-model router |
 | Loop router example | `scripts/bmad_loop_router.example.toml` | yes | Template for the router config |
-| Loop router script | `scripts/bmad_loop_router.py` | yes | Chooses the dev model for each ticket |
+| Loop router script | `scripts/bmad_loop_router.py` | yes | Chooses the dev model for each ticket, resumes runs after a usage limit, creates parallel lanes |
 | Ticket tree | `_bmad-output/initiative-lottery-engine/tickets/` | yes | Epics and stories that `bmad-loop` runs |
 
 Use the `bmad-customize` skill to author the `_bmad/custom/` files. Use `bmad-toolsmith` to build a new skill.
@@ -71,6 +71,10 @@ python3 scripts/bmad_loop_router.py --config path/to/other.toml
 | `--epic N` | Use only tickets of epic N. |
 | `--force REF=TIER` | Use tier index TIER for ticket REF. |
 | `--config PATH` | Use this config file. |
+| `--on-limit wait\|stop` | When a run pauses on a usage limit, wait for the reset and resume, or stop. |
+| `--lane-add NAME` | Create a parallel lane for `--epic N`. See "Lanes". |
+| `--lane-vs EPIC` | Also check the lane epic for overlap with this epic. Repeat as needed. |
+| `--lanes` | List lanes with their epic, branch and live runs. |
 
 Config lookup order: `--config`, `.bmad-loop/router.local.toml`, then the example file.
 
@@ -139,6 +143,50 @@ python3 scripts/bmad_loop_router.py --no-limits  # ignore limits for one run
 - When all tiers are blocked, `when_all_blocked` selects `stop` (exit code 4) or `wait`. With `wait`, the router sleeps until a tier frees up, up to `max_wait_hours`.
 - A forced tier (`--force`) ignores the limits.
 - A run that a harness usage limit paused makes that adapter and model blocked until the reset time.
+- The router saves each finished session in `.bmad-loop/usage-ledger.local.jsonl` (git-ignored, append only). It also reads the journals of archived runs (`.bmad-loop/archive/*.tar.gz`) and of other worktrees of the repository. `bmad-loop archive` and `bmad-loop delete` no longer remove usage from the window.
+- The weighted tokens are an estimate. The provider counts differently. Calibrate each `budget_tokens` with a real reading: budget = tokens in the journals ÷ the percent the plan screen shows.
+
+### When a run pauses on a usage limit
+
+`bmad-loop` pauses a run when a harness reports a usage limit that its own wait cannot cover (`[limits] quota_wait_max_min`). The pause records `paused_limit_class` and `paused_reset_at`. The router reads both.
+
+| Pause | Router action |
+|---|---|
+| `wait` class, reset within `max_wait_hours` | Runs `bmad-loop resolve <run> --at-reset --margin-min N`. The run resumes after the reset. The router then continues. |
+| `wait` class, reset further away | Stops with exit code 6. Prints the reset time, the manual resume command and a scheduler command. |
+| `blocked` class (credit exhaustion) | Stops with exit code 6. This never resumes by itself. |
+| No usable reset time | Stops with exit code 6. |
+
+Set the defaults in the config. A flag overrides them.
+
+```toml
+[on_limit]
+mode = "wait"          # or "stop"
+max_wait_hours = 6
+margin_min = 2         # minutes after the reset
+```
+
+At start, the router also looks for runs that an earlier session left paused. It resumes a run on a usage limit when the rule above allows. It never starts a second run of a ticket that a paused run owns.
+
+The router does not install a scheduler. When it stops for a distant reset, it prints two commands that restart it at that time: a `systemd-run --user` timer and a one-shot `crontab` line. Run one yourself. The machine must be on at that time. On WSL, systemd must be enabled in `/etc/wsl.conf`.
+
+### Lanes
+
+One checkout runs one ticket at a time. `bmad-loop` has no parallel fan-out. Two writers in one checkout race on the merge and on shared data files. A lane is a second checkout, so two epics can run at once.
+
+```bash
+python3 scripts/bmad_loop_router.py --lane-add docs --epic 10 --lane-vs 15
+cd ../lottery-lane-docs && python3 scripts/bmad_loop_router.py --epic 10
+python3 scripts/bmad_loop_router.py --lanes
+git merge lane/docs        # from the main checkout, when the lane has no live run
+```
+
+- `--lane-add` needs a clean tree. It creates the worktree `../<repo>-lane-<name>` on the branch `lane/<name>` and copies the local config (`policy.toml`, `router.local.toml`, `.pii-blocklist.local`). It writes `.bmad-loop/lane.local.json` in the lane.
+- Before it creates anything, it compares the `context:` paths of the open tickets in the lane epic with those of the other lane epics and of each `--lane-vs` epic. An overlap stops it. Tickets without `context:` (not refined) cannot be checked. The command prints a warning for them.
+- Each lane has its own run list, lock and concurrency guard. The usage of all lanes counts against the same quota, because the router reads the journals of sibling worktrees.
+- A ticket that depends on a ticket in another lane stays blocked until you merge that lane. Choose epics with no `after` link between them.
+- Keep to 2 to 4 lanes. Merge conflicts in the ticket files (`tickets.toml`, plans) are likely. Keep both sides.
+- Not isolated yet: test ports and shared data files in `data/`. Story 11.5 plans this.
 
 ### Real quota probes
 
@@ -185,5 +233,6 @@ Known limits:
 - The router does not work with sprint-status or stories mode.
 - The router does not retry a failed ticket on a stronger model. It stops on a failure or a stop request.
 - `bmad-loop` does not mark a ticket as taken until it is built. A second run with no story filter, such as a resumed run, can pick the same ticket as a running run. This happened with ticket 10.3.
+- Exit codes: 2 dirty tree or bad lane input, 3 stop request, 4 all tiers blocked, 5 live run or lock, 6 run paused on a limit that the router did not wait out.
 - The router refuses to start while another `bmad-loop` run of the project is live (exit code 5). It also refuses to start while another router is live. `--allow-concurrent` skips the run check.
 - Resume or start other runs with `--story` or `--epic` while the router works, or stop the router first.
