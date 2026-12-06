@@ -22,6 +22,8 @@ covers = ["R1"]
 after = []
 hitl = false
 risk = "low"
+refine = true
+plan_checkpoint = true
 v6_key = "14-2-wave-1-3-altitude-progressive-disclosure-bookmarked-game-col"
 
 [[entry]]
@@ -34,6 +36,8 @@ covers = ["R1"]
 after = []
 hitl = false
 risk = "low"
+refine = true
+plan_checkpoint = true
 v6_key = "14-3-wave-1-modular-lens-patchbay-selectable-entropy-flavors"
 
 [[entry]]
@@ -46,6 +50,7 @@ covers = ["R2"]
 after = []
 hitl = false
 risk = "low"
+refine = true
 v6_key = "14-4-wave-1-dual-layer-orthodox-combinatorial-hygiene-contrarian"
 
 [[entry]]
@@ -55,21 +60,24 @@ title = "Wave 1: Spaghetti Comparison Matrix & Multi-Lens Budget Wheel Builder"
 description = "As a Strategic Gambler comparing approaches on the same upcoming draw, I want a side-by-side Spaghetti Comparison Matrix pinning Pure Random (OS Hardware) as a peer baseline alongside a fun-budget-bounded Multi-Lens Wheel Builder."
 verify = "Pure Random (OS Hardware) appears pinned as an explicit peer reference row, and the budget wheel enforces ticket cost and fun-budget limits dynamically from `GameDefinition`/`LotteryAdapter` across $\\ge 3$ archetypes."
 covers = ["R1"]
-after = []
+after = [3]
 hitl = false
 risk = "low"
+refine = true
 v6_key = "14-5-wave-1-spaghetti-comparison-matrix-multi-lens-budget-wheel-b"
 
 [[entry]]
 id = 6
 type = "story"
 title = "Wave 1: 3-Second Ticket X-Ray & Mobile Draw-Day Handoff Relay"
-description = "As a player reviewing tickets before draw night, I want a 3-Second Ticket X-Ray nutrition label across CLI/TUI, Desktop, Web, and Mobile plus a PII-free local payload/QR Mobile Handoff Relay."
+description = "As a player reviewing tickets before draw night, I want a 3-Second Ticket X-Ray nutrition label in the CLI/TUI plus a PII-free local payload/QR Mobile Handoff Relay."
 verify = "It displays Game/Vendor, Specimen Balls (`ODD`/`EVN`, distinct bonus styling), Lens Blend, Hygiene strip, Contrarian score, and exact rational odds with zero PII and preserved Blind lock state across $\\ge 3$ archetypes."
 covers = ["R2"]
-after = []
+after = [3, 4]
 hitl = false
 risk = "low"
+refine = true
+plan_checkpoint = true
 v6_key = "14-6-wave-1-3-second-ticket-x-ray-mobile-draw-day-handoff-relay"
 
 [[entry]]
@@ -79,9 +87,11 @@ title = "Wave 1: Friendly Science-Fair Syndicate PII-Free Export Cards"
 description = "As a syndicate participant sharing draw-night explorations, I want shareable Experiment Cards exported in Markdown, PNG, and TUI ANSI formats with automatic PII redaction."
 verify = "All runtime personal inputs are redacted to `[REDACTED PII]`, saved reports follow `reports/<country_code>/<game_slug>/` taxonomy, and `python3 scripts/check_no_pii.py` exits `0`."
 covers = ["R5"]
-after = []
+after = [6]
 hitl = false
 risk = "low"
+refine = true
+done_checkpoint = true
 v6_key = "14-7-wave-1-friendly-science-fair-syndicate-pii-free-export-cards"
 
 [[entry]]
@@ -91,21 +101,25 @@ title = "Wave 2: Devil's Advocate Monte Carlo Falsifier & Pattern-in-Randomness 
 description = "As an analytical player stress-testing a favorite lens, I want an offline Devil's Advocate Monte Carlo falsifier with Bonferroni-corrected $H_0$ $p$-values and a Pattern-in-Randomness visualizer."
 verify = "Reproducible Monte Carlo trials report Bonferroni-corrected $p$-values and a warm Popperian verdict (`ADR-0005`), and the visualizer renders emergent clusters/streaks from OS hardware randomness across $\\ge 3$ archetypes."
 covers = ["R3"]
-after = []
+after = [3]
 hitl = false
 risk = "low"
+refine = true
+plan_checkpoint = true
 v6_key = "14-8-wave-2-devil-s-advocate-monte-carlo-falsifier-pattern-in-ran"
 
 [[entry]]
 id = 9
 type = "story"
 title = "Wave 2: Blind Taste Test & Zero-Money Lens Paper League"
-description = "As a player avoiding confirmation bias, I want a Blind Taste Test (`SPECIMEN ALPHA` / `SPECIMEN BETA`) with post-draw reveal and a multi-draw zero-money Lens Paper League standings ledger."
+description = "As a player avoiding confirmation bias, I want a Blind Taste Test (`SPECIMEN ALPHA` / `SPECIMEN BETA`) with post-draw reveal and a multi-draw zero-money Lens Paper League standings ledger stored in the SQLite WAL arena store (`AD-3`)."
 verify = "Hygiene-matched unlabeled tickets preserve lock state across handoffs until reveal, and Paper League tracks virtual standings across $\\ge 2$ lenses plus Pure Random offline across $\\ge 3$ archetypes."
 covers = ["R3"]
-after = []
+after = [4, 6]
 hitl = false
 risk = "low"
+refine = true
+plan_checkpoint = true
 v6_key = "14-9-wave-2-blind-taste-test-zero-money-lens-paper-league"
 
 [[entry]]
@@ -115,9 +129,12 @@ title = "Wave 2: Honest Odds Transparency, Fun-Budget Meter, Time-Machine Regret
 description = "As a player who wants calm responsible-play guardrails, I want exact hypergeometric odds, voluntary fun-budget tracking, a 100-draw historical variance replay, and a Dome Shutter Streak Cool-Down mirror during lucky streaks."
 verify = "Exact `DrawRules`-derived odds and calm Dome Shutter Cool-Down render without predatory badges, and hitting the voluntary fun-budget cap locks real-ticket generation while keeping zero-money Paper League open across $\\ge 3$ archetypes."
 covers = ["R4"]
-after = []
+after = [2, 9]
 hitl = false
 risk = "low"
+refine = true
+plan_checkpoint = true
+done_checkpoint = true
 v6_key = "14-10-wave-2-honest-odds-transparency-fun-budget-meter-time-machin"
 
 [[entry]]
@@ -127,9 +144,10 @@ title = "Wave 3: Global Lottery Atlas, Universal Lens Teleport & Draw-Fairness O
 description = "As a player exploring world lotteries, I want a Global Lottery Atlas with rules, exact odds, and Draw-Fairness diagnostics plus one-click Universal Lens Teleport."
 verify = "The Atlas renders rules, exact hypergeometric odds, and entropy/fairness diagnostics, teleportation produces rule-valid tickets with zero hardcoded pool assumptions, and assisted Caixa dispatch stays strictly scoped to `br/*`."
 covers = ["R1"]
-after = []
+after = [2, 3]
 hitl = false
 risk = "low"
+refine = true
 v6_key = "14-11-wave-3-global-lottery-atlas-universal-lens-teleport-draw-fai"
 
 [[entry]]
@@ -139,9 +157,10 @@ title = "Wave 3: Paper-to-Strategy Recipe Book with Explicit Null Hypotheses"
 description = "As an Altitude 3 (Lab) user exploring published lottery studies, I want cited scientific-paper recipes packaged as Paper Cards with explicit Null Hypotheses ($H_0$) and Bonferroni thresholds."
 verify = "It renders citation, explicit $H_0$, methodology summary, and Bonferroni threshold (hidden in Altitude 1 Ritual), executes offline against `DrawRules` across $\\ge 3$ archetypes, and passes `check_no_pii.py`."
 covers = ["R1", "R3"]
-after = []
+after = [3, 8]
 hitl = false
 risk = "low"
+refine = true
 v6_key = "14-12-wave-3-paper-to-strategy-recipe-book-with-explicit-null-hypo"
 
 [[entry]]
@@ -151,9 +170,11 @@ title = "Wave 3: External World-Correlation Sandbox with Bundled Offline CSVs & 
 description = "As a curious researcher testing external time-series hypotheses, I want a World-Correlation Sandbox running lag-correlation and permutation significance tests on bundled offline CSVs and opt-in fetcher plugins."
 verify = "Both bundled CSVs and opt-in plugins produce permutation $p$-values under `ADR-0005` isolation, invalid CSVs surface plain-English column errors with 1-click bundled fallback, and $\\ge 3$ archetypes pass without mandatory network API keys."
 covers = ["R5"]
-after = []
+after = [8]
 hitl = false
 risk = "low"
+refine = true
+plan_checkpoint = true
 v6_key = "14-13-wave-3-external-world-correlation-sandbox-with-bundled-offli"
 
 [[entry]]
@@ -163,7 +184,10 @@ title = "Wave 3: 30-Line Game-Agnostic Hypothesis Plugin SDK"
 description = "As an advanced user authoring custom lottery hypotheses, I want a universal $\\le 30$-line `DrawRules`-to-weight-vector Hypothesis Plugin SDK inside `./p4lottery`."
 verify = "It runs cleanly across `br/mega-sena`, `br/lotofacil`, and `us/powerball`, stays isolated from production auto-ensembles per `ADR-0005`, integrates with Hygiene / X-Ray / Devil's Advocate, and fails gracefully with clear diagnostics on non-conforming plugins."
 covers = ["R5"]
-after = []
+after = [3, 4, 6, 8]
 hitl = false
 risk = "low"
+refine = true
+plan_checkpoint = true
+done_checkpoint = true
 v6_key = "14-14-wave-3-30-line-game-agnostic-hypothesis-plugin-sdk"

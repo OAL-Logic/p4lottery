@@ -57,3 +57,9 @@ Players blend scoring lenses, X-Ray every ticket and test strategies against a r
 - Decision: Migrated from v6 `epics.md` Epic 14 on 2026-12-06.
 - Source: `_bmad-output/initiative-lottery-engine/tickets/epic-exploratory-global-lottery-observatory/spec-lottery-observatory/SPEC.md` (`CAP-1`–`CAP-8`), `stories.yaml` (1:1 story numbering `14.1`–`14.14`), `DESIGN.md`, `EXPERIENCE.md`, `ADR-0004`, and `ADR-0005`.
 - Decision: 2026-12-06 Refined with the user (Sofia). Parent lines and existing specs settle the scope, so no epic PRD is needed.
+- Decision: 2026-12-06 Stories 14.1-14.14 adopt `stories.yaml` as written. Dependencies and checkpoints added; `plan_checkpoint` follows `spec_checkpoint`.
+- Decision: 2026-12-06 Stories 14.2, 14.6 and 14.10 cover the CLI/TUI and the shared engine contract only.
+- Parked: Desktop, Web and Mobile parity for the altitude switch, the X-Ray and the budget guardrails. A later epic owns it.
+- Decision: 2026-12-06 The CAP-6 storage spike is closed by `AD-3` (SQLite WAL). Story 14.9 builds on it.
+- Source conflict: The plan for 14.1 says the pilot shipped Blind Taste Test, Streak Cool-Down and stubbed CSV correlation. Commit `126db41` holds only altitudes, lens parsing, hygiene, X-Ray and the Spaghetti comparison. Stories 14.8, 14.9, 14.10 and 14.13 own the missing parts.
+- Note: `arch-lottery-observatory` plans separate modules (`patchbay.py`, `hygiene.py`, `xray.py`). The pilot keeps them in `engine/modules/observatory.py`. Stories 14.3, 14.4 and 14.6 may split them out.
