@@ -336,6 +336,110 @@ def test_locale_catalogs_parity():
                 )
 
 
+ENGLISH_TEXT_MIN_CHARS = 20
+
+_FORMAT_REASON = "format string: only placeholders, digits and punctuation or technical names"
+ALLOWLIST_REASON_KINDS = ("cognate:", "proper noun:", "format string:")
+
+# (locale, dotted key) -> reason. Every entry must still match an equal string (stale check).
+ENGLISH_TEXT_ALLOWLIST = {
+    (loc, "cli.prompt_choose"): _FORMAT_REASON
+    for loc in ("pt_br", "zh_cn", "es", "fr", "de")
+}
+ENGLISH_TEXT_ALLOWLIST.update(
+    {
+        ("pt_br", "scan.cluster_detail"): "format string: Cluster is a technical name",
+        ("de", "scan.cluster_detail"): "format string: Cluster is a German cognate",
+        ("pt_br", "backtest.md_heading"): "format string: Backtest is a technical name",
+        ("es", "backtest.md_heading"): "format string: Backtest is a technical name",
+        ("de", "backtest.md_heading"): "format string: Backtest is a technical name",
+        ("de", "report.md_ensemble"): "cognate: Ensemble is the German word",
+    }
+)
+
+
+def _load_flat_catalogs():
+    locales_dir = Path(__file__).resolve().parent.parent / "engine" / "i18n" / "locales"
+    return {
+        loc: _flatten_catalog(
+            yaml.safe_load((locales_dir / f"{loc}.yaml").read_text(encoding="utf-8"))
+        )
+        for loc in SUPPORTED_LOCALES
+    }
+
+
+def _equal_english_strings(catalogs, min_chars=ENGLISH_TEXT_MIN_CHARS):
+    """Return {(locale, key)} for non-English strings that equal en and have min_chars or more."""
+    en_flat = catalogs["en"]
+    return {
+        (loc, key)
+        for loc, flat in catalogs.items()
+        if loc != "en"
+        for key, val in flat.items()
+        if isinstance(val, str) and len(val) >= min_chars and val == en_flat.get(key)
+    }
+
+
+def _english_text_problems(catalogs, allowlist):
+    equal = _equal_english_strings(catalogs)
+    unlisted = sorted(equal - set(allowlist))
+    stale = sorted(set(allowlist) - equal)
+    return unlisted, stale
+
+
+def test_catalogs_have_no_unlisted_english_text():
+    """R1-c, R1-h: a non-English string of 20+ chars equal to en must be translated or allowlisted."""
+    unlisted, _ = _english_text_problems(_load_flat_catalogs(), ENGLISH_TEXT_ALLOWLIST)
+    assert not unlisted, f"English text left in translated catalogs: {unlisted}"
+
+
+def test_english_text_allowlist_entries_have_reasons_and_are_not_stale():
+    """R1-d, R1-e, R1-g: each entry has a reason and still matches an equal string."""
+    for entry, reason in ENGLISH_TEXT_ALLOWLIST.items():
+        assert isinstance(reason, str) and reason.startswith(ALLOWLIST_REASON_KINDS), (
+            f"{entry} needs a reason that starts with one of {ALLOWLIST_REASON_KINDS}"
+        )
+    _, stale = _english_text_problems(_load_flat_catalogs(), ENGLISH_TEXT_ALLOWLIST)
+    assert not stale, f"Stale allowlist entries (string is translated): {stale}"
+
+
+def test_english_text_check_flags_restored_english_string():
+    """R1-c negative: restoring one en string in pt_br is flagged and names the key."""
+    catalogs = _load_flat_catalogs()
+    key = "detect_patterns.view3_title"
+    catalogs["pt_br"] = {**catalogs["pt_br"], key: catalogs["en"][key]}
+    unlisted, _ = _english_text_problems(catalogs, ENGLISH_TEXT_ALLOWLIST)
+    assert ("pt_br", key) in unlisted
+
+
+def test_english_text_check_flags_stale_allowlist_entry():
+    """R1-g negative: an allowlist entry for a translated string is stale."""
+    allowlist = {**ENGLISH_TEXT_ALLOWLIST, ("pt_br", "detect_patterns.view1_title"): "cognate"}
+    _, stale = _english_text_problems(_load_flat_catalogs(), allowlist)
+    assert stale == [("pt_br", "detect_patterns.view1_title")]
+
+
+def test_pt_br_detect_patterns_titles_translated_with_same_placeholders():
+    """R1-a, R1-b: pt_br view titles differ from en and keep the same placeholders."""
+    catalogs = _load_flat_catalogs()
+    for n in range(1, 8):
+        key = f"detect_patterns.view{n}_title"
+        assert catalogs["pt_br"][key] != catalogs["en"][key], key
+        assert _extract_placeholders(catalogs["pt_br"][key]) == _extract_placeholders(
+            catalogs["en"][key]
+        ), key
+
+
+def test_short_cognate_below_limit_needs_no_allowlist_entry():
+    """R1-f: fr detect_patterns.col_variation (17 chars) equals en and is accepted unlisted."""
+    catalogs = _load_flat_catalogs()
+    key = "detect_patterns.col_variation"
+    assert catalogs["fr"][key] == catalogs["en"][key]
+    assert len(catalogs["fr"][key]) < ENGLISH_TEXT_MIN_CHARS
+    assert ("fr", key) not in ENGLISH_TEXT_ALLOWLIST
+    assert ("fr", key) not in _equal_english_strings(catalogs)
+
+
 def test_resolve_locale_p4_locale_env(monkeypatch):
     """Verify P4_LOCALE acts as environment fallback and precedes LOTTERY_LOCALE/LANG."""
     monkeypatch.setenv("P4_LOCALE", "zh-CN")
