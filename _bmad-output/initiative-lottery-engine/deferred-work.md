@@ -235,3 +235,11 @@ source_spec: `spec-7-4-3-state-bet-slip-xray-filters-scorer-and-ranking.md`
 severity: medium
 reason: The project has no jsdom or mounted-component harness. Removing the listener or the ready guard would keep every test green. Close it together with the first mounted-component test the web client gets. (declared severity: medium (unverified))
 status: open
+
+### DW-28: Two component files for the same (v,k,t,m) with different b would both be emitted, giving duplicate tuples in index.json.
+origin: spec-deferred d313ea659a0e
+location: web/scripts/build-covering-designs.mjs:ingestComponents
+source_spec: `tickets/epic-verified-covering-wheel-lab-full-history/tickets/story-verified-covering-design-build-time-compiler-c-v-k-t-m-wheel-plan.md`
+severity: low
+reason: ingestComponents pushes every valid file while `seen` is keyed on the tuple only. Pre-existing; no real records dir is available to show it occurs.
+status: open
