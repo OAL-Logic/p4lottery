@@ -53,4 +53,5 @@ Players build verified covering wheels, prove the guarantee on simulated draws, 
 - Decision: 2026-12-06 Open items from the retrospective do not block closure, because none is in `Done when`. They are deferred, not dropped. They carry to later work.
   - Open question: Add a DOM test runner or Playwright smoke tests for click, `Escape` and game-change paths? Today SSR and unit tests cover them. Retrospective finding 5.
   - Open question: Write an ADR to keep `ever-won-archetypes.v1.json` outside `PARITY_SLUGS`? Retrospective decision record.
+  - Decision: 2026-12-06 The user answered both open questions yes. They chose a DOM runner over Playwright. The work is in two backlog stories: `_bmad-output/backlog/story-interactive-web-views-are-tested-in-a-simulated-dom.md` and `_bmad-output/backlog/story-adr-keeps-ever-won-archetype-fixtures-outside-the-parity-manifest.md`. The epic stays done.
   - Deferred: Duplicate `(v,k,t,m)` guard, `everWon.datesToggle` plural keys and missing non-English wheel-lab keys, and `<li>` windowing in `EverWon.tsx`. All are in `_bmad-output/initiative-lottery-engine/deferred-work.md`.
