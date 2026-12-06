@@ -200,7 +200,11 @@
     "tier": "Bons numéros",
     "times": "Fois",
     "expected": "Attendu par hasard",
-    "notable": "Meilleurs résultats"
+    "notable": "Meilleurs résultats",
+    "error": "Impossible d'analyser l'historique. Réessayez.",
+    "datesToggle": "Afficher {{n}} tirages",
+    "prizeTier": "Rang gagnant",
+    "runSaved": "Analyser mon ticket enregistré"
   },
   "odds": {
     "title": "Probabilités, coût et impôts",

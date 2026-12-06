@@ -200,7 +200,11 @@
     "tier": "Acertos",
     "times": "Vezes",
     "expected": "Esperado pelo acaso",
-    "notable": "Melhores acertos"
+    "notable": "Melhores acertos",
+    "error": "Não foi possível conferir o histórico. Tente de novo.",
+    "datesToggle": "Mostrar {{n}} sorteios",
+    "prizeTier": "Faixa premiada",
+    "runSaved": "Conferir meu bilhete salvo"
   },
   "odds": {
     "title": "Probabilidades, custo e imposto",

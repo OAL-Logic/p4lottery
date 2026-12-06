@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { GAME_PIPELINES, gameName, loadManifest, runMathParity, runParity, verifyManifest, type ParityRow } from './parity-core';
+import { ARCHETYPE_PIPELINE, GAME_PIPELINES, gameName, loadManifest, runArchetypesParity, runMathParity, runParity, verifyManifest, type ParityRow } from './parity-core';
 import { ARCHETYPES } from './helpers';
 
 /**
@@ -47,6 +47,17 @@ describe.each(ARCHETYPES)('Python golden master parity: %s', (name) => {
   });
 });
 
+describe('ever-won archetypes: multi-draw, categorical and bonus pool with eras', () => {
+  const rows = runArchetypesParity();
+  it('keeps the manifest at four games and covers the three extra archetypes', () => {
+    expect(loadManifest().games).toHaveLength(4);
+    expect(rows.filter((r) => r.pipeline === ARCHETYPE_PIPELINE).map((r) => r.game)).toEqual(['br-dupla-sena', 'br-dia-de-sorte', 'eu-euro-millions']);
+  });
+  it.each(rows.map((r) => `${r.game} ${r.pipeline}`))('%s matches Python', (label) => {
+    expectOk(rows.find((r) => `${r.game} ${r.pipeline}` === label), label);
+  });
+});
+
 describe('drift and tamper detection', () => {
   const src = fileURLToPath(new URL('./fixtures', import.meta.url));
   const withCopy = async (fn: (dir: string) => Promise<void> | void) => {
@@ -78,6 +89,25 @@ describe('drift and tamper detection', () => {
       const bad = verifyManifest(dir).filter((r) => !r.ok);
       expect(bad.map((r) => r.pipeline)).toEqual(['manifest']);
       expect(bad[0]!.label).toBe('tolerance <= 1e-9');
+    });
+  });
+
+  it('flags a golden hit date that differs, in the main and the archetype fixture', async () => {
+    await withCopy(async (dir) => {
+      const file = join(dir, 'br-mega-sena.json');
+      const f = JSON.parse(readFileSync(file, 'utf-8'));
+      const key = Object.keys(f.golden.everWon[0].hitsByTier)[0]!;
+      f.golden.everWon[0].hitsByTier[key][0][1] = '1999-01-01';
+      writeFileSync(file, JSON.stringify(f));
+      const rows = await runParity('br-mega-sena', dir);
+      expect(rows.filter((r) => !r.ok).map((r) => `${r.pipeline}:${r.label}`)).toEqual(['ever-won:ticket[0].hitsByTier']);
+
+      const afile = join(dir, 'ever-won-archetypes.v1.json');
+      const a = JSON.parse(readFileSync(afile, 'utf-8'));
+      a.games[0].golden[0].hitsByTier['0+0'][0][2] = 1;
+      writeFileSync(afile, JSON.stringify(a));
+      const bad = runArchetypesParity(dir).filter((r) => !r.ok);
+      expect(bad.map((r) => `${r.game}:${r.label}`)).toEqual(['br-dupla-sena:ticket[0].hitsByTier']);
     });
   });
 
