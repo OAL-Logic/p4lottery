@@ -1,1267 +1,1484 @@
 {
-  "version": 2,
   "skills": {
     "adaptyv": {
-      "source": "K-Dense-AI/scientific-agent-skills",
-      "sourceType": "github",
+      "computedHash": "ddad939494095d40b8a0d6ab6da0ddd77e9f9c97f6b31294c62ae3270f13d5b4",
       "skillPath": "scientific-skills/adaptyv/SKILL.md",
-      "computedHash": "ddad939494095d40b8a0d6ab6da0ddd77e9f9c97f6b31294c62ae3270f13d5b4"
+      "source": "K-Dense-AI/scientific-agent-skills",
+      "sourceType": "github"
     },
     "aeon": {
-      "source": "K-Dense-AI/scientific-agent-skills",
-      "sourceType": "github",
+      "computedHash": "d35b20f515b52c2cd61ed593cb4f90b091771210cf80b9826b6d1dab64ca5387",
       "skillPath": "scientific-skills/aeon/SKILL.md",
-      "computedHash": "d35b20f515b52c2cd61ed593cb4f90b091771210cf80b9826b6d1dab64ca5387"
+      "source": "K-Dense-AI/scientific-agent-skills",
+      "sourceType": "github"
     },
     "anndata": {
-      "source": "K-Dense-AI/scientific-agent-skills",
-      "sourceType": "github",
+      "computedHash": "11050a359437aeeaa7e0bde4561b5e5f568bfa75ef3bd0be085034bf346ec5d7",
       "skillPath": "scientific-skills/anndata/SKILL.md",
-      "computedHash": "11050a359437aeeaa7e0bde4561b5e5f568bfa75ef3bd0be085034bf346ec5d7"
+      "source": "K-Dense-AI/scientific-agent-skills",
+      "sourceType": "github"
     },
     "arboreto": {
-      "source": "K-Dense-AI/scientific-agent-skills",
-      "sourceType": "github",
+      "computedHash": "c4e068a77c4d95a398aea67faa7d0a9cb05ee7453af2b16674463d360fff2943",
       "skillPath": "scientific-skills/arboreto/SKILL.md",
-      "computedHash": "c4e068a77c4d95a398aea67faa7d0a9cb05ee7453af2b16674463d360fff2943"
+      "source": "K-Dense-AI/scientific-agent-skills",
+      "sourceType": "github"
     },
     "ascii-ansi-colorizer": {
-      "source": "full-stack-skills/ascii-skills",
-      "sourceType": "github",
+      "computedHash": "235b4b2481ec6e7838dee45921c1ea6f3b16eab8112a342b32ddc33115b263cc",
       "skillPath": "skills/ascii-ansi-colorizer/SKILL.md",
-      "computedHash": "235b4b2481ec6e7838dee45921c1ea6f3b16eab8112a342b32ddc33115b263cc"
+      "source": "full-stack-skills/ascii-skills",
+      "sourceType": "github"
     },
     "ascii-cli-logo-banner": {
-      "source": "full-stack-skills/ascii-skills",
-      "sourceType": "github",
+      "computedHash": "b0263a7af80bd6ed461c7e417950def2654008d5d90b07f5312054ca7a185c56",
       "skillPath": "skills/ascii-cli-logo-banner/SKILL.md",
-      "computedHash": "b0263a7af80bd6ed461c7e417950def2654008d5d90b07f5312054ca7a185c56"
+      "source": "full-stack-skills/ascii-skills",
+      "sourceType": "github"
     },
     "ascii-cli-logo-banner-figletjs": {
-      "source": "full-stack-skills/ascii-skills",
-      "sourceType": "github",
+      "computedHash": "a8ce77a05f7a0c7e5966c327b941264a092040e6a78136cf98d6bbd78ad42ee9",
       "skillPath": "skills/ascii-cli-logo-banner-figletjs/SKILL.md",
-      "computedHash": "a8ce77a05f7a0c7e5966c327b941264a092040e6a78136cf98d6bbd78ad42ee9"
+      "source": "full-stack-skills/ascii-skills",
+      "sourceType": "github"
     },
     "ascii-cli-logo-banner-python": {
-      "source": "full-stack-skills/ascii-skills",
-      "sourceType": "github",
+      "computedHash": "1b14cdea3c75e841a60b2f08f9f70b658eff1b45fedcd4286c0b447d2149d324",
       "skillPath": "skills/ascii-cli-logo-banner-python/SKILL.md",
-      "computedHash": "1b14cdea3c75e841a60b2f08f9f70b658eff1b45fedcd4286c0b447d2149d324"
+      "source": "full-stack-skills/ascii-skills",
+      "sourceType": "github"
     },
     "ascii-diagram-boxflow": {
-      "source": "full-stack-skills/ascii-skills",
-      "sourceType": "github",
+      "computedHash": "4cd13bdd1a5e1afb9e4c6febb1b1ccb4c5399e1ce03a181fde113fe0b60b87a0",
       "skillPath": "skills/ascii-diagram-boxflow/SKILL.md",
-      "computedHash": "4cd13bdd1a5e1afb9e4c6febb1b1ccb4c5399e1ce03a181fde113fe0b60b87a0"
+      "source": "full-stack-skills/ascii-skills",
+      "sourceType": "github"
     },
     "ascii-image-to-ascii": {
-      "source": "full-stack-skills/ascii-skills",
-      "sourceType": "github",
+      "computedHash": "23eab15baaa092053bb9e85234b7b8254b0c8bc8191f43a6427dae0a73291ce1",
       "skillPath": "skills/ascii-image-to-ascii/SKILL.md",
-      "computedHash": "23eab15baaa092053bb9e85234b7b8254b0c8bc8191f43a6427dae0a73291ce1"
+      "source": "full-stack-skills/ascii-skills",
+      "sourceType": "github"
     },
     "ascii-mini-charts": {
-      "source": "full-stack-skills/ascii-skills",
-      "sourceType": "github",
+      "computedHash": "f32a123c74fc440f6d1bee534bcd694a249219330a9c0eeae60bbb2ca30e9977",
       "skillPath": "skills/ascii-mini-charts/SKILL.md",
-      "computedHash": "f32a123c74fc440f6d1bee534bcd694a249219330a9c0eeae60bbb2ca30e9977"
+      "source": "full-stack-skills/ascii-skills",
+      "sourceType": "github"
     },
     "ascii-motd-profile-banner": {
-      "source": "full-stack-skills/ascii-skills",
-      "sourceType": "github",
+      "computedHash": "160b32531b32b2ea68d1f105bd494ad486b3b3fb9e1fb74584f2dbbb7774a57e",
       "skillPath": "skills/ascii-motd-profile-banner/SKILL.md",
-      "computedHash": "160b32531b32b2ea68d1f105bd494ad486b3b3fb9e1fb74584f2dbbb7774a57e"
+      "source": "full-stack-skills/ascii-skills",
+      "sourceType": "github"
     },
     "ascii-progress-and-spinner": {
-      "source": "full-stack-skills/ascii-skills",
-      "sourceType": "github",
+      "computedHash": "b61c5bb81341b500c65a394ceaf9959231a8bd7a384cf7571e9b288ca01004bb",
       "skillPath": "skills/ascii-progress-and-spinner/SKILL.md",
-      "computedHash": "b61c5bb81341b500c65a394ceaf9959231a8bd7a384cf7571e9b288ca01004bb"
+      "source": "full-stack-skills/ascii-skills",
+      "sourceType": "github"
     },
     "ascii-table-renderer": {
-      "source": "full-stack-skills/ascii-skills",
-      "sourceType": "github",
+      "computedHash": "48736d412eb199d7da09598850981df5ce7847e65986a2d51dd3a812e383ca5a",
       "skillPath": "skills/ascii-table-renderer/SKILL.md",
-      "computedHash": "48736d412eb199d7da09598850981df5ce7847e65986a2d51dd3a812e383ca5a"
+      "source": "full-stack-skills/ascii-skills",
+      "sourceType": "github"
     },
     "ascii-terminal-animation-pack": {
-      "source": "full-stack-skills/ascii-skills",
-      "sourceType": "github",
+      "computedHash": "54c7dafa2ebff5e7fb4d2638c346a9bf71637d7262a943ea19bd69f38d0e3bf5",
       "skillPath": "skills/ascii-terminal-animation-pack/SKILL.md",
-      "computedHash": "54c7dafa2ebff5e7fb4d2638c346a9bf71637d7262a943ea19bd69f38d0e3bf5"
+      "source": "full-stack-skills/ascii-skills",
+      "sourceType": "github"
     },
     "ascii-text-art-library": {
-      "source": "full-stack-skills/ascii-skills",
-      "sourceType": "github",
+      "computedHash": "379b0575527db92eab34679a4ea05adcc1cf8170538811e6dc7cbade9c617b36",
       "skillPath": "skills/ascii-text-art-library/SKILL.md",
-      "computedHash": "379b0575527db92eab34679a4ea05adcc1cf8170538811e6dc7cbade9c617b36"
+      "source": "full-stack-skills/ascii-skills",
+      "sourceType": "github"
     },
     "asd-ste100": {
-      "source": "danyuchn/asd-ste100-skill",
       "commit": "d714e5364e16825dbb6fe7194671d6a435e9fb3f",
-      "sourceType": "github",
+      "computedHash": "e5ade04b08f3d1b1baf11b408b1034b38d5020c7a339404aa013e904d06d166a",
       "skillPath": "SKILL.md",
-      "computedHash": "e5ade04b08f3d1b1baf11b408b1034b38d5020c7a339404aa013e904d06d166a"
+      "source": "danyuchn/asd-ste100-skill",
+      "sourceType": "github"
     },
     "ask-matt": {
-      "source": "mattpocock/skills",
-      "sourceType": "github",
+      "computedHash": "7ff2383b40fe9d8f3e753d267d964fb2b44d120a948fd2a57c3b26ddfc318370",
       "skillPath": "skills/engineering/ask-matt/SKILL.md",
-      "computedHash": "7ff2383b40fe9d8f3e753d267d964fb2b44d120a948fd2a57c3b26ddfc318370"
+      "source": "mattpocock/skills",
+      "sourceType": "github"
     },
     "astropy": {
-      "source": "K-Dense-AI/scientific-agent-skills",
-      "sourceType": "github",
+      "computedHash": "5f3ffe24f8624a0a3bb2d74d8c2c01ffa7c39258fc878b2b7f8971ef1a0fd142",
       "skillPath": "scientific-skills/astropy/SKILL.md",
-      "computedHash": "5f3ffe24f8624a0a3bb2d74d8c2c01ffa7c39258fc878b2b7f8971ef1a0fd142"
+      "source": "K-Dense-AI/scientific-agent-skills",
+      "sourceType": "github"
     },
     "autoskill": {
-      "source": "K-Dense-AI/scientific-agent-skills",
-      "sourceType": "github",
+      "computedHash": "f766393e12e242024e708a4717b2f6dec349675d0092a1338bd6c6d529069be3",
       "skillPath": "scientific-skills/autoskill/SKILL.md",
-      "computedHash": "f766393e12e242024e708a4717b2f6dec349675d0092a1338bd6c6d529069be3"
+      "source": "K-Dense-AI/scientific-agent-skills",
+      "sourceType": "github"
     },
     "batch-grill-me": {
-      "source": "mattpocock/skills",
-      "sourceType": "github",
+      "computedHash": "d7d975e49839cbb94f74c0f4884c515406619bf331ae635b528bee85d6681c87",
       "skillPath": "skills/in-progress/batch-grill-me/SKILL.md",
-      "computedHash": "d7d975e49839cbb94f74c0f4884c515406619bf331ae635b528bee85d6681c87"
+      "source": "mattpocock/skills",
+      "sourceType": "github"
     },
     "benchling-integration": {
-      "source": "K-Dense-AI/scientific-agent-skills",
-      "sourceType": "github",
+      "computedHash": "574dbd4bac851141d950ba4cdba44549621110f944068091443aaa9cf4b8e7c8",
       "skillPath": "scientific-skills/benchling-integration/SKILL.md",
-      "computedHash": "574dbd4bac851141d950ba4cdba44549621110f944068091443aaa9cf4b8e7c8"
+      "source": "K-Dense-AI/scientific-agent-skills",
+      "sourceType": "github"
     },
     "bgpt-paper-search": {
-      "source": "K-Dense-AI/scientific-agent-skills",
-      "sourceType": "github",
+      "computedHash": "f628238d6c3735b488dc297a1c7fd622b20bab5017ec2b11b9aeeadb0574da29",
       "skillPath": "scientific-skills/bgpt-paper-search/SKILL.md",
-      "computedHash": "f628238d6c3735b488dc297a1c7fd622b20bab5017ec2b11b9aeeadb0574da29"
+      "source": "K-Dense-AI/scientific-agent-skills",
+      "sourceType": "github"
     },
     "biopython": {
-      "source": "K-Dense-AI/scientific-agent-skills",
-      "sourceType": "github",
+      "computedHash": "95367d37d21abba2f7b173913a91e4716a09cd073026bca617844029622b3759",
       "skillPath": "scientific-skills/biopython/SKILL.md",
-      "computedHash": "95367d37d21abba2f7b173913a91e4716a09cd073026bca617844029622b3759"
+      "source": "K-Dense-AI/scientific-agent-skills",
+      "sourceType": "github"
     },
     "bioservices": {
-      "source": "K-Dense-AI/scientific-agent-skills",
-      "sourceType": "github",
+      "computedHash": "dd06a8514e0f13337b5e43f4b53380e996a00828e41031009d75b11cf6b84e62",
       "skillPath": "scientific-skills/bioservices/SKILL.md",
-      "computedHash": "dd06a8514e0f13337b5e43f4b53380e996a00828e41031009d75b11cf6b84e62"
+      "source": "K-Dense-AI/scientific-agent-skills",
+      "sourceType": "github"
+    },
+    "bmad": {
+      "commit": "c978bf8542c3f13f734dc70356266d40514c3a94",
+      "computedHash": "0ff11826128c5501f7fb17afbefd142b4c306d172f5a05f004b99d82476b5e64",
+      "skillPath": "skills/core-tools/bmad/SKILL.md",
+      "source": "bmad-code-org/BMAD-METHOD",
+      "sourceType": "github"
+    },
+    "bmad-advanced-elicitation": {
+      "commit": "c978bf8542c3f13f734dc70356266d40514c3a94",
+      "computedHash": "e75f83b4f2854883c028af0c579d66b557f3b4d5033481b115621ddbe0ccf1b4",
+      "skillPath": "skills/core-tools/bmad-advanced-elicitation/SKILL.md",
+      "source": "bmad-code-org/BMAD-METHOD",
+      "sourceType": "github"
+    },
+    "bmad-agent-analyst": {
+      "commit": "c978bf8542c3f13f734dc70356266d40514c3a94",
+      "computedHash": "c6da209ef97092dfd31f955382e9c5595ad2bf8bd6194d861742d65ff9dd97c0",
+      "skillPath": "skills/method/bmad-agent-analyst/SKILL.md",
+      "source": "bmad-code-org/BMAD-METHOD",
+      "sourceType": "github"
+    },
+    "bmad-agent-architect": {
+      "commit": "c978bf8542c3f13f734dc70356266d40514c3a94",
+      "computedHash": "2534c6c547cc3a3a9add23d67f16f2182b166ee3c0b70ddbb5078fb882c7039c",
+      "skillPath": "skills/method/bmad-agent-architect/SKILL.md",
+      "source": "bmad-code-org/BMAD-METHOD",
+      "sourceType": "github"
+    },
+    "bmad-agent-dev": {
+      "commit": "c978bf8542c3f13f734dc70356266d40514c3a94",
+      "computedHash": "7adafa39df6e5ddc19c69fade53b5f3493cb37567afa0d690ee239f15f61b0ce",
+      "skillPath": "skills/method/bmad-agent-dev/SKILL.md",
+      "source": "bmad-code-org/BMAD-METHOD",
+      "sourceType": "github"
+    },
+    "bmad-agent-pm": {
+      "commit": "c978bf8542c3f13f734dc70356266d40514c3a94",
+      "computedHash": "c81025404d09bb5f341ad0b74caf1c738da73ead9996f5049e4407d397747d62",
+      "skillPath": "skills/method/bmad-agent-pm/SKILL.md",
+      "source": "bmad-code-org/BMAD-METHOD",
+      "sourceType": "github"
+    },
+    "bmad-agent-po": {
+      "commit": "c978bf8542c3f13f734dc70356266d40514c3a94",
+      "computedHash": "a665bc46c9c4738fb2fa1f8324e18e13e41455e42aacb2c7ccda7aef99aa5a28",
+      "skillPath": "skills/method/bmad-agent-po/SKILL.md",
+      "source": "bmad-code-org/BMAD-METHOD",
+      "sourceType": "github"
+    },
+    "bmad-agent-ux-designer": {
+      "commit": "c978bf8542c3f13f734dc70356266d40514c3a94",
+      "computedHash": "649d722baf5e55a32fa973534bd7c433e106a1977f14982f06952fb9bd247c6e",
+      "skillPath": "skills/method/bmad-agent-ux-designer/SKILL.md",
+      "source": "bmad-code-org/BMAD-METHOD",
+      "sourceType": "github"
+    },
+    "bmad-brainstorming": {
+      "commit": "c978bf8542c3f13f734dc70356266d40514c3a94",
+      "computedHash": "6ae119b471d6f4b90360bb18a5ab652b912e92066738cece9c76a2c03180e6d0",
+      "skillPath": "skills/core-tools/bmad-brainstorming/SKILL.md",
+      "source": "bmad-code-org/BMAD-METHOD",
+      "sourceType": "github"
+    },
+    "bmad-build": {
+      "commit": "c978bf8542c3f13f734dc70356266d40514c3a94",
+      "computedHash": "6bf001b034cc9e5756c0d00bfef156dff0e5ccec56e91470012d4fafb5935f24",
+      "skillPath": "skills/method/bmad-build/SKILL.md",
+      "source": "bmad-code-org/BMAD-METHOD",
+      "sourceType": "github"
+    },
+    "bmad-build-auto": {
+      "commit": "c978bf8542c3f13f734dc70356266d40514c3a94",
+      "computedHash": "aa737aa90f21405d1559d158602892612c5d94da796fe47ddc96c53d5f928ec1",
+      "skillPath": "skills/method/bmad-build-auto/SKILL.md",
+      "source": "bmad-code-org/BMAD-METHOD",
+      "sourceType": "github"
+    },
+    "bmad-code-review": {
+      "commit": "c978bf8542c3f13f734dc70356266d40514c3a94",
+      "computedHash": "c625bd0cbdd28418ca94f0ae1cd1a859299bb7d3593fe424e6d7fd1180422040",
+      "skillPath": "skills/method/bmad-code-review/SKILL.md",
+      "source": "bmad-code-org/BMAD-METHOD",
+      "sourceType": "github"
+    },
+    "bmad-creative-agent-director": {
+      "commit": "c978bf8542c3f13f734dc70356266d40514c3a94",
+      "computedHash": "f951dd221750bf412e0a7a700a556e07d6edc6fd03dea70d2f1ac5129917dc20",
+      "skillPath": "skills/creative/bmad-creative-agent-director/SKILL.md",
+      "source": "bmad-code-org/BMAD-METHOD",
+      "sourceType": "github"
+    },
+    "bmad-customize": {
+      "commit": "c978bf8542c3f13f734dc70356266d40514c3a94",
+      "computedHash": "75ae70d07bd97c7bb6916af8157382893542f8ed93ec5149770281ae2bd6d739",
+      "skillPath": "skills/core-tools/bmad-customize/SKILL.md",
+      "source": "bmad-code-org/BMAD-METHOD",
+      "sourceType": "github"
+    },
+    "bmad-deep-recon": {
+      "commit": "c978bf8542c3f13f734dc70356266d40514c3a94",
+      "computedHash": "14012ca91fa82a762d6b6c1d413c4d37ece059cc29db84093f5d82bd89e4c467",
+      "skillPath": "skills/core-tools/bmad-deep-recon/SKILL.md",
+      "source": "bmad-code-org/BMAD-METHOD",
+      "sourceType": "github"
+    },
+    "bmad-eval": {
+      "commit": "c978bf8542c3f13f734dc70356266d40514c3a94",
+      "computedHash": "ea6c4fa982cb4230fc339c84dab7b2f2fbb20fe30ad3303b33545c5a1f84b275",
+      "skillPath": "skills/toolsmith/bmad-eval/SKILL.md",
+      "source": "bmad-code-org/BMAD-METHOD",
+      "sourceType": "github"
+    },
+    "bmad-facilitate": {
+      "commit": "c978bf8542c3f13f734dc70356266d40514c3a94",
+      "computedHash": "0d171fdb0adfc427c3db73c9723e95d057abf78e3d06051cf2cbeb8ee8d15306",
+      "skillPath": "skills/core-tools/bmad-facilitate/SKILL.md",
+      "source": "bmad-code-org/BMAD-METHOD",
+      "sourceType": "github"
+    },
+    "bmad-forge-idea": {
+      "commit": "c978bf8542c3f13f734dc70356266d40514c3a94",
+      "computedHash": "14daaf1710777788fcf8487808203ea0ab6db7d69501a81fb1c921d0052a3fdc",
+      "skillPath": "skills/core-tools/bmad-forge-idea/SKILL.md",
+      "source": "bmad-code-org/BMAD-METHOD",
+      "sourceType": "github"
+    },
+    "bmad-founder-agent-advisor": {
+      "commit": "c978bf8542c3f13f734dc70356266d40514c3a94",
+      "computedHash": "3c1bf5ee8a21420fd76d7fcf7ca88aad1c953f4e3ed753db8f8f7d1e03b4181e",
+      "skillPath": "skills/founder/bmad-founder-agent-advisor/SKILL.md",
+      "source": "bmad-code-org/BMAD-METHOD",
+      "sourceType": "github"
+    },
+    "bmad-ingest": {
+      "commit": "c978bf8542c3f13f734dc70356266d40514c3a94",
+      "computedHash": "2face23d004d4cf3b1dcba100a17f939ce881a5efb0eb7a9a5154bf3a3275e42",
+      "skillPath": "skills/core-tools/bmad-ingest/SKILL.md",
+      "source": "bmad-code-org/BMAD-METHOD",
+      "sourceType": "github"
+    },
+    "bmad-party-mode": {
+      "commit": "c978bf8542c3f13f734dc70356266d40514c3a94",
+      "computedHash": "4d28c9f4c06bc9941c9b7cc473ae95fcebcaaf39ab3cbdbf464408b6a58d9315",
+      "skillPath": "skills/core-tools/bmad-party-mode/SKILL.md",
+      "source": "bmad-code-org/BMAD-METHOD",
+      "sourceType": "github"
+    },
+    "bmad-project-context": {
+      "commit": "c978bf8542c3f13f734dc70356266d40514c3a94",
+      "computedHash": "988060d1ee76867dc505b8a0852baba2d3fc93192d64fe3353cdceb6cd54da06",
+      "skillPath": "skills/method/bmad-project-context/SKILL.md",
+      "source": "bmad-code-org/BMAD-METHOD",
+      "sourceType": "github"
+    },
+    "bmad-qa-generate-e2e-tests": {
+      "commit": "c978bf8542c3f13f734dc70356266d40514c3a94",
+      "computedHash": "aca11871e213182a01b0fff1ea9c7cdc2c261fbf7fb2a3ff237522ba588de0d3",
+      "skillPath": "skills/method/bmad-qa-generate-e2e-tests/SKILL.md",
+      "source": "bmad-code-org/BMAD-METHOD",
+      "sourceType": "github"
+    },
+    "bmad-retrospective": {
+      "commit": "c978bf8542c3f13f734dc70356266d40514c3a94",
+      "computedHash": "def3da93103d38844e9d5a4fde6e3ae5ac5f34ff0b119351191ea602315f8e8d",
+      "skillPath": "skills/method/bmad-retrospective/SKILL.md",
+      "source": "bmad-code-org/BMAD-METHOD",
+      "sourceType": "github"
+    },
+    "bmad-review": {
+      "commit": "c978bf8542c3f13f734dc70356266d40514c3a94",
+      "computedHash": "18d2c865c1403d774d15b298482725d682c66c09cb09e797c580fca66a0ab1e4",
+      "skillPath": "skills/core-tools/bmad-review/SKILL.md",
+      "source": "bmad-code-org/BMAD-METHOD",
+      "sourceType": "github"
+    },
+    "bmad-shard-pro": {
+      "commit": "c978bf8542c3f13f734dc70356266d40514c3a94",
+      "computedHash": "ec9c724b4a588b4fdeda14e05fe6a566fd0078732d04fed306f862a5abed003f",
+      "skillPath": "skills/core-tools/bmad-shard-pro/SKILL.md",
+      "source": "bmad-code-org/BMAD-METHOD",
+      "sourceType": "github"
+    },
+    "bmad-toolsmith": {
+      "commit": "c978bf8542c3f13f734dc70356266d40514c3a94",
+      "computedHash": "157866c3c9fae9991d0ec7145075b5ffaa94d4bcf05a7b899171057df8ea6e85",
+      "skillPath": "skills/toolsmith/bmad-toolsmith/SKILL.md",
+      "source": "bmad-code-org/BMAD-METHOD",
+      "sourceType": "github"
+    },
+    "bmad-walkthrough": {
+      "commit": "c978bf8542c3f13f734dc70356266d40514c3a94",
+      "computedHash": "091c5c06b5dea6a3a62bc618a14b06055a5eb16ff0bbd02fefa7f90e63abdd2e",
+      "skillPath": "skills/method/bmad-walkthrough/SKILL.md",
+      "source": "bmad-code-org/BMAD-METHOD",
+      "sourceType": "github"
+    },
+    "bmod-core-tools": {
+      "commit": "c978bf8542c3f13f734dc70356266d40514c3a94",
+      "computedHash": "468f36e87cc346a6cc2be5991e3ee1cdbeff84418e37d77e1557c1173931e260",
+      "skillPath": "skills/core-tools/bmod-core-tools/SKILL.md",
+      "source": "bmad-code-org/BMAD-METHOD",
+      "sourceType": "github"
+    },
+    "bmod-method": {
+      "commit": "c978bf8542c3f13f734dc70356266d40514c3a94",
+      "computedHash": "55f8b560ee717a8cdd61c1334898e244827b92f8b2ae1fbe2385775ff43e2249",
+      "skillPath": "skills/method/bmod-method/SKILL.md",
+      "source": "bmad-code-org/BMAD-METHOD",
+      "sourceType": "github"
+    },
+    "bmod-toolsmith": {
+      "commit": "c978bf8542c3f13f734dc70356266d40514c3a94",
+      "computedHash": "5f834a8968a267ddd5f7a050cb979a73fa9070f8efec2ca3f81baf37684bc5dd",
+      "skillPath": "skills/toolsmith/bmod-toolsmith/SKILL.md",
+      "source": "bmad-code-org/BMAD-METHOD",
+      "sourceType": "github"
     },
     "brag": {
-      "source": "latent-spaces/brag",
-      "sourceType": "github",
+      "computedHash": "bca91d386dda28a15a16462c9cbe2915ab221770c84e3da182fdde0a03198f76",
       "skillPath": "skills/brag/SKILL.md",
-      "computedHash": "bca91d386dda28a15a16462c9cbe2915ab221770c84e3da182fdde0a03198f76"
+      "source": "latent-spaces/brag",
+      "sourceType": "github"
     },
     "cellxgene-census": {
-      "source": "K-Dense-AI/scientific-agent-skills",
-      "sourceType": "github",
+      "computedHash": "e740bf6a97a42f97073539f5313dd02e6996aa1ea76f14a60c19101b22638623",
       "skillPath": "scientific-skills/cellxgene-census/SKILL.md",
-      "computedHash": "e740bf6a97a42f97073539f5313dd02e6996aa1ea76f14a60c19101b22638623"
+      "source": "K-Dense-AI/scientific-agent-skills",
+      "sourceType": "github"
     },
     "chief-of-staff": {
-      "source": "mattpocock/skills",
-      "sourceType": "github",
+      "computedHash": "41c724a82562eda3d5715078198ed5afbea8cb4e6e4b69934a85d1100ad32ad6",
       "skillPath": "skills/in-progress/chief-of-staff/SKILL.md",
-      "computedHash": "41c724a82562eda3d5715078198ed5afbea8cb4e6e4b69934a85d1100ad32ad6"
+      "source": "mattpocock/skills",
+      "sourceType": "github"
     },
     "cirq": {
-      "source": "K-Dense-AI/scientific-agent-skills",
-      "sourceType": "github",
+      "computedHash": "540959d1620eebc05f6d6ff94c6cdd5bfee1bfcb8f34645ca7a5879ed90e05c7",
       "skillPath": "scientific-skills/cirq/SKILL.md",
-      "computedHash": "540959d1620eebc05f6d6ff94c6cdd5bfee1bfcb8f34645ca7a5879ed90e05c7"
+      "source": "K-Dense-AI/scientific-agent-skills",
+      "sourceType": "github"
     },
     "citation-management": {
-      "source": "K-Dense-AI/scientific-agent-skills",
-      "sourceType": "github",
+      "computedHash": "6f85771966c07a12ffb9bcaba7ecfb65ccee802c824cf11854d914e9b2d98fe0",
       "skillPath": "scientific-skills/citation-management/SKILL.md",
-      "computedHash": "6f85771966c07a12ffb9bcaba7ecfb65ccee802c824cf11854d914e9b2d98fe0"
+      "source": "K-Dense-AI/scientific-agent-skills",
+      "sourceType": "github"
     },
     "claude-handoff": {
-      "source": "mattpocock/skills",
-      "sourceType": "github",
+      "computedHash": "e903af941877ac195671a1eff550ba42266f5f5a4028ebeae4cd1fec82b88dd4",
       "skillPath": "skills/in-progress/claude-handoff/SKILL.md",
-      "computedHash": "e903af941877ac195671a1eff550ba42266f5f5a4028ebeae4cd1fec82b88dd4"
+      "source": "mattpocock/skills",
+      "sourceType": "github"
     },
     "cli-ascii-logo": {
-      "source": "full-stack-skills/ascii-skills",
-      "sourceType": "github",
+      "computedHash": "9ee2bb5bffc7d2c57de8e8bbf03a4d64f052a82db4cd4d25a712ad803a0e7ce8",
       "skillPath": "skills/cli-ascii-logo/SKILL.md",
-      "computedHash": "9ee2bb5bffc7d2c57de8e8bbf03a4d64f052a82db4cd4d25a712ad803a0e7ce8"
+      "source": "full-stack-skills/ascii-skills",
+      "sourceType": "github"
     },
     "clinical-decision-support": {
-      "source": "K-Dense-AI/scientific-agent-skills",
-      "sourceType": "github",
+      "computedHash": "3ec67a9c0ba9c1b2b0fcad5f42c618a66aeb03683c6994b8a1b3c0b3b8a41a5a",
       "skillPath": "scientific-skills/clinical-decision-support/SKILL.md",
-      "computedHash": "3ec67a9c0ba9c1b2b0fcad5f42c618a66aeb03683c6994b8a1b3c0b3b8a41a5a"
+      "source": "K-Dense-AI/scientific-agent-skills",
+      "sourceType": "github"
     },
     "clinical-reports": {
-      "source": "K-Dense-AI/scientific-agent-skills",
-      "sourceType": "github",
+      "computedHash": "5903def0d3d7f5a99c7650ccdce6ef48a00f7fe5bdfe09795ef48af5c8ec53b8",
       "skillPath": "scientific-skills/clinical-reports/SKILL.md",
-      "computedHash": "5903def0d3d7f5a99c7650ccdce6ef48a00f7fe5bdfe09795ef48af5c8ec53b8"
+      "source": "K-Dense-AI/scientific-agent-skills",
+      "sourceType": "github"
     },
     "cobrapy": {
-      "source": "K-Dense-AI/scientific-agent-skills",
-      "sourceType": "github",
+      "computedHash": "def8958b24c848337f42fde203466b2bb0df123f9df6c94638d8bd7f01006242",
       "skillPath": "scientific-skills/cobrapy/SKILL.md",
-      "computedHash": "def8958b24c848337f42fde203466b2bb0df123f9df6c94638d8bd7f01006242"
+      "source": "K-Dense-AI/scientific-agent-skills",
+      "sourceType": "github"
     },
     "code-review": {
-      "source": "mattpocock/skills",
-      "sourceType": "github",
+      "computedHash": "01451680bee1eec827067cff76ef6c64541bbfe08646e87fcd8f08d47e643e10",
       "skillPath": "skills/engineering/code-review/SKILL.md",
-      "computedHash": "01451680bee1eec827067cff76ef6c64541bbfe08646e87fcd8f08d47e643e10"
+      "source": "mattpocock/skills",
+      "sourceType": "github"
     },
     "codebase-design": {
-      "source": "mattpocock/skills",
-      "sourceType": "github",
+      "computedHash": "721a6a709001482b70d4ecd3a7880a84ec158170236b999b1f14a8a321e20059",
       "skillPath": "skills/engineering/codebase-design/SKILL.md",
-      "computedHash": "721a6a709001482b70d4ecd3a7880a84ec158170236b999b1f14a8a321e20059"
+      "source": "mattpocock/skills",
+      "sourceType": "github"
     },
     "consciousness-council": {
-      "source": "K-Dense-AI/scientific-agent-skills",
-      "sourceType": "github",
+      "computedHash": "daedd9a98044e433cc1ae70d75162528a36613c0bdca778551eae20c5a7e73ff",
       "skillPath": "scientific-skills/consciousness-council/SKILL.md",
-      "computedHash": "daedd9a98044e433cc1ae70d75162528a36613c0bdca778551eae20c5a7e73ff"
+      "source": "K-Dense-AI/scientific-agent-skills",
+      "sourceType": "github"
     },
     "dask": {
-      "source": "K-Dense-AI/scientific-agent-skills",
-      "sourceType": "github",
+      "computedHash": "e320ac3b2e3cf2b324674fcb9e92958fc5f16c3c78351617fda9da0436cc25cf",
       "skillPath": "scientific-skills/dask/SKILL.md",
-      "computedHash": "e320ac3b2e3cf2b324674fcb9e92958fc5f16c3c78351617fda9da0436cc25cf"
+      "source": "K-Dense-AI/scientific-agent-skills",
+      "sourceType": "github"
     },
     "database-lookup": {
-      "source": "K-Dense-AI/scientific-agent-skills",
-      "sourceType": "github",
+      "computedHash": "5b8ef6806cb7ee6203c04083a842f2900c53b9e1a939e485c6b96375e4c55520",
       "skillPath": "scientific-skills/database-lookup/SKILL.md",
-      "computedHash": "5b8ef6806cb7ee6203c04083a842f2900c53b9e1a939e485c6b96375e4c55520"
+      "source": "K-Dense-AI/scientific-agent-skills",
+      "sourceType": "github"
     },
     "datamol": {
-      "source": "K-Dense-AI/scientific-agent-skills",
-      "sourceType": "github",
+      "computedHash": "2d49440e62dde13e0e29415d533189f450ab167c2a3e08b3aae33e27e10eef8b",
       "skillPath": "scientific-skills/datamol/SKILL.md",
-      "computedHash": "2d49440e62dde13e0e29415d533189f450ab167c2a3e08b3aae33e27e10eef8b"
+      "source": "K-Dense-AI/scientific-agent-skills",
+      "sourceType": "github"
     },
     "decision-mapping": {
-      "source": "mattpocock/skills",
-      "sourceType": "github",
+      "computedHash": "6d18f3f9190362e1cb86f9198e49f575b6f76b4c46f564eb88fbf5adc9760999",
       "skillPath": "skills/in-progress/decision-mapping/SKILL.md",
-      "computedHash": "6d18f3f9190362e1cb86f9198e49f575b6f76b4c46f564eb88fbf5adc9760999"
+      "source": "mattpocock/skills",
+      "sourceType": "github"
     },
     "deepchem": {
-      "source": "K-Dense-AI/scientific-agent-skills",
-      "sourceType": "github",
+      "computedHash": "925ff7791cac9573704ae7290d98492af4b1164bd8e2602bd0391adac3940d38",
       "skillPath": "scientific-skills/deepchem/SKILL.md",
-      "computedHash": "925ff7791cac9573704ae7290d98492af4b1164bd8e2602bd0391adac3940d38"
+      "source": "K-Dense-AI/scientific-agent-skills",
+      "sourceType": "github"
     },
     "deeptools": {
-      "source": "K-Dense-AI/scientific-agent-skills",
-      "sourceType": "github",
+      "computedHash": "6d76fe8aab1c05eac965391de6040190168e993da9a31e97719f8d46c43820bf",
       "skillPath": "scientific-skills/deeptools/SKILL.md",
-      "computedHash": "6d76fe8aab1c05eac965391de6040190168e993da9a31e97719f8d46c43820bf"
+      "source": "K-Dense-AI/scientific-agent-skills",
+      "sourceType": "github"
     },
     "depmap": {
-      "source": "K-Dense-AI/scientific-agent-skills",
-      "sourceType": "github",
+      "computedHash": "dbe47e00284e8cfa35d8604e09b9dfe1409782e7f8707d9fd1d42b48d50e5af4",
       "skillPath": "scientific-skills/depmap/SKILL.md",
-      "computedHash": "dbe47e00284e8cfa35d8604e09b9dfe1409782e7f8707d9fd1d42b48d50e5af4"
+      "source": "K-Dense-AI/scientific-agent-skills",
+      "sourceType": "github"
     },
     "design-an-interface": {
-      "source": "mattpocock/skills",
-      "sourceType": "github",
+      "computedHash": "c283e64dc0e926eade5facd11ad71ebedfeb2e798c4ee6d87b5ca71cdf13e043",
       "skillPath": "skills/deprecated/design-an-interface/SKILL.md",
-      "computedHash": "c283e64dc0e926eade5facd11ad71ebedfeb2e798c4ee6d87b5ca71cdf13e043"
+      "source": "mattpocock/skills",
+      "sourceType": "github"
     },
     "dhdna-profiler": {
-      "source": "K-Dense-AI/scientific-agent-skills",
-      "sourceType": "github",
+      "computedHash": "7eac8c8a8bc50ce44f8dbeba389090485c121dc2c24199d36a23c72593a23ff7",
       "skillPath": "scientific-skills/dhdna-profiler/SKILL.md",
-      "computedHash": "7eac8c8a8bc50ce44f8dbeba389090485c121dc2c24199d36a23c72593a23ff7"
+      "source": "K-Dense-AI/scientific-agent-skills",
+      "sourceType": "github"
     },
     "diagnosing-bugs": {
-      "source": "mattpocock/skills",
-      "sourceType": "github",
+      "computedHash": "87c78ae966e591f9ceb177789cc5cc9de69277cd26679ffd36ca5300f430d513",
       "skillPath": "skills/engineering/diagnosing-bugs/SKILL.md",
-      "computedHash": "87c78ae966e591f9ceb177789cc5cc9de69277cd26679ffd36ca5300f430d513"
+      "source": "mattpocock/skills",
+      "sourceType": "github"
     },
     "diagram-design": {
-      "source": "cathrynlavery/diagram-design",
-      "sourceType": "github",
+      "computedHash": "f3eef80894302db8d6f6a5e4dc2f9ddbb4b9291f2b81eaf05fc7306073f152a8",
       "skillPath": "skills/diagram-design/SKILL.md",
-      "computedHash": "f3eef80894302db8d6f6a5e4dc2f9ddbb4b9291f2b81eaf05fc7306073f152a8"
+      "source": "cathrynlavery/diagram-design",
+      "sourceType": "github"
     },
     "diffdock": {
-      "source": "K-Dense-AI/scientific-agent-skills",
-      "sourceType": "github",
+      "computedHash": "6f8b26233be441f9cf2e3ab4b666d6080861cec467bdb6f020968afdc4182d8e",
       "skillPath": "scientific-skills/diffdock/SKILL.md",
-      "computedHash": "6f8b26233be441f9cf2e3ab4b666d6080861cec467bdb6f020968afdc4182d8e"
+      "source": "K-Dense-AI/scientific-agent-skills",
+      "sourceType": "github"
     },
     "dnanexus-integration": {
-      "source": "K-Dense-AI/scientific-agent-skills",
-      "sourceType": "github",
+      "computedHash": "cd7b9deebe5c24d1cdf18f0843eb449a4b918c9901518ad92b89c507b2c4a3b4",
       "skillPath": "scientific-skills/dnanexus-integration/SKILL.md",
-      "computedHash": "cd7b9deebe5c24d1cdf18f0843eb449a4b918c9901518ad92b89c507b2c4a3b4"
+      "source": "K-Dense-AI/scientific-agent-skills",
+      "sourceType": "github"
     },
     "docx": {
-      "source": "K-Dense-AI/scientific-agent-skills",
-      "sourceType": "github",
+      "computedHash": "3f73e8dc6d1beae9cce06a6172a51d797ef883744bf3a710a2db1ac0773706e7",
       "skillPath": "scientific-skills/docx/SKILL.md",
-      "computedHash": "3f73e8dc6d1beae9cce06a6172a51d797ef883744bf3a710a2db1ac0773706e7"
+      "source": "K-Dense-AI/scientific-agent-skills",
+      "sourceType": "github"
     },
     "domain-modeling": {
-      "source": "mattpocock/skills",
-      "sourceType": "github",
+      "computedHash": "b78689833404148c769077355e12dbe5ad996a158a1e21e58ddf169e439d9d8c",
       "skillPath": "skills/engineering/domain-modeling/SKILL.md",
-      "computedHash": "b78689833404148c769077355e12dbe5ad996a158a1e21e58ddf169e439d9d8c"
+      "source": "mattpocock/skills",
+      "sourceType": "github"
     },
     "edit-article": {
-      "source": "mattpocock/skills",
-      "sourceType": "github",
+      "computedHash": "020e9c11634f8bed08d9b6d203945034029863846094147c290ba4c0f2c48a01",
       "skillPath": "skills/personal/edit-article/SKILL.md",
-      "computedHash": "020e9c11634f8bed08d9b6d203945034029863846094147c290ba4c0f2c48a01"
+      "source": "mattpocock/skills",
+      "sourceType": "github"
     },
     "esm": {
-      "source": "K-Dense-AI/scientific-agent-skills",
-      "sourceType": "github",
+      "computedHash": "7e32f6af82e2abf30cfbf7b7c73680dab30e4a9524f9bb6bda1bba157f5fafee",
       "skillPath": "scientific-skills/esm/SKILL.md",
-      "computedHash": "7e32f6af82e2abf30cfbf7b7c73680dab30e4a9524f9bb6bda1bba157f5fafee"
+      "source": "K-Dense-AI/scientific-agent-skills",
+      "sourceType": "github"
     },
     "etetoolkit": {
-      "source": "K-Dense-AI/scientific-agent-skills",
-      "sourceType": "github",
+      "computedHash": "b32969e3455cda3f090a7e18941996fa124c23cf37c8d6e17acab603023bda57",
       "skillPath": "scientific-skills/etetoolkit/SKILL.md",
-      "computedHash": "b32969e3455cda3f090a7e18941996fa124c23cf37c8d6e17acab603023bda57"
+      "source": "K-Dense-AI/scientific-agent-skills",
+      "sourceType": "github"
     },
     "exa-search": {
-      "source": "K-Dense-AI/scientific-agent-skills",
-      "sourceType": "github",
+      "computedHash": "1920d3679526b0db24f29b9311630081a713374cfcd232dfe715b10d25ca587c",
       "skillPath": "scientific-skills/exa-search/SKILL.md",
-      "computedHash": "1920d3679526b0db24f29b9311630081a713374cfcd232dfe715b10d25ca587c"
+      "source": "K-Dense-AI/scientific-agent-skills",
+      "sourceType": "github"
     },
     "exploratory-data-analysis": {
-      "source": "K-Dense-AI/scientific-agent-skills",
-      "sourceType": "github",
+      "computedHash": "9319111369770edb0213e15dd87a5cbacdcdf8e623a28ccdc7d611b3df79b95f",
       "skillPath": "scientific-skills/exploratory-data-analysis/SKILL.md",
-      "computedHash": "9319111369770edb0213e15dd87a5cbacdcdf8e623a28ccdc7d611b3df79b95f"
+      "source": "K-Dense-AI/scientific-agent-skills",
+      "sourceType": "github"
     },
     "flowio": {
-      "source": "K-Dense-AI/scientific-agent-skills",
-      "sourceType": "github",
+      "computedHash": "08585614bf7c3ddf7ddbc95a810c88616518292cd02480946d7d2a2527b51f30",
       "skillPath": "scientific-skills/flowio/SKILL.md",
-      "computedHash": "08585614bf7c3ddf7ddbc95a810c88616518292cd02480946d7d2a2527b51f30"
+      "source": "K-Dense-AI/scientific-agent-skills",
+      "sourceType": "github"
     },
     "fluidsim": {
-      "source": "K-Dense-AI/scientific-agent-skills",
-      "sourceType": "github",
+      "computedHash": "daa988ffb96bbe203e01afaf12302b65cf99fdc46157d6c8e083d1c645048532",
       "skillPath": "scientific-skills/fluidsim/SKILL.md",
-      "computedHash": "daa988ffb96bbe203e01afaf12302b65cf99fdc46157d6c8e083d1c645048532"
+      "source": "K-Dense-AI/scientific-agent-skills",
+      "sourceType": "github"
     },
     "generate-image": {
-      "source": "K-Dense-AI/scientific-agent-skills",
-      "sourceType": "github",
+      "computedHash": "d599a4c5471f8fa6b086fa399013dbdb035301448867dafd3e8f3b771bfe9bf4",
       "skillPath": "scientific-skills/generate-image/SKILL.md",
-      "computedHash": "d599a4c5471f8fa6b086fa399013dbdb035301448867dafd3e8f3b771bfe9bf4"
+      "source": "K-Dense-AI/scientific-agent-skills",
+      "sourceType": "github"
     },
     "geniml": {
-      "source": "K-Dense-AI/scientific-agent-skills",
-      "sourceType": "github",
+      "computedHash": "2cc87f5552ab2d4b9351316c568a540e48bbbbbd955f35a6e1f3574d731793b8",
       "skillPath": "scientific-skills/geniml/SKILL.md",
-      "computedHash": "2cc87f5552ab2d4b9351316c568a540e48bbbbbd955f35a6e1f3574d731793b8"
+      "source": "K-Dense-AI/scientific-agent-skills",
+      "sourceType": "github"
     },
     "geomaster": {
-      "source": "K-Dense-AI/scientific-agent-skills",
-      "sourceType": "github",
+      "computedHash": "e934502f957641d2c52944693616514c08ab4e36aadcf63ca1b31917c3b0cb69",
       "skillPath": "scientific-skills/geomaster/SKILL.md",
-      "computedHash": "e934502f957641d2c52944693616514c08ab4e36aadcf63ca1b31917c3b0cb69"
+      "source": "K-Dense-AI/scientific-agent-skills",
+      "sourceType": "github"
     },
     "geopandas": {
-      "source": "K-Dense-AI/scientific-agent-skills",
-      "sourceType": "github",
+      "computedHash": "8cdbad545e33927d8f5d45469610875f598771d3d8ca85b801d08cb85f11e2a4",
       "skillPath": "scientific-skills/geopandas/SKILL.md",
-      "computedHash": "8cdbad545e33927d8f5d45469610875f598771d3d8ca85b801d08cb85f11e2a4"
+      "source": "K-Dense-AI/scientific-agent-skills",
+      "sourceType": "github"
     },
     "get-available-resources": {
-      "source": "K-Dense-AI/scientific-agent-skills",
-      "sourceType": "github",
+      "computedHash": "1eb74d7d1670f4439df5fafa9a283fd1815cf7d9d5a19fa7f524f4dd4371f0c5",
       "skillPath": "scientific-skills/get-available-resources/SKILL.md",
-      "computedHash": "1eb74d7d1670f4439df5fafa9a283fd1815cf7d9d5a19fa7f524f4dd4371f0c5"
+      "source": "K-Dense-AI/scientific-agent-skills",
+      "sourceType": "github"
     },
     "gget": {
-      "source": "K-Dense-AI/scientific-agent-skills",
-      "sourceType": "github",
+      "computedHash": "54a14df73c45c952bd1fb2d69c6a1891d7b819d2bed2c938d86dcf99159e88b5",
       "skillPath": "scientific-skills/gget/SKILL.md",
-      "computedHash": "54a14df73c45c952bd1fb2d69c6a1891d7b819d2bed2c938d86dcf99159e88b5"
+      "source": "K-Dense-AI/scientific-agent-skills",
+      "sourceType": "github"
     },
     "ginkgo-cloud-lab": {
-      "source": "K-Dense-AI/scientific-agent-skills",
-      "sourceType": "github",
+      "computedHash": "e5148ff90bde4cf9deeb76c856e17448e2e398cc692eb862af0611249ba3f255",
       "skillPath": "scientific-skills/ginkgo-cloud-lab/SKILL.md",
-      "computedHash": "e5148ff90bde4cf9deeb76c856e17448e2e398cc692eb862af0611249ba3f255"
+      "source": "K-Dense-AI/scientific-agent-skills",
+      "sourceType": "github"
     },
     "git-guardrails-claude-code": {
-      "source": "mattpocock/skills",
-      "sourceType": "github",
+      "computedHash": "7aa92e9d469c6cd0b24ed8accb2e4be681c44c1524d71604c06b4055b7b56482",
       "skillPath": "skills/misc/git-guardrails-claude-code/SKILL.md",
-      "computedHash": "7aa92e9d469c6cd0b24ed8accb2e4be681c44c1524d71604c06b4055b7b56482"
+      "source": "mattpocock/skills",
+      "sourceType": "github"
     },
     "glycoengineering": {
-      "source": "K-Dense-AI/scientific-agent-skills",
-      "sourceType": "github",
+      "computedHash": "399d58e59678a5e753f9db5a029e781e3c944f825b6602242b33d60dbcccb4b5",
       "skillPath": "scientific-skills/glycoengineering/SKILL.md",
-      "computedHash": "399d58e59678a5e753f9db5a029e781e3c944f825b6602242b33d60dbcccb4b5"
+      "source": "K-Dense-AI/scientific-agent-skills",
+      "sourceType": "github"
     },
     "grill-me": {
-      "source": "mattpocock/skills",
-      "sourceType": "github",
+      "computedHash": "ab1acb9fbd9eaee03da254abb8a8de228d1e7a07475fe959da4a5eefa34ea4b9",
       "skillPath": "skills/productivity/grill-me/SKILL.md",
-      "computedHash": "ab1acb9fbd9eaee03da254abb8a8de228d1e7a07475fe959da4a5eefa34ea4b9"
+      "source": "mattpocock/skills",
+      "sourceType": "github"
     },
     "grill-with-docs": {
-      "source": "mattpocock/skills",
-      "sourceType": "github",
+      "computedHash": "02e258f41d210f9b2e7cce9faf62b3c59e8fcebe5d2736369c3cd07d471324f8",
       "skillPath": "skills/engineering/grill-with-docs/SKILL.md",
-      "computedHash": "02e258f41d210f9b2e7cce9faf62b3c59e8fcebe5d2736369c3cd07d471324f8"
+      "source": "mattpocock/skills",
+      "sourceType": "github"
     },
     "grilling": {
-      "source": "mattpocock/skills",
-      "sourceType": "github",
+      "computedHash": "74de5501c2b0cec8410bf4ebc9eaddc84f6f7706e04d2c70a814872b1c44e410",
       "skillPath": "skills/productivity/grilling/SKILL.md",
-      "computedHash": "74de5501c2b0cec8410bf4ebc9eaddc84f6f7706e04d2c70a814872b1c44e410"
+      "source": "mattpocock/skills",
+      "sourceType": "github"
     },
     "gtars": {
-      "source": "K-Dense-AI/scientific-agent-skills",
-      "sourceType": "github",
+      "computedHash": "2104580c23c92f011b1aa8875aff5978b0f126b26cb453f18a0d4fe8e8483cd6",
       "skillPath": "scientific-skills/gtars/SKILL.md",
-      "computedHash": "2104580c23c92f011b1aa8875aff5978b0f126b26cb453f18a0d4fe8e8483cd6"
+      "source": "K-Dense-AI/scientific-agent-skills",
+      "sourceType": "github"
     },
     "handoff": {
-      "source": "mattpocock/skills",
-      "sourceType": "github",
+      "computedHash": "f60a2c3688379b7a306b3a7b8dd4120eab39da44c74fa2cb62d6424935f04aa7",
       "skillPath": "skills/productivity/handoff/SKILL.md",
-      "computedHash": "f60a2c3688379b7a306b3a7b8dd4120eab39da44c74fa2cb62d6424935f04aa7"
+      "source": "mattpocock/skills",
+      "sourceType": "github"
     },
     "histolab": {
-      "source": "K-Dense-AI/scientific-agent-skills",
-      "sourceType": "github",
+      "computedHash": "8aaecd101e4b9f901d0cec79515ddf6499188b508aad19cc6320f3ac41cb354e",
       "skillPath": "scientific-skills/histolab/SKILL.md",
-      "computedHash": "8aaecd101e4b9f901d0cec79515ddf6499188b508aad19cc6320f3ac41cb354e"
+      "source": "K-Dense-AI/scientific-agent-skills",
+      "sourceType": "github"
     },
     "hugging-science": {
-      "source": "K-Dense-AI/scientific-agent-skills",
-      "sourceType": "github",
+      "computedHash": "bd08ecdfdc1745602484d60dfb575e42cbc0ae97790d55fd699c901702778029",
       "skillPath": "scientific-skills/hugging-science/SKILL.md",
-      "computedHash": "bd08ecdfdc1745602484d60dfb575e42cbc0ae97790d55fd699c901702778029"
+      "source": "K-Dense-AI/scientific-agent-skills",
+      "sourceType": "github"
     },
     "hypogenic": {
-      "source": "K-Dense-AI/scientific-agent-skills",
-      "sourceType": "github",
+      "computedHash": "7edcb8ae3ad0a4dc1d52026b41e669a39253940628c15fcc8462b7a9bd5f7e7e",
       "skillPath": "scientific-skills/hypogenic/SKILL.md",
-      "computedHash": "7edcb8ae3ad0a4dc1d52026b41e669a39253940628c15fcc8462b7a9bd5f7e7e"
+      "source": "K-Dense-AI/scientific-agent-skills",
+      "sourceType": "github"
     },
     "hypothesis-generation": {
-      "source": "K-Dense-AI/scientific-agent-skills",
-      "sourceType": "github",
+      "computedHash": "44213f62e241e59e1d291e240facef61513429addefdbeb8fc2f39dea286d7a0",
       "skillPath": "scientific-skills/hypothesis-generation/SKILL.md",
-      "computedHash": "44213f62e241e59e1d291e240facef61513429addefdbeb8fc2f39dea286d7a0"
+      "source": "K-Dense-AI/scientific-agent-skills",
+      "sourceType": "github"
     },
     "imaging-data-commons": {
-      "source": "K-Dense-AI/scientific-agent-skills",
-      "sourceType": "github",
+      "computedHash": "1543e95d0a964ca0b13588002e627fdef2bfcef3cfe0a04290ccc014d04cb179",
       "skillPath": "scientific-skills/imaging-data-commons/SKILL.md",
-      "computedHash": "1543e95d0a964ca0b13588002e627fdef2bfcef3cfe0a04290ccc014d04cb179"
+      "source": "K-Dense-AI/scientific-agent-skills",
+      "sourceType": "github"
     },
     "implement": {
-      "source": "mattpocock/skills",
-      "sourceType": "github",
+      "computedHash": "560465496ad0669329993bfdd0604e5c93b5c2446309a76f486040010b063908",
       "skillPath": "skills/engineering/implement/SKILL.md",
-      "computedHash": "560465496ad0669329993bfdd0604e5c93b5c2446309a76f486040010b063908"
+      "source": "mattpocock/skills",
+      "sourceType": "github"
     },
     "implement-spec": {
-      "source": "mattpocock/skills",
-      "sourceType": "github",
+      "computedHash": "3aa684ea42bfe136e4c6c63f7349214b2bb974c2e949f3532a11df796e0f1146",
       "skillPath": "skills/engineering/implement-spec/SKILL.md",
-      "computedHash": "3aa684ea42bfe136e4c6c63f7349214b2bb974c2e949f3532a11df796e0f1146"
+      "source": "mattpocock/skills",
+      "sourceType": "github"
     },
     "improve-codebase-architecture": {
-      "source": "mattpocock/skills",
-      "sourceType": "github",
+      "computedHash": "5334eba3370c6124922f8819447b42fabd8df8d11008a242083b8527589a8686",
       "skillPath": "skills/engineering/improve-codebase-architecture/SKILL.md",
-      "computedHash": "5334eba3370c6124922f8819447b42fabd8df8d11008a242083b8527589a8686"
+      "source": "mattpocock/skills",
+      "sourceType": "github"
     },
     "infographics": {
-      "source": "K-Dense-AI/scientific-agent-skills",
-      "sourceType": "github",
+      "computedHash": "0633a8d681604e0a2a820d454c24681ddf6c7c6fd03b78378e45f2d071e08188",
       "skillPath": "scientific-skills/infographics/SKILL.md",
-      "computedHash": "0633a8d681604e0a2a820d454c24681ddf6c7c6fd03b78378e45f2d071e08188"
+      "source": "K-Dense-AI/scientific-agent-skills",
+      "sourceType": "github"
     },
     "iso-13485-certification": {
-      "source": "K-Dense-AI/scientific-agent-skills",
-      "sourceType": "github",
+      "computedHash": "f606917ee535ce74c792e6fefba780d245817b7467a2fe5abb45fb1271a63429",
       "skillPath": "scientific-skills/iso-13485-certification/SKILL.md",
-      "computedHash": "f606917ee535ce74c792e6fefba780d245817b7467a2fe5abb45fb1271a63429"
+      "source": "K-Dense-AI/scientific-agent-skills",
+      "sourceType": "github"
     },
     "labarchive-integration": {
-      "source": "K-Dense-AI/scientific-agent-skills",
-      "sourceType": "github",
+      "computedHash": "0211007006c9834c6b504598c6e4a6648d10d3137e81fd0a11fbfb2471f19e3a",
       "skillPath": "scientific-skills/labarchive-integration/SKILL.md",
-      "computedHash": "0211007006c9834c6b504598c6e4a6648d10d3137e81fd0a11fbfb2471f19e3a"
+      "source": "K-Dense-AI/scientific-agent-skills",
+      "sourceType": "github"
     },
     "lamindb": {
-      "source": "K-Dense-AI/scientific-agent-skills",
-      "sourceType": "github",
+      "computedHash": "e8ea8bbcd3f677e04a97dc3f067ea2123c0639187b3808fc41361e5a06ed9d93",
       "skillPath": "scientific-skills/lamindb/SKILL.md",
-      "computedHash": "e8ea8bbcd3f677e04a97dc3f067ea2123c0639187b3808fc41361e5a06ed9d93"
+      "source": "K-Dense-AI/scientific-agent-skills",
+      "sourceType": "github"
     },
     "latchbio-integration": {
-      "source": "K-Dense-AI/scientific-agent-skills",
-      "sourceType": "github",
+      "computedHash": "32b21ce277d8699258b44b971448886b30ea26fd175c05a64365643bb3e2bf2c",
       "skillPath": "scientific-skills/latchbio-integration/SKILL.md",
-      "computedHash": "32b21ce277d8699258b44b971448886b30ea26fd175c05a64365643bb3e2bf2c"
+      "source": "K-Dense-AI/scientific-agent-skills",
+      "sourceType": "github"
     },
     "latex-posters": {
-      "source": "K-Dense-AI/scientific-agent-skills",
-      "sourceType": "github",
+      "computedHash": "93a219a28344bf726ebc4036489c27cbf73dfd1f176f8f3d9ba4bf45f30e06a2",
       "skillPath": "scientific-skills/latex-posters/SKILL.md",
-      "computedHash": "93a219a28344bf726ebc4036489c27cbf73dfd1f176f8f3d9ba4bf45f30e06a2"
+      "source": "K-Dense-AI/scientific-agent-skills",
+      "sourceType": "github"
     },
     "literature-review": {
-      "source": "K-Dense-AI/scientific-agent-skills",
-      "sourceType": "github",
+      "computedHash": "1770e7b82f3efcab0dd19ee3de58727e9743034927327de202ed5225931c108b",
       "skillPath": "scientific-skills/literature-review/SKILL.md",
-      "computedHash": "1770e7b82f3efcab0dd19ee3de58727e9743034927327de202ed5225931c108b"
+      "source": "K-Dense-AI/scientific-agent-skills",
+      "sourceType": "github"
     },
     "loop-me": {
-      "source": "mattpocock/skills",
-      "sourceType": "github",
+      "computedHash": "5dac8f9919f3e1a528a4f1f00db07c81c3e6092e706376d81c697d16422ab163",
       "skillPath": "skills/in-progress/loop-me/SKILL.md",
-      "computedHash": "5dac8f9919f3e1a528a4f1f00db07c81c3e6092e706376d81c697d16422ab163"
+      "source": "mattpocock/skills",
+      "sourceType": "github"
     },
     "markdown-mermaid-writing": {
-      "source": "K-Dense-AI/scientific-agent-skills",
-      "sourceType": "github",
+      "computedHash": "9bca13c0d9c72ae20311ee57361db0558585b79fbcab6b770593b3687d229924",
       "skillPath": "scientific-skills/markdown-mermaid-writing/SKILL.md",
-      "computedHash": "9bca13c0d9c72ae20311ee57361db0558585b79fbcab6b770593b3687d229924"
+      "source": "K-Dense-AI/scientific-agent-skills",
+      "sourceType": "github"
     },
     "market-research-reports": {
-      "source": "K-Dense-AI/scientific-agent-skills",
-      "sourceType": "github",
+      "computedHash": "f7d336e06714b145f7d259a5cf9c9a112dad5d4ea63cd51ce3588382ce26f661",
       "skillPath": "scientific-skills/market-research-reports/SKILL.md",
-      "computedHash": "f7d336e06714b145f7d259a5cf9c9a112dad5d4ea63cd51ce3588382ce26f661"
+      "source": "K-Dense-AI/scientific-agent-skills",
+      "sourceType": "github"
     },
     "markitdown": {
-      "source": "K-Dense-AI/scientific-agent-skills",
-      "sourceType": "github",
+      "computedHash": "61ae082607fcdf0193795b14a16fa255681048fc4effec1edf8de3cc0ff47e3d",
       "skillPath": "scientific-skills/markitdown/SKILL.md",
-      "computedHash": "61ae082607fcdf0193795b14a16fa255681048fc4effec1edf8de3cc0ff47e3d"
+      "source": "K-Dense-AI/scientific-agent-skills",
+      "sourceType": "github"
     },
     "matchms": {
-      "source": "K-Dense-AI/scientific-agent-skills",
-      "sourceType": "github",
+      "computedHash": "6ffaee256ed98a23ade78546f9ccbee75668b10ddad47540256356e14658e0bb",
       "skillPath": "scientific-skills/matchms/SKILL.md",
-      "computedHash": "6ffaee256ed98a23ade78546f9ccbee75668b10ddad47540256356e14658e0bb"
+      "source": "K-Dense-AI/scientific-agent-skills",
+      "sourceType": "github"
     },
     "matlab": {
-      "source": "K-Dense-AI/scientific-agent-skills",
-      "sourceType": "github",
+      "computedHash": "4701a5fbade66354c08c7375f5442d674d4f6c9d5c02f65e4c811652d7e6b94f",
       "skillPath": "scientific-skills/matlab/SKILL.md",
-      "computedHash": "4701a5fbade66354c08c7375f5442d674d4f6c9d5c02f65e4c811652d7e6b94f"
+      "source": "K-Dense-AI/scientific-agent-skills",
+      "sourceType": "github"
     },
     "matplotlib": {
-      "source": "K-Dense-AI/scientific-agent-skills",
-      "sourceType": "github",
+      "computedHash": "e763e17d480346014817037e383e52abde0e647438d553c4066954aef389b038",
       "skillPath": "scientific-skills/matplotlib/SKILL.md",
-      "computedHash": "e763e17d480346014817037e383e52abde0e647438d553c4066954aef389b038"
+      "source": "K-Dense-AI/scientific-agent-skills",
+      "sourceType": "github"
     },
     "medchem": {
-      "source": "K-Dense-AI/scientific-agent-skills",
-      "sourceType": "github",
+      "computedHash": "f79284f1b78eba666a8cb4b59fa85e7fe2b2704ad55b39bda795606242e8f8cf",
       "skillPath": "scientific-skills/medchem/SKILL.md",
-      "computedHash": "f79284f1b78eba666a8cb4b59fa85e7fe2b2704ad55b39bda795606242e8f8cf"
+      "source": "K-Dense-AI/scientific-agent-skills",
+      "sourceType": "github"
     },
     "migrate-to-shoehorn": {
-      "source": "mattpocock/skills",
-      "sourceType": "github",
+      "computedHash": "a63549df6d5b5c6595029f8c504ccf31a12f01312f03db70da4b45cb10ba5ca8",
       "skillPath": "skills/misc/migrate-to-shoehorn/SKILL.md",
-      "computedHash": "a63549df6d5b5c6595029f8c504ccf31a12f01312f03db70da4b45cb10ba5ca8"
+      "source": "mattpocock/skills",
+      "sourceType": "github"
     },
     "modal": {
-      "source": "K-Dense-AI/scientific-agent-skills",
-      "sourceType": "github",
+      "computedHash": "5d0ea60c39bd53d1c0d6aad943a36d76e71999719a368b468d120e116ac0deb3",
       "skillPath": "scientific-skills/modal/SKILL.md",
-      "computedHash": "5d0ea60c39bd53d1c0d6aad943a36d76e71999719a368b468d120e116ac0deb3"
+      "source": "K-Dense-AI/scientific-agent-skills",
+      "sourceType": "github"
     },
     "molecular-dynamics": {
-      "source": "K-Dense-AI/scientific-agent-skills",
-      "sourceType": "github",
+      "computedHash": "d830386b3d17a7834e1b6a51fb29b722f8c15ce715258cde6c53f6176332f757",
       "skillPath": "scientific-skills/molecular-dynamics/SKILL.md",
-      "computedHash": "d830386b3d17a7834e1b6a51fb29b722f8c15ce715258cde6c53f6176332f757"
+      "source": "K-Dense-AI/scientific-agent-skills",
+      "sourceType": "github"
     },
     "molfeat": {
-      "source": "K-Dense-AI/scientific-agent-skills",
-      "sourceType": "github",
+      "computedHash": "da3ff541aa5170e961ec4439504cec68ce3dcd895304c5299c165d1369780109",
       "skillPath": "scientific-skills/molfeat/SKILL.md",
-      "computedHash": "da3ff541aa5170e961ec4439504cec68ce3dcd895304c5299c165d1369780109"
+      "source": "K-Dense-AI/scientific-agent-skills",
+      "sourceType": "github"
     },
     "networkx": {
-      "source": "K-Dense-AI/scientific-agent-skills",
-      "sourceType": "github",
+      "computedHash": "dc033e57b30a451138d130927c5262d464237350c46dffeac474fc0697d2274f",
       "skillPath": "scientific-skills/networkx/SKILL.md",
-      "computedHash": "dc033e57b30a451138d130927c5262d464237350c46dffeac474fc0697d2274f"
+      "source": "K-Dense-AI/scientific-agent-skills",
+      "sourceType": "github"
     },
     "neurokit2": {
-      "source": "K-Dense-AI/scientific-agent-skills",
-      "sourceType": "github",
+      "computedHash": "8b44f8ac705cba49ceeedda744f470a025766a89a6eff04e469126f1b6db9e69",
       "skillPath": "scientific-skills/neurokit2/SKILL.md",
-      "computedHash": "8b44f8ac705cba49ceeedda744f470a025766a89a6eff04e469126f1b6db9e69"
+      "source": "K-Dense-AI/scientific-agent-skills",
+      "sourceType": "github"
     },
     "neuropixels-analysis": {
-      "source": "K-Dense-AI/scientific-agent-skills",
-      "sourceType": "github",
+      "computedHash": "915a4319d7968d197b07148242d89b3ce999892b497dc90700681d05b58d7d78",
       "skillPath": "scientific-skills/neuropixels-analysis/SKILL.md",
-      "computedHash": "915a4319d7968d197b07148242d89b3ce999892b497dc90700681d05b58d7d78"
+      "source": "K-Dense-AI/scientific-agent-skills",
+      "sourceType": "github"
     },
     "obsidian-vault": {
-      "source": "mattpocock/skills",
-      "sourceType": "github",
+      "computedHash": "ec292662f7a32b95ca613fd3b1b0dbb7d1b4a9f14ad9ea1e643e37dc8bf96b48",
       "skillPath": "skills/personal/obsidian-vault/SKILL.md",
-      "computedHash": "ec292662f7a32b95ca613fd3b1b0dbb7d1b4a9f14ad9ea1e643e37dc8bf96b48"
+      "source": "mattpocock/skills",
+      "sourceType": "github"
     },
     "omero-integration": {
-      "source": "K-Dense-AI/scientific-agent-skills",
-      "sourceType": "github",
+      "computedHash": "f1f8060d9e25032a849fe03dec2cce80c1ae6c41aa263d9c3dc693c432b6732b",
       "skillPath": "scientific-skills/omero-integration/SKILL.md",
-      "computedHash": "f1f8060d9e25032a849fe03dec2cce80c1ae6c41aa263d9c3dc693c432b6732b"
+      "source": "K-Dense-AI/scientific-agent-skills",
+      "sourceType": "github"
     },
     "open-notebook": {
-      "source": "K-Dense-AI/scientific-agent-skills",
-      "sourceType": "github",
+      "computedHash": "7aade2ea9d6d791bfb19f9817b4df8392b159d9af2dfb80a847e5ecc76347e0e",
       "skillPath": "scientific-skills/open-notebook/SKILL.md",
-      "computedHash": "7aade2ea9d6d791bfb19f9817b4df8392b159d9af2dfb80a847e5ecc76347e0e"
+      "source": "K-Dense-AI/scientific-agent-skills",
+      "sourceType": "github"
     },
     "openspec-apply-change": {
-      "source": "full-stack-skills/ascii-skills",
-      "sourceType": "github",
+      "computedHash": "0a0307e447211b8c9e30aab39f7521ddc14c68458ee84982d84cc28f15bf920d",
       "skillPath": ".agents/skills/openspec-apply-change/SKILL.md",
-      "computedHash": "0a0307e447211b8c9e30aab39f7521ddc14c68458ee84982d84cc28f15bf920d"
+      "source": "full-stack-skills/ascii-skills",
+      "sourceType": "github"
     },
     "openspec-archive-change": {
-      "source": "full-stack-skills/ascii-skills",
-      "sourceType": "github",
+      "computedHash": "6d066b645b8328a96588934bdab235c69f5567b5894481efe55e789cb0a79b59",
       "skillPath": ".agents/skills/openspec-archive-change/SKILL.md",
-      "computedHash": "6d066b645b8328a96588934bdab235c69f5567b5894481efe55e789cb0a79b59"
+      "source": "full-stack-skills/ascii-skills",
+      "sourceType": "github"
     },
     "openspec-explore": {
-      "source": "full-stack-skills/ascii-skills",
-      "sourceType": "github",
+      "computedHash": "ab4d00600960f050f7c01a231e03cc3efa6bb1f2a0591cf24aa1ede3915327eb",
       "skillPath": ".agents/skills/openspec-explore/SKILL.md",
-      "computedHash": "ab4d00600960f050f7c01a231e03cc3efa6bb1f2a0591cf24aa1ede3915327eb"
+      "source": "full-stack-skills/ascii-skills",
+      "sourceType": "github"
     },
     "openspec-propose": {
-      "source": "full-stack-skills/ascii-skills",
-      "sourceType": "github",
+      "computedHash": "02b282e7e88189a8e5af7e835bb13267cf717ec9cc8bfed057b748aa17b91fae",
       "skillPath": ".agents/skills/openspec-propose/SKILL.md",
-      "computedHash": "02b282e7e88189a8e5af7e835bb13267cf717ec9cc8bfed057b748aa17b91fae"
+      "source": "full-stack-skills/ascii-skills",
+      "sourceType": "github"
     },
     "opentrons-integration": {
-      "source": "K-Dense-AI/scientific-agent-skills",
-      "sourceType": "github",
+      "computedHash": "893cf3806c91c855a63155848f84b2494d04cc1ca8c331c42ada3e5925cbb4f6",
       "skillPath": "scientific-skills/opentrons-integration/SKILL.md",
-      "computedHash": "893cf3806c91c855a63155848f84b2494d04cc1ca8c331c42ada3e5925cbb4f6"
+      "source": "K-Dense-AI/scientific-agent-skills",
+      "sourceType": "github"
     },
     "optimize-for-gpu": {
-      "source": "K-Dense-AI/scientific-agent-skills",
-      "sourceType": "github",
+      "computedHash": "63714a4d1c8a270898f60fac9920336fcce57cee538ee21288ba9de8388daf79",
       "skillPath": "scientific-skills/optimize-for-gpu/SKILL.md",
-      "computedHash": "63714a4d1c8a270898f60fac9920336fcce57cee538ee21288ba9de8388daf79"
+      "source": "K-Dense-AI/scientific-agent-skills",
+      "sourceType": "github"
     },
     "paper-lookup": {
-      "source": "K-Dense-AI/scientific-agent-skills",
-      "sourceType": "github",
+      "computedHash": "1d33cad2c3b03da6eba6c0718527c46be593eee745257706720b42be7eb38fb4",
       "skillPath": "scientific-skills/paper-lookup/SKILL.md",
-      "computedHash": "1d33cad2c3b03da6eba6c0718527c46be593eee745257706720b42be7eb38fb4"
+      "source": "K-Dense-AI/scientific-agent-skills",
+      "sourceType": "github"
     },
     "paperzilla": {
-      "source": "K-Dense-AI/scientific-agent-skills",
-      "sourceType": "github",
+      "computedHash": "e03403f4a79efcd5eb6a7b5981fe6a60062a711bfdc353ad81976293f925464b",
       "skillPath": "scientific-skills/paperzilla/SKILL.md",
-      "computedHash": "e03403f4a79efcd5eb6a7b5981fe6a60062a711bfdc353ad81976293f925464b"
+      "source": "K-Dense-AI/scientific-agent-skills",
+      "sourceType": "github"
     },
     "parallel-web": {
-      "source": "K-Dense-AI/scientific-agent-skills",
-      "sourceType": "github",
+      "computedHash": "8c725f70aff288dd743e77f9529956b64cb1b4e0cadb08ff5a0b981d95a79849",
       "skillPath": "scientific-skills/parallel-web/SKILL.md",
-      "computedHash": "8c725f70aff288dd743e77f9529956b64cb1b4e0cadb08ff5a0b981d95a79849"
+      "source": "K-Dense-AI/scientific-agent-skills",
+      "sourceType": "github"
     },
     "pathml": {
-      "source": "K-Dense-AI/scientific-agent-skills",
-      "sourceType": "github",
+      "computedHash": "7df54427f3f4cbaa057ce57867168060ec8575788a21ca048413a903ec16fb41",
       "skillPath": "scientific-skills/pathml/SKILL.md",
-      "computedHash": "7df54427f3f4cbaa057ce57867168060ec8575788a21ca048413a903ec16fb41"
+      "source": "K-Dense-AI/scientific-agent-skills",
+      "sourceType": "github"
     },
     "pdf": {
-      "source": "K-Dense-AI/scientific-agent-skills",
-      "sourceType": "github",
+      "computedHash": "869070e0a750f2926e3167d89b88279355afba578d8dc44c118e0bfadf9485b0",
       "skillPath": "scientific-skills/pdf/SKILL.md",
-      "computedHash": "869070e0a750f2926e3167d89b88279355afba578d8dc44c118e0bfadf9485b0"
+      "source": "K-Dense-AI/scientific-agent-skills",
+      "sourceType": "github"
     },
     "peer-review": {
-      "source": "K-Dense-AI/scientific-agent-skills",
-      "sourceType": "github",
+      "computedHash": "8bf16cafccb15fd1d3f1b4d797d75da306d0f55cd255480add79543393b0307a",
       "skillPath": "scientific-skills/peer-review/SKILL.md",
-      "computedHash": "8bf16cafccb15fd1d3f1b4d797d75da306d0f55cd255480add79543393b0307a"
+      "source": "K-Dense-AI/scientific-agent-skills",
+      "sourceType": "github"
     },
     "pennylane": {
-      "source": "K-Dense-AI/scientific-agent-skills",
-      "sourceType": "github",
+      "computedHash": "245025e9a8e17a86e89cf74684e8ef495207b5b5983e2ef4099d99e1bcc142b4",
       "skillPath": "scientific-skills/pennylane/SKILL.md",
-      "computedHash": "245025e9a8e17a86e89cf74684e8ef495207b5b5983e2ef4099d99e1bcc142b4"
+      "source": "K-Dense-AI/scientific-agent-skills",
+      "sourceType": "github"
     },
     "phylogenetics": {
-      "source": "K-Dense-AI/scientific-agent-skills",
-      "sourceType": "github",
+      "computedHash": "e25b108a55dd61a4a96226fe6e5cbc0455f0f210cd644a2de4b787c0d4533af4",
       "skillPath": "scientific-skills/phylogenetics/SKILL.md",
-      "computedHash": "e25b108a55dd61a4a96226fe6e5cbc0455f0f210cd644a2de4b787c0d4533af4"
+      "source": "K-Dense-AI/scientific-agent-skills",
+      "sourceType": "github"
     },
     "polars": {
-      "source": "K-Dense-AI/scientific-agent-skills",
-      "sourceType": "github",
+      "computedHash": "6b25b28a6bad30c4c8b525b6d0ae907a5baaaec9f3fb0885b9a3556ee2be4af7",
       "skillPath": "scientific-skills/polars/SKILL.md",
-      "computedHash": "6b25b28a6bad30c4c8b525b6d0ae907a5baaaec9f3fb0885b9a3556ee2be4af7"
+      "source": "K-Dense-AI/scientific-agent-skills",
+      "sourceType": "github"
     },
     "polars-bio": {
-      "source": "K-Dense-AI/scientific-agent-skills",
-      "sourceType": "github",
+      "computedHash": "00832852eab60104de044caaedd8552a3c0a25ef4e4128db9072ad160b3f042e",
       "skillPath": "scientific-skills/polars-bio/SKILL.md",
-      "computedHash": "00832852eab60104de044caaedd8552a3c0a25ef4e4128db9072ad160b3f042e"
+      "source": "K-Dense-AI/scientific-agent-skills",
+      "sourceType": "github"
     },
     "pptx": {
-      "source": "K-Dense-AI/scientific-agent-skills",
-      "sourceType": "github",
+      "computedHash": "40bc003914b84ec5b7bb2bf07aad4d06ebe84b47c93d966cdb0ad9f54f05c22e",
       "skillPath": "scientific-skills/pptx/SKILL.md",
-      "computedHash": "40bc003914b84ec5b7bb2bf07aad4d06ebe84b47c93d966cdb0ad9f54f05c22e"
+      "source": "K-Dense-AI/scientific-agent-skills",
+      "sourceType": "github"
     },
     "pptx-posters": {
-      "source": "K-Dense-AI/scientific-agent-skills",
-      "sourceType": "github",
+      "computedHash": "02dd82a79ed0b33f72b05959a3e6e62222bb72287c11eabcbf0bdd15a72340b3",
       "skillPath": "scientific-skills/pptx-posters/SKILL.md",
-      "computedHash": "02dd82a79ed0b33f72b05959a3e6e62222bb72287c11eabcbf0bdd15a72340b3"
+      "source": "K-Dense-AI/scientific-agent-skills",
+      "sourceType": "github"
     },
     "pr": {
-      "source": "mattpocock/skills",
-      "sourceType": "github",
+      "computedHash": "a66195583d0f9323004cdd4da169f93449071f29023671f3e31a916e740f6861",
       "skillPath": "skills/engineering/pr/SKILL.md",
-      "computedHash": "a66195583d0f9323004cdd4da169f93449071f29023671f3e31a916e740f6861"
+      "source": "mattpocock/skills",
+      "sourceType": "github"
     },
     "primekg": {
-      "source": "K-Dense-AI/scientific-agent-skills",
-      "sourceType": "github",
+      "computedHash": "18dd6a9368ce70ab14a6ddda50b88193b4f2e676900fc1b0b52c6684ec26acc2",
       "skillPath": "scientific-skills/primekg/SKILL.md",
-      "computedHash": "18dd6a9368ce70ab14a6ddda50b88193b4f2e676900fc1b0b52c6684ec26acc2"
+      "source": "K-Dense-AI/scientific-agent-skills",
+      "sourceType": "github"
     },
     "protocolsio-integration": {
-      "source": "K-Dense-AI/scientific-agent-skills",
-      "sourceType": "github",
+      "computedHash": "6ea6c0ef872aa6f9874b7d02bf143d3d63f69f398e958b0062fede66e925f950",
       "skillPath": "scientific-skills/protocolsio-integration/SKILL.md",
-      "computedHash": "6ea6c0ef872aa6f9874b7d02bf143d3d63f69f398e958b0062fede66e925f950"
+      "source": "K-Dense-AI/scientific-agent-skills",
+      "sourceType": "github"
     },
     "prototype": {
-      "source": "mattpocock/skills",
-      "sourceType": "github",
+      "computedHash": "1e3ba2202a5b77b8aa50bc4447432331d6e42590e53ec0935689662cfed199ca",
       "skillPath": "skills/engineering/prototype/SKILL.md",
-      "computedHash": "1e3ba2202a5b77b8aa50bc4447432331d6e42590e53ec0935689662cfed199ca"
+      "source": "mattpocock/skills",
+      "sourceType": "github"
     },
     "pufferlib": {
-      "source": "K-Dense-AI/scientific-agent-skills",
-      "sourceType": "github",
+      "computedHash": "01185094ebc86356bb35746c1fc08f72155b6068e100d2ca6e0765fa1d772fe3",
       "skillPath": "scientific-skills/pufferlib/SKILL.md",
-      "computedHash": "01185094ebc86356bb35746c1fc08f72155b6068e100d2ca6e0765fa1d772fe3"
+      "source": "K-Dense-AI/scientific-agent-skills",
+      "sourceType": "github"
     },
     "pydeseq2": {
-      "source": "K-Dense-AI/scientific-agent-skills",
-      "sourceType": "github",
+      "computedHash": "d4c39a4d0e78a46fba1ea8cb58103aa0bc50dda7dbca7a51d4004c1fdbc9c4b5",
       "skillPath": "scientific-skills/pydeseq2/SKILL.md",
-      "computedHash": "d4c39a4d0e78a46fba1ea8cb58103aa0bc50dda7dbca7a51d4004c1fdbc9c4b5"
+      "source": "K-Dense-AI/scientific-agent-skills",
+      "sourceType": "github"
     },
     "pydicom": {
-      "source": "K-Dense-AI/scientific-agent-skills",
-      "sourceType": "github",
+      "computedHash": "1dd17cb9811dc1d14061da28015b52839bee32349256f43ee85b42cfe6bb3a87",
       "skillPath": "scientific-skills/pydicom/SKILL.md",
-      "computedHash": "1dd17cb9811dc1d14061da28015b52839bee32349256f43ee85b42cfe6bb3a87"
+      "source": "K-Dense-AI/scientific-agent-skills",
+      "sourceType": "github"
     },
     "pyhealth": {
-      "source": "K-Dense-AI/scientific-agent-skills",
-      "sourceType": "github",
+      "computedHash": "e48728aba558c8092e93b2ef5bec9402923be73f11f7caea78809e004a12e0a7",
       "skillPath": "scientific-skills/pyhealth/SKILL.md",
-      "computedHash": "e48728aba558c8092e93b2ef5bec9402923be73f11f7caea78809e004a12e0a7"
+      "source": "K-Dense-AI/scientific-agent-skills",
+      "sourceType": "github"
     },
     "pylabrobot": {
-      "source": "K-Dense-AI/scientific-agent-skills",
-      "sourceType": "github",
+      "computedHash": "84e595c0514cc52b25471748489909dde9445057a156b68ecb9b5fa81d0eb2a9",
       "skillPath": "scientific-skills/pylabrobot/SKILL.md",
-      "computedHash": "84e595c0514cc52b25471748489909dde9445057a156b68ecb9b5fa81d0eb2a9"
+      "source": "K-Dense-AI/scientific-agent-skills",
+      "sourceType": "github"
     },
     "pymatgen": {
-      "source": "K-Dense-AI/scientific-agent-skills",
-      "sourceType": "github",
+      "computedHash": "be113280a5fb9b61bfd5dc4247934524523c4d5fe480725e12243791c1b45ab5",
       "skillPath": "scientific-skills/pymatgen/SKILL.md",
-      "computedHash": "be113280a5fb9b61bfd5dc4247934524523c4d5fe480725e12243791c1b45ab5"
+      "source": "K-Dense-AI/scientific-agent-skills",
+      "sourceType": "github"
     },
     "pymc": {
-      "source": "K-Dense-AI/scientific-agent-skills",
-      "sourceType": "github",
+      "computedHash": "3fe71701afd015de40596cec2d41cb5fce366a226c05d2d3b3462cbb86e7acfb",
       "skillPath": "scientific-skills/pymc/SKILL.md",
-      "computedHash": "3fe71701afd015de40596cec2d41cb5fce366a226c05d2d3b3462cbb86e7acfb"
+      "source": "K-Dense-AI/scientific-agent-skills",
+      "sourceType": "github"
     },
     "pymoo": {
-      "source": "K-Dense-AI/scientific-agent-skills",
-      "sourceType": "github",
+      "computedHash": "c8ec75b7e7c44d52072e3aa8b38762d97d7209bf8152e32f0d03c1f0fca93a88",
       "skillPath": "scientific-skills/pymoo/SKILL.md",
-      "computedHash": "c8ec75b7e7c44d52072e3aa8b38762d97d7209bf8152e32f0d03c1f0fca93a88"
+      "source": "K-Dense-AI/scientific-agent-skills",
+      "sourceType": "github"
     },
     "pyopenms": {
-      "source": "K-Dense-AI/scientific-agent-skills",
-      "sourceType": "github",
+      "computedHash": "205c3933999ef5110ce861625d809296e675d70b4ee6b5db47a39affb75f8d67",
       "skillPath": "scientific-skills/pyopenms/SKILL.md",
-      "computedHash": "205c3933999ef5110ce861625d809296e675d70b4ee6b5db47a39affb75f8d67"
+      "source": "K-Dense-AI/scientific-agent-skills",
+      "sourceType": "github"
     },
     "pyqt": {
-      "source": "CodeAtCode/oss-ai-skills",
+      "computedHash": "37522ebf6fe2a64d81d95498152f0355b1b0ea9ccb80851e915e9318bfd0c44d",
       "ref": "master",
-      "sourceType": "github",
       "skillPath": "frameworks/pyqt/SKILL.md",
-      "computedHash": "37522ebf6fe2a64d81d95498152f0355b1b0ea9ccb80851e915e9318bfd0c44d"
+      "source": "CodeAtCode/oss-ai-skills",
+      "sourceType": "github"
     },
     "pyqt6-ui-designer": {
-      "source": "aminechraibi/pyqt6-ui-designer",
-      "sourceType": "github",
+      "computedHash": "98b64d90ea39f46ec9e9e841648e23e813d88e2ede70d10f1d0975b79f014634",
       "skillPath": "SKILL.md",
-      "computedHash": "98b64d90ea39f46ec9e9e841648e23e813d88e2ede70d10f1d0975b79f014634"
+      "source": "aminechraibi/pyqt6-ui-designer",
+      "sourceType": "github"
     },
     "pyqt6-ui-development-rules": {
-      "source": "oimiragieo/agent-studio",
-      "sourceType": "github",
+      "computedHash": "93b6be3d6092aa5f5aa2b08dcf8725f1740141748c66706ee0aef651ac760641",
       "skillPath": ".claude/skills/pyqt6-ui-development-rules/SKILL.md",
-      "computedHash": "93b6be3d6092aa5f5aa2b08dcf8725f1740141748c66706ee0aef651ac760641"
+      "source": "oimiragieo/agent-studio",
+      "sourceType": "github"
     },
     "pysam": {
-      "source": "K-Dense-AI/scientific-agent-skills",
-      "sourceType": "github",
+      "computedHash": "8e552110ac4b952f926ec89d8900cf49ac9b578edc8a3de7e2b66badd16da2f0",
       "skillPath": "scientific-skills/pysam/SKILL.md",
-      "computedHash": "8e552110ac4b952f926ec89d8900cf49ac9b578edc8a3de7e2b66badd16da2f0"
+      "source": "K-Dense-AI/scientific-agent-skills",
+      "sourceType": "github"
     },
     "pytdc": {
-      "source": "K-Dense-AI/scientific-agent-skills",
-      "sourceType": "github",
+      "computedHash": "2afc673bb60e655c9329f0ce8dd1fbfe38df6f3db3db2ea1d6ef2c31756b2765",
       "skillPath": "scientific-skills/pytdc/SKILL.md",
-      "computedHash": "2afc673bb60e655c9329f0ce8dd1fbfe38df6f3db3db2ea1d6ef2c31756b2765"
+      "source": "K-Dense-AI/scientific-agent-skills",
+      "sourceType": "github"
     },
     "pytorch-lightning": {
-      "source": "K-Dense-AI/scientific-agent-skills",
-      "sourceType": "github",
+      "computedHash": "c5858ef6e09fc476f13676bd5bf11e4b6e2f36c94ac78d5e68ecddabb5d12a37",
       "skillPath": "scientific-skills/pytorch-lightning/SKILL.md",
-      "computedHash": "c5858ef6e09fc476f13676bd5bf11e4b6e2f36c94ac78d5e68ecddabb5d12a37"
+      "source": "K-Dense-AI/scientific-agent-skills",
+      "sourceType": "github"
     },
     "pyzotero": {
-      "source": "K-Dense-AI/scientific-agent-skills",
-      "sourceType": "github",
+      "computedHash": "9ce5c39377ff7b2347a4138261c69781c1205ab96fe153889560eb16340974e3",
       "skillPath": "scientific-skills/pyzotero/SKILL.md",
-      "computedHash": "9ce5c39377ff7b2347a4138261c69781c1205ab96fe153889560eb16340974e3"
+      "source": "K-Dense-AI/scientific-agent-skills",
+      "sourceType": "github"
     },
     "qa": {
-      "source": "mattpocock/skills",
-      "sourceType": "github",
+      "computedHash": "033b3bb7a5ec6785eec9d342cc860af6552f760cf0a26865f8ec4a3591ac9a4b",
       "skillPath": "skills/deprecated/qa/SKILL.md",
-      "computedHash": "033b3bb7a5ec6785eec9d342cc860af6552f760cf0a26865f8ec4a3591ac9a4b"
+      "source": "mattpocock/skills",
+      "sourceType": "github"
     },
     "qiskit": {
-      "source": "K-Dense-AI/scientific-agent-skills",
-      "sourceType": "github",
+      "computedHash": "dd70d1474b92005c262307e90a8e27ed93063a847f741269668ca7077f8e4aac",
       "skillPath": "scientific-skills/qiskit/SKILL.md",
-      "computedHash": "dd70d1474b92005c262307e90a8e27ed93063a847f741269668ca7077f8e4aac"
+      "source": "K-Dense-AI/scientific-agent-skills",
+      "sourceType": "github"
     },
     "qutip": {
-      "source": "K-Dense-AI/scientific-agent-skills",
-      "sourceType": "github",
+      "computedHash": "7fb5baf05e6769d671bb8cd47fc27eb1d634d45dbeba7130cc077c8906948174",
       "skillPath": "scientific-skills/qutip/SKILL.md",
-      "computedHash": "7fb5baf05e6769d671bb8cd47fc27eb1d634d45dbeba7130cc077c8906948174"
+      "source": "K-Dense-AI/scientific-agent-skills",
+      "sourceType": "github"
     },
     "rdkit": {
-      "source": "K-Dense-AI/scientific-agent-skills",
-      "sourceType": "github",
+      "computedHash": "70cf79d1dc95de2d5f179d11962a29f403d4e3f7d131d7ba917c8a07e567b2c7",
       "skillPath": "scientific-skills/rdkit/SKILL.md",
-      "computedHash": "70cf79d1dc95de2d5f179d11962a29f403d4e3f7d131d7ba917c8a07e567b2c7"
+      "source": "K-Dense-AI/scientific-agent-skills",
+      "sourceType": "github"
     },
     "request-refactor-plan": {
-      "source": "mattpocock/skills",
-      "sourceType": "github",
+      "computedHash": "b9f2a2f1537e241ae4fca5b892dba9d09625614ecb212e3453f9138c2c2bdad5",
       "skillPath": "skills/deprecated/request-refactor-plan/SKILL.md",
-      "computedHash": "b9f2a2f1537e241ae4fca5b892dba9d09625614ecb212e3453f9138c2c2bdad5"
+      "source": "mattpocock/skills",
+      "sourceType": "github"
     },
     "research": {
-      "source": "mattpocock/skills",
-      "sourceType": "github",
+      "computedHash": "5bd6a6b833227dd87ee023c2d4734f4c349f290140514bb80bdc041ead1e837e",
       "skillPath": "skills/engineering/research/SKILL.md",
-      "computedHash": "5bd6a6b833227dd87ee023c2d4734f4c349f290140514bb80bdc041ead1e837e"
+      "source": "mattpocock/skills",
+      "sourceType": "github"
     },
     "research-grants": {
-      "source": "K-Dense-AI/scientific-agent-skills",
-      "sourceType": "github",
+      "computedHash": "1f87c7385923b5493cd8ed07144cecf51b53395150f2a1d4e648d5182f36c726",
       "skillPath": "scientific-skills/research-grants/SKILL.md",
-      "computedHash": "1f87c7385923b5493cd8ed07144cecf51b53395150f2a1d4e648d5182f36c726"
+      "source": "K-Dense-AI/scientific-agent-skills",
+      "sourceType": "github"
     },
     "resolving-merge-conflicts": {
-      "source": "mattpocock/skills",
-      "sourceType": "github",
+      "computedHash": "5127932cde6739311115d4b5fc21ba8a156fd4a9fdf24691b0c7f45ffa0000b4",
       "skillPath": "skills/engineering/resolving-merge-conflicts/SKILL.md",
-      "computedHash": "5127932cde6739311115d4b5fc21ba8a156fd4a9fdf24691b0c7f45ffa0000b4"
+      "source": "mattpocock/skills",
+      "sourceType": "github"
     },
     "retro": {
-      "source": "mattpocock/skills",
-      "sourceType": "github",
+      "computedHash": "e260aefb7b75b3548a3ee9883afbf8808e521f2e86feec92399617894f83b7c2",
       "skillPath": "skills/engineering/retro/SKILL.md",
-      "computedHash": "e260aefb7b75b3548a3ee9883afbf8808e521f2e86feec92399617894f83b7c2"
+      "source": "mattpocock/skills",
+      "sourceType": "github"
     },
     "review": {
-      "source": "mattpocock/skills",
-      "sourceType": "github",
+      "computedHash": "07cbad1b5492fbc816599340b5869f36d7726ea8fd54a3befab1aa77125a1cb8",
       "skillPath": "skills/in-progress/review/SKILL.md",
-      "computedHash": "07cbad1b5492fbc816599340b5869f36d7726ea8fd54a3befab1aa77125a1cb8"
+      "source": "mattpocock/skills",
+      "sourceType": "github"
     },
     "rowan": {
-      "source": "K-Dense-AI/scientific-agent-skills",
-      "sourceType": "github",
+      "computedHash": "6b2bfd1811e512042f7b3aeb389814c7f87eba7b135a7e7d80548d106530b34a",
       "skillPath": "scientific-skills/rowan/SKILL.md",
-      "computedHash": "6b2bfd1811e512042f7b3aeb389814c7f87eba7b135a7e7d80548d106530b34a"
+      "source": "K-Dense-AI/scientific-agent-skills",
+      "sourceType": "github"
     },
     "scaffold-exercises": {
-      "source": "mattpocock/skills",
-      "sourceType": "github",
+      "computedHash": "019bbcc250992c776244aa1c818aed4015364f65bb9d1dbfd3bef9bae196b065",
       "skillPath": "skills/misc/scaffold-exercises/SKILL.md",
-      "computedHash": "019bbcc250992c776244aa1c818aed4015364f65bb9d1dbfd3bef9bae196b065"
+      "source": "mattpocock/skills",
+      "sourceType": "github"
     },
     "scanpy": {
-      "source": "K-Dense-AI/scientific-agent-skills",
-      "sourceType": "github",
+      "computedHash": "404619fc4a64a4a90525cc33c2ecdb776099fc13895c7166e7e2f6ff0638778f",
       "skillPath": "scientific-skills/scanpy/SKILL.md",
-      "computedHash": "404619fc4a64a4a90525cc33c2ecdb776099fc13895c7166e7e2f6ff0638778f"
+      "source": "K-Dense-AI/scientific-agent-skills",
+      "sourceType": "github"
     },
     "scholar-evaluation": {
-      "source": "K-Dense-AI/scientific-agent-skills",
-      "sourceType": "github",
+      "computedHash": "23ddf819a329d36d3c1059e42b63ac2a6fc4b66a4a564a938d7ef67cfe342d1a",
       "skillPath": "scientific-skills/scholar-evaluation/SKILL.md",
-      "computedHash": "23ddf819a329d36d3c1059e42b63ac2a6fc4b66a4a564a938d7ef67cfe342d1a"
+      "source": "K-Dense-AI/scientific-agent-skills",
+      "sourceType": "github"
     },
     "scientific-brainstorming": {
-      "source": "K-Dense-AI/scientific-agent-skills",
-      "sourceType": "github",
+      "computedHash": "de91ebe531a88b5297753d256c919b84d2c2a00c2f2af44b2af76dc43eee126a",
       "skillPath": "scientific-skills/scientific-brainstorming/SKILL.md",
-      "computedHash": "de91ebe531a88b5297753d256c919b84d2c2a00c2f2af44b2af76dc43eee126a"
+      "source": "K-Dense-AI/scientific-agent-skills",
+      "sourceType": "github"
     },
     "scientific-critical-thinking": {
-      "source": "K-Dense-AI/scientific-agent-skills",
-      "sourceType": "github",
+      "computedHash": "b1a5930c24fc1580ad97939e03abc3cff1a306ed57a0028beb03cdcd740ab711",
       "skillPath": "scientific-skills/scientific-critical-thinking/SKILL.md",
-      "computedHash": "b1a5930c24fc1580ad97939e03abc3cff1a306ed57a0028beb03cdcd740ab711"
+      "source": "K-Dense-AI/scientific-agent-skills",
+      "sourceType": "github"
     },
     "scientific-schematics": {
-      "source": "K-Dense-AI/scientific-agent-skills",
-      "sourceType": "github",
+      "computedHash": "412b2b880b77401d26beb50a47a237a2847101e19be2d9c0e442ad29a2359b25",
       "skillPath": "scientific-skills/scientific-schematics/SKILL.md",
-      "computedHash": "412b2b880b77401d26beb50a47a237a2847101e19be2d9c0e442ad29a2359b25"
+      "source": "K-Dense-AI/scientific-agent-skills",
+      "sourceType": "github"
     },
     "scientific-slides": {
-      "source": "K-Dense-AI/scientific-agent-skills",
-      "sourceType": "github",
+      "computedHash": "1ccc13384815383263a7ea86eb63300b73bab59cb60f7eed71b235b66641d82f",
       "skillPath": "scientific-skills/scientific-slides/SKILL.md",
-      "computedHash": "1ccc13384815383263a7ea86eb63300b73bab59cb60f7eed71b235b66641d82f"
+      "source": "K-Dense-AI/scientific-agent-skills",
+      "sourceType": "github"
     },
     "scientific-visualization": {
-      "source": "K-Dense-AI/scientific-agent-skills",
-      "sourceType": "github",
+      "computedHash": "eeb60fcca2a4878127aec2ba95879fbd48f196d5efb3b9622bf109dadc230181",
       "skillPath": "scientific-skills/scientific-visualization/SKILL.md",
-      "computedHash": "eeb60fcca2a4878127aec2ba95879fbd48f196d5efb3b9622bf109dadc230181"
+      "source": "K-Dense-AI/scientific-agent-skills",
+      "sourceType": "github"
     },
     "scientific-writing": {
-      "source": "K-Dense-AI/scientific-agent-skills",
-      "sourceType": "github",
+      "computedHash": "87ad2dc4210eb282332c551632b23795abc22295540f301a2431445afbe0c2f0",
       "skillPath": "scientific-skills/scientific-writing/SKILL.md",
-      "computedHash": "87ad2dc4210eb282332c551632b23795abc22295540f301a2431445afbe0c2f0"
+      "source": "K-Dense-AI/scientific-agent-skills",
+      "sourceType": "github"
     },
     "scikit-bio": {
-      "source": "K-Dense-AI/scientific-agent-skills",
-      "sourceType": "github",
+      "computedHash": "ce4e0b26a1e2bedb20832c45e7ce0cc0edd04ea5ef08f67574e31351adf725b1",
       "skillPath": "scientific-skills/scikit-bio/SKILL.md",
-      "computedHash": "ce4e0b26a1e2bedb20832c45e7ce0cc0edd04ea5ef08f67574e31351adf725b1"
+      "source": "K-Dense-AI/scientific-agent-skills",
+      "sourceType": "github"
     },
     "scikit-learn": {
-      "source": "K-Dense-AI/scientific-agent-skills",
-      "sourceType": "github",
+      "computedHash": "89ac75ed1a044286d9093b8d509d294ba0d3195577c5a49f74eebc7a462c7d64",
       "skillPath": "scientific-skills/scikit-learn/SKILL.md",
-      "computedHash": "89ac75ed1a044286d9093b8d509d294ba0d3195577c5a49f74eebc7a462c7d64"
+      "source": "K-Dense-AI/scientific-agent-skills",
+      "sourceType": "github"
     },
     "scikit-survival": {
-      "source": "K-Dense-AI/scientific-agent-skills",
-      "sourceType": "github",
+      "computedHash": "16027ec77a2dac25c206be1cebda253daf26c942b58983baf9c93cfe42cc94f1",
       "skillPath": "scientific-skills/scikit-survival/SKILL.md",
-      "computedHash": "16027ec77a2dac25c206be1cebda253daf26c942b58983baf9c93cfe42cc94f1"
+      "source": "K-Dense-AI/scientific-agent-skills",
+      "sourceType": "github"
     },
     "scvelo": {
-      "source": "K-Dense-AI/scientific-agent-skills",
-      "sourceType": "github",
+      "computedHash": "492f1c2f201a984aa0fdb846a154ce9a99c329a44a0bc672a1fe0c8395914ab0",
       "skillPath": "scientific-skills/scvelo/SKILL.md",
-      "computedHash": "492f1c2f201a984aa0fdb846a154ce9a99c329a44a0bc672a1fe0c8395914ab0"
+      "source": "K-Dense-AI/scientific-agent-skills",
+      "sourceType": "github"
     },
     "scvi-tools": {
-      "source": "K-Dense-AI/scientific-agent-skills",
-      "sourceType": "github",
+      "computedHash": "5c450206d46866eaaf051ed5e942fce4e09c36447bd7a31dd75bbd1cf109feb2",
       "skillPath": "scientific-skills/scvi-tools/SKILL.md",
-      "computedHash": "5c450206d46866eaaf051ed5e942fce4e09c36447bd7a31dd75bbd1cf109feb2"
+      "source": "K-Dense-AI/scientific-agent-skills",
+      "sourceType": "github"
     },
     "seaborn": {
-      "source": "K-Dense-AI/scientific-agent-skills",
-      "sourceType": "github",
+      "computedHash": "e257868528c08ddf9e82803c893e6b5e85862309d0ed47135be529e1e20ec62c",
       "skillPath": "scientific-skills/seaborn/SKILL.md",
-      "computedHash": "e257868528c08ddf9e82803c893e6b5e85862309d0ed47135be529e1e20ec62c"
+      "source": "K-Dense-AI/scientific-agent-skills",
+      "sourceType": "github"
     },
     "setup-matt-pocock-skills": {
-      "source": "mattpocock/skills",
-      "sourceType": "github",
+      "computedHash": "77594679663ef582b544188e02fd4347a8e2aaab1401fb1d2b2b411d0ea729c2",
       "skillPath": "skills/engineering/setup-matt-pocock-skills/SKILL.md",
-      "computedHash": "77594679663ef582b544188e02fd4347a8e2aaab1401fb1d2b2b411d0ea729c2"
+      "source": "mattpocock/skills",
+      "sourceType": "github"
     },
     "setup-pre-commit": {
-      "source": "mattpocock/skills",
-      "sourceType": "github",
+      "computedHash": "98523a8db5977c41a095834df8697123bb845ff6ddbb9500733b161f11441a37",
       "skillPath": "skills/misc/setup-pre-commit/SKILL.md",
-      "computedHash": "98523a8db5977c41a095834df8697123bb845ff6ddbb9500733b161f11441a37"
+      "source": "mattpocock/skills",
+      "sourceType": "github"
     },
     "setup-ts-deep-modules": {
-      "source": "mattpocock/skills",
-      "sourceType": "github",
+      "computedHash": "8a3136caaea8fa439521917a624496769eba40cf8c59f62b4113a0dc916288a3",
       "skillPath": "skills/in-progress/setup-ts-deep-modules/SKILL.md",
-      "computedHash": "8a3136caaea8fa439521917a624496769eba40cf8c59f62b4113a0dc916288a3"
+      "source": "mattpocock/skills",
+      "sourceType": "github"
     },
     "shap": {
-      "source": "K-Dense-AI/scientific-agent-skills",
-      "sourceType": "github",
+      "computedHash": "280e85be7920ee12bb5854f51b0be27542a001fb1ad33df18857b0ce81cae339",
       "skillPath": "scientific-skills/shap/SKILL.md",
-      "computedHash": "280e85be7920ee12bb5854f51b0be27542a001fb1ad33df18857b0ce81cae339"
+      "source": "K-Dense-AI/scientific-agent-skills",
+      "sourceType": "github"
     },
     "simpy": {
-      "source": "K-Dense-AI/scientific-agent-skills",
-      "sourceType": "github",
+      "computedHash": "b838c25c9156a63792ca2f6e9dd5cab4c5b3d9f6bd5ec049f4467744d9f67099",
       "skillPath": "scientific-skills/simpy/SKILL.md",
-      "computedHash": "b838c25c9156a63792ca2f6e9dd5cab4c5b3d9f6bd5ec049f4467744d9f67099"
+      "source": "K-Dense-AI/scientific-agent-skills",
+      "sourceType": "github"
     },
     "stable-baselines3": {
-      "source": "K-Dense-AI/scientific-agent-skills",
-      "sourceType": "github",
+      "computedHash": "59b97c9d2d280f5267eb246ab739ac993bce949e57d17c810c16a21433b55758",
       "skillPath": "scientific-skills/stable-baselines3/SKILL.md",
-      "computedHash": "59b97c9d2d280f5267eb246ab739ac993bce949e57d17c810c16a21433b55758"
+      "source": "K-Dense-AI/scientific-agent-skills",
+      "sourceType": "github"
     },
     "statistical-analysis": {
-      "source": "K-Dense-AI/scientific-agent-skills",
-      "sourceType": "github",
+      "computedHash": "5cd2d5ca6d0ad703560580244b744a65e5acde10ebcff7ef4c3cd17c2eb00a4b",
       "skillPath": "scientific-skills/statistical-analysis/SKILL.md",
-      "computedHash": "5cd2d5ca6d0ad703560580244b744a65e5acde10ebcff7ef4c3cd17c2eb00a4b"
+      "source": "K-Dense-AI/scientific-agent-skills",
+      "sourceType": "github"
     },
     "statsmodels": {
-      "source": "K-Dense-AI/scientific-agent-skills",
-      "sourceType": "github",
+      "computedHash": "9afe07aa9d716533f202a11f55ed9088182195e123792886e03e700d3a4ee4b2",
       "skillPath": "scientific-skills/statsmodels/SKILL.md",
-      "computedHash": "9afe07aa9d716533f202a11f55ed9088182195e123792886e03e700d3a4ee4b2"
+      "source": "K-Dense-AI/scientific-agent-skills",
+      "sourceType": "github"
     },
     "sympy": {
-      "source": "K-Dense-AI/scientific-agent-skills",
-      "sourceType": "github",
+      "computedHash": "6af6738bdd3638297a88fa31404d95f27fd794513d2a163cc4faa14513de75cb",
       "skillPath": "scientific-skills/sympy/SKILL.md",
-      "computedHash": "6af6738bdd3638297a88fa31404d95f27fd794513d2a163cc4faa14513de75cb"
+      "source": "K-Dense-AI/scientific-agent-skills",
+      "sourceType": "github"
     },
     "tdd": {
-      "source": "mattpocock/skills",
-      "sourceType": "github",
+      "computedHash": "e3e0f78ff1c2d52ffefa0378baa1e80e129d359288cf9a56f4e59afcd2aac86c",
       "skillPath": "skills/engineering/tdd/SKILL.md",
-      "computedHash": "e3e0f78ff1c2d52ffefa0378baa1e80e129d359288cf9a56f4e59afcd2aac86c"
+      "source": "mattpocock/skills",
+      "sourceType": "github"
     },
     "teach": {
-      "source": "mattpocock/skills",
-      "sourceType": "github",
+      "computedHash": "31bb3eed09dd2787e290e933def99fbf7d65044a29119c224af47c01404ab228",
       "skillPath": "skills/productivity/teach/SKILL.md",
-      "computedHash": "31bb3eed09dd2787e290e933def99fbf7d65044a29119c224af47c01404ab228"
+      "source": "mattpocock/skills",
+      "sourceType": "github"
     },
     "tiledbvcf": {
-      "source": "K-Dense-AI/scientific-agent-skills",
-      "sourceType": "github",
+      "computedHash": "2e3a872d069971e76cfab5e5e098bef0ba6a6a10b84659c678f80ce31f090c19",
       "skillPath": "scientific-skills/tiledbvcf/SKILL.md",
-      "computedHash": "2e3a872d069971e76cfab5e5e098bef0ba6a6a10b84659c678f80ce31f090c19"
+      "source": "K-Dense-AI/scientific-agent-skills",
+      "sourceType": "github"
     },
     "timesfm-forecasting": {
-      "source": "K-Dense-AI/scientific-agent-skills",
-      "sourceType": "github",
+      "computedHash": "6881a7514f7cba8174276d66176f6bccb3fe0077521c86b048fd9cf4623628b2",
       "skillPath": "scientific-skills/timesfm-forecasting/SKILL.md",
-      "computedHash": "6881a7514f7cba8174276d66176f6bccb3fe0077521c86b048fd9cf4623628b2"
+      "source": "K-Dense-AI/scientific-agent-skills",
+      "sourceType": "github"
     },
     "to-issues": {
-      "source": "mattpocock/skills",
-      "sourceType": "github",
+      "computedHash": "a6b009efa9ca8aa1385a963b18806261d4f04e3f69837d03e11d91af069cfd88",
       "skillPath": "skills/engineering/to-issues/SKILL.md",
-      "computedHash": "a6b009efa9ca8aa1385a963b18806261d4f04e3f69837d03e11d91af069cfd88"
+      "source": "mattpocock/skills",
+      "sourceType": "github"
     },
     "to-prd": {
-      "source": "mattpocock/skills",
-      "sourceType": "github",
+      "computedHash": "da4398b2d5c796f99281d23a8d8e5cb890237dd429ad0e0dafc483f8251d95d3",
       "skillPath": "skills/engineering/to-prd/SKILL.md",
-      "computedHash": "da4398b2d5c796f99281d23a8d8e5cb890237dd429ad0e0dafc483f8251d95d3"
+      "source": "mattpocock/skills",
+      "sourceType": "github"
     },
     "to-questionnaire": {
-      "source": "mattpocock/skills",
-      "sourceType": "github",
+      "computedHash": "0bcb2b31a45a3d176daa07c16d6532ee7819b802de081090c3fa856702767b13",
       "skillPath": "skills/productivity/to-questionnaire/SKILL.md",
-      "computedHash": "0bcb2b31a45a3d176daa07c16d6532ee7819b802de081090c3fa856702767b13"
+      "source": "mattpocock/skills",
+      "sourceType": "github"
     },
     "to-spec": {
-      "source": "mattpocock/skills",
-      "sourceType": "github",
+      "computedHash": "eb934b5eda9523c7853a2741544bd4721ee1bea471f5a04f8397827f67bdbdda",
       "skillPath": "skills/engineering/to-spec/SKILL.md",
-      "computedHash": "eb934b5eda9523c7853a2741544bd4721ee1bea471f5a04f8397827f67bdbdda"
+      "source": "mattpocock/skills",
+      "sourceType": "github"
     },
     "to-tickets": {
-      "source": "mattpocock/skills",
-      "sourceType": "github",
+      "computedHash": "17496514c92954f68eacdf2b1221e2ddb39fa231b83f03c70bc7d4422f704b2d",
       "skillPath": "skills/engineering/to-tickets/SKILL.md",
-      "computedHash": "17496514c92954f68eacdf2b1221e2ddb39fa231b83f03c70bc7d4422f704b2d"
+      "source": "mattpocock/skills",
+      "sourceType": "github"
     },
     "torch-geometric": {
-      "source": "K-Dense-AI/scientific-agent-skills",
-      "sourceType": "github",
+      "computedHash": "f4d7adf2906af92e895e8e8baa3109e34f119895fb8e33db0df3bd3d91ddaa50",
       "skillPath": "scientific-skills/torch-geometric/SKILL.md",
-      "computedHash": "f4d7adf2906af92e895e8e8baa3109e34f119895fb8e33db0df3bd3d91ddaa50"
+      "source": "K-Dense-AI/scientific-agent-skills",
+      "sourceType": "github"
     },
     "torchdrug": {
-      "source": "K-Dense-AI/scientific-agent-skills",
-      "sourceType": "github",
+      "computedHash": "ce235852bb1f9ab6b88a71e631c349dac350420d2e6bfd8aba0895d8e132b1d6",
       "skillPath": "scientific-skills/torchdrug/SKILL.md",
-      "computedHash": "ce235852bb1f9ab6b88a71e631c349dac350420d2e6bfd8aba0895d8e132b1d6"
+      "source": "K-Dense-AI/scientific-agent-skills",
+      "sourceType": "github"
     },
     "transformers": {
-      "source": "K-Dense-AI/scientific-agent-skills",
-      "sourceType": "github",
+      "computedHash": "a8e7c2309a5cddc406bc22438b9ca0fc9bb128ea541dd0f5d6b6e3b53ed2e52c",
       "skillPath": "scientific-skills/transformers/SKILL.md",
-      "computedHash": "a8e7c2309a5cddc406bc22438b9ca0fc9bb128ea541dd0f5d6b6e3b53ed2e52c"
+      "source": "K-Dense-AI/scientific-agent-skills",
+      "sourceType": "github"
     },
     "treatment-plans": {
-      "source": "K-Dense-AI/scientific-agent-skills",
-      "sourceType": "github",
+      "computedHash": "da03f183a68397ae73386f4855a5b5019d4c9218294a919a798db8862266553e",
       "skillPath": "scientific-skills/treatment-plans/SKILL.md",
-      "computedHash": "da03f183a68397ae73386f4855a5b5019d4c9218294a919a798db8862266553e"
+      "source": "K-Dense-AI/scientific-agent-skills",
+      "sourceType": "github"
     },
     "triage": {
-      "source": "mattpocock/skills",
-      "sourceType": "github",
+      "computedHash": "4342a07c9ebe0696713ec93a883c46e56503a587a34d824fabab5ca61e3bdfbb",
       "skillPath": "skills/engineering/triage/SKILL.md",
-      "computedHash": "4342a07c9ebe0696713ec93a883c46e56503a587a34d824fabab5ca61e3bdfbb"
+      "source": "mattpocock/skills",
+      "sourceType": "github"
     },
     "ubiquitous-language": {
-      "source": "mattpocock/skills",
-      "sourceType": "github",
+      "computedHash": "a68444b0a4d53d0e7bc785adb7cbf776f0758cc68f13a21e57f379bebda81bc1",
       "skillPath": "skills/deprecated/ubiquitous-language/SKILL.md",
-      "computedHash": "a68444b0a4d53d0e7bc785adb7cbf776f0758cc68f13a21e57f379bebda81bc1"
+      "source": "mattpocock/skills",
+      "sourceType": "github"
     },
     "umap-learn": {
-      "source": "K-Dense-AI/scientific-agent-skills",
-      "sourceType": "github",
+      "computedHash": "ac833d12c1da200bc3341a513752551470aa1871b1a78594fb72dcf3f7b5c016",
       "skillPath": "scientific-skills/umap-learn/SKILL.md",
-      "computedHash": "ac833d12c1da200bc3341a513752551470aa1871b1a78594fb72dcf3f7b5c016"
+      "source": "K-Dense-AI/scientific-agent-skills",
+      "sourceType": "github"
     },
     "usfiscaldata": {
-      "source": "K-Dense-AI/scientific-agent-skills",
-      "sourceType": "github",
+      "computedHash": "43500a1673093dd32e63dd81b45cb7055f2e23817e650ac55840e2707383c5c4",
       "skillPath": "scientific-skills/usfiscaldata/SKILL.md",
-      "computedHash": "43500a1673093dd32e63dd81b45cb7055f2e23817e650ac55840e2707383c5c4"
+      "source": "K-Dense-AI/scientific-agent-skills",
+      "sourceType": "github"
     },
     "vaex": {
-      "source": "K-Dense-AI/scientific-agent-skills",
-      "sourceType": "github",
+      "computedHash": "45e8b74891ca666e2e77de333fa0f054e725668a57c6f6e909a7b532174979a6",
       "skillPath": "scientific-skills/vaex/SKILL.md",
-      "computedHash": "45e8b74891ca666e2e77de333fa0f054e725668a57c6f6e909a7b532174979a6"
+      "source": "K-Dense-AI/scientific-agent-skills",
+      "sourceType": "github"
     },
     "venue-templates": {
-      "source": "K-Dense-AI/scientific-agent-skills",
-      "sourceType": "github",
+      "computedHash": "6fefa95d082e9e22052f92fe2518122c6781e9a060417781216f4ea4584ddf94",
       "skillPath": "scientific-skills/venue-templates/SKILL.md",
-      "computedHash": "6fefa95d082e9e22052f92fe2518122c6781e9a060417781216f4ea4584ddf94"
+      "source": "K-Dense-AI/scientific-agent-skills",
+      "sourceType": "github"
     },
     "wait-what": {
-      "source": "mattpocock/skills",
-      "sourceType": "github",
+      "computedHash": "70c9bf9f5a84b6849760f9492f569d5aa12307a0310323fde5f583144730c26c",
       "skillPath": "skills/productivity/wait-what/SKILL.md",
-      "computedHash": "70c9bf9f5a84b6849760f9492f569d5aa12307a0310323fde5f583144730c26c"
+      "source": "mattpocock/skills",
+      "sourceType": "github"
     },
     "wayfinder": {
-      "source": "mattpocock/skills",
-      "sourceType": "github",
+      "computedHash": "a0aee2945105bc5f682588388b2c33d5cc8a68f68f10a60ece3f725e73076136",
       "skillPath": "skills/engineering/wayfinder/SKILL.md",
-      "computedHash": "a0aee2945105bc5f682588388b2c33d5cc8a68f68f10a60ece3f725e73076136"
+      "source": "mattpocock/skills",
+      "sourceType": "github"
     },
     "what-if-oracle": {
-      "source": "K-Dense-AI/scientific-agent-skills",
-      "sourceType": "github",
+      "computedHash": "ecdbc75dafc996b682d1f11c760d6f7f38615360bb86c7a92c51db41998694f2",
       "skillPath": "scientific-skills/what-if-oracle/SKILL.md",
-      "computedHash": "ecdbc75dafc996b682d1f11c760d6f7f38615360bb86c7a92c51db41998694f2"
+      "source": "K-Dense-AI/scientific-agent-skills",
+      "sourceType": "github"
     },
     "wizard": {
-      "source": "mattpocock/skills",
-      "sourceType": "github",
+      "computedHash": "806f7f7461824054ffaf3344e1e56e5e8a42344e22bdf8d22c6a8117eb9b1c38",
       "skillPath": "skills/engineering/wizard/SKILL.md",
-      "computedHash": "806f7f7461824054ffaf3344e1e56e5e8a42344e22bdf8d22c6a8117eb9b1c38"
+      "source": "mattpocock/skills",
+      "sourceType": "github"
     },
     "writing-beats": {
-      "source": "mattpocock/skills",
-      "sourceType": "github",
+      "computedHash": "5af3ce4383f995c76a4780b3d3029af8e9c69aa1a44d57a6c8bc13a820836b8a",
       "skillPath": "skills/in-progress/writing-beats/SKILL.md",
-      "computedHash": "5af3ce4383f995c76a4780b3d3029af8e9c69aa1a44d57a6c8bc13a820836b8a"
+      "source": "mattpocock/skills",
+      "sourceType": "github"
     },
     "writing-for-agents": {
-      "source": "mattpocock/skills",
-      "sourceType": "github",
+      "computedHash": "e79a2476b2417b228922453478d9505a6b9af19f3a412e560728ce62ed3555ca",
       "skillPath": "skills/productivity/writing-for-agents/SKILL.md",
-      "computedHash": "e79a2476b2417b228922453478d9505a6b9af19f3a412e560728ce62ed3555ca"
+      "source": "mattpocock/skills",
+      "sourceType": "github"
     },
     "writing-fragments": {
-      "source": "mattpocock/skills",
-      "sourceType": "github",
+      "computedHash": "00d286876c139f3f764e5021923f632c785dba1eb2fd7afdd9f44854a12772d2",
       "skillPath": "skills/in-progress/writing-fragments/SKILL.md",
-      "computedHash": "00d286876c139f3f764e5021923f632c785dba1eb2fd7afdd9f44854a12772d2"
+      "source": "mattpocock/skills",
+      "sourceType": "github"
     },
     "writing-great-skills": {
-      "source": "mattpocock/skills",
-      "sourceType": "github",
+      "computedHash": "5cdefedb22f2d2a5a5ac1a068053700d9a7f36f232511f2ca288f47b60cf67d4",
       "skillPath": "skills/productivity/writing-great-skills/SKILL.md",
-      "computedHash": "5cdefedb22f2d2a5a5ac1a068053700d9a7f36f232511f2ca288f47b60cf67d4"
+      "source": "mattpocock/skills",
+      "sourceType": "github"
     },
     "writing-shape": {
-      "source": "mattpocock/skills",
-      "sourceType": "github",
+      "computedHash": "7e06f4ca8a96c83b5b9a540c0279e998ba449e74586c77d44f9b8183c1bd8ef8",
       "skillPath": "skills/in-progress/writing-shape/SKILL.md",
-      "computedHash": "7e06f4ca8a96c83b5b9a540c0279e998ba449e74586c77d44f9b8183c1bd8ef8"
+      "source": "mattpocock/skills",
+      "sourceType": "github"
     },
     "xlsx": {
-      "source": "K-Dense-AI/scientific-agent-skills",
-      "sourceType": "github",
+      "computedHash": "eb99b32ca329c42dc135b386c9acb829d508c15ce35c77ea70668ae54e87f9f7",
       "skillPath": "scientific-skills/xlsx/SKILL.md",
-      "computedHash": "eb99b32ca329c42dc135b386c9acb829d508c15ce35c77ea70668ae54e87f9f7"
+      "source": "K-Dense-AI/scientific-agent-skills",
+      "sourceType": "github"
     },
     "zarr-python": {
-      "source": "K-Dense-AI/scientific-agent-skills",
-      "sourceType": "github",
+      "computedHash": "b3333329df340cde425f43c5cac8d9a7a164a76a37d28b8b3be7c10e6093b020",
       "skillPath": "scientific-skills/zarr-python/SKILL.md",
-      "computedHash": "b3333329df340cde425f43c5cac8d9a7a164a76a37d28b8b3be7c10e6093b020"
+      "source": "K-Dense-AI/scientific-agent-skills",
+      "sourceType": "github"
     }
-  }
+  },
+  "version": 2
 }
