@@ -243,7 +243,15 @@
     "addMember": "Ajouter un membre",
     "perShare": "Coût par part",
     "pack": "Lot à partager",
-    "print": "Imprimer les bulletins"
+    "print": "Imprimer les bulletins",
+    "aliasInvalid": "Utilisez un alias court et unique, sans donnée personnelle.",
+    "noTicketsYet": "Aucun billet n'est chargé, donc le coût total est nul. Vous pouvez quand même enregistrer la feuille.",
+    "sheetName": "Feuille de partage",
+    "totalCost": "Coût total",
+    "totalPrize": "Gain à partager",
+    "seatCost": "Coût",
+    "seatPrize": "Gain",
+    "needGame": "Chargez l'historique des tirages du jeu avant d'enregistrer des billets sur papier."
   },
   "settings": {
     "title": "Réglages et import",

@@ -1,16 +1,16 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { Ticket, VaultPreset } from '../../contracts';
-import { P4Storage, SchemaError, encodeUrlPack, isSafeAliasLazy } from '../../storage';
+import { P4Storage, SchemaError, checkAliases, currencyFractionDigits, encodeUrlPack, normalizeShares, splitSheet, ticketBets } from '../../storage';
 import { useGame } from '../GameContext';
 import { Card, PrintSlips } from '../components';
 import css from '../ui.module.css';
 
 export function isIosSafari(): boolean {
   if (typeof navigator === 'undefined') return false;
-  const ios = /iP(hone|ad|od)/.test(navigator.userAgent);
-  const standalone = (navigator as Navigator & { standalone?: boolean }).standalone === true || window.matchMedia?.('(display-mode: standalone)').matches;
-  return ios && !standalone;
+  if (!/iP(hone|ad|od)/.test(navigator.userAgent)) return false;
+  const standalone = (navigator as Navigator & { standalone?: boolean }).standalone === true || (typeof window !== 'undefined' && window.matchMedia?.('(display-mode: standalone)').matches);
+  return !standalone;
 }
 
 interface Member {
@@ -18,19 +18,147 @@ interface Member {
   shares: number;
 }
 
-export default function Vault() {
+/**
+ * Highest tier (most main matches, then bonus, then categorical) with a positive count.
+ * Zero-match tiers are not a best result. Returns `undefined` when nothing matches.
+ */
+export function bestTier(combined: Record<string, number>): string | undefined {
+  const better = (a: number[], b: number[]) => {
+    for (let i = 0; i < Math.max(a.length, b.length); i++) if ((a[i] ?? 0) !== (b[i] ?? 0)) return (a[i] ?? 0) > (b[i] ?? 0);
+    return false;
+  };
+  let best: { key: string; parts: number[] } | undefined;
+  for (const [key, count] of Object.entries(combined)) {
+    if (!(count > 0)) continue;
+    const parts = key.split('+').map(Number);
+    if (parts.every((x) => !x)) continue;
+    if (!best || better(parts, best.parts)) best = { key, parts };
+  }
+  return best?.key;
+}
+
+export function PaperLedger({
+  presets,
+  evals,
+  onEvaluate,
+  onLoad,
+  onDelete,
+}: {
+  presets: VaultPreset[];
+  evals: Record<string, string>;
+  onEvaluate: (p: VaultPreset) => void;
+  onLoad: (tickets: Ticket[]) => void;
+  onDelete: (p: VaultPreset) => void;
+}) {
+  const { t } = useTranslation();
+  if (!presets.length) return <p className={css.muted}>{t('vault.noTickets')}</p>;
+  return (
+    <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'grid', gap: 8 }}>
+      {presets.map((p) => (
+        <li key={p.id} className={css.panel} data-testid="ledger-row" data-kind={p.kind}>
+          <div className={css.row} style={{ justifyContent: 'space-between' }}>
+            <strong>{p.name}</strong>
+            <span className={css.pill}>{p.kind}</span>
+          </div>
+          <div className={css.row}>
+            {p.kind === 'paper-trade' ? <button type="button" className={css.btn} onClick={() => onEvaluate(p)}>{t('vault.evaluate')}</button> : null}
+            {Array.isArray(p.data.tickets) ? <button type="button" className={css.btn} onClick={() => onLoad(p.data.tickets as Ticket[])}>{t('xray.checkHistory')}</button> : null}
+            <button type="button" className={css.btn} onClick={() => onDelete(p)}>{t('vault.delete')}</button>
+          </div>
+          {evals[p.id] ? <p className={`${css.small} ${css.num}`} role="status" data-testid="ledger-eval">{evals[p.id]}</p> : null}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+export function SyndicateSheet({
+  initialMembers,
+  initialPrize = 0,
+  onSaved,
+}: {
+  initialMembers?: Member[];
+  initialPrize?: number;
+  onSaved?: () => void;
+}) {
   const { t } = useTranslation();
   const g = useGame();
   const { rules, fmt, storage } = g;
+  const [members, setMembers] = useState<Member[]>(
+    initialMembers ?? [
+      { alias: 'Seat 1', shares: 1 },
+      { alias: 'Seat 2', shares: 1 },
+    ],
+  );
+  const [prize, setPrize] = useState(initialPrize);
+  const digits = currencyFractionDigits(fmt.locale, rules.currency);
+  const split = splitSheet({
+    unitCost: rules.ticketCost,
+    tickets: g.tickets.map((tk) => ticketBets(rules, tk)),
+    prize,
+    members,
+    fractionDigits: digits,
+  });
+  const aliasProblem = checkAliases(members) !== 'ok';
+  const addMember = () => setMembers((m) => [...m, { alias: `Seat ${m.length + 1}`, shares: 1 }]);
+  const saveSheet = async () => {
+    if (!storage || aliasProblem) return;
+    const clean = members.map((m) => ({ alias: m.alias.trim(), shares: normalizeShares(m.shares) }));
+    await storage.putPreset({
+      id: crypto.randomUUID(),
+      kind: 'syndicate',
+      gameSlug: rules.slug,
+      name: `${rules.displayName} · ${t('vault.sheetName')}`,
+      data: { members: clean, ticketCost: split.totalCost, tickets: g.tickets, sharesTotal: split.totalShares },
+    });
+    onSaved?.();
+  };
+
+  return (
+    <Card title={t('vault.syndicate')}>
+      <p className={`${css.small} ${css.muted}`}>{t('vault.syndicateNote')}</p>
+      {members.map((m, i) => (
+        <div key={i} className={css.row} data-testid="seat-row">
+          <label className={css.field}>
+            <span className={css.label}>{t('vault.alias')}</span>
+            <input className={css.input} maxLength={16} value={m.alias} onChange={(e) => setMembers((cur) => cur.map((x, j) => (j === i ? { ...x, alias: e.target.value } : x)))} />
+          </label>
+          <label className={css.field}>
+            <span className={css.label}>{t('vault.shares')}</span>
+            <input className={css.input} type="number" min={1} step={1} value={m.shares} onChange={(e) => setMembers((cur) => cur.map((x, j) => (j === i ? { ...x, shares: normalizeShares(e.target.value) } : x)))} />
+          </label>
+          <span className={css.num}>
+            <span className={`${css.small} ${css.muted}`}>{t('vault.seatCost')}</span> <span data-testid="seat-cost">{fmt.cur(split.seats[i]!.cost)}</span>
+          </span>
+          <span className={css.num}>
+            <span className={`${css.small} ${css.muted}`}>{t('vault.seatPrize')}</span> <span data-testid="seat-prize">{fmt.cur(split.seats[i]!.prize)}</span>
+          </span>
+        </div>
+      ))}
+      {aliasProblem ? <p role="alert" data-testid="alias-alert">{t('vault.aliasInvalid')}</p> : null}
+      {!g.tickets.length ? <p className={`${css.small} ${css.muted}`} data-testid="sheet-no-tickets">{t('vault.noTicketsYet')}</p> : null}
+      <label className={css.field}>
+        <span className={css.label}>{t('vault.prize')}</span>
+        <input className={css.input} type="number" min={0} value={prize} onChange={(e) => setPrize(Math.max(0, Number(e.target.value) || 0))} />
+      </label>
+      <p className={css.num}>
+        {t('vault.ticketCount')}: <span data-testid="sheet-tickets">{g.tickets.length}</span> · {t('vault.totalCost')}: <span data-testid="sheet-total-cost">{fmt.cur(split.totalCost)}</span> · {t('vault.totalPrize')}: <span data-testid="sheet-total-prize">{fmt.cur(split.prizeTotal)}</span>
+      </p>
+      <div className={css.row}>
+        <button type="button" className={css.btn} onClick={addMember}>{t('vault.addMember')}</button>
+        <button type="button" className={css.btn} onClick={saveSheet}>{t('vault.saveSheet')}</button>
+      </div>
+    </Card>
+  );
+}
+
+export default function Vault() {
+  const { t } = useTranslation();
+  const g = useGame();
+  const { rules, storage } = g;
   const [presets, setPresets] = useState<VaultPreset[]>([]);
   const [msg, setMsg] = useState('');
   const [mode, setMode] = useState<'merge' | 'replace'>('merge');
-  const [members, setMembers] = useState<Member[]>([
-    { alias: 'Seat 1', shares: 1 },
-    { alias: 'Seat 2', shares: 1 },
-  ]);
-  const [prize, setPrize] = useState(0);
-  const [aliasError, setAliasError] = useState(false);
   const [evals, setEvals] = useState<Record<string, string>>({});
 
   const refresh = useCallback(async () => {
@@ -65,13 +193,13 @@ export default function Vault() {
   };
 
   const saveTickets = async () => {
-    if (!storage || !g.tickets.length) return;
+    if (!storage || !g.tickets.length || !g.game) return;
     await storage.putPreset({
       id: crypto.randomUUID(),
       kind: 'paper-trade',
       gameSlug: rules.slug,
       name: `${rules.displayName} · ${g.tickets.length}`,
-      data: { tickets: g.tickets, startContestId: g.game?.lastContestId ?? 0 },
+      data: { tickets: g.tickets, startContestId: g.game.lastContestId },
     });
     await refresh();
   };
@@ -85,8 +213,7 @@ export default function Vault() {
     for (const [i, tk] of tickets.entries()) {
       const r = await g.rpc.call('EVER_WON', { ticket: tk, afterContestId: start }).promise;
       checked = r.drawsScanned;
-      const best = Object.keys(r.combined).sort((a, b) => Number(b.split('+')[0]) - Number(a.split('+')[0]))[0];
-      lines.push(`#${i + 1}: ${best ?? '-'}`);
+      lines.push(`#${i + 1}: ${bestTier(r.combined) ?? '-'}`);
     }
     setEvals((e) => ({ ...e, [p.id]: `${t('vault.evaluated', { n: checked })} ${lines.join(' · ')}` }));
   };
@@ -98,21 +225,6 @@ export default function Vault() {
     for (const p of presets) if (p.kind === 'paper-trade') void evaluate(p);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [presets, workerRev]);
-
-  const totalShares = members.reduce((a, m) => a + m.shares, 0) || 1;
-  const nTickets = Math.max(g.tickets.length, 1);
-  const total = nTickets * rules.ticketCost;
-  const addMember = () => setMembers((m) => [...m, { alias: `Seat ${m.length + 1}`, shares: 1 }]);
-  const saveSheet = async () => {
-    if (!storage) return;
-    if (members.some((m) => !isSafeAliasLazy(m.alias))) {
-      setAliasError(true);
-      return;
-    }
-    setAliasError(false);
-    await storage.putPreset({ id: crypto.randomUUID(), kind: 'syndicate', gameSlug: rules.slug, name: 'Syndicate', data: { members, ticketCost: total, tickets: g.tickets, sharesTotal: totalShares } });
-    await refresh();
-  };
 
   const share = async () => {
     const pack = encodeUrlPack({ v: 1, slug: rules.slug, tickets: g.tickets });
@@ -147,60 +259,21 @@ export default function Vault() {
       <Card title={t('vault.paper')}>
         <p className={css.muted}>{t('vault.paperIntro')}</p>
         <div className={css.row}>
-          <button type="button" className={css.btn} disabled={!g.tickets.length} onClick={saveTickets}>{t('vault.saveTickets')}</button>
+          <button type="button" className={css.btn} disabled={!g.tickets.length || !g.game} onClick={saveTickets}>{t('vault.saveTickets')}</button>
           <button type="button" className={css.btn} disabled={!g.tickets.length} onClick={share}>{t('xray.share')}</button>
           <button type="button" className={css.btn} disabled={!g.tickets.length} onClick={() => window.print()}>{t('vault.print')}</button>
         </div>
-        {presets.length ? (
-          <ul style={{ listStyle: 'none', padding: 0, margin: 0, display: 'grid', gap: 8 }}>
-            {presets.map((p) => (
-              <li key={p.id} className={css.panel}>
-                <div className={css.row} style={{ justifyContent: 'space-between' }}>
-                  <strong>{p.name}</strong>
-                  <span className={css.pill}>{p.kind}</span>
-                </div>
-                <div className={css.row}>
-                  {p.kind === 'paper-trade' ? <button type="button" className={css.btn} onClick={() => void evaluate(p)}>{t('vault.evaluate')}</button> : null}
-                  {Array.isArray(p.data.tickets) ? <button type="button" className={css.btn} onClick={() => g.setTickets(p.data.tickets as Ticket[])}>{t('xray.checkHistory')}</button> : null}
-                  <button type="button" className={css.btn} onClick={async () => { await storage?.deletePreset(p.id); await refresh(); }}>{t('vault.delete')}</button>
-                </div>
-                {evals[p.id] ? <p className={`${css.small} ${css.num}`} role="status">{evals[p.id]}</p> : null}
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className={css.muted}>{t('vault.noTickets')}</p>
-        )}
+        {!g.game ? <p className={`${css.small} ${css.muted}`} data-testid="paper-no-game">{t('vault.needGame')}</p> : null}
+        <PaperLedger
+          presets={presets}
+          evals={evals}
+          onEvaluate={(p) => void evaluate(p)}
+          onLoad={(tk) => g.setTickets(tk)}
+          onDelete={(p) => void (async () => { await storage?.deletePreset(p.id); await refresh(); })()}
+        />
       </Card>
 
-      <Card title={t('vault.syndicate')}>
-        <p className={`${css.small} ${css.muted}`}>{t('vault.syndicateNote')}</p>
-        {members.map((m, i) => (
-          <div key={i} className={css.row}>
-            <label className={css.field}>
-              <span className={css.label}>{t('vault.alias')}</span>
-              <input className={css.input} maxLength={16} value={m.alias} onChange={(e) => setMembers((cur) => cur.map((x, j) => (j === i ? { ...x, alias: e.target.value } : x)))} />
-            </label>
-            <label className={css.field}>
-              <span className={css.label}>{t('vault.shares')}</span>
-              <input className={css.input} type="number" min={1} value={m.shares} onChange={(e) => setMembers((cur) => cur.map((x, j) => (j === i ? { ...x, shares: Math.max(1, Number(e.target.value) || 1) } : x)))} />
-            </label>
-            <span className={css.num}>{fmt.cur((total * m.shares) / totalShares)}</span>
-          </div>
-        ))}
-        {aliasError ? <p role="alert">{t('vault.aliasInvalid')}</p> : null}
-        <label className={css.field}>
-          <span className={css.label}>{t('vault.prize')}</span>
-          <input className={css.input} type="number" min={0} value={prize} onChange={(e) => setPrize(Math.max(0, Number(e.target.value) || 0))} />
-        </label>
-        <p className={css.num}>
-          {t('vault.ticketCount')}: {nTickets} · {t('vault.perShare')}: {fmt.cur(total / totalShares)} · {t('vault.prizeShare')}: {fmt.cur(prize / totalShares)}
-        </p>
-        <div className={css.row}>
-          <button type="button" className={css.btn} onClick={addMember}>{t('vault.addMember')}</button>
-          <button type="button" className={css.btn} onClick={saveSheet}>{t('vault.saveSheet')}</button>
-        </div>
-      </Card>
+      <SyndicateSheet onSaved={() => void refresh()} />
       <PrintSlips tickets={g.tickets} rules={rules} title={rules.displayName} />
     </>
   );

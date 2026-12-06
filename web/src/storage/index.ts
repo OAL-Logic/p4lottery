@@ -22,6 +22,7 @@ import { fetchDraws } from './loader';
 
 export { SchemaError } from './pii';
 export * from './urlpack';
+export * from './syndicate';
 export { parseCsv, parseJson, parseDrawFile, wireToRecords, type ImportResult, type DrawWireV1 } from './importers';
 export { memoryBackend, openBackend } from './backends';
 export type { Backend } from './backends';
@@ -329,7 +330,10 @@ export class P4Storage {
   /** `merge`: UUID upsert with `updatedAt` last-write-wins. `replace`: wipe presets first (UI confirms). */
   async importVault(text: string, mode: 'merge' | 'replace' = 'merge') {
     const { vault, stripped } = P4Storage.parseVault(text);
-    if (mode === 'replace') for (const p of await this.listPresets()) await this.backend.table('presets').delete(p.id);
+    if (mode === 'replace') {
+      for (const p of await this.listPresets()) await this.backend.table('presets').delete(p.id);
+      this.notify('presets');
+    }
     const existing = new Map((await this.listPresets()).map((p) => [p.id, p]));
     let added = 0;
     let updated = 0;
