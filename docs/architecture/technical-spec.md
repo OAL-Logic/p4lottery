@@ -69,7 +69,7 @@ This seed governs `numpy.random.default_rng`, making the output a deterministic 
 To avoid fixed-window recency bias, `BaseStrategy` runs a localized grid sweep when `--adaptive-window` is active. It evaluates precision over multiple temporal windows (such as 20, 50, or all draws). The sweep selects the sample window with the highest validation hit score.
 
 ## 10. Atmospheric Muon Flux Simulation (v9.0)
-To add controlled pseudorandom perturbation during ticket generation, `BaseStrategy` runs a simulated pseudorandom single-event-upset bit flip (`engine/modules/cosmic.py:simulate_muon_strike`).
+To add controlled pseudorandom perturbation during ticket generation, `BaseStrategy` runs a simulated pseudorandom single-event-upset bit flip (`engine/modules/cosmic.py:simulate_muon_strike_detailed`). The strike and the live Solar Kp read run only when the caller sets `chaos=True` (CLI `--chaos`). The default run makes no strike and no Kp request.
 - **Probability:** Base 0.5% per-ticket chance, increased by $(Kp - 5.0) \times 0.002$ when solar $Kp > 5.0$.
 - **Mutation (implemented):** On a strike, the function selects one ticket element and applies a bitwise XOR flip: `new_val = original_val ^ (1 << rand(0, 5))`. It clamps `new_val` to `[lo, hi]` from `DrawRules.number_range`.
 - **Duplicate-ball guard (partially implemented):** A linear-probing loop (`((new_val - lo + 1) % (hi - lo + 1)) + lo`) retries up to 10 times to avoid duplicates. Skipping the mutation if a duplicate remains after max retries is a **Required guard (not yet implemented)**.

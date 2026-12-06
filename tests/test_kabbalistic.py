@@ -89,3 +89,50 @@ async def test_strategy_score():
     # Root of 3 is 3. Root of 21 is 3.
     # 21 should be >= base 0.35 + boost 0.1 = 0.45 (before multipliers)
     assert scores[21] >= 0.3
+
+
+def test_suggest_chaos_reads_live_kp_despite_injected_intent_seed():
+    from unittest.mock import MagicMock, patch
+
+    import pandas as pd
+
+    from engine.adapters import DrawRules
+
+    rules = DrawRules(name="test", pick_count=6, number_range=(1, 60))
+    df = pd.DataFrame({"numbers": [[1, 2, 3, 4, 5, 6]]})
+    strat = KabbalisticStrategy(full_name="TEST USER", birth_date="1985-05-15")
+
+    mock_env = MagicMock()
+    mock_env.get_jitter.return_value = {
+        "kp": 3.0, "f107": 120.0, "seismic_mag": 0.0,
+        "j_solar": 0.0, "j_seismic": 0.0, "total_boost": 0.0,
+    }
+    with patch("engine.modules.environment.EnvironmentalService", return_value=mock_env), patch(
+        "engine.modules.cosmic.get_solar_kp", return_value=7.5
+    ) as kp_mock, patch(
+        "engine.modules.cosmic.simulate_muon_strike_detailed",
+        wraps=__import__("engine.modules.cosmic", fromlist=["x"]).simulate_muon_strike_detailed,
+    ) as sim_mock:
+        res = strat.suggest(df, rules, count=1, temperature=1.0, chaos=True)
+
+    kp_mock.assert_called_once()
+    assert sim_mock.call_args.kwargs["kp"] == 7.5
+    assert res.metadata["solar_kp"] == 7.5
+
+
+def test_suggest_without_chaos_makes_no_kp_fetch_for_kabbalistic():
+    from unittest.mock import patch
+
+    import pandas as pd
+
+    from engine.adapters import DrawRules
+
+    rules = DrawRules(name="test", pick_count=6, number_range=(1, 60))
+    df = pd.DataFrame({"numbers": [[1, 2, 3, 4, 5, 6]]})
+    strat = KabbalisticStrategy(full_name="TEST USER", birth_date="1985-05-15")
+
+    with patch("engine.modules.cosmic.get_solar_kp", side_effect=AssertionError("no fetch")) as kp_mock:
+        res = strat.suggest(df, rules, count=1, temperature=1.0)
+
+    kp_mock.assert_not_called()
+    assert "muon_strike" not in res.metadata

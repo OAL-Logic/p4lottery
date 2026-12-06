@@ -297,7 +297,7 @@ class BaseStrategy(ABC):
         key            : mandatory numbers to include in every ticket
         filters        : list of structural filters to apply
         filters_k_of_n : pass if ticket satisfies at least K of the active filters
-        chaos          : enable environmental jitter (Solar/Seismic)
+        chaos          : enable environmental jitter (Solar/Seismic), live Solar Kp read and muon strikes
         target_entropy : optional Shannon entropy target to dynamically calibrate sampling temperature
         kwargs         : strategy-specific parameters
         """
@@ -439,7 +439,9 @@ class BaseStrategy(ABC):
         
         from engine.modules.cosmic import get_solar_kp, simulate_muon_strike_detailed
 
-        solar_kp = 3.0 if seed is not None else get_solar_kp()
+        # Muon strikes and the live Solar Kp read are chaos-only. A seed fixes the
+        # random draws but never suppresses the live Kp read when chaos is on.
+        solar_kp = get_solar_kp() if chaos else None
         allowed_pool = active_numbers if pool else None
         protected_keys = set(mandatory_keys)
 
@@ -485,15 +487,18 @@ class BaseStrategy(ABC):
             else:
                 ticket = sorted(mandatory_keys)
             
-            # (v10.0) Atmospheric Muon Flux: Simulate a Single-Event Upset (bit flip)
-            ticket, strike_details = simulate_muon_strike_detailed(
-                ticket,
-                rules,
-                local_rng,
-                kp=solar_kp,
-                allowed_pool=allowed_pool,
-                protected_keys=protected_keys,
-            )
+            # (v10.0) Atmospheric Muon Flux: Simulate a Single-Event Upset (bit flip).
+            # Opt-in only: runs when chaos=True, so default and seeded runs stay deterministic.
+            strike_details = None
+            if chaos:
+                ticket, strike_details = simulate_muon_strike_detailed(
+                    ticket,
+                    rules,
+                    local_rng,
+                    kp=solar_kp,
+                    allowed_pool=allowed_pool,
+                    protected_keys=protected_keys,
+                )
             
             # If we already have this ticket, skip
             if ticket in tickets:
@@ -601,6 +606,9 @@ class BaseStrategy(ABC):
             metadata={"parameters": params, **env_metadata},
             bonus_tickets=bonus_tickets,
         )
+
+        if chaos and solar_kp is not None:
+            result.metadata["solar_kp"] = solar_kp
         
         if muon_strike_occurred and last_muon_strike is not None:
             result.metadata["muon_strike"] = True
