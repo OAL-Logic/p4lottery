@@ -500,6 +500,24 @@ def _archive_journal(path: Path) -> tuple[str, list[dict]] | None:
     return None
 
 
+def _read_ledger(path: Path) -> tuple[dict[str, dict], set[str]]:
+    known: dict[str, dict] = {}
+    seen: set[str] = set()
+    try:
+        for line in path.read_text(encoding="utf-8").splitlines():
+            try:
+                row = json.loads(line)
+            except ValueError:
+                continue
+            if "archive" in row:
+                seen.add(row["archive"])
+            elif "k" in row:
+                known[row["k"]] = row
+    except OSError:
+        pass
+    return known, seen
+
+
 def usage_events(since: float) -> list[tuple[float, str, str, float]]:
     """(time, adapter, model, weighted tokens) for every finished session of every bmad-loop run.
 
@@ -508,23 +526,21 @@ def usage_events(since: float) -> list[tuple[float, str, str, float]]:
     This counts all roles and all launchers, not only router runs. Only the weighted tokens that
     bmad-loop reports are known. Usage outside bmad-loop is invisible.
     """
-    known: dict[str, dict] = {}
-    archives_seen: set[str] = set()
-    try:
-        for line in LEDGER.read_text(encoding="utf-8").splitlines():
-            try:
-                row = json.loads(line)
-            except ValueError:
-                continue
-            if "archive" in row:
-                archives_seen.add(row["archive"])
-            elif "k" in row:
-                known[row["k"]] = row
-    except OSError:
-        pass
+    known, archives_seen = _read_ledger(LEDGER)
     fresh: list[dict] = []
     journals = list(RUNS_DIR.glob("*/journal.jsonl"))
-    for root in sibling_roots():  # other worktrees of this repo share the same account quota
+    # Other worktrees of this repository (the main checkout, lanes) share the same account quota.
+    # Their data is read, never written: each checkout keeps its own ledger.
+    for root in sibling_roots():
+        theirs, their_seen = _read_ledger(root / ".bmad-loop" / "usage-ledger.local.jsonl")
+        for k, row in theirs.items():
+            known.setdefault(k, row)
+        for tar in sorted((root / ".bmad-loop" / "archive").glob("*.tar.gz")):
+            if tar.name in their_seen or tar.name in archives_seen:
+                continue
+            got = _archive_journal(tar)
+            for row in _session_entries(*got) if got else []:
+                known.setdefault(row["k"], row)
         journals += list((root / ".bmad-loop" / "runs").glob("*/journal.jsonl"))
     for journal in journals:
         for row in _session_entries(journal.parent.name, read_journal(journal.parent)):
@@ -1188,6 +1204,10 @@ def lane_add(name: str, epic: str | None, vs: list[str]) -> int:
     if dirty:
         print("The git tree is not clean. Commit or stash first: the lane starts from HEAD.")
         return 2
+    for lane in lane_worktrees():
+        if str(lane["epic"]) == str(epic):
+            print(f"Epic {epic} already belongs to lane '{lane['name']}' ({lane['path']}). One lane owns one epic.")
+            return 2
     mine = story_contexts(epic)
     if not mine:
         print(f"No open ticket found for epic {epic}.")
