@@ -123,7 +123,16 @@ max_wait_hours = 6
 #
 # Common keys: models (globs, claude and codex only), max_age_min (reject an older reading).
 # A tier is blocked when its remaining fraction is under the floor in [probe_policy].
-# Check the terms of your plan before you rely on any probe. These use only the surfaces above.
+# TERMS OF USE. Read this before you enable a probe.
+#   - `agy-usage` runs the harness's own command, which contacts the vendor's account service.
+#     It is OFF unless you enable it. The router calls it at most once per `min_interval_s`
+#     (default 900). Reports say Antigravity enforces its terms with account actions. They also say
+#     that running the unmodified `agy` CLI is allowed, and that using its login token outside the
+#     official runtime is not. This project never reads a token. These are secondary sources: read
+#     the current official terms yourself, and leave the probe off if you are unsure.
+#   - `claude-statusline-cache` and `codex-sessions` only read files that the harness itself
+#     writes. They make no call to any service.
+#   - Without a probe, use [[limits]]: they read only local run journals and make no call at all.
 #
 # [[probes]]
 # type = "agy-usage"

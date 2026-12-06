@@ -601,16 +601,30 @@ PROBE_TYPES = {"agy-usage": lambda spec, now: probe_agy(spec), "claude-statuslin
                "codex-sessions": probe_codex}
 
 
+_PROBE_CACHE: dict[str, tuple[float, list[dict]]] = {}
+# Probes that run a harness command are called at most once per interval (default 15 minutes),
+# so the router never polls an account service more often than that.
+COMMAND_PROBES = {"agy-usage"}
+
+
 def probe_buckets(cfg: dict, now: float) -> list[dict]:
     """Run every configured probe. A probe that fails is reported and skipped, never fatal."""
     buckets = []
     for spec in cfg.get("probes", []):
+        key = json.dumps(spec, sort_keys=True)
+        interval = float(spec.get("min_interval_s", 900))
+        if spec.get("type") in COMMAND_PROBES and key in _PROBE_CACHE and now - _PROBE_CACHE[key][0] < interval:
+            buckets += _PROBE_CACHE[key][1]
+            continue
         fn = PROBE_TYPES.get(spec.get("type"))
         if not fn:
             print(f"  probe: unknown type '{spec.get('type')}' (known: {', '.join(PROBE_TYPES)})")
             continue
         try:
-            buckets += fn(spec, now)
+            got = fn(spec, now)
+            if spec.get("type") in COMMAND_PROBES:
+                _PROBE_CACHE[key] = (now, got)
+            buckets += got
         except (OSError, ValueError, KeyError, subprocess.SubprocessError) as exc:
             print(f"  probe {spec.get('type')} failed ({type(exc).__name__}: {exc}); ignoring it")
     return buckets
