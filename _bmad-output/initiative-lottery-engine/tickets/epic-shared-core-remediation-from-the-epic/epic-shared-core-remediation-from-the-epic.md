@@ -7,7 +7,7 @@ covers: ["R2", "R4", "R5", "R16", "R17", "R18", "R19"]
 sources: []
 companions: []
 after: []
-refined: false
+refined: true
 risk: low
 ---
 
@@ -19,7 +19,7 @@ Close the live shared-core defects that the Epic 2 retrospective (`_bmad-output/
 
 ## Outcome
 
-Close the live shared-core defects that the Epic 2 retrospective (`_bmad-output/initiative-lottery-engine/tickets/epic-the-oracles-retina/epic-the-oracles-retina-retrospective.md`, verdict `rejected`) and Epic 1 retrospective (`_bmad-output/initiative-lottery-engine/tickets/epic-the-resonance-bridge/epic-the-resonance-bridge-retrospective.md`, verdict `accepted-with-open-items`) marked **Fix now**: raw PII in strategy metadata and sovereign-hash length, the gateway WebSocket/cache-auth/rotation path, unconditional muon/Kp side effects, multi-archetype API contract gaps, `data/` hygiene, and `QuantumSidecar`/`EnvironmentalService` resilience & CI coverage. Each story adds boundary tests that exercise the real call path (no stubs at the boundary under test), so the fix cannot regress silently.
+The shared engine, gateway and API paths stay private, opt-in and tested end to end, so the Epic 1 and Epic 2 retrospective fixes cannot regress silently.
 
 ## Requirements
 
@@ -34,11 +34,16 @@ Close the live shared-core defects that the Epic 2 retrospective (`_bmad-output/
 ## Done when
 
 - Every story of this epic is done.
-- The goal above holds on the code (drafted by the migration; unconfirmed).
+- Each fix is proven by a test that runs the real call path, with no stub at the boundary under test.
+- Two runs with the same seed and inputs return identical tickets unless the user opts in to muon strikes or live Kp.
+- `python3 scripts/check_no_pii.py` reports no hit, and no suggestion metadata holds raw name or birth date.
+
 
 ## Boundaries
 
-- Stories of sibling epics are out of scope.
+- Epic 3 to 6 retrospective fixes belong to epic 12 and are out of scope.
+- New quantum or astro features are out of scope. This epic only fixes and gates existing ones.
+
 
 ## References
 
@@ -48,3 +53,4 @@ Close the live shared-core defects that the Epic 2 retrospective (`_bmad-output/
 
 - Decision: Migrated from v6 `epics.md` Epic 11 on 2026-12-06.
 - Source: Epic 2 retrospective action items 2, 3, 4 and 5 (findings F-01, F-03, F-04, F-07, F-11), plus Epic 1 retrospective action items 1, 2, 3, 4, 5, 6 (partial: `gateway/gateway-bin`), and 8 (findings F-01, F-03, F-04, F-06, F-07, F-08, F-09). Story 11.5 adds the `data/` hygiene that makes loop runs, worktrees, and tests reproducible (operator decision, 2026-12-05). Epic 2 action item 1 is done (`de79f8e`). Epic 2 action items 6–7 and Epic 1 action item 7 (spec reconciliation / story header cleanup) remain process decisions outside this epic.
+- Decision: 2026-12-06 Refined with the user (Sofia). Parent lines and existing specs settle the scope, so no epic PRD is needed. Stories 11.4 and 11.5 trace to no requirement: they are API-contract and repository hygiene work. Story 11.4 is verified on 3 archetypes under NFR19.

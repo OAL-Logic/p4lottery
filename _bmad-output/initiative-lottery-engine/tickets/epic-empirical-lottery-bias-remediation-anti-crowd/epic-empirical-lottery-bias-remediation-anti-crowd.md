@@ -10,7 +10,7 @@ companions:
   - _bmad-output/initiative-lottery-engine/tickets/epic-empirical-lottery-bias-remediation-anti-crowd/spec-empirical-bias-and-validation-upgrades/.memlog.md
   - _bmad-output/initiative-lottery-engine/tickets/epic-empirical-lottery-bias-remediation-anti-crowd/spec-empirical-bias-and-validation-upgrades/brownfield-remediation.md
 after: []
-refined: false
+refined: true
 risk: low
 ---
 
@@ -22,7 +22,7 @@ Repair finite-population uniformity math, crowd-avoidance / lag-1 behavioral inv
 
 ## Outcome
 
-Repair finite-population uniformity math, crowd-avoidance / lag-1 behavioral inversions, and multi-strategy backtest data-snooping controls in place across `engine/` and `./p4lottery`.
+Crowd-avoidance scoring, uniformity diagnostics and multi-strategy backtests give honest, finite-population results on every supported game, with no claim of a higher win probability.
 
 ## Requirements
 
@@ -34,11 +34,18 @@ Repair finite-population uniformity math, crowd-avoidance / lag-1 behavioral inv
 ## Done when
 
 - Every story of this epic is done.
-- The goal above holds on the code (drafted by the migration; unconfirmed).
+- Every adapter declares a `payout_structure`, and fixed-odds games emit no positive crowd multiplier.
+- Adjusted chi-square on 15/25 Lotofacil equals exactly 2.4 times the unadjusted statistic.
+- Backtests of more than one strategy report BH-FDR q-values.
+- Each capability passes on `br/mega-sena`, `br/lotofacil` and `us/powerball`.
+
 
 ## Boundaries
 
-- Stories of sibling epics are out of scope.
+- No algorithm here claims to change fair draw probabilities.
+- Proprietary Caixa bet-slip microdata is out of scope.
+- A standalone CLI or new UI framework is out of scope.
+
 
 ## References
 
@@ -49,3 +56,4 @@ Repair finite-population uniformity math, crowd-avoidance / lag-1 behavioral inv
 
 - Decision: Migrated from v6 `epics.md` Epic 13 on 2026-12-06.
 - Source: `_bmad-output/initiative-lottery-engine/tickets/epic-empirical-lottery-bias-remediation-anti-crowd/spec-empirical-bias-and-validation-upgrades/SPEC.md` (`CAP-1`–`CAP-6`) and `stories.yaml` (companion: `brownfield-remediation.md`, `docs/research/empirical-lottery-bias-and-validation-studies.md`).
+- Decision: 2026-12-06 Refined with the user (Sofia). Parent lines and existing specs settle the scope, so no epic PRD is needed. Stories trace to R1-R4 per the SPEC capabilities CAP-1 to CAP-6. Note: spec_lint warns on R1 (two shall clauses, 26 words); R1 keeps parent R42 wording and is unchanged.
