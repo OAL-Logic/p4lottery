@@ -9,6 +9,7 @@ companions: []
 after: []
 refined: true
 risk: low
+status: done
 ---
 
 # Verified Covering Wheel Lab, Full-History Checker & Monte Carlo Simulator
@@ -48,3 +49,8 @@ Players build verified covering wheels, prove the guarantee on simulated draws, 
 
 - Decision: Migrated from v6 `epics.md` Epic 8 on 2026-12-06.
 - Decision: 2026-12-06 Refined with the user (Sofia). Parent lines and existing specs settle the scope, so no epic PRD is needed.
+- Decision: 2026-12-06 Closed as done by Sofia's closure check, run for the bmad-loop orchestrator. The retrospective verdict is `accepted-with-open-items`. Evidence, re-run on `main` at `600f254`: all 4 stories done; `tickets.py trace` clean for R1-R4; 685 of 685 web tests pass; `npm run parity` matches Python on 63 pipelines within 1e-9. Monte Carlo (100,000 trials, progress, cancel) and the Wheel Lab are tested on `br/mega-sena`, `br/lotofacil` and `us/powerball`. Boundaries held: `engine/` is unchanged and no win-odds claim is made.
+- Decision: 2026-12-06 Open items from the retrospective do not block closure, because none is in `Done when`. They are deferred, not dropped. They carry to later work.
+  - Open question: Add a DOM test runner or Playwright smoke tests for click, `Escape` and game-change paths? Today SSR and unit tests cover them. Retrospective finding 5.
+  - Open question: Write an ADR to keep `ever-won-archetypes.v1.json` outside `PARITY_SLUGS`? Retrospective decision record.
+  - Deferred: Duplicate `(v,k,t,m)` guard, `everWon.datesToggle` plural keys and missing non-English wheel-lab keys, and `<li>` windowing in `EverWon.tsx`. All are in `_bmad-output/initiative-lottery-engine/deferred-work.md`.
