@@ -3,6 +3,7 @@ import {
   MUON_SHOCKWAVE_DURATION_S,
   buildSimulatedMuonStrike,
   formatMuonStrikeBanner,
+  getGameTicketRules,
   muonStrikeOrigin,
   parseMuonStrikeFromSuggestResponse,
   stepMuonShockwave,
@@ -43,6 +44,49 @@ describe('buildSimulatedMuonStrike (AC 2.4.5)', () => {
       expect(strike.mutatedTicket.every((n) => n >= c.lo && n <= c.hi)).toBe(true);
       expect(strike.mutatedTicket[strike.mutatedIndex]).toBe(strike.mutatedValue);
     }
+  });
+
+  test('S4-f: reports no strike when the ticket fills the whole pool (15-of-15)', () => {
+    const rules = { pickCount: 15, lo: 1, hi: 15 };
+    const base = Array.from({ length: 15 }, (_, i) => i + 1);
+    for (const r of [0, 0.25, 0.5, 0.99]) {
+      const strike = buildSimulatedMuonStrike(rules, () => r, '2026-12-05T00:00:00Z', base);
+      expect(strike.originalTicket).toEqual(base);
+      expect(strike.mutatedTicket).toEqual(base);
+      expect(strike.bitFlipValue).toBe(0);
+      expect(strike.mutatedValue).toBe(strike.originalValue);
+      expect(strike.mutatedIndex).toBe(base.indexOf(strike.originalValue!));
+    }
+  });
+
+  test('S4-f: out-of-range base values do not count toward a full pool', () => {
+    const rules = { pickCount: 15, lo: 1, hi: 15 };
+    const base = Array.from({ length: 15 }, (_, i) => i); // 0..14, so 15 is still free
+    const strike = buildSimulatedMuonStrike(rules, () => 0, '2026-12-05T00:00:00Z', base);
+    expect(strike.bitFlipValue).toBeGreaterThan(0);
+    expect(strike.mutatedValue).toBeGreaterThanOrEqual(1);
+    expect(strike.mutatedValue).toBeLessThanOrEqual(15);
+    expect(strike.mutatedTicket[strike.mutatedIndex]).toBe(strike.mutatedValue);
+  });
+
+  test('accepts explicit rules instead of a slug for a non-full pool', () => {
+    const rules = { pickCount: 15, lo: 1, hi: 25 };
+    const strike = buildSimulatedMuonStrike(rules, () => 0.25, '2026-12-05T00:00:00Z');
+    expect(strike.mutatedTicket).toHaveLength(15);
+    expect(new Set(strike.mutatedTicket).size).toBe(15);
+    expect(strike.mutatedTicket.every((n) => n >= 1 && n <= 25)).toBe(true);
+    expect(strike.bitFlipValue).toBeGreaterThan(0);
+  });
+});
+
+describe('getGameTicketRules (S4-e)', () => {
+  test('resolves the registry slug eu/euro-millions to its exact rules', () => {
+    expect(getGameTicketRules('eu/euro-millions')).toEqual({ pickCount: 5, lo: 1, hi: 50 });
+  });
+
+  test('treats the old eu/euromillions key as unknown and falls back to default rules', () => {
+    expect(getGameTicketRules('eu/euromillions')).toEqual(getGameTicketRules('xx/unknown'));
+    expect(getGameTicketRules('eu/euromillions')).not.toEqual({ pickCount: 5, lo: 1, hi: 50 });
   });
 });
 

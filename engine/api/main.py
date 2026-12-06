@@ -174,12 +174,11 @@ async def suggest_tickets(name: str, request: SuggestionRequest):
             tickets=result.tickets,
             confidence=result.confidence,
             metadata=result.metadata,
-            strategy_used=request.strategy
+            strategy_used=request.strategy,
+            bonus_tickets=list(getattr(result, "bonus_tickets", None) or []),
         )
     except HTTPException:
         raise  # keep the status of an HTTP error, such as 404 for an unknown game
-    except HTTPException:
-        raise
     except ValueError as e:
         raise HTTPException(status_code=404, detail=str(e))
     except Exception as e:

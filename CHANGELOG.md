@@ -163,6 +163,13 @@ Pre-public internal releases (`1.0.0` through `11.13.0`) live in [docs/CHANGELOG
 
 ### Fixed
 
+- **Multi-archetype suggest API contract (Story 11.4)**:
+  - Fixed `POST /games/br/lotomania/suggest`. The route now answers HTTP 200 and not HTTP 500. The `weighted` position score now counts slots up to the draw width of the data. Lotomania picks 50 numbers but draws 20.
+  - Added `bonus_tickets` to `SuggestionResponse`. It holds one list of bonus numbers per ticket, such as the Powerball ball in 1..26. It is `[]` for a game without a bonus pool. The other fields keep their meaning.
+  - Changed the EuroMillions key in `app/utils/muon-strike.ts` to the registry slug `eu/euro-millions`. The old key `eu/euromillions` now gets the default rules.
+  - Changed `buildSimulatedMuonStrike` to accept a slug or explicit `GameTicketRules`. When the ticket holds every number in the pool, it reports no strike: `bitFlipValue` is 0 and the ticket does not change.
+  - Added contract tests in `tests/test_api_suggest_gap.py` (Mega-Sena 6/60, Lotofácil 15/25, Powerball 5/69+1/26, Lotomania 50/00-99) and in `app/utils/__tests__/muon-strike.test.ts`.
+
 - **Gateway WebSocket `/telemetry` through the real router stack (Story 11.2)**:
   - Fixed `GET /telemetry` on the production router. The route now answers HTTP 101 and not HTTP 501.
   - Added `newRouter` in `gateway/main.go`. `main()` and the tests mount the same router constructor.

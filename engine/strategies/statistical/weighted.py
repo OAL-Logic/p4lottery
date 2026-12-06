@@ -85,7 +85,10 @@ class WeightedStrategy(BaseStrategy):
         # Count occurrences per slot (D x P) -> (P x N)
         # We build a histogram per slot
         pos_score = np.zeros(len(all_numbers))
-        for slot in range(pick):
+        # Bound the slot loop by the draw width from the data. A game can pick
+        # more numbers than it draws (Lotomania: pick 50, draw 20).
+        n_slots = min(pick, draws_matrix.shape[1])
+        for slot in range(n_slots):
             slot_nums = draws_matrix[:, slot]
             u_slot, c_slot = np.unique(slot_nums, return_counts=True)
             # Probability that this number appears in THIS specific slot

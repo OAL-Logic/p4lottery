@@ -26,7 +26,7 @@ The core engine provides a FastAPI-based REST interface for lottery analysis and
 
 ## Schemas
 - `GameSummary`: {name, total_draws, last_draw_id, last_draw_date}
-- `SuggestionResponse`: {tickets, scores, confidence, metadata}
+- `SuggestionResponse`: {tickets, confidence, metadata, strategy_used, bonus_tickets}
 - `AnalysisResult`: {frequency_stats, gap_stats, pattern_anomalies}
 
 ---
