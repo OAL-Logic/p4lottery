@@ -624,6 +624,75 @@
   stroke: var(--pass);
   stroke-width: 1.5;
 }
+/* dual-thumb range control laid over a histogram */
+.chartOverlay {
+  position: relative;
+}
+.rangeStack {
+  position: absolute;
+  inset-inline: 0;
+  block-size: 24px;
+  transform: translateY(50%);
+  pointer-events: none;
+}
+.rangeInput {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 24px;
+  margin: 0;
+  background: transparent;
+  appearance: none;
+  -webkit-appearance: none;
+  pointer-events: none;
+}
+.rangeInput::-webkit-slider-runnable-track {
+  block-size: 3px;
+  background: var(--border-hairline);
+  border-radius: var(--r);
+}
+.rangeInput::-moz-range-track {
+  block-size: 3px;
+  background: var(--border-hairline);
+  border-radius: var(--r);
+}
+.rangeInput::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  box-sizing: border-box;
+  inline-size: 24px;
+  block-size: 24px;
+  margin-block-start: -10.5px;
+  border-radius: 50%;
+  background: var(--primary);
+  border: 2px solid var(--surface-card);
+  cursor: grab;
+  pointer-events: auto;
+}
+.rangeInput::-moz-range-thumb {
+  box-sizing: border-box;
+  inline-size: 24px;
+  block-size: 24px;
+  border-radius: 50%;
+  background: var(--primary);
+  border: 2px solid var(--surface-card);
+  cursor: grab;
+  pointer-events: auto;
+}
+.rangeInput:focus-visible {
+  outline: none;
+}
+.rangeInput:focus-visible::-webkit-slider-thumb {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+.rangeInput:focus-visible::-moz-range-thumb {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+.rangeTop {
+  z-index: 2;
+}
 .lineStroke {
   fill: none;
   stroke: var(--primary);

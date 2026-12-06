@@ -5,7 +5,7 @@ import type { EverWonParams, EverWonResult } from '../engine/everWon';
 import type { GenParams, GenResult } from '../engine/generate';
 import type { MonteCarloParams, MonteCarloResult } from '../engine/montecarlo';
 import type { OddsRow } from '../engine/odds';
-import type { RankResult } from '../engine/rank';
+import type { DiverseRank, DiversityParams, RankResult } from '../engine/rank';
 import type { SimulateParams, SimulateResult, WheelBuildParams, WheelBuildResult } from '../engine/wheels';
 
 export type WorkerKind =
@@ -26,7 +26,8 @@ export interface ParamsMap {
   INIT: { rules: DrawRulesV1; draws: CompactDraws; designs?: CoveringDesignV1[] };
   ANALYZE: AnalyzeParams;
   GENERATE: Omit<GenParams, 'lastDraw'>;
-  RANK: { tickets: Ticket[] };
+  /** Without `diversity` the result is one `RankResult` per input ticket. With it, a diverse Top-N whose entries carry `index`. */
+  RANK: { tickets: Ticket[]; diversity?: DiversityParams };
   EVER_WON: EverWonParams;
   BACKTEST: BacktestParams;
   MONTE_CARLO: MonteCarloParams;
@@ -38,7 +39,7 @@ export interface ResultMap {
   INIT: { n: number };
   ANALYZE: AnalysisResult;
   GENERATE: GenResult;
-  RANK: RankResult[];
+  RANK: RankResult[] | DiverseRank[];
   EVER_WON: EverWonResult;
   BACKTEST: BacktestResult;
   MONTE_CARLO: MonteCarloResult;

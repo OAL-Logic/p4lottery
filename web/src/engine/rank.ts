@@ -116,3 +116,79 @@ export function* rankTicketsSteps(
   }
   return out;
 }
+
+export interface DiversityParams {
+  /** Prune a ticket that shares `>= maxShared` main-pool numbers with a kept ticket (Python `same_number_reduction`). */
+  maxShared: number;
+  /** Optional: also prune a ticket whose main-pool Jaccard index with a kept ticket is `>= maxJaccard`. */
+  maxJaccard?: number;
+  /** Keep at most this many tickets. */
+  topN: number;
+}
+
+/** A kept ticket: its rank result plus its position in the input list. */
+export type DiverseRank = RankResult & { index: number };
+
+/** Stable identity of a ticket: every pool (sorted) and every attribute. Equal keys are the same bet. */
+export function ticketKey(t: Ticket): string {
+  const pools = t.pools.map((p) => [...p].sort((x, y) => x - y).join(',')).join('|');
+  const attrs = t.attributes
+    ? JSON.stringify(
+        Object.keys(t.attributes)
+          .sort()
+          .map((k) => [k, t.attributes![k]]),
+      )
+    : '';
+  return `${pools}#${attrs}`;
+}
+
+/**
+ * Deduplicate and prune ranked tickets to a diverse Top-N.
+ * Tickets are deduplicated (all pools and attributes), ordered by score descending (unscored last,
+ * ties by input index), then chosen greedily. The overlap rule uses `pools[0]` only and matches
+ * Python `same_number_reduction`: drop when `shared >= maxShared`.
+ * `ranks[i]` must describe `tickets[i]`.
+ */
+export function* diversifyRanked(
+  tickets: readonly Ticket[],
+  ranks: readonly RankResult[],
+  diversity: DiversityParams,
+): Steps<DiverseRank[]> {
+  const seen = new Set<string>();
+  const unique: number[] = [];
+  for (let i = 0; i < tickets.length; i++) {
+    if ((i & 255) === 255) yield;
+    const key = ticketKey(tickets[i]!);
+    if (seen.has(key)) continue;
+    seen.add(key);
+    unique.push(i);
+  }
+  const scoreOf = (i: number) => ranks[i]?.score ?? Number.NEGATIVE_INFINITY;
+  unique.sort((x, y) => {
+    const sx = scoreOf(x);
+    const sy = scoreOf(y);
+    return sx === sy ? x - y : sy > sx ? 1 : -1;
+  });
+  const topN = Math.max(0, Math.floor(diversity.topN));
+  const out: DiverseRank[] = [];
+  const kept: Set<number>[] = [];
+  for (let c = 0; c < unique.length && out.length < topN; c++) {
+    if ((c & 63) === 63) yield;
+    const i = unique[c]!;
+    const cur = new Set(tickets[i]!.pools[0] ?? []);
+    let clash = false;
+    for (const other of kept) {
+      let shared = 0;
+      for (const v of cur) if (other.has(v)) shared++;
+      const union = cur.size + other.size - shared;
+      if (shared >= diversity.maxShared || (diversity.maxJaccard !== undefined && union > 0 && shared / union >= diversity.maxJaccard)) {
+        clash = true;
+        break;
+      }
+    }
+    if (clash) continue;
+    kept.push(cur);
+    out.push({ ...ranks[i]!, index: i });
+  }
+  return out;
+}

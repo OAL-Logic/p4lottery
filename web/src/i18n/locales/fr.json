@@ -149,6 +149,13 @@
     "survive": "Environ {{pct}} des tickets aléatoires passent ces filtres.",
     "allPruned": "Ces filtres ont éliminé tous les candidats. Assouplir un filtre ou retirer au sort ?",
     "relax": "Réinitialiser les filtres",
+    "maxShared": "Maximum de numéros communs",
+    "maxSharedHelp": "Écarte un billet qui partage ce nombre de numéros avec un billet mieux noté.",
+    "maxSharedClamp": "Les numéros fixes figurent dans chaque billet ; la limite passe donc à {{n}}.",
+    "diverseNote": "{{kept}} candidats affichés sur {{total}} après suppression des doublons et des chevauchements élevés.",
+    "recommendedKey": "Appuyez sur R pour appliquer la plage recommandée.",
+    "rangeMin": "{{name}} : minimum",
+    "rangeMax": "{{name}} : maximum",
     "score": "Conformité",
     "scoreNote": "Une description de 0 à 100 de la typicité d'un ticket face à l'historique. Elle ne change pas sa probabilité de sortie.",
     "pillar": {

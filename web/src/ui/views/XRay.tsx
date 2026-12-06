@@ -1,16 +1,57 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { canMirror, mirrorTicket, type Ticket } from '../../contracts';
 import { encodeUrlPack } from '../../storage';
 import type { GenResult } from '../../engine/generate';
-import type { RankResult, Msg } from '../../engine/rank';
+import type { DiverseRank, RankResult, Msg } from '../../engine/rank';
+import type { ParamsMap, ResultMap } from '../../worker/protocol';
 import { useGame } from '../GameContext';
-import { Ball, BarChart, Card, HonestyNotice, PickGrid, PrintSlips, type PickState } from '../components';
+import { Ball, Card, HonestyNotice, PickGrid, PrintSlips, RangeSlider, isRecommendKey, type PickState } from '../components';
 import { useOdds } from './hooks';
 import css from '../ui.module.css';
 
 type FilterKey = 'sum' | 'odd' | 'span' | 'ac' | 'consecutive' | 'repeats' | 'digit';
 const FILTERS: FilterKey[] = ['sum', 'odd', 'span', 'ac', 'consecutive', 'repeats', 'digit'];
+
+/** Candidates drawn per kept ticket, so the diversity pruning has room to choose. */
+export const OVERSAMPLE = 5;
+export const MAX_CANDIDATES = 200;
+
+/** Default overlap limit: prune tickets that share about three quarters of their numbers. */
+export const defaultMaxShared = (pickCount: number) => Math.min(pickCount, Math.max(2, Math.round(pickCount * 0.75)));
+
+/** Fixed numbers sit in every ticket, so the limit must stay above their count or the set collapses to one ticket. */
+export const effectiveMaxShared = (wanted: number, fixedCount: number) => Math.max(wanted, fixedCount + 1);
+
+/** The two calls `runGenerate` makes. `RpcClient` satisfies it; a test can pass a stub. */
+export interface GenerateRpc {
+  call<K extends 'GENERATE' | 'RANK'>(kind: K, params: ParamsMap[K]): { promise: Promise<ResultMap[K]> };
+}
+
+export interface GenerateOutcome {
+  res: GenResult;
+  /** The diverse Top-N, in rank order. */
+  tickets: Ticket[];
+  /** One entry per kept ticket, aligned with `tickets`. */
+  ranks: DiverseRank[];
+  /** Number of candidates drawn before pruning. */
+  candidates: number;
+}
+
+/**
+ * Draw `count * OVERSAMPLE` candidates (at most `MAX_CANDIDATES`), then ask `RANK` for a diverse Top-N.
+ * With no candidate it skips `RANK` and returns empty lists.
+ */
+export async function runGenerate(
+  rpc: GenerateRpc,
+  input: { gen: Omit<ParamsMap['GENERATE'], 'count'>; count: number; sharedLimit: number },
+): Promise<GenerateOutcome> {
+  const { gen, count, sharedLimit } = input;
+  const res = await rpc.call('GENERATE', { ...gen, count: Math.min(MAX_CANDIDATES, count * OVERSAMPLE) }).promise;
+  if (!res.tickets.length) return { res, tickets: [], ranks: [], candidates: 0 };
+  const ranks = (await rpc.call('RANK', { tickets: res.tickets, diversity: { maxShared: sharedLimit, topN: count } }).promise) as DiverseRank[];
+  return { res, tickets: ranks.map((r) => res.tickets[r.index]!), ranks, candidates: res.tickets.length };
+}
 
 export function useStates() {
   const [states, setStates] = useState<Record<number, PickState>>({});
@@ -34,29 +75,63 @@ export default function XRay() {
   const [enabled, setEnabled] = useState<Partial<Record<FilterKey, boolean>>>({});
   const [result, setResult] = useState<GenResult | null>(null);
   const [ranks, setRanks] = useState<RankResult[]>([]);
+  const [candidates, setCandidates] = useState(0);
+  const [maxSharedInput, setMaxSharedInput] = useState<number | null>(null);
   const [heat, setHeat] = useState(false);
   const [msg, setMsg] = useState('');
+  const genSeqRef = useRef(0);
   const d = rules.mainPool.drawCount;
   const canRecommend = pickCount === d;
+  const size = a?.pools[0]?.size ?? rules.mainPool.max - rules.mainPool.min + 1;
 
-  useEffect(() => setPickCount(rules.mainPool.minPick), [rules.slug, rules.mainPool.minPick]);
+  useEffect(() => {
+    genSeqRef.current++;
+    setPickCount(rules.mainPool.minPick);
+    setMaxSharedInput(null);
+    setBounds({});
+    setEnabled({});
+    setResult(null);
+    setRanks([]);
+    setCandidates(0);
+  }, [rules.slug, rules.mainPool.minPick]);
 
   const domain = (k: FilterKey): [number, number] => {
     const h = a?.hist[k];
     return h ? [h.lo, h.hi] : [0, d];
   };
+  const fixedCount = main.list('fixed').length;
+  const avail = Math.max(0, size - main.list('excluded').length);
+  // keep default above the pigeonhole overlap floor (e.g. Lotofacil 20/25), and re-clamp stored values to pickCount
+  const defaultShared = Math.min(pickCount, Math.max(defaultMaxShared(pickCount), 2 * pickCount - avail + 1));
+  const wantedShared = Math.max(1, Math.min(pickCount, maxSharedInput ?? defaultShared));
+  const sharedLimit = effectiveMaxShared(wantedShared, Math.min(fixedCount, pickCount));
   const recommend = () => {
-    if (!a || !canRecommend) return;
+    if (!a || !canRecommend || a.observations === 0) return;
     const nb: Partial<Record<FilterKey, [number, number]>> = {};
     const en: Partial<Record<FilterKey, boolean>> = {};
     for (const k of FILTERS) {
       if (k === 'repeats' && a.observations < 2) continue;
+      if (!Number.isFinite(a.bands[k].p10) || !Number.isFinite(a.bands[k].p90)) continue;
       nb[k] = [Math.floor(a.bands[k].p10), Math.ceil(a.bands[k].p90)];
       en[k] = true;
     }
     setBounds(nb);
     setEnabled(en);
   };
+
+  // the `r` shortcut must see the latest closure without re-binding the window listener on every render
+  const recommendRef = useRef({ run: recommend, ready: false });
+  recommendRef.current = { run: recommend, ready: !!a && a.observations > 0 && canRecommend };
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.defaultPrevented || e.isComposing || document.querySelector('dialog[open]')) return;
+      if (!recommendRef.current.ready || !isRecommendKey(e)) return;
+      e.preventDefault();
+      recommendRef.current.run();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
 
   const filters = useMemo(() => {
     const f: Partial<Record<FilterKey, [number, number]>> = {};
@@ -66,28 +141,26 @@ export default function XRay() {
 
   const generate = async () => {
     if (!rpc) return;
+    const seq = ++genSeqRef.current;
     setMsg('');
     const bonusFixed = bonus.map((b) => b.list('fixed'));
     const bonusExcluded = bonus.map((b) => b.list('excluded'));
     const attributes = Object.keys(category).length ? category : undefined;
     try {
-      const res = await rpc.call('GENERATE', {
-        pickCount,
-        fixed: main.list('fixed'),
-        excluded: main.list('excluded'),
-        bonusFixed,
-        bonusExcluded,
-        filters,
+      const out = await runGenerate(rpc, {
+        gen: { pickCount, fixed: main.list('fixed'), excluded: main.list('excluded'), bonusFixed, bonusExcluded, filters, seed, attributes },
         count,
-        seed,
-        attributes,
-      }).promise;
-      setResult(res);
-      g.setTickets(res.tickets);
-      if (res.tickets.length) setRanks(await rpc.call('RANK', { tickets: res.tickets }).promise);
-      else setRanks([]);
+        sharedLimit,
+      });
+      if (seq !== genSeqRef.current) return;
+      setResult(out.res);
+      setRanks(out.ranks);
+      setCandidates(out.candidates);
+      g.setTickets(out.tickets);
     } catch (e) {
-      if ((e as { code?: string }).code !== 'CANCELLED') setMsg(String(e));
+      if (seq !== genSeqRef.current) return;
+      const code = (e as { code?: string }).code;
+      if (code !== 'CANCELLED' && code !== 'SUPERSEDED') setMsg(String(e));
     }
   };
 
@@ -123,7 +196,6 @@ export default function XRay() {
     };
   }, [heat, a, fmt]);
 
-  const size = a?.pools[0]?.size ?? rules.mainPool.max - rules.mainPool.min + 1;
   const oddsRow = odds?.find((r) => r.picks === pickCount) ?? odds?.[0];
   const zeroPad = rules.mainPool.zeroPad;
   const msgText = (m: Msg, kind: 'reasons' | 'warnings') => t(`xray.${kind}.${m.key}`, m.params ?? {});
@@ -162,33 +234,52 @@ export default function XRay() {
       </Card>
 
       <Card title={t('xray.filters')} actions={
-        <button type="button" className={css.btn} disabled={!canRecommend || !a} onClick={recommend}>
+        <button type="button" className={css.btn} disabled={!canRecommend || !a || a.observations === 0} onClick={recommend} aria-keyshortcuts="r">
           {t('xray.recommended')}
         </button>
       }>
         <HonestyNotice kind="equal" />
-        {!canRecommend ? <p className={`${css.small} ${css.muted}`}>{t('xray.recommendedNA', { n: d })}</p> : null}
+        {!canRecommend ? <p className={`${css.small} ${css.muted}`}>{t('xray.recommendedNA', { n: d })}</p> : a && a.observations > 0 ? <p className={`${css.small} ${css.muted}`}>{t('xray.recommendedKey')}</p> : null}
         <div className={css.grid}>
           {FILTERS.map((k) => {
             const h = a?.hist[k];
             if (!h) return null;
             const [lo, hi] = domain(k);
-            const bnd = bounds[k] ?? [lo, hi];
+            const raw = bounds[k] ?? [lo, hi];
+            const b0 = Math.max(lo, Math.min(hi, raw[0]));
+            const bnd: [number, number] = [b0, Math.max(b0, Math.min(hi, raw[1]))];
             const integer = k === 'odd' || k === 'ac' || k === 'consecutive' || k === 'repeats';
             const w = integer ? 1 : (h.hi - h.lo + 1) / h.bins.length;
             const labels = h.bins.map((_, i) => fmt.n(integer ? h.lo + i : Math.round(h.lo + i * w)));
+            const name = t(`dash.${k}`);
+            const hasRec = Number.isFinite(a.bands[k].p10) && Number.isFinite(a.bands[k].p90);
+            const rec: [number, number] | null = hasRec ? [Math.floor(a.bands[k].p10), Math.ceil(a.bands[k].p90)] : null;
+            const selected = enabled[k] ? h.bins.flatMap((_, i) => (h.lo + (i + 1) * w > bnd[0] && h.lo + i * w <= bnd[1] ? [i] : [])) : undefined;
             return (
               <div key={k} className={css.panel}>
                 <label className={css.row}>
                   <input type="checkbox" checked={!!enabled[k]} onChange={(e) => { setEnabled((x) => ({ ...x, [k]: e.target.checked })); setBounds((b) => ({ ...b, [k]: b[k] ?? [lo, hi] })); }} />
-                  <strong>{t(`dash.${k}`)}</strong>
+                  <strong>{name}</strong>
                 </label>
-                <BarChart title={t(`dash.${k}`)} desc={t('chart.band', { lo: fmt.n(bnd[0]), hi: fmt.n(bnd[1]) })} labels={labels} values={h.bins} fmt={fmt} band={[(bnd[0] - h.lo) / w, (bnd[1] - h.lo) / w + (integer ? 1 : 0)]} height={90} />
-                <div className={css.row}>
-                  <input aria-label={`${t(`dash.${k}`)} min`} type="range" min={lo} max={hi} value={bnd[0]} onChange={(e) => { const v = Math.min(Number(e.target.value), bnd[1]); setBounds((b) => ({ ...b, [k]: [v, bnd[1]] })); setEnabled((x) => ({ ...x, [k]: true })); }} />
-                  <input aria-label={`${t(`dash.${k}`)} max`} type="range" min={lo} max={hi} value={bnd[1]} onChange={(e) => { const v = Math.max(Number(e.target.value), bnd[0]); setBounds((b) => ({ ...b, [k]: [bnd[0], v] })); setEnabled((x) => ({ ...x, [k]: true })); }} />
-                  <span className={`${css.num} ${css.small}`}>{fmt.n(bnd[0])}–{fmt.n(bnd[1])}</span>
-                </div>
+                <RangeSlider
+                  title={name}
+                  desc={rec ? t('chart.band', { lo: fmt.n(rec[0]), hi: fmt.n(rec[1]) }) : name}
+                  labels={labels}
+                  values={h.bins}
+                  fmt={fmt}
+                  lo={lo}
+                  hi={hi}
+                  value={[bnd[0], bnd[1]]}
+                  band={rec ? [(rec[0] - h.lo) / w, (rec[1] + 1 - h.lo) / w] : undefined}
+                  highlight={selected}
+                  minLabel={t('xray.rangeMin', { name })}
+                  maxLabel={t('xray.rangeMax', { name })}
+                  onChange={(next) => {
+                    setBounds((b) => ({ ...b, [k]: next }));
+                    setEnabled((x) => ({ ...x, [k]: true }));
+                  }}
+                />
+                <span className={`${css.num} ${css.small}`}>{fmt.n(bnd[0])}–{fmt.n(bnd[1])}</span>
               </div>
             );
           })}
@@ -203,6 +294,10 @@ export default function XRay() {
             <input className={css.input} type="number" min={1} max={50} value={count} onChange={(e) => setCount(Math.max(1, Math.min(50, Number(e.target.value) || 1)))} />
           </label>
           <label className={css.field}>
+            <span className={css.label}>{t('xray.maxShared')}</span>
+            <input className={css.input} type="number" min={1} max={pickCount} value={wantedShared} aria-describedby="xray-maxshared-help" onChange={(e) => setMaxSharedInput(Math.max(1, Math.min(pickCount, Math.trunc(Number(e.target.value)) || 1)))} />
+          </label>
+          <label className={css.field}>
             <span className={css.label}>{t('xray.seed')}</span>
             <input className={css.input} type="number" value={seed} onChange={(e) => setSeed(Number(e.target.value) || 0)} />
           </label>
@@ -211,7 +306,12 @@ export default function XRay() {
           </button>
           <button type="button" className={css.btn} onClick={() => { setBounds({}); setEnabled({}); }}>{t('xray.relax')}</button>
         </div>
+        <p id="xray-maxshared-help" className={`${css.small} ${css.muted}`}>
+          {t('xray.maxSharedHelp')}
+          {sharedLimit !== wantedShared ? <> <span data-testid="maxshared-clamp">{t('xray.maxSharedClamp', { n: sharedLimit })}</span></> : null}
+        </p>
         {result ? <p className={`${css.small} ${css.muted}`}>{t('xray.survive', { pct: fmt.pct(result.survivalRate, 1) })}</p> : null}
+        {candidates > 0 && g.tickets.length ? <p className={`${css.small} ${css.muted}`} data-testid="diverse-note">{t('xray.diverseNote', { kept: fmt.n(g.tickets.length), total: fmt.n(candidates) })}</p> : null}
         {result?.invalid ? <p role="alert">{t(`xray.${result.invalid}`)}</p> : null}
         {result && !result.tickets.length && !result.invalid ? (
           <div className={`${css.banner} ${css.bannerStale}`} role="status">
@@ -222,7 +322,7 @@ export default function XRay() {
         {msg ? <p role="status">{msg}</p> : null}
       </Card>
 
-      {result?.tickets.map((tk: Ticket, i) => {
+      {g.tickets.map((tk: Ticket, i) => {
         const r = ranks[i];
         return (
           <article key={i} className={css.xray} aria-label={`${t('print.ticket', { n: i + 1 })}`}>
@@ -274,7 +374,15 @@ export default function XRay() {
           <button type="button" className={css.btn} onClick={() => g.setView('wheels')}>{t('xray.wheelThese')}</button>
           <button type="button" className={css.btn} onClick={() => window.print()}>{t('vault.print')}</button>
           {canMirror(rules) ? (
-            <button type="button" className={css.btn} onClick={() => g.setTickets([...g.tickets, ...g.tickets.map((tk) => mirrorTicket(rules, tk))])}>
+            <button
+              type="button"
+              className={css.btn}
+              onClick={() => {
+                g.setTickets([...g.tickets, ...g.tickets.map((tk) => mirrorTicket(rules, tk))]);
+                setRanks((rs) => [...rs, ...rs]);
+                setCandidates(0);
+              }}
+            >
               {t('xray.mirror')}
             </button>
           ) : null}

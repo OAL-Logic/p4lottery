@@ -114,11 +114,14 @@ function ChartFrame({
   tableOpen = false,
   scroll = false,
   maxWidth,
+  overlay,
   children,
 }: {
   title: string;
   desc: string;
   viewBox: string;
+  /** Interactive layer stacked over the svg (for example the thumbs of a `RangeSlider`). */
+  overlay?: ReactNode;
   /** Wrap the svg in a keyboard-focusable horizontal scroll region so small screens keep readable text. */
   scroll?: boolean;
   /** Cap the SVG's rendered width so compact grids do not stretch across wide cards. */
@@ -151,7 +154,19 @@ function ChartFrame({
     <figure style={{ margin: 0 }}>
       {scroll ? (
         <div className={css.chartScroll} tabIndex={0} role="region" aria-label={title}>
+          {overlay ? (
+            <div className={css.chartOverlay} style={vbWidth ? { minInlineSize: vbWidth } : undefined}>
+              {svg}
+              {overlay}
+            </div>
+          ) : (
+            svg
+          )}
+        </div>
+      ) : overlay ? (
+        <div className={css.chartOverlay}>
           {svg}
+          {overlay}
         </div>
       ) : (
         svg
@@ -190,6 +205,10 @@ function ChartFrame({
   );
 }
 
+/** `BarChart` plot margins in svg units. Extra bottom margin with `overlay` keeps x-axis ticks clear of 24px thumbs. */
+const BAR_CHART_MARGIN = { l: 4, r: 4, t: 8, b: 22 } as const;
+const BAR_CHART_OVERLAY_B = 34;
+
 export function BarChart({
   title,
   desc,
@@ -206,9 +225,12 @@ export function BarChart({
   head,
   height = 130,
   tableOpen,
+  overlay,
 }: {
   title: string;
   desc: string;
+  /** Interactive layer stacked over the chart. */
+  overlay?: ReactNode;
   /** Categorical x labels (already localised text). Overrides `xs`. */
   labels?: string[];
   /** Typed x values, formatted through `formatUnit(fmt, xUnit, x, pad)`. Defaults to the bar index. */
@@ -233,7 +255,8 @@ export function BarChart({
   const max = Math.max(yUnit === 'percent' ? 1e-9 : 1, ...values, yUnit === 'count' ? Math.ceil(reference ?? 0) : (reference ?? 0));
   const W = Math.max(320, n * 14);
   const H = height;
-  const m = { l: 4, r: 4, t: 8, b: 22 };
+  const m = BAR_CHART_MARGIN;
+  const mb = overlay ? BAR_CHART_OVERLAY_B : m.b;
   const bw = (W - m.l - m.r) / Math.max(1, n);
   const step = Math.max(1, Math.ceil(n / 12));
   const hl = new Set(highlight ?? []);
@@ -241,23 +264,23 @@ export function BarChart({
   const yText = (v: number) => formatUnit(fmt, yUnit, v);
   // a fractional reference (an expected count) keeps one decimal in the tick and the table row
   const refText = (v: number) => (yUnit === 'count' ? fmt.n(v, { maximumFractionDigits: 1 }) : yText(v));
-  const yOf = (v: number) => H - m.b - ((H - m.b - m.t) * v) / max;
+  const yOf = (v: number) => H - mb - ((H - mb - m.t) * v) / max;
   const rows: string[][] = values.map((v, i) => [xLabel(i), yText(v)]);
   if (reference !== undefined) rows.push([t('chart.reference'), refText(reference)]);
   return (
-    <ChartFrame title={title} desc={desc} viewBox={`0 0 ${W} ${H}`} head={head ?? [t('chart.number'), t('chart.count')]} rows={rows} tableOpen={tableOpen} scroll={n > 30}>
-      <line className={css.gridLine} x1={m.l} x2={W - m.r} y1={H - m.b} y2={H - m.b} />
+    <ChartFrame title={title} desc={desc} viewBox={`0 0 ${W} ${H}`} head={head ?? [t('chart.number'), t('chart.count')]} rows={rows} tableOpen={tableOpen} scroll={n > 30} overlay={overlay}>
+      <line className={css.gridLine} x1={m.l} x2={W - m.r} y1={H - mb} y2={H - mb} />
       <line className={css.gridLine} x1={m.l} x2={W - m.r} y1={m.t} y2={m.t} />
       {band ? (
         <>
-          <rect className={css.band} x={m.l + band[0] * bw} y={m.t} width={Math.max(2, (band[1] - band[0]) * bw)} height={H - m.b - m.t} />
-          <line className={css.bandEdge} x1={m.l + band[0] * bw} x2={m.l + band[0] * bw} y1={m.t} y2={H - m.b} />
-          <line className={css.bandEdge} x1={m.l + band[1] * bw} x2={m.l + band[1] * bw} y1={m.t} y2={H - m.b} />
+          <rect className={css.band} x={m.l + band[0] * bw} y={m.t} width={Math.max(2, (band[1] - band[0]) * bw)} height={H - mb - m.t} />
+          <line className={css.bandEdge} x1={m.l + band[0] * bw} x2={m.l + band[0] * bw} y1={m.t} y2={H - mb} />
+          <line className={css.bandEdge} x1={m.l + band[1] * bw} x2={m.l + band[1] * bw} y1={m.t} y2={H - mb} />
         </>
       ) : null}
       {values.map((v, i) => {
-        const h = ((H - m.b - m.t) * v) / max;
-        return <rect key={i} className={hl.has(i) ? css.barHi : css.barFill} x={m.l + i * bw + 1} y={H - m.b - h} width={Math.max(1, bw - 2)} height={h} />;
+        const h = ((H - mb - m.t) * v) / max;
+        return <rect key={i} className={hl.has(i) ? css.barHi : css.barFill} x={m.l + i * bw + 1} y={H - mb - h} width={Math.max(1, bw - 2)} height={h} />;
       })}
       {reference !== undefined ? <line className={css.refLine} x1={m.l} x2={W - m.r} y1={yOf(reference)} y2={yOf(reference)} /> : null}
       {values.map((_, i) =>
@@ -277,6 +300,116 @@ export function BarChart({
       ) : null}
     </ChartFrame>
   );
+}
+
+/**
+ * Move one thumb of a range pair. The result is always ordered: the minimum thumb stops at the
+ * maximum value and the maximum thumb stops at the minimum value, so the thumbs never cross.
+ */
+export function clampRange(thumb: 'min' | 'max', v: number, pair: [number, number]): [number, number] {
+  if (!Number.isFinite(v)) return pair;
+  return thumb === 'min' ? [Math.min(v, pair[1]), pair[1]] : [pair[0], Math.max(v, pair[0])];
+}
+
+/**
+ * Dual-thumb range control laid over an empirical histogram.
+ * The histogram carries the p10-p90 recommended band (`band`, in bar-index units).
+ * Two native range inputs sit on the chart baseline, so arrow keys, Home and End work on each thumb.
+ * `onChange` always receives an ordered pair inside `[lo, hi]`.
+ */
+export function RangeSlider({
+  title,
+  desc,
+  labels,
+  values,
+  fmt,
+  lo,
+  hi,
+  value,
+  onChange,
+  band,
+  highlight,
+  minLabel,
+  maxLabel,
+  height = 102,
+}: {
+  title: string;
+  desc: string;
+  labels: string[];
+  values: number[];
+  fmt: Formatter;
+  lo: number;
+  hi: number;
+  value: [number, number];
+  onChange: (next: [number, number]) => void;
+  band?: [number, number];
+  highlight?: number[];
+  minLabel: string;
+  maxLabel: string;
+  height?: number;
+}) {
+  const clamp = (x: number) => (Number.isFinite(x) ? Math.max(lo, Math.min(hi, x)) : lo);
+  const c0 = clamp(value[0]);
+  const cur: [number, number] = [c0, Math.max(c0, clamp(value[1]))];
+  // when both thumbs sit on the right half the minimum thumb goes on top, so it can still move left
+  const minOnTop = cur[0] >= (lo + hi) / 2;
+  return (
+    <BarChart
+      title={title}
+      desc={desc}
+      labels={labels}
+      values={values}
+      fmt={fmt}
+      band={band}
+      highlight={highlight}
+      height={height}
+      overlay={
+        <div className={css.rangeStack} dir="ltr" data-testid="range-slider" style={{ insetBlockEnd: `${(BAR_CHART_OVERLAY_B / height) * 100}%` }}>
+          <input
+            type="range"
+            className={`${css.rangeInput} ${minOnTop ? css.rangeTop : ''}`}
+            aria-label={minLabel}
+            aria-valuetext={fmt.n(cur[0])}
+            min={lo}
+            max={hi}
+            value={cur[0]}
+            onChange={(e) => onChange(clampRange('min', clamp(Number(e.target.value)), cur))}
+          />
+          <input
+            type="range"
+            className={css.rangeInput}
+            aria-label={maxLabel}
+            aria-valuetext={fmt.n(cur[1])}
+            min={lo}
+            max={hi}
+            value={cur[1]}
+            onChange={(e) => onChange(clampRange('max', clamp(Number(e.target.value)), cur))}
+          />
+        </div>
+      }
+    />
+  );
+}
+
+/** Key event fields that `isRecommendKey` reads. A DOM `KeyboardEvent` satisfies it. */
+export interface RecommendKeyEvent {
+  key: string;
+  ctrlKey?: boolean;
+  metaKey?: boolean;
+  altKey?: boolean;
+  shiftKey?: boolean;
+  /** A DOM `EventTarget` or a plain `{ tagName, isContentEditable }` object. */
+  target?: object | null;
+}
+
+/** True for a plain `r` press outside any editable element. The `Recommended` shortcut uses it. */
+export function isRecommendKey(e: RecommendKeyEvent): boolean {
+  if (typeof e.key !== 'string' || e.key.toLowerCase() !== 'r') return false;
+  if (e.ctrlKey || e.metaKey || e.altKey || e.shiftKey) return false;
+  const el = (e.target ?? {}) as { tagName?: string; isContentEditable?: boolean };
+  const tag = el.tagName?.toUpperCase();
+  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return false;
+  return !el.isContentEditable;
 }
 
 /** Board-shaped heatmap: one SVG cell per number. Each cell pairs a fill with a level glyph, the number and its value. */
