@@ -1,6 +1,10 @@
-# Story 5.3: Extended ML Hub (XGBoost/LightGBM/CatBoost)
+---
+ticket: 3
+status: done
+type: feature
+---
 
-Status: done
+# Story 5.3: Extended ML Hub (XGBoost/LightGBM/CatBoost)
 
 ## Story
 
@@ -73,3 +77,24 @@ gemini-2.0-flash-exp
 - `engine/strategies/__init__.py` (MODIFIED)
 - `pyproject.toml` (MODIFIED)
 - `tests/test_strategy_ml_regressor.py` (NEW)
+
+## Criteria from epics.md
+
+**Technical Grounding**: Ported from `ml_models.py`.
+```python
+# LottoProphet Pattern: Multi-Regressor Ensemble
+MODEL_TYPES = {
+    'random_forest': 'random forest',
+    'xgboost': 'XGBoost',
+    'gbdt': 'gradient boosted tree',
+    'ensemble': 'integrated model'
+}
+# Supports optional: lightgbm, catboost
+```
+**User Value**: Superior predictive lift via high-performance gradient boosting ensembles.
+
+**Acceptance Criteria:**
+- **Given** sliding-window features (frequency, gap, trend)
+- **When** the ML Regressor hub is trained
+- **Then** it must optimize parameters for XGBoost, LightGBM, and CatBoost
+- **And** store the serialized models in `data/model_cache/`.

@@ -1,8 +1,9 @@
 ---
+ticket: 3
+status: done
 title: 'Story 4.3: Swarm-based Kelly Optimizer'
 type: 'feature'
 created: '2026-11-12'
-status: 'done'
 baseline_revision: 'b21bd8d97b7b0c25255c0571fa1cde52042a7106'
 review_loop_iteration: 0
 followup_review_recommended: false
@@ -141,3 +142,16 @@ Status: done
 **Verification:** `pytest tests/test_swarm_kelly.py` passed (16). `bun test` on kelly, vault-balance-store and replay-store tests passed (12).
 
 **Residual risks:** The panel was not rendered in a live app. A pre-existing test run deletes `data/.last_fetch_megasena`; it was restored and is not part of this change. No operator actions are owed.
+
+## Criteria from epics.md
+
+As a **Strategic Player**,
+I want mathematically optimal bet sizing to maximize long-term wealth growth,
+So that I can leverage the swarm's confidence without over-exposing my bankroll.
+
+**Acceptance Criteria:**
+
+**Given** a consensus prediction from the MARL swarm
+**When** the swarm confidence exceeds the baseline threshold
+**Then** the system must calculate the optimal fractional bet size based on the user's vault balance
+**And** display this as a "Confidence Leverage" signal in the dashboard.

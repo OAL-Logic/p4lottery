@@ -1,8 +1,9 @@
 ---
+ticket: 4
+status: done
 title: 'Story 3.4: Automated Agent Hibernation'
 type: 'feature'
 created: '2026-11-08'
-status: done
 baseline_revision: '1f6e1077545aded5c4b4fa4c6803bf1b8f33e433'
 review_loop_iteration: 0
 followup_review_recommended: false
@@ -141,3 +142,16 @@ Status: done
 **Verification:** `python3 -m pytest tests/test_swarm_hibernation.py tests/test_swarm_cluster.py tests/test_swarm_manifold.py tests/test_fringe_swarm.py -q` -- 44 passed. The Ray path was tested only with a fake `ray` module.
 
 **Residual risks:** No producer feeds per-agent lift in the running engine; the ledger is a plain JSONL file until Story 4.1 provides the real Forensic Ledger. No human-only actions are owed, so the status is `done`, not `awaiting-operator`.
+
+## Criteria from epics.md
+
+As a **System Architect**,
+I want to automatically silence "noisy" or underperforming agents,
+So that the system maintains a high signal-to-noise ratio during consensus.
+
+**Acceptance Criteria:**
+
+**Given** a rolling 50-draw audit window
+**When** an agent's "Lift over Random" falls below the statistical threshold
+**Then** the system must automatically hibernate that agent from the active swarm
+**And** log the hibernation event and rationale in the Forensic Ledger.

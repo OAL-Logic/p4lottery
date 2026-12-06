@@ -1,8 +1,9 @@
 ---
+ticket: 4
+status: done
 title: 'Story 6.4: Build-time 56-route SSG pre-rendering and zero-bloat GitHub Pages CI/CD'
 type: 'feature'
 created: '2026-12-04'
-status: done
 operator_actions:
   - "Push main to GitHub so the updated Web Edition - GitHub Pages workflow and the ingest script reach the default branch."
   - "In repository Settings > Pages, set Source to GitHub Actions (not Deploy from a branch)."
@@ -210,3 +211,16 @@ Confirmed 2026-12-05: the external actions this story owed were carried out.
 - Open the deployed site and confirm /, one /<locale>/ hub and one /<locale>/<game>/ route return HTTP 200 at the published base URL.
 
 _Appended by the bmad-loop orchestrator (`bmad-loop confirm`, #335): a human confirmed these external actions out of band, and the story was advanced from `awaiting-operator` to `done`._
+
+## Criteria from epics.md
+
+As a user discovering the app via search or sharing a localized game link,
+I want every localized hub and game URL to return HTTP 200 with localized metadata, tiered offline caching, and zero-bloat GitHub Pages deployment,
+So that deep links work reliably on root or `/<repo>/` paths, search engines index every locale, and daily data updates never bloat the repository.
+
+**Acceptance Criteria:**
+- **Given** the 5 launch locales (`en-US`, `pt-BR`, `es`, `fr`, `de`) and 10 launch adapters
+- **When** `npm run build` executes in `web/`
+- **Then** a zero-extra-framework Vite 8 SSR (`vite build --ssr`) + `react-dom/server` prerender script in `web/src/ssg/` emits **56** real pre-rendered `index.html` files — `/` (site root locale chooser/redirect), 5 `/<locale>/` locale hubs, and 50 `/<locale>/<game>/index.html` routes (using `<cc>-<game>` slugs via `toUrlSlug()`) — with localized `<title>`, `<meta name="description">`, `hreflang` alternates, `<html lang="..." dir="ltr|rtl">`, `import.meta.env.BASE_URL` resolution for root and `/<repo>/` project-site paths, `?view=<tool>` query routing (reserving `window.location.hash` exclusively for `#v1=`), and deterministic `dashboard` hydration before client-only `?view=`/`#v1=` activation (zero `404.html` redirect hacks and zero `HashRouter` URLs per `AD-5`)
+- **And** `vite-plugin-pwa@2.0.0` enforces tiered caching (`AD-6`): `Precache` only the shared JS/CSS app shell, self-hosted `.woff2` fonts, and `DrawRulesV1`; `NetworkFirst` (falling back to cache/Dexie) for mutable draw snapshots; `CacheFirst` for immutable versioned `CoveringDesignV1` tables; plus a non-disruptive SW update prompt
+- **And** the GitHub Actions workflow deploys via `actions/configure-pages` → `actions/upload-pages-artifact` (`retention-days: 1`) → `actions/deploy-pages`, ingesting snapshots at CI build time from the locked **single-commit force-pushed orphan `data` branch** into `web/public/data/` (never browser-fetched from GitHub Releases) with `workflow_dispatch` support, initial artifact `< 50 MB`, and total published site size `< 1 GB`.

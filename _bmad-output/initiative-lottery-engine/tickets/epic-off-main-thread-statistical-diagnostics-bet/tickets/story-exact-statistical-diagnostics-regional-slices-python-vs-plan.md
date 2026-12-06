@@ -1,8 +1,9 @@
 ---
+ticket: 2
+status: done
 title: 'Story 7.2: Exact statistical diagnostics, regional slices and Python-vs-TS golden-master parity CI'
 type: 'feature'
 created: '2026-12-05'
-status: 'done'
 baseline_revision: '76c087fe78a4724f0b6fc9302627507d752e3d8e'
 review_loop_iteration: 0
 followup_review_recommended: false
@@ -230,3 +231,14 @@ Status: done
 - `parity-runner.test.ts` runs `node --experimental-strip-types` locally; CI Node 22.x behaviour is validated on push in the `web-edition` workflow.
 - Older-tag Dexie analysis rows stay in IndexedDB until the next dataset revision bump.
 
+## Criteria from epics.md
+
+As a data-minded user comparing web results against `./p4lottery` CLI/Desktop,
+I want mathematically exact uniformity tests, delay Z-scores, cycle tracking, co-occurrence tables, and regional slices that match Python outputs,
+So that I can trust every metric across any lottery archetype without silent numerical drift.
+
+**Acceptance Criteria:**
+- **Given** a loaded draw archive (`DrawOutcome[]`/`pools[][]`) and `DrawRulesV1` for any supported game
+- **When** `ANALYZE` runs in the Worker (cached in Dexie's `analyses` store keyed by `(gameSlug, datasetRevision)` and invalidated on revision bumps per `AD-7`)
+- **Then** it computes exact upper-tail $\chi^2$ p-values (Lanczos `lnGamma` + regularized incomplete gamma), per-number delay/gap Z-scores, p10–p90 bands, 5-bucket cycle-stage fresh-share, depth-capped co-occurrence tables (pairs/triples/quads), and regional slices (US `matrixEras[]` cutoff defaulting to `eraScope: 'active'`, EU day-of-week splits & `20/50/100/All` rolling windows, Asia AC value/span/digit-root sums)
+- **And** `vitest` and `web/scripts/run-parity-ci.ts` assert `<= 1e-9` golden-master parity against Python `parity-fixture.v1.json` across `br/mega-sena`, `br/lotofacil`, `us/powerball`, and `br/lotomania` for deterministic pipelines (`ANALYZE`, `RANK`, `EVER_WON`, deterministic `BACKTEST`, and `BigInt`/log-gamma hypergeometric odds), while stochastic pipelines (`GENERATE`, `MONTE_CARLO`) validate parity via a shared deterministic `SplitMix64` PRNG or bounded statistical convergence tolerances (`AD-3`).

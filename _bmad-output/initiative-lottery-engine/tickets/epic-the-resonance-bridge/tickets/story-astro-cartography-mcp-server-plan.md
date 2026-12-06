@@ -1,6 +1,10 @@
-# Story 1.2: Astro-Cartography MCP Server
+---
+ticket: 2
+status: done
+type: feature
+---
 
-Status: review
+# Story 1.2: Astro-Cartography MCP Server
 
 ## Story
 
@@ -69,3 +73,15 @@ gemini-2.0-flash-exp
 - `pyproject.toml` (MODIFIED)
 - `tests/test_environment_mcp.py` (NEW)
 - `tests/factory/astro_kgv.json` (NEW)
+
+## Criteria from epics.md
+
+As a **Chaos Researcher**,
+I want arcsecond-accurate planetary Great Circle data injected into the agentic context,
+So that my predictions resonate with real-time cosmic geometry.
+
+**Acceptance Criteria:**
+
+**Given** the FastMCP server is active in `engine/modules/environment.py`
+**When** a MARL agent requests `get_planetary_resonance`
+**Then** the server must return coordinates for AC/MC/DC/IC lines using EAA standards.

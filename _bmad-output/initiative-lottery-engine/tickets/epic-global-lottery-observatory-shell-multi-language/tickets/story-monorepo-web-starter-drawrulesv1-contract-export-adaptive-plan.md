@@ -1,8 +1,9 @@
 ---
+ticket: 1
+status: done
 title: 'Story 6.1: Monorepo web/ starter, DrawRulesV1 contract export and adaptive Observatory tokens'
 type: 'feature'
 created: '2026-12-04'
-status: 'done'
 baseline_revision: '9eec89f4c3b8972e4dbae9c1dc52223d227bf98e'
 review_loop_iteration: 0
 followup_review_recommended: false
@@ -223,3 +224,16 @@ This follow-up pass closed four verification gaps. It made no change to app beha
 - `toUrlSlug` throws. Future callers that pass user-supplied slugs must check with `isGameSlug` first.
 - `validateDrawRules` checks structure only. Story 6.3 must extend it before it validates user imports.
 - `sprint-status.yaml` has an uncommitted orchestrator change. It is not part of this commit, because the orchestrator owns that file.
+
+## Criteria from epics.md
+
+As a `p4lottery` user opening the web app,
+I want a fast, cleanly themed Observatory foundation backed by the exact same universal game rules as `./p4lottery`,
+So that every global lottery archetype loads accurately in Light or Dark mode with zero hardcoded pool limits or external font dependencies.
+
+**Acceptance Criteria:**
+- **Given** the `p4lottery` monorepo root (`AD-1`)
+- **When** the `web/` workspace is initialized with `node >= 22.12.0` (`npm`), `vite@8.4.0`, `react@19.3.1`, `react-dom@19.3.1`, `typescript@5.x` (strict mode), `vitest@4.x`, `react-i18next@18.0.3`, `i18next@27.2.10`, `dexie@4.4.7`, and `vite-plugin-pwa@2.0.0` (zero `comlink`, zero Pyodide in default bundle per `AD-9`)
+- **Then** `web/scripts/export-draw-rules.py` exports valid `DrawRulesV1` JSON for all 10 existing BR/US/EU adapters covering all 6 archetypes (including `br/lotomania` `00–99` $N=100$, `us/powerball` `5/69+1/26`, `br/dupla-sena` multi-draw, and `br/dia-de-sorte` categorical), and `web/src/contracts/` enforces `<cc>/<game>` as the sole canonical internal key while converting to/from `<cc>-<game>` URL segments and flat filenames exclusively via `toUrlSlug()` / `fromUrlSlug()` (matched against the registered adapter list, never blind regex)
+- **And** `web/src/styles/tokens.css` and CSS Modules (`*.module.css`) implement all `DESIGN.md` Light (`#FAF4EA`) and Dark (`#15121F`) tokens, self-hosted `.woff2` `Space Grotesk` / `Hanken Grotesk` / `JetBrains Mono` fonts (`tabular-nums`, strictly zero external font CDNs per `AD-10`), and CSS Logical Properties (`margin-inline-start`, `border-inline-start`)
+- **And** `web/` exposes no competing CLI utility, never embeds desktop Playwright dispatch, and passes `python3 scripts/check_no_pii.py`.

@@ -1,6 +1,10 @@
-# Story 2.3: The Distillation Waterfall UI
+---
+ticket: 3
+status: done
+type: feature
+---
 
-Status: done
+# Story 2.3: The Distillation Waterfall UI
 
 <!-- Note: Validation is optional. Run validate-create-story for quality check before dev-story. -->
 
@@ -114,3 +118,16 @@ gemini-2.5-pro
 ## Closure Note
 
 Closed 2026-12-05 without a formal code review. The story was implemented in the pre-loop manual BMAD flow (initial commit 590e349) and stayed in `review` status. All files in the File List exist and the code has survived later refactors. The bmad-loop orchestrator does not dispatch stories in `review` status.
+
+## Criteria from epics.md
+
+As a **Chaos Researcher**,
+I want to visualize the active learning progress of the quantum distillation,
+So that I can monitor the convergence of the quantum signal in real-time.
+
+**Acceptance Criteria:**
+
+**Given** a long-running QPU job from the Gateway
+**When** progress tokens are received by the UI
+**Then** the system must render a cascading hex-bit waterfall
+**And** the waterfall must "crystallize" into nodes in the 3D manifold as the job completes.

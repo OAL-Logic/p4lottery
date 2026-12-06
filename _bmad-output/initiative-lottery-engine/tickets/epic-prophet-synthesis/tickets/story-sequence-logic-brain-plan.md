@@ -1,6 +1,10 @@
-# Story 5.2: Sequence Logic Brain (LSTM-CRF)
+---
+ticket: 2
+status: done
+type: feature
+---
 
-Status: done
+# Story 5.2: Sequence Logic Brain (LSTM-CRF)
 
 ## Story
 
@@ -70,3 +74,22 @@ gemini-2.0-flash-exp
 - `pyproject.toml` (MODIFIED)
 - `tests/test_strategy_lstm_crf.py` (NEW)
 - `data/model_cache/` (NEW)
+
+## Criteria from epics.md
+
+**Technical Grounding**: Ported from `model.py`.
+```python
+# LottoProphet Pattern: Deep Sequence Labeling
+class LstmCRFModel(nn.Module):
+    def __init__(self, input_dim, hidden_dim, output_dim, output_seq_length):
+        self.lstm = nn.LSTM(input_dim, hidden_dim, batch_first=True)
+        self.fc = nn.Linear(hidden_dim, output_dim * output_seq_length)
+        self.crf = CRF(output_dim, batch_first=True)
+```
+**User Value**: Deep sequence modeling to ensure predicted tickets follow realistic dependency patterns.
+
+**Acceptance Criteria:**
+- **Given** a PyTorch environment
+- **When** the LSTM-CRF model is initialized
+- **Then** it must utilize a Bi-LSTM layer followed by a Conditional Random Field (CRF)
+- **And** achieve a sequence-labeling accuracy ≥ v10.0 baselines.

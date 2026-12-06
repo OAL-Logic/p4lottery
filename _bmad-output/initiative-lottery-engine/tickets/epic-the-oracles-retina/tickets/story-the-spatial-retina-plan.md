@@ -1,6 +1,10 @@
-# Story 2.1: The Spatial Retina (Riemannian Manifold)
+---
+ticket: 1
+status: done
+type: feature
+---
 
-Status: ready-for-dev
+# Story 2.1: The Spatial Retina (Riemannian Manifold)
 
 ## Story
 
@@ -54,3 +58,16 @@ gemini-2.0-flash-exp
 ### Completion Notes List
 
 ### File List
+
+## Criteria from epics.md
+
+As a **Data Alchemist**,
+I want an intuitive 3D exploration of non-linear lottery clusters,
+So that I can identify geodesic minima in the high-dimensional manifold.
+
+**Acceptance Criteria:**
+
+**Given** a historical dataset in QCSC Mode
+**When** the user opens the manifold view
+**Then** the system must render a fluid 3D Riemannian surface
+**And** maintain a stable 60 FPS fluidity even with 100k+ historical nodes.

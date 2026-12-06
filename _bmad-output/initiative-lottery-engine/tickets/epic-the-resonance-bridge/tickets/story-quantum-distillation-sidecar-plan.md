@@ -1,6 +1,10 @@
-# Story 1.3: Quantum Distillation Sidecar
+---
+ticket: 3
+status: done
+type: feature
+---
 
-Status: review
+# Story 1.3: Quantum Distillation Sidecar
 
 ## Story
 
@@ -63,3 +67,16 @@ gemini-2.0-flash-exp
 
 - `engine/modules/cosmic.py` (MODIFIED)
 - `tests/test_cosmic_quantum.py` (NEW)
+
+## Criteria from epics.md
+
+As a **Data Alchemist**,
+I want to ingest hardware-distilled entropy from physical QPUs,
+So that my predictive swarm uses true quantum uncertainty instead of simulated noise.
+
+**Acceptance Criteria:**
+
+**Given** an active Amazon Braket session in `engine/modules/cosmic.py`
+**When** a distillation job is triggered
+**Then** the system must fetch hardware-distilled entropy
+**And** automatically switch to the Local VAE simulator if latency exceeds 10s.

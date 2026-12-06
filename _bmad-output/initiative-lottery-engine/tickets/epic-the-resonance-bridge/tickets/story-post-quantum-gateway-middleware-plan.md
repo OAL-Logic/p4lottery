@@ -1,6 +1,10 @@
-# Story 1.1: Post-Quantum Gateway Middleware
+---
+ticket: 1
+status: done
+type: feature
+---
 
-Status: done
+# Story 1.1: Post-Quantum Gateway Middleware
 
 ## Story
 
@@ -88,3 +92,16 @@ ad for hybrid handshakes.
 - `gateway/main.go` (MODIFIED)
 - `gateway/go.mod` (MODIFIED)
 - `gateway/go.sum` (MODIFIED)
+
+## Criteria from epics.md
+
+As a **Strategic Custodian**,
+I want my predictive reasoning trajectories to be encrypted via post-quantum hybrid tunnels,
+So that my high-value assets remain secure from future decryption attacks.
+
+**Acceptance Criteria:**
+
+**Given** the Go Gateway is running
+**When** a client initiates a v11.0 session
+**Then** the gateway must negotiate a `X25519MLKEM768` hybrid handshake
+**And** all subsequent agent reasoning payloads must be 100% encrypted.

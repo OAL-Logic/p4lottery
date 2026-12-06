@@ -1,8 +1,9 @@
 ---
+ticket: 2
+status: done
 title: 'Story 6.2: Responsive Observatory PWA shell, global game switcher and 5-locale Intl/RTL navigation'
 type: 'feature'
 created: '2026-12-04'
-status: 'done'
 baseline_revision: 'fcc5dc4af74cdfcca517a1bb24521bccee61f542'
 review_loop_iteration: 0
 followup_review_recommended: false
@@ -167,3 +168,16 @@ No operator-only actions are in scope.
 - The drawer, focus return, breakpoints and dot shapes were not checked in a real browser. The tests use SSR markup, CSS text and a mocked dialog.
 - If the viewport grows past `1024px` while the drawer is open, the drawer stays open until the user closes it.
 - `aria-pressed` on the theme toggle does not follow a runtime OS theme change while the theme is `system`.
+
+## Criteria from epics.md
+
+As a global lottery player on desktop, tablet, or mobile,
+I want to switch seamlessly between any supported world lottery, language, tool view, and Light/Dark theme inside a responsive shell,
+So that numbers, currencies, dates, and layouts adapt accurately to my region and device without theme flicker or broken deep links.
+
+**Acceptance Criteria:**
+- **Given** a user visits any `/<locale>/<game>/` route (where `<game>` is the `<cc>-<game>` URL slug mapped via `fromUrlSlug()` to canonical `<cc>/<game>`)
+- **When** the Observatory shell renders across Desktop (`>= 1024px`), Tablet (`768–1023px`), and Mobile (`< 768px`)
+- **Then** `{components.pwa-topbar}` displays the Global Game Switcher (all 10 adapters grouped by country/vendor), 5-locale switcher (`en-US`, `pt-BR`, `es`, `fr`, `de` with `<html dir="ltr|rtl" lang="...">` plumbing), `{components.freshness-pill}`, and persisted Light/Dark toggle (`prefers-color-scheme` default, mirrored by `web/src/storage/` to `localStorage['p4_theme']` and read once by an inline pre-paint `<script>` in the SSG shell to prevent FOUC per `AD-7`)
+- **And** Desktop shows the `220px` sidebar, Tablet collapses it into a drawer, and Mobile shows `{components.pwa-bottom-nav}` (`Dashboard | X-Ray | Wheels | Vault`); all tool views (`dashboard` default, `xray`, `wheels`, `ever-won`, `odds`, `vault`, `settings`) route strictly via `?view=<tool>` query parameters (e.g., `/<locale>/<game>/?view=xray`), resolving all internal links and static asset fetches relative to `import.meta.env.BASE_URL` and reserving `window.location.hash` exclusively for `#v1=` `UrlPackPayloadV1` (`AD-5`)
+- **And** pre-rendered HTML hydrates deterministically on the default `dashboard` shell before activating non-default `?view=` or `#v1=` overlays inside a client-only boundary (`AD-5`), and all numbers, currencies, and dates format via native `Intl.NumberFormat`/`Intl.DateTimeFormat` while isolating specimen numerals in `dir="ltr"` spans, meeting WCAG 2.2 AA+ contrast and keyboard `Tab`/`Esc` focus rules.

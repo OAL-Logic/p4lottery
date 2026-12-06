@@ -1,6 +1,10 @@
-# Story 5.1: Game-Theoretic Expected Value Model
+---
+ticket: 1
+status: done
+type: feature
+---
 
-Status: done
+# Story 5.1: Game-Theoretic Expected Value Model
 
 ## Story
 
@@ -70,3 +74,24 @@ gemini-2.0-flash-exp
 - `engine/strategies/statistical/expected_value.py` (NEW)
 - `engine/strategies/__init__.py` (MODIFIED)
 - `tests/test_strategy_expected_value.py` (NEW)
+
+## Criteria from epics.md
+
+**Technical Grounding**: Ported from `expected_value_model.py`.
+```python
+# LottoProphet Pattern: Feature Valuation
+value_dict = {
+    'even_odd_ratio': {},  # Parity logic
+    'high_low_ratio': {},  # Magnitude logic
+    'sum_range': {},       # Arithmetic logic
+    'span_range': {},      # Spread logic
+    'sequence_pattern': {} # Succession logic
+}
+```
+**User Value**: Identify combinations that maximize the "Advantage Principle" based on historical structural ratios.
+
+**Acceptance Criteria:**
+- **Given** a historical dataset
+- **When** the Expected Value strategy is invoked
+- **Then** the system must calculate value scores for `even_odd_ratio`, `high_low_ratio`, and `sum_range`
+- **And** output a normalized combination value score [0.0, 1.0].

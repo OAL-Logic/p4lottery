@@ -1,8 +1,9 @@
 ---
+ticket: 3
+status: done
 title: 'Story 3.3: The Swarm Equalizer (Weighting UI)'
 type: 'feature'
 created: '2026-11-08'
-status: done
 baseline_revision: eaa79b7e3732fe1c5d0a178c00cf75eb24cbbc0d
 review_loop_iteration: 0
 followup_review_recommended: false
@@ -154,3 +155,16 @@ Status: done
 **Verification:** `bun test utils/__tests__/equalizer.test.ts utils/__tests__/manifold-telemetry.test.ts` -- 19 pass, 0 fail. `tsc` not run (TypeScript not installed in `app/`). Shader and sliders were not rendered or driven on screen.
 
 **Residual risks:** No producer feeds `consensusTickets` in the app; slider off-track drag behaviour unverified; zustand undeclared in `app/package.json` so the store test may run on a mock `create`.
+
+## Criteria from epics.md
+
+As a **Strategic Custodian**,
+I want to directly influence agentic consensus via a tactile interaction model,
+So that I can align the swarm with my own intuition or specific analytical focus.
+
+**Acceptance Criteria:**
+
+**Given** a live v11.0 orchestration session
+**When** a user adjusts an agent's weight slider in the `SwarmEqualizer`
+**Then** the system must immediately trigger a "Riemannian Ripple" color-wave in the 3D manifold
+**And** recalculate the consensus ticket scores in less than 100ms.

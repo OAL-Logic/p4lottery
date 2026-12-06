@@ -1,6 +1,10 @@
-# Story 5.5: Real-time Telemetry WebSocket
+---
+ticket: 5
+status: done
+type: feature
+---
 
-Status: done
+# Story 5.5: Real-time Telemetry WebSocket
 
 ## Story
 
@@ -75,3 +79,21 @@ gemini-2.0-flash-exp
 - `gateway/telemetry_hub_test.go` (NEW)
 - `tests/test_python_telemetry.py` (NEW)
 - `pyproject.toml` (MODIFIED)
+
+## Criteria from epics.md
+
+**Technical Grounding**: Ported from `thread_utils.py`.
+```python
+# LottoProphet Pattern: Non-blocking Log Emitting
+class LogEmitter(QObject):
+    new_log = pyqtSignal(str)
+    def emit_log(self, message):
+        self.new_log.emit(message)
+```
+**User Value**: Real-time feedback for long-running distillation and training jobs.
+
+**Acceptance Criteria:**
+- **Given** an active analytical job
+- **When** the Go Gateway emits a signal
+- **Then** the Desktop Client must render a live-scrolling monospaced log stream
+- **And** provide semantic highlighting for critical events.

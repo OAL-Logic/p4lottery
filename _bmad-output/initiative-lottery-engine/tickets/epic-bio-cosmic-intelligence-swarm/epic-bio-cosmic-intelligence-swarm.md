@@ -46,3 +46,4 @@ Orchestrate a distributed swarm of MARL agents to model non-linear manifold curv
 ## Notes
 
 - Decision: Migrated from v6 `epics.md` Epic 3 on 2026-12-06.
+- Retrospective: epic-bio-cosmic-intelligence-swarm-retrospective.md
