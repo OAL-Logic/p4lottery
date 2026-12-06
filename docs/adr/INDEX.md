@@ -16,3 +16,5 @@ Canonical architectural decisions governing the Prediction Engine, CLI, TUI, and
 | `ADR-0006` | Proposed | **[Use TypeSafe AI (Jev) for Dynamic Strategy Routing](./0006-use-jev-for-strategy-routing.md)** | `0006-use-jev-for-strategy-routing.md` |
 | `ADR-0007` | Accepted | **[Introduce `engine/services/` for Backtest Logic](./0007-backtest-services-layer.md)** | `0007-backtest-services-layer.md` |
 | `ADR-0008` | Proposed | **[Cross-Platform Terminal UI Framework](./0008-tui-framework.md)** | `0008-tui-framework.md` |
+| `ADR-0009` | Accepted | **[Traditional Chinese Locale Tags Use the Simplified Catalog](./0009-traditional-chinese-locale-tags-use-the-simplified-catalog.md)** | `0009-traditional-chinese-locale-tags-use-the-simplified-catalog.md` |
+| `ADR-0010` | Accepted | **[Root Locale Flag Propagates Through a Module Override](./0010-root-locale-flag-propagates-through-a-module-override.md)** | `0010-root-locale-flag-propagates-through-a-module-override.md` |

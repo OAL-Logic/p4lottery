@@ -188,6 +188,10 @@ git merge lane/docs        # from the main checkout, when the lane has no live r
 - Keep to 2 to 4 lanes. Merge conflicts in the ticket files (`tickets.toml`, plans) are likely. Keep both sides.
 - Not isolated yet: test ports and shared data files in `data/`. Story 11.5 plans this.
 
+### Review depth
+
+`bmad-loop` starts the thorough review of a ticket only when the ticket has `risk: high` and the policy has `thorough_review = "high-risk"`. A ticket with `risk: medium` or `risk: low` gets the quick review. The journal shows `review-skipped` for it. Verified on story 10.5. The router adds 3 points to the tier score for `risk: medium`. This changes the model and not the review. Set `risk: high` on a ticket when a bug would reach every CLI start, change stored data or handle PII. The extra review costs tokens.
+
 ### Real quota probes
 
 A probe reads the remaining quota from the harness itself. It sees all use of the account, which `[[limits]]` cannot.
