@@ -259,7 +259,7 @@ export default function Vault() {
   return (
     <>
       <Card title={t('vault.title')}>
-        {isIosSafari() ? <div className={`${css.banner} ${css.bannerStale}`} role="status">{t('vault.itp')} <span className={css.pill}>{t('app.installIos')}</span></div> : <p className={`${css.small} ${css.muted}`}>{t('vault.itp')}</p>}
+        {isIosSafari() ? <div className={`${css.banner} ${css.bannerStale}`} role="status">{t('vault.itp')} <span className={`${css.pill} ${css.pillWrap}`}>{t('app.installIos')}</span></div> : <p className={`${css.small} ${css.muted}`}>{t('vault.itp')}</p>}
         <div className={css.row}>
           <button type="button" className={`${css.btn} ${css.btnPrimary}`} onClick={download}>{t('vault.export')}</button>
           <label className={css.btn}>

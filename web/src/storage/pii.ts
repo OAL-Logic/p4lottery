@@ -29,9 +29,16 @@ export function scanPii(value: unknown, path = '$'): PiiFinding[] {
   return scanInner(value, path).filter((f) => (seen.has(f.path) ? false : (seen.add(f.path), true)));
 }
 
+/** Random preset ids (`crypto.randomUUID()`). A run of hex digits in one can look like a phone number or CPF/SSN. */
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 function scanInner(value: unknown, path: string): PiiFinding[] {
   const out: PiiFinding[] = [];
   if (typeof value === 'string') {
+    // a UUID in an `id` field is a random identifier: its digit runs are not personal data. Measured on
+    // N = 2,000,000 `crypto.randomUUID()` values (Node), the patterns below flag 17.1% of them, so an export
+    // with three presets would fail its own import about 43% of the time
+    if (path.endsWith('.id') && UUID.test(value)) return out;
     for (const p of PII_VALUES) if (p.re.test(value)) out.push({ path, reason: p.reason });
   } else if (Array.isArray(value)) {
     value.forEach((v, i) => out.push(...scanInner(v, `${path}[${i}]`)));

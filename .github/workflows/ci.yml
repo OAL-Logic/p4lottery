@@ -151,5 +151,13 @@ jobs:
       - name: Build site (root base)
         run: npm run build
 
+      # Story 9.4: Playwright drives the built `dist` (service worker and print CSS only exist there)
+      # on Desktop and Mobile (Chromium with iPhone emulation, not real WebKit).
+      - name: Install Chromium for the end-to-end suite
+        run: npx playwright install --with-deps chromium
+
+      - name: End-to-end, accessibility and compliance suite
+        run: npm run e2e
+
       - name: Build site (project base)
         run: npm run build:project-site
