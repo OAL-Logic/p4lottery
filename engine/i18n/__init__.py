@@ -80,6 +80,15 @@ def get_locale() -> str:
     return _current_locale
 
 
+_cli_locale_override: Optional[str] = None
+
+
+def set_cli_locale_override(locale: Optional[str]) -> None:
+    """Set or clear the root CLI `--locale` / `P4_LOCALE` override for the active invocation."""
+    global _cli_locale_override
+    _cli_locale_override = normalize_locale(locale) if locale else None
+
+
 def resolve_locale(
     cli_locale: Optional[str] = None,
     game_id: Optional[str] = None,
@@ -87,17 +96,26 @@ def resolve_locale(
 ) -> str:
     """
     Resolves the appropriate locale using the priority hierarchy:
-    1. Explicit CLI argument (--locale / -l)
+    1. Explicit CLI argument (--locale / -l, including root CLI --locale)
     2. User configuration file (config.yaml / personal.local.yaml)
-    3. Game jurisdiction heuristic (e.g. 'br/*' lotteries default to 'pt_br', others to 'en')
-    4. Environment variable (LOTTERY_LOCALE or LANG)
-    5. Default fallback ('en')
+    3. P4_LOCALE environment variable (if set to a supported locale)
+    4. Game jurisdiction heuristic (e.g. 'br/*' lotteries default to 'pt_br', others to 'en')
+    5. Environment variable fallback (LOTTERY_LOCALE or LANG)
+    6. Default fallback ('en')
     """
-    if cli_locale:
-        return normalize_locale(cli_locale)
+    effective_cli_locale = cli_locale or _cli_locale_override
+    if effective_cli_locale:
+        return normalize_locale(effective_cli_locale)
 
     if config_locale:
         return normalize_locale(config_locale)
+
+    p4_loc = os.environ.get("P4_LOCALE")
+    if p4_loc:
+        clean_p4 = p4_loc.lower().strip().replace("-", "_")
+        for prefix, canonical in _LOCALE_PREFIX_MAP:
+            if clean_p4 == prefix or clean_p4.startswith(f"{prefix}_"):
+                return canonical
 
     if game_id:
         gid = game_id.lower().strip()

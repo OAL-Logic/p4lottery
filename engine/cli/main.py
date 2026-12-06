@@ -2361,8 +2361,21 @@ def main_callback(
     quiet: Annotated[bool, typer.Option("--quiet", "-q", help="Suppress all non-error output")] = False,
     verbose: Annotated[bool, typer.Option("--verbose", "-v", help="Show detailed diagnostic logs")] = False,
     detailed_help: Annotated[bool, typer.Option("--detailed-help", help="Show complete manual with all parameters and examples for each command")] = False,
+    locale: Annotated[Optional[str], typer.Option("--locale", "-l", help="Language/locale (en, pt_br, zh_cn, es, fr, de; falls back to P4_LOCALE)")] = None,
 ):
     """Global configuration for the Lottery Engine."""
+    from engine.i18n import get_locale, resolve_locale, set_cli_locale_override, set_locale
+
+    prev_locale = get_locale()
+    set_cli_locale_override(locale)
+
+    def _restore_locale() -> None:
+        set_cli_locale_override(None)
+        set_locale(prev_locale)
+
+    ctx.call_on_close(_restore_locale)
+    set_locale(resolve_locale(cli_locale=locale))
+
     if portable:
         from engine._paths import set_portable_mode
         set_portable_mode(True)
