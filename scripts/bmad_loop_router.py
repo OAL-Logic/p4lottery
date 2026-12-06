@@ -14,8 +14,9 @@ Usage (from the repository root):
     python3 scripts/bmad_loop_router.py --epic 10 --max 4
     python3 scripts/bmad_loop_router.py --force 11.2=5     # force tier 5 for 11.2
 
-The score is a heuristic. It is not validated against real outcomes.
-Review the dry-run plan and tune TIERS, THRESHOLDS and the keyword lists.
+Configuration (tiers, thresholds, keywords) lives in a TOML file, not in this script.
+Copy `scripts/bmad_loop_router.example.toml` to `.bmad-loop/router.local.toml` and edit it,
+or pass `--config <path>`. The score is a heuristic. It is not validated against real outcomes.
 """
 
 from __future__ import annotations
@@ -25,41 +26,41 @@ import json
 import re
 import subprocess
 import sys
+import time
 import tomllib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 POLICY = ROOT / ".bmad-loop" / "policy.toml"
 TICKETS = ROOT / "_bmad" / "method" / "scripts" / "tickets.py"
-CLAUDE_DEV_SETTINGS = str(Path.home() / ".config" / "bmad-loop" / "claude-dev-settings.json")
+EXAMPLE_CONFIG = ROOT / "scripts" / "bmad_loop_router.example.toml"
+USER_CONFIG = ROOT / ".bmad-loop" / "router.local.toml"
 
-# Tier table. Order = cheapest to strongest. Edit freely.
-# The relative strength of Hydrogen, Carbon and Neon is an ASSUMPTION.
-# Run `agy models` to confirm that each id exists.
-# kind "agy": effort is part of the model id. kind "claude": effort is a flag.
-TIERS: list[dict] = [
-    {"name": "hydrogen-medium", "kind": "agy", "model": "gemini-4-hydrogen-medium"},
-    {"name": "carbon-medium", "kind": "agy", "model": "gemini-4-carbon-medium"},
-    {"name": "neon-high", "kind": "agy", "model": "gemini-4-neon-high"},
-    {"name": "sonnet-medium", "kind": "claude", "model": "sonnet", "effort": "medium", "advisor": True},
-    {"name": "sonnet-high", "kind": "claude", "model": "sonnet", "effort": "high", "advisor": True},
-    {"name": "opus-high", "kind": "claude", "model": "opus", "effort": "high", "advisor": False},
-]
-# A score at or below THRESHOLDS[i] selects tier i. A higher score selects the last tier.
-THRESHOLDS = [0, 2, 4, 6, 9]
 
-HARD_WORDS = {
-    "security": 2, "pii": 2, "concurren": 2, "websocket": 2, "migration": 2,
-    "refactor": 2, "architecture": 2, "contract": 1, "multi-archetype": 2,
-    "cross-archetype": 2, "fdr": 2, "bayes": 2, "hypergeometric": 2, "e2e": 2,
-    "gateway": 2, "telemetry": 1, "sdk": 2, "plugin": 1, "mcp": 2, "worker": 1,
-    "heap": 2, "wheel": 1, "backtest": 2, "significance": 2, "regression": 1,
-    "lstm": 2, "crf": 2, "router": 1, "adapter": 1, "ci ": 1,
-}
-EASY_WORDS = {
-    "readme": -2, "translation": -1, "locale": -1, "catalog": -1, "typo": -2,
-    "rename": -1, "docs": -1, "documentation": -1, "cut-out": -1, "printable": -1,
-}
+def load_config(path: Path | None) -> dict:
+    """Load and validate the router config. Lookup: --config, user file, example file."""
+    chosen = path or (USER_CONFIG if USER_CONFIG.exists() else EXAMPLE_CONFIG)
+    cfg = tomllib.loads(chosen.read_text(encoding="utf-8"))
+    cfg["_path"] = chosen
+    tiers = cfg.get("tiers") or []
+    if not tiers:
+        sys.exit(f"{chosen}: define at least one [[tiers]] table")
+    for i, t in enumerate(tiers):
+        for key in ("name", "adapter", "model"):
+            if not t.get(key):
+                sys.exit(f"{chosen}: tiers[{i}] needs '{key}'")
+    st = cfg.setdefault("settings", {})
+    thr = st.setdefault("thresholds", [])
+    if len(thr) != len(tiers) - 1 or thr != sorted(thr):
+        sys.exit(f"{chosen}: settings.thresholds needs {len(tiers) - 1} ascending values")
+    st.setdefault("risk_points", {"low": 0, "medium": 3, "high": 5})
+    st.setdefault("size_breaks", [60, 120, 200])
+    st.setdefault("hard_cap", 6)
+    st.setdefault("easy_cap", -3)
+    cfg.setdefault("adapters", {})
+    cfg.setdefault("keywords", {}).setdefault("hard", {})
+    cfg["keywords"].setdefault("easy", {})
+    return cfg
 
 
 def run_json(args: list[str]) -> dict:
@@ -80,7 +81,7 @@ def load_entries() -> dict[tuple[str, int], dict]:
     return entries
 
 
-def score(row: dict, entry: dict | None) -> tuple[int, list[str]]:
+def score(cfg: dict, row: dict, entry: dict | None) -> tuple[int, list[str]]:
     """Return a difficulty score and the reasons for it."""
     reasons: list[str] = []
     entry = entry or {}
@@ -90,13 +91,14 @@ def score(row: dict, entry: dict | None) -> tuple[int, list[str]]:
     total = 0
 
     risk = row.get("risk") or entry.get("risk") or "low"
-    risk_pts = {"low": 0, "medium": 3, "high": 5}.get(risk, 0)
+    st = cfg["settings"]
+    risk_pts = st["risk_points"].get(risk, 0)
     if risk_pts:
         total += risk_pts
         reasons.append(f"risk={risk} (+{risk_pts})")
 
     words = len(text.split())
-    size_pts = 0 if words < 60 else 1 if words < 120 else 2 if words < 200 else 3
+    size_pts = sum(words >= b for b in st["size_breaks"])
     if size_pts:
         total += size_pts
         reasons.append(f"text={words} words (+{size_pts})")
@@ -107,7 +109,7 @@ def score(row: dict, entry: dict | None) -> tuple[int, list[str]]:
         total += cover_pts + after_pts
         reasons.append(f"covers/after (+{cover_pts + after_pts})")
 
-    for table, cap in ((HARD_WORDS, 6), (EASY_WORDS, -3)):
+    for table, cap in ((cfg["keywords"]["hard"], st["hard_cap"]), (cfg["keywords"]["easy"], st["easy_cap"])):
         pts = sum(v for k, v in table.items() if k in text)
         pts = min(pts, cap) if cap > 0 else max(pts, cap)
         if pts:
@@ -116,31 +118,55 @@ def score(row: dict, entry: dict | None) -> tuple[int, list[str]]:
     return total, reasons
 
 
-def tier_for(points: int) -> int:
-    for i, limit in enumerate(THRESHOLDS):
+def tier_for(cfg: dict, points: int) -> int:
+    for i, limit in enumerate(cfg["settings"]["thresholds"]):
         if points <= limit:
             return i
-    return len(TIERS) - 1
+    return len(cfg["tiers"]) - 1
 
 
-def dev_block(tier: dict) -> str:
-    lines = ["[adapter.dev]"]
-    if tier["kind"] == "agy":
-        lines += ['name = "antigravity"', f'model = "{tier["model"]}"', "stop_without_result_nudges = 5"]
-    else:
-        args = ["--permission-mode", "bypassPermissions", "--effort", tier["effort"]]
-        if tier.get("advisor"):
-            args += ["--settings", CLAUDE_DEV_SETTINGS]
-        lines += ['name = "claude"', f'model = "{tier["model"]}"', "extra_args = " + json.dumps(args)]
+def dev_block(cfg: dict, tier: dict) -> str:
+    """Build the `[adapter.dev]` table. Adapter-specific flags come from `[adapters.<name>]`."""
+    spec = cfg.get("adapters", {}).get(tier["adapter"], {})
+    opts: dict = {}
+    args = list(spec.get("base_args", []))
+    if tier.get("effort"):
+        if "effort_args" in spec:
+            args += [a.replace("{effort}", tier["effort"]) for a in spec["effort_args"]]
+        elif "effort_key" in spec:
+            opts[spec["effort_key"]] = tier["effort"]
+        else:
+            sys.exit(
+                f"tier '{tier['name']}' sets effort, but [adapters.{tier['adapter']}] has no "
+                "effort_args or effort_key. Put the effort in the model id instead."
+            )
+    if tier.get("settings"):
+        if "settings_args" not in spec:
+            sys.exit(f"tier '{tier['name']}' sets settings, but [adapters.{tier['adapter']}] has no settings_args")
+        path = str(Path(tier["settings"]).expanduser())
+        args += [a.replace("{settings}", path) for a in spec["settings_args"]]
+    if args:
+        opts["extra_args"] = args
+    opts.update(tier.get("options", {}))
+    lines = ["[adapter.dev]", f"name = {json.dumps(tier['adapter'])}", f"model = {json.dumps(tier['model'])}"]
+    lines += [f"{k} = {json.dumps(v)}" for k, v in opts.items()]
     return "\n".join(lines)
 
 
-def write_policy(original: str, tier: dict) -> None:
+def write_policy(original: str, cfg: dict, tier: dict) -> None:
     # Replace the `[adapter.dev]` header and its key lines, up to the first blank line.
     pattern = re.compile(r"^\[adapter\.dev\]\n(?:.+\n)*", re.MULTILINE)
     if not pattern.search(original):
         sys.exit("policy.toml has no [adapter.dev] table")
-    POLICY.write_text(pattern.sub(dev_block(tier) + "\n", original, count=1), encoding="utf-8")
+    POLICY.write_text(pattern.sub(dev_block(cfg, tier) + "\n", original, count=1), encoding="utf-8")
+
+
+def stop_requested_since(started: float) -> bool:
+    """True if a run touched after `started` holds a stop request (for example a graceful stop)."""
+    for marker in (ROOT / ".bmad-loop" / "runs").glob("*/stop-request.json"):
+        if marker.stat().st_mtime >= started:
+            return True
+    return False
 
 
 def main() -> int:
@@ -148,8 +174,12 @@ def main() -> int:
     ap.add_argument("--epic", help="only tickets whose ref starts with '<epic>.'")
     ap.add_argument("--max", type=int, default=1, help="tickets to run (default 1)")
     ap.add_argument("--dry-run", action="store_true", help="print the plan, change nothing")
+    ap.add_argument("--config", type=Path, help="router TOML (default: .bmad-loop/router.local.toml, else the example)")
     ap.add_argument("--force", action="append", default=[], metavar="REF=TIER", help="fixed tier index")
     args = ap.parse_args()
+    cfg = load_config(args.config)
+    tiers = cfg["tiers"]
+    print(f"Router config: {cfg['_path'].relative_to(ROOT) if cfg['_path'].is_relative_to(ROOT) else cfg['_path']}")
     forced = {k: int(v) for k, v in (f.split("=", 1) for f in args.force)}
 
     if not args.dry_run:
@@ -175,19 +205,23 @@ def main() -> int:
                 break
             row = ready[0]
             entry = entries.get((row["epic"], int(row["id"]))) if row.get("id") is not None else None
-            points, reasons = score(row, entry)
-            idx = forced.get(row["ref"], tier_for(points))
-            tier = TIERS[idx]
+            points, reasons = score(cfg, row, entry)
+            idx = forced.get(row["ref"], tier_for(cfg, points))
+            tier = tiers[idx]
             print(f"\n[{row['ref']}] {row['title'][:80]}")
             print(f"  score={points} -> tier {idx} {tier['name']}  ({', '.join(reasons) or 'no signals'})")
             if args.dry_run:
                 done.append(row["ref"])
                 continue
-            write_policy(original, tier)
+            write_policy(original, cfg, tier)
+            started = time.time()
             rc = subprocess.run(
                 ["bmad-loop", "run", "--story", str(row["ref"]), "--max-stories", "1"], cwd=ROOT
             ).returncode
             done.append(row["ref"])
+            if stop_requested_since(started):
+                print(f"A stop was requested during {row['ref']}. Stopping the router.")
+                return rc
             if rc != 0:
                 print(f"bmad-loop exited {rc} on {row['ref']}. Stopping. Use `bmad-loop resolve`/`resume`.")
                 return rc
