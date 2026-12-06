@@ -9,6 +9,7 @@ companions: []
 after: []
 refined: true
 risk: low
+status: done
 ---
 
 # Hypergeometric Odds/Tax Calculators, Offline Paper-Trade Vault & A4 Printable Slips
