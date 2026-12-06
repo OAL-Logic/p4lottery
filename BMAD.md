@@ -164,7 +164,7 @@ Quota that is unused when its window resets is lost. With `[burn] enabled = true
 
 - **Upgrade:** when a reset is near (`hours_before_reset_5h`, `hours_before_reset_7d`) and every quota bucket of the tier has at least `min_remaining` left, the tier runs its stronger variant. The variant comes from `burn_effort` (same model, higher effort), `burn_model` (another model id) or `burn_tier` (another tier by name). The ticket must score at least `min_score`, so trivial work keeps its normal tier.
 - **Reorder:** with `reorder = true`, the router starts the hardest ready ticket that can use the burning quota first. All ready tickets have their dependencies met, so only the order inside the ready set changes.
-- **Needs a probe:** only a probe knows the reset time and the remaining fraction. `[[limits]]` never trigger a burn.
+- **Needs a reset time:** a probe gives the reset time and the remaining fraction. Without a probe, add `resets_at = "2026-12-06T22:00"` (local time) to a `[[limits]]` entry that has a `budget_tokens`. The window then becomes fixed: usage counts only since the last reset, and the window repeats every `window`. A limit without `resets_at` never triggers a burn.
 - **Dry run:** `--dry-run` prints the probe buckets first, then the plan with burns and reorders applied.
 - **Records:** a burned ticket is recorded under the variant name, for example `neon-high+burn`.
 

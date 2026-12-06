@@ -65,6 +65,10 @@ max_rework_rate = 0.4  # raise the tier when the rework rate reaches this value
 #   budget_tokens  weighted-token budget inside the window
 #   max_sessions   alternative or extra cap: sessions inside the window
 #   warn_at        fraction of budget_tokens that marks WARN in `--usage` (default 0.8)
+#   resets_at      optional: the next reset, as local time "2026-12-06T22:00". It makes the window
+#                  fixed (usage counts only since the last reset, and the window repeats every
+#                  `window`) and gives [burn] a reset time without any probe. Read the time
+#                  from your own plan page or from the harness's own usage screen.
 # A tier may share several limits (for example a 5h window and a 7d window).
 # A tier's `est_tokens` is the expected cost of one ticket before any history exists.
 # After that, the mean of its recent recorded tickets is used.

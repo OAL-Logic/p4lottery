@@ -496,13 +496,42 @@ def _match(adapter: str, model: str, want_adapter: str, want_model: str | None) 
     return adapter == want_adapter and (not want_model or fnmatch.fnmatch(model or "", want_model))
 
 
+def next_reset(lim: dict, now: float) -> float | None:
+    """Next reset of a limit with a known `resets_at` (ISO time, local zone). It repeats every window."""
+    if not lim.get("resets_at"):
+        return None
+    base = _to_epoch(lim["resets_at"])
+    if base is None:
+        sys.exit(f"limit '{lim.get('name')}': bad resets_at '{lim['resets_at']}' (use 2026-12-06T22:00)")
+    window = parse_window(lim["window"])
+    while base <= now:
+        base += window
+    return base
+
+
 def limit_usage(lim: dict, events: list, now: float) -> tuple[float, int, list]:
     window = parse_window(lim["window"])
+    reset = next_reset(lim, now)
+    start = reset - window if reset else now - window  # a known reset makes the window fixed, not rolling
     inside = sorted(
-        (e for e in events if now - window < e[0] <= now and _match(e[1], e[2], lim["adapter"], lim.get("model"))),
+        (e for e in events if start < e[0] <= now and _match(e[1], e[2], lim["adapter"], lim.get("model"))),
         key=lambda e: e[0],
     )
     return sum(e[3] for e in inside), len(inside), inside
+
+
+def limit_buckets(cfg: dict, events: list, now: float) -> list[dict]:
+    """Quota buckets from [[limits]] that have a budget and a known `resets_at`. Used for burn only."""
+    out = []
+    for lim in cfg.get("limits", []):
+        reset = next_reset(lim, now)
+        if not reset or not lim.get("budget_tokens"):
+            continue
+        used, _, _ = limit_usage(lim, events, now)
+        out.append({"adapter": lim["adapter"], "models": [lim["model"]] if lim.get("model") else [],
+                    "window": "5h" if parse_window(lim["window"]) <= 86400 else "7d",
+                    "remaining": max(0.0, 1 - used / lim["budget_tokens"]), "reset": reset})
+    return out
 
 
 # --- Real quota from the harness itself ----------------------------------------------------
@@ -684,6 +713,9 @@ def tier_block(cfg: dict, tier: dict, events: list, cools: list, now: float, est
         reasons.append(f"{lim.get('name') or lim['adapter']} {lim['window']}: {what}")
         # Find when enough old usage leaves the rolling window.
         window, t_used, t_n, free_at = parse_window(lim["window"]), used, sessions, None
+        if next_reset(lim, now):
+            frees.append(next_reset(lim, now))  # a fixed window frees everything at its reset
+            continue
         for ev in inside:
             t_used -= ev[3]
             t_n -= 1
@@ -742,7 +774,7 @@ def burn_variant(cfg: dict, tier: dict) -> dict | None:
     return None
 
 
-def try_burn(cfg: dict, tier: dict, points: int, buckets: list[dict], now: float) -> tuple[dict, str]:
+def try_burn(cfg: dict, tier: dict, points: int, buckets: list[dict], now: float, events: list | None = None) -> tuple[dict, str]:
     """Swap to the burn variant when it makes sense for this ticket. Returns (tier, note)."""
     if not cfg["burn"]["enabled"] or points < int(cfg["burn"]["min_score"]):
         return tier, ""
@@ -754,10 +786,24 @@ def try_burn(cfg: dict, tier: dict, points: int, buckets: list[dict], now: float
         return tier, ""
     # The variant must also be on quota that is healthy and about to reset.
     ok, _ = burn_state(cfg, variant, buckets, now)
-    blocked, _, _ = tier_block(cfg, variant, [], [], now, 0, buckets)
+    blocked, _, _ = tier_block(cfg, variant, events or [], [], now, 0, buckets)
     if blocked or not ok:
         return tier, ""
     return variant, f"burn: {why}; using {variant['name']}"
+
+
+def burn_sources(cfg: dict) -> bool:
+    """Burn needs a reset time: from a probe, or from a [[limits]] entry with `resets_at`."""
+    return bool(cfg.get("probes")) or any(lim.get("resets_at") for lim in cfg.get("limits", []))
+
+
+def limit_events(cfg: dict, now: float) -> list:
+    longest = max([parse_window(lim["window"]) for lim in cfg.get("limits", [])] or [0])
+    return usage_events(now - longest) if longest else []
+
+
+def burn_buckets(cfg: dict, now: float) -> list[dict]:
+    return probe_buckets(cfg, now) + limit_buckets(cfg, limit_events(cfg, now), now)
 
 
 def tier_estimate(cfg: dict, tier: dict, records: list[dict]) -> float:
@@ -959,10 +1005,10 @@ def main() -> int:
                 print("No ready ticket left.")
                 break
             row = ready[0]
-            if cfg["burn"]["enabled"] and cfg["burn"]["reorder"] and cfg.get("probes") and not args.no_limits and len(ready) > 1:
+            if cfg["burn"]["enabled"] and cfg["burn"]["reorder"] and burn_sources(cfg) and not args.no_limits and len(ready) > 1:
                 # While a quota burns, start the hardest ticket that can use it, not the first in order.
                 now0 = datetime.now().timestamp()
-                top_buckets = probe_buckets(cfg, now0)
+                top_buckets = burn_buckets(cfg, now0)
                 best = None
                 for cand in ready:
                     pts, _ = score(cfg, cand, entries.get((cand["epic"], int(cand["id"]))) if cand.get("id") is not None else None)
@@ -1006,9 +1052,9 @@ def main() -> int:
                         print(f"  Waiting until {datetime.fromtimestamp(free_at):%m-%d %H:%M} for a tier to free up.")
                         time.sleep(max(60, free_at - now + 30))
             tier = tiers[idx]
-            if cfg["burn"]["enabled"] and row["ref"] not in forced and cfg.get("probes") and not args.no_limits:
+            if cfg["burn"]["enabled"] and row["ref"] not in forced and burn_sources(cfg) and not args.no_limits:
                 nowb = datetime.now().timestamp()
-                tier, burn_note = try_burn(cfg, tier, points, probe_buckets(cfg, nowb), nowb)
+                tier, burn_note = try_burn(cfg, tier, points, burn_buckets(cfg, nowb), nowb, limit_events(cfg, nowb))
                 if burn_note:
                     note = (note + "; " if note else "") + burn_note
             print(f"  score={points} -> tier {idx} {tier['name']}  ({', '.join(reasons) or 'no signals'})")
