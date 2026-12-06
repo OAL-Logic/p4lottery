@@ -4,8 +4,11 @@ type: epic
 title: "Empirical Lottery Bias Remediation, Anti-Crowd Scorer & Validation Stack"
 parent: initiative-lottery-engine
 covers: []
-sources: []
-companions: []
+sources:
+  - _bmad-output/initiative-lottery-engine/tickets/epic-empirical-lottery-bias-remediation-anti-crowd/spec-empirical-bias-and-validation-upgrades/SPEC.md
+companions:
+  - _bmad-output/initiative-lottery-engine/tickets/epic-empirical-lottery-bias-remediation-anti-crowd/spec-empirical-bias-and-validation-upgrades/.memlog.md
+  - _bmad-output/initiative-lottery-engine/tickets/epic-empirical-lottery-bias-remediation-anti-crowd/spec-empirical-bias-and-validation-upgrades/brownfield-remediation.md
 after: []
 refined: false
 risk: low
@@ -36,6 +39,7 @@ Repair finite-population uniformity math, crowd-avoidance / lag-1 behavioral inv
 
 ## References
 
+- spec - _bmad-output/initiative-lottery-engine/tickets/epic-empirical-lottery-bias-remediation-anti-crowd/spec-empirical-bias-and-validation-upgrades/SPEC.md (contract and stories.yaml; migrated as written)
 - parent - _bmad-output/initiative-lottery-engine/initiative-lottery-engine.md
 
 ## Notes

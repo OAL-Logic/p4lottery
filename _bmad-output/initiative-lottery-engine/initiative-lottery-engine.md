@@ -6,6 +6,7 @@ title: "Lottery Engine: resonance bridge, prophet synthesis and the web observat
 parent: ""
 covers: []
 sources:
+  - _bmad-output/initiative-lottery-engine/spec-lottery-analytics-web-app/SPEC.md
   - _bmad-output/initiative-lottery-engine/prd-lottery-engine/prd-lottery-engine.md
 companions:
   - _bmad-output/initiative-lottery-engine/architecture-lottery-engine-2026-11-27/architecture-lottery-engine-2026-11-27.md
@@ -98,6 +99,7 @@ Analysts and players explore any supported lottery with honest, transparent, pri
 
 ## References
 
+- spec - _bmad-output/initiative-lottery-engine/spec-lottery-analytics-web-app/SPEC.md (Web Edition contract for Epics 6-9, with its companions)
 - prd - _bmad-output/initiative-lottery-engine/prd-lottery-engine/prd-lottery-engine.md
 - architecture - _bmad-output/initiative-lottery-engine/architecture-lottery-engine-2026-11-27/architecture-lottery-engine-2026-11-27.md
 - design - DESIGN.md

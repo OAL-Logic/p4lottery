@@ -4,8 +4,11 @@ type: epic
 title: "Pattern Flow Dashboard, Hypothesis Chat Workbench & Local MCP Server"
 parent: initiative-lottery-engine
 covers: []
-sources: []
-companions: []
+sources:
+  - _bmad-output/initiative-lottery-engine/tickets/epic-pattern-flow-dashboard-hypothesis-chat-workbench/spec-pattern-flow-dashboard-and-chat/SPEC.md
+companions:
+  - _bmad-output/initiative-lottery-engine/tickets/epic-pattern-flow-dashboard-hypothesis-chat-workbench/spec-pattern-flow-dashboard-and-chat/.memlog.md
+  - _bmad-output/initiative-lottery-engine/tickets/epic-pattern-flow-dashboard-hypothesis-chat-workbench/spec-pattern-flow-dashboard-and-chat/flow-tool-contract-and-runtime.md
 after: []
 refined: false
 risk: low
@@ -36,6 +39,7 @@ Extend the existing Web PWA Dashboard with locked structural slices and FDR-corr
 
 ## References
 
+- spec - _bmad-output/initiative-lottery-engine/tickets/epic-pattern-flow-dashboard-hypothesis-chat-workbench/spec-pattern-flow-dashboard-and-chat/SPEC.md (contract and stories.yaml; migrated as written)
 - parent - _bmad-output/initiative-lottery-engine/initiative-lottery-engine.md
 
 ## Notes
