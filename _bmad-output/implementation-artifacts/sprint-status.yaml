@@ -91,8 +91,7 @@ development_status:
   7-1-zero-dependency-typed-postmessage-worker-rpc-mainthreadchunk: done
   7-2-exact-statistical-diagnostics-regional-slices-python-vs-ts-g: done
   7-3-observatory-dashboard-with-zero-dependency-inline-svg-charts: done
-  7-4-interactive-3-state-bet-slip-x-ray-histogram-overlaid-filter: 
-    ready-for-dev
+  7-4-interactive-3-state-bet-slip-x-ray-histogram-overlaid-filter: done
   epic-7-retrospective: optional
 
   epic-8: backlog

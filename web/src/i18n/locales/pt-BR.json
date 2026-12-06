@@ -149,6 +149,13 @@
     "survive": "Cerca de {{pct}} dos bilhetes aleatórios passam por estes filtros.",
     "allPruned": "Estes filtros eliminaram todos os candidatos. Relaxar um filtro ou sortear de novo?",
     "relax": "Limpar filtros",
+    "maxShared": "Máximo de números em comum",
+    "maxSharedHelp": "Descarta um bilhete que tem esta quantidade de números em comum com um bilhete de nota melhor.",
+    "maxSharedClamp": "Os números fixos estão em todos os bilhetes; por isso o limite sobe para {{n}}.",
+    "diverseNote": "Mostrando {{kept}} de {{total}} candidatos após remover duplicados e sobreposição alta.",
+    "recommendedKey": "Pressione R para aplicar a faixa recomendada.",
+    "rangeMin": "{{name}}: mínimo",
+    "rangeMax": "{{name}}: máximo",
     "score": "Aderência",
     "scoreNote": "Uma descrição de 0 a 100 de quão típico o bilhete parece diante do histórico. Ela não altera a probabilidade de sorteio.",
     "pillar": {

@@ -149,6 +149,13 @@
     "survive": "Aproximadamente el {{pct}} de los boletos aleatorios supera estos filtros.",
     "allPruned": "Estos filtros eliminaron todos los candidatos. ¿Relajar un filtro o volver a muestrear?",
     "relax": "Restablecer filtros",
+    "maxShared": "Máximo de números compartidos",
+    "maxSharedHelp": "Descarta un boleto que comparte esta cantidad de números con otro de mejor puntuación.",
+    "maxSharedClamp": "Los números fijos están en todos los boletos, así que el límite sube a {{n}}.",
+    "diverseNote": "Mostrando {{kept}} de {{total}} candidatos tras quitar duplicados y solapamientos altos.",
+    "recommendedKey": "Pulsa R para aplicar la banda recomendada.",
+    "rangeMin": "{{name}}: mínimo",
+    "rangeMax": "{{name}}: máximo",
     "score": "Adherencia",
     "scoreNote": "Una descripción de 0 a 100 de lo típico que parece un boleto frente al historial. No cambia su probabilidad de salir.",
     "pillar": {

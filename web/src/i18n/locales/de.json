@@ -149,6 +149,13 @@
     "survive": "Etwa {{pct}} der Zufallsscheine passieren diese Filter.",
     "allPruned": "Diese Filter haben alle Kandidaten entfernt. Einen Filter lockern oder neu ziehen?",
     "relax": "Filter zurücksetzen",
+    "maxShared": "Max. gemeinsame Zahlen",
+    "maxSharedHelp": "Verwirft einen Tipp, der so viele Zahlen mit einem besser bewerteten Tipp teilt.",
+    "maxSharedClamp": "Feste Zahlen stehen in jedem Tipp, daher steigt das Limit auf {{n}}.",
+    "diverseNote": "{{kept}} von {{total}} Kandidaten nach Entfernen von Duplikaten und starker Überlappung.",
+    "recommendedKey": "Drücke R, um den empfohlenen Bereich anzuwenden.",
+    "rangeMin": "{{name}}: Minimum",
+    "rangeMax": "{{name}}: Maximum",
     "score": "Übereinstimmung",
     "scoreNote": "Eine Beschreibung von 0 bis 100, wie typisch ein Schein im Vergleich zur Historie wirkt. Seine Ziehungswahrscheinlichkeit ändert sich dadurch nicht.",
     "pillar": {

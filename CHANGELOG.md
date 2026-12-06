@@ -12,6 +12,14 @@ Pre-public internal releases (`1.0.0` through `11.13.0`) live in [docs/CHANGELOG
 
 ### Added
 
+- **Diverse Top-N ranking, histogram range sliders and the `r` shortcut in the Bet-Slip X-Ray (Story 7.4)**:
+  - Added `diversifyRanked`, `DiversityParams` and `ticketKey` to `web/src/engine/rank.ts`. The step deduplicates tickets on every pool and attribute, then keeps the best by score. It drops a ticket that shares `>= maxShared` main-pool numbers with a kept ticket (the Python `same_number_reduction` rule) or reaches `maxJaccard`.
+  - Added the optional `diversity` parameter to `RANK`. Without it the result is unchanged. With it each entry carries `index`.
+  - Added the `RangeSlider` primitive: two overlaid thumbs on the histogram, with the p10-p90 band shaded. Replaced the two separate range inputs in the filter card.
+  - Added the `r` shortcut for `Recommended` with `isRecommendKey`. It ignores editable targets and modifier keys. The button carries `aria-keyshortcuts="r"`.
+  - Changed `Generate` to draw `count * 5` candidates (maximum 200) and show the diverse Top-N. Added the max-shared control. Fixed numbers raise the limit to `fixedCount + 1`, and a hint shows when that applies.
+  - Added the labels in all five locales and `web/tests/xray.test.tsx` (6/60, 15/25, 5/69+1/26 and 00-99 archetypes, Python cross-check list).
+
 - **Observatory Dashboard with inline SVG charts and accessible data tables (Story 7.3)**:
   - Added the chart primitives `BoardHeatmap` and `MatrixChart`. Extended `BarChart` with typed `xs`, `xUnit`, `yUnit`, `pad`, `reference` and `tableOpen`.
   - Routed every tick, band, legend and data-table cell through one `formatUnit` path. Each chart is an inline `<svg>` with `role="img"`, `<title>`, `<desc>` and a `View Data Table` toggle.

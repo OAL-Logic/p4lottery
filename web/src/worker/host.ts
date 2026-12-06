@@ -8,6 +8,7 @@ import {
   backtest,
   buildDataset,
   buildWheelSteps,
+  diversifyRanked,
   drive,
   everWonSteps,
   generate,
@@ -136,7 +137,14 @@ export function createHost(post: (r: Response) => void) {
           const a = ensureAnalysis(st, 'active');
           const last = lastMain(st.ds);
           const rules = st.ds.rules;
-          return coop(rankTicketsSteps(a, req.params.tickets, last, rules.mainPool.drawCount, rules.mainPool.min), stop);
+          const { tickets, diversity } = req.params;
+          return coop(
+            (function* () {
+              const ranks = yield* rankTicketsSteps(a, tickets, last, rules.mainPool.drawCount, rules.mainPool.min);
+              return diversity ? yield* diversifyRanked(tickets, ranks, diversity) : ranks;
+            })(),
+            stop,
+          );
         }, 'RANK');
         break;
       case 'EVER_WON':

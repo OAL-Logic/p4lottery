@@ -219,3 +219,19 @@ status: open
 - (`low`) `TelemetryWaterfall` timer cleanup & list keys (`app/components/TelemetryWaterfall.tsx:209-216, 329`): auto-scroll `setTimeout` is not cancelled on cleanup and `FlatList` `keyExtractor` includes array index, shifting all keys past 500 logs (pre-existing Story 2.3).
 - (`low`) `App.tsx` `fetchGames()` (`app/App.tsx:52, 79-89, 263`): omits `response.ok` / `Array.isArray` check and UI hardcodes 3 games instead of using fetched `games` state (pre-existing Story 2.1).
 - (`low`) `setEqualizerWeight` / `rebalanceWeights` (`app/stores/useResonanceStore.ts:161`, `app/utils/equalizer.ts:38`): checks `Number.isNaN(value)` instead of `!Number.isFinite(value)`, contradicting its JSDoc by clamping `Infinity` to `1` instead of ignoring it (pre-existing Story 3.3).
+
+### DW-26: Thumb travel of the native range inputs is not pixel-aligned with the histogram bar centres.
+origin: spec-deferred 6f726afe5dc3
+location: web/src/ui/components.tsx (RangeSlider), web/src/ui/ui.module.css (.rangeStack)
+source_spec: `spec-7-4-3-state-bet-slip-xray-filters-scorer-and-ranking.md`
+severity: low
+reason: A native thumb travels width minus thumb size, while the svg plot is inset by the BarChart margin. Thumb at value v can sit a few px off bar v, worst at both ends. Needs a Light/Dark browser check, which this run has no harness for. (declared severity: low (unverified))
+status: open
+
+### DW-27: The window keydown wiring for the `r` shortcut is not exercised by any test, only the isRecommendKey predicate and the SSR attribute.
+origin: spec-deferred 6bfc1ccb5a31
+location: web/src/ui/views/XRay.tsx (useEffect keydown listener)
+source_spec: `spec-7-4-3-state-bet-slip-xray-filters-scorer-and-ranking.md`
+severity: medium
+reason: The project has no jsdom or mounted-component harness. Removing the listener or the ready guard would keep every test green. Close it together with the first mounted-component test the web client gets. (declared severity: medium (unverified))
+status: open
