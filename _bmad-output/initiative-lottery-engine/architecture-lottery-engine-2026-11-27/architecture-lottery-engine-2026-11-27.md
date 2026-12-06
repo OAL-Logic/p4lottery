@@ -1,4 +1,5 @@
 ---
+title: "Architecture Spine — lottery-analytics-web-pwa"
 name: 'lottery-analytics-web-pwa'
 type: architecture-spine
 purpose: build-substrate

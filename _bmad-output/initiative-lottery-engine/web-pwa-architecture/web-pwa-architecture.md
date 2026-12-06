@@ -1,4 +1,7 @@
 ---
+type: architecture
+title: "Architecture Decision Document — `p4lottery` Web Edition (Static Multi-Language PWA)"
+created: 2026-12-06
 stepsCompleted: [1, 2, 3, 4, 5, 6, 7, 8]
 inputDocuments:
   - _bmad-output/specs/spec-lottery-analytics-web-app/SPEC.md
