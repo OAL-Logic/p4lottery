@@ -243,7 +243,15 @@
     "addMember": "Mitglied hinzufügen",
     "perShare": "Kosten pro Anteil",
     "pack": "Paket teilen",
-    "print": "Scheine drucken"
+    "print": "Scheine drucken",
+    "aliasInvalid": "Verwende einen kurzen, eindeutigen Alias ohne persönliche Daten.",
+    "noTicketsYet": "Es sind keine Scheine geladen, daher sind die Gesamtkosten null. Du kannst das Blatt trotzdem speichern.",
+    "sheetName": "Aufteilungsblatt",
+    "totalCost": "Gesamtkosten",
+    "totalPrize": "Zu teilender Gewinn",
+    "seatCost": "Kosten",
+    "seatPrize": "Gewinn",
+    "needGame": "Lade den Ziehungsverlauf des Spiels, bevor du Papier-Scheine speicherst."
   },
   "settings": {
     "title": "Einstellungen und Import",

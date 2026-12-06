@@ -109,19 +109,36 @@ export function GameProvider({ rules, locale, children }: { rules: DrawRulesV1; 
     window.addEventListener('online', on);
     window.addEventListener('offline', on);
     let alive = true;
-    void P4Storage.open().then(async (s) => {
-      if (!alive) return;
-      setStorage(s);
-      const st = await s.getSettings();
+    let unsync: (() => void) | undefined;
+    let opened: P4Storage | undefined;
+    const adopt = (st: VaultSettings) => {
       setSettingsState(st);
       applyTheme(st.theme);
       if (st.eraScope) setParamsState((p) => ({ ...p, eraScope: st.eraScope! }));
+    };
+    void P4Storage.open().then(async (s) => {
+      if (!alive) {
+        s.close();
+        return;
+      }
+      opened = s;
+      setStorage(s);
+      // another tab changed settings: re-read them
+      unsync = s.onSync((m) => {
+        if (m.type === 'settings')
+          void s.getSettings().then((st) => {
+            if (alive) adopt(st);
+          });
+      });
+      adopt(await s.getSettings());
     });
     const client = new RpcClient();
     rpcRef.current = client;
     setRpc(client);
     return () => {
       alive = false;
+      unsync?.();
+      opened?.close();
       window.removeEventListener('popstate', onPop);
       window.removeEventListener('online', on);
       window.removeEventListener('offline', on);

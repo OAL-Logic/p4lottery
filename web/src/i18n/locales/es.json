@@ -243,7 +243,15 @@
     "addMember": "Añadir miembro",
     "perShare": "Coste por participación",
     "pack": "Paquete para compartir",
-    "print": "Imprimir boletas"
+    "print": "Imprimir boletas",
+    "aliasInvalid": "Usa un alias corto y único, sin datos personales.",
+    "noTicketsYet": "No hay boletos cargados, así que el costo total es cero. Aún puedes guardar la hoja.",
+    "sheetName": "Hoja de reparto",
+    "totalCost": "Costo total",
+    "totalPrize": "Premio a repartir",
+    "seatCost": "Costo",
+    "seatPrize": "Premio",
+    "needGame": "Carga el historial de sorteos del juego antes de guardar boletos en papel."
   },
   "settings": {
     "title": "Ajustes e importación",

@@ -333,7 +333,7 @@
     "alias": "Alias",
     "shares": "Shares",
     "addMember": "Add member",
-    "aliasInvalid": "Use a short alias without personal data.",
+    "aliasInvalid": "Use a short, unique alias without personal data.",
     "ticketCount": "Tickets",
     "perShare": "Cost per share",
     "prize": "Prize to split",
@@ -345,7 +345,14 @@
     "packImport": "Import pack",
     "packRejected": "This link was rejected: {{message}}",
     "print": "Print slips",
-    "auto": "Paper-trade tickets were checked against new draws automatically."
+    "auto": "Paper-trade tickets were checked against new draws automatically.",
+    "noTicketsYet": "No tickets are loaded, so the total cost is zero. You can still save the sheet.",
+    "sheetName": "Split sheet",
+    "totalCost": "Total cost",
+    "totalPrize": "Prize to split",
+    "seatCost": "Cost",
+    "seatPrize": "Prize",
+    "needGame": "Load a game's draw history before you save paper-trade tickets."
   },
   "settings": {
     "title": "Settings and Import",

@@ -243,7 +243,15 @@
     "addMember": "Adicionar membro",
     "perShare": "Custo por cota",
     "pack": "Pacote para compartilhar",
-    "print": "Imprimir volantes"
+    "print": "Imprimir volantes",
+    "aliasInvalid": "Use um apelido curto e único, sem dados pessoais.",
+    "noTicketsYet": "Nenhum bilhete carregado, então o custo total é zero. Você ainda pode salvar a planilha.",
+    "sheetName": "Planilha de divisão",
+    "totalCost": "Custo total",
+    "totalPrize": "Prêmio a dividir",
+    "seatCost": "Custo",
+    "seatPrize": "Prêmio",
+    "needGame": "Carregue o histórico de sorteios do jogo antes de salvar bilhetes no papel."
   },
   "settings": {
     "title": "Ajustes e importação",
