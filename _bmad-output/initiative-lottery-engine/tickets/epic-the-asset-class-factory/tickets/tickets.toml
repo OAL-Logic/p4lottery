@@ -1,0 +1,49 @@
+# Stories of epic-the-asset-class-factory, in build order. Migrated from v6 epics.md and sprint-status.yaml.
+
+[[entry]]
+id = 1
+type = "story"
+title = "Immutable Forensic Audit Ledger"
+description = "As a **Strategic Custodian**, I want guaranteed integrity and reproducibility of every \"Justified Number,\"."
+verify = "The system must store the complete geodesic state-vector, agentic weights, and QPU fidelity scores."
+covers = ["R1", "R2"]
+after = []
+hitl = false
+risk = "low"
+v6_key = "4-1-immutable-forensic-audit-ledger"
+
+[[entry]]
+id = 2
+type = "story"
+title = "Forensic Replay & Geodesic Ghosting"
+description = "As a **Data Alchemist**, I want to visually verify the exact mathematical conditions of a past winning ticket."
+verify = "The manifold must fade out the current state."
+covers = ["R3"]
+after = []
+hitl = false
+risk = "low"
+v6_key = "4-2-forensic-replay-geodesic-ghosting"
+
+[[entry]]
+id = 3
+type = "story"
+title = "Swarm-based Kelly Optimizer"
+description = "As a **Strategic Player**, I want mathematically optimal bet sizing to maximize long-term wealth growth."
+verify = "The system must calculate the optimal fractional bet size based on the user's vault balance."
+covers = ["R4"]
+after = []
+hitl = false
+risk = "low"
+v6_key = "4-3-swarm-based-kelly-optimizer"
+
+[[entry]]
+id = 4
+type = "story"
+title = "Intelligence Narrative Obsidian Export"
+description = "As a **Chaos Researcher**, I want to maintain a personal research journal of \"justified\" predictive assets."
+verify = "The system must produce a formatted `.md` file containing the narrative."
+covers = ["R5"]
+after = []
+hitl = false
+risk = "low"
+v6_key = "4-4-intelligence-narrative-obsidian-export"

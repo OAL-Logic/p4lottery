@@ -1,0 +1,61 @@
+# Stories of epic-bio-cosmic-intelligence-swarm, in build order. Migrated from v6 epics.md and sprint-status.yaml.
+
+[[entry]]
+id = 1
+type = "story"
+title = "Distributed MARL Swarm Orchestrator"
+description = "As a **Swarm Reliability Engineer**, I want to scale predictive modeling to include hundreds of independent \"Expert\" agents."
+verify = "The system must support up to 1,000 parallel MARL agents."
+covers = ["R1"]
+after = []
+hitl = false
+risk = "low"
+v6_key = "3-1-distributed-marl-swarm-orchestrator"
+
+[[entry]]
+id = 2
+type = "story"
+title = "Collaborative Riemannian Evolution"
+description = "As a **Data Alchemist**, I want agents to share intelligence to find the global \"Geodesic Minimum\" faster."
+verify = "They must collaboratively update a shared Riemannian state-vector."
+covers = ["R2"]
+after = []
+hitl = false
+risk = "low"
+v6_key = "3-2-collaborative-riemannian-evolution"
+
+[[entry]]
+id = 3
+type = "story"
+title = "The Swarm Equalizer (Weighting UI)"
+description = "As a **Strategic Custodian**, I want to directly influence agentic consensus via a tactile interaction model."
+verify = "The system must immediately trigger a \"Riemannian Ripple\" color-wave in the 3D manifold."
+covers = ["R4"]
+after = []
+hitl = false
+risk = "low"
+v6_key = "3-3-the-swarm-equalizer-weighting-ui"
+
+[[entry]]
+id = 4
+type = "story"
+title = "Automated Agent Hibernation"
+description = "As a **System Architect**, I want to automatically silence \"noisy\" or underperforming agents."
+verify = "The system must automatically hibernate that agent from the active swarm."
+covers = ["R5"]
+after = []
+hitl = false
+risk = "low"
+v6_key = "3-4-automated-agent-hibernation"
+
+[[entry]]
+id = 5
+type = "story"
+title = "Algorithm Distillation Pipeline"
+description = "As a **Mobile User**, I want \"Quantum-grade intuition\" at the edge without a constant QPU connection."
+verify = "The system must produce a classical-efficient LSTM policy."
+covers = ["R3"]
+after = []
+hitl = false
+risk = "low"
+v6_key = "3-5-algorithm-distillation-pipeline"

@@ -1,0 +1,49 @@
+# Stories of epic-off-main-thread-statistical-diagnostics-bet, in build order. Migrated from v6 epics.md and sprint-status.yaml.
+
+[[entry]]
+id = 1
+type = "story"
+title = "Zero-Dependency Typed `postMessage` Worker RPC, `MainThreadChunkedExecutor` & Universal Bitmask Engine"
+description = "As an analytical player switching rapidly between world lotteries, I want all heavy computations to run off the UI thread with live progress, instant cancellation, revision fencing, and automatic fallback."
+verify = "It communicates via zero-dependency discriminated envelopes (`PROGRESS`, `RESULT`, `ERROR`, `CANCELLED`) carrying `(jobId, gameSlug, datasetRevision)` (`gameSlug` in canonical `<cc>/<game>` format), discarding any response whose `gameSlug` or `datasetRevision` mismatches the active dataset."
+covers = []
+after = []
+hitl = false
+risk = "low"
+v6_key = "7-1-zero-dependency-typed-postmessage-worker-rpc-mainthreadchunk"
+
+[[entry]]
+id = 2
+type = "story"
+title = "Exact Statistical Diagnostics, Regional Slices & Python-vs-TS Golden-Master Parity CI"
+description = "As a data-minded user comparing web results against `./p4lottery` CLI/Desktop, I want mathematically exact uniformity tests, delay Z-scores, cycle tracking, co-occurrence tables, and regional slices that match Python outputs."
+verify = "It computes exact upper-tail $\\chi^2$ p-values (Lanczos `lnGamma` + regularized incomplete gamma), per-number delay/gap Z-scores, p10–p90 bands, 5-bucket cycle-stage fresh-share, depth-capped co-occurrence tables (pairs/triples/quads), and regional slices (US `matrixEras[]` cutoff defaulting to `eraScope: 'active'`, EU day-of-week splits & `20/50/100/All` rolling windows, Asia AC value/span/digit-root sums)."
+covers = []
+after = []
+hitl = false
+risk = "low"
+v6_key = "7-2-exact-statistical-diagnostics-regional-slices-python-vs-ts-g"
+
+[[entry]]
+id = 3
+type = "story"
+title = "Observatory Dashboard with Zero-Dependency Inline SVG Charts & Accessible Data Tables"
+description = "As a player exploring a lottery's historical behavior, I want crisp, theme-aware visual charts and a 2D spatial heatmap with keyboard-accessible data tables."
+verify = "It displays zero-dependency inline `<svg>` charts styled exclusively with `DESIGN.md` CSS custom properties and `tabular-nums` for frequency, 2D spatial board heatmap (`heatmap-low/mid/high`), sum histogram, cycle-stage progress, and co-occurrence matrix, plus interactive controls for Matrix-Era date cutoff (`eraScope: 'active'` default), weekday split, and rolling window (`20/50/100/All`)."
+covers = []
+after = []
+hitl = false
+risk = "low"
+v6_key = "7-3-observatory-dashboard-with-zero-dependency-inline-svg-charts"
+
+[[entry]]
+id = 4
+type = "story"
+title = "Interactive 3-State Bet-Slip X-Ray, Histogram-Overlaid Filter Sliders & 4-Pillar Adherence Scorer"
+description = "As a player shaping a ticket set transparently, I want a 3-state pick grid (`Variable / Fixed / Excluded`), empirical histogram filter sliders with a 1-click Recommended band, and a 4-pillar ticket X-Ray with inline equal-probability honesty."
+verify = "Each ball cycles `{components.pick-cell-variable}` (`VAR`) → `{components.pick-cell-fixed}` (`FIX`) → `{components.pick-cell-excluded}` (`EXC`) across main and bonus pools (`{components.pick-cell-bonus}`), supporting `00–99` Lotomania (+ mirror-ticket hook) and Dia de Sorte categorical chips."
+covers = ["R1", "R2", "R3", "R4"]
+after = []
+hitl = false
+risk = "low"
+v6_key = "7-4-interactive-3-state-bet-slip-x-ray-histogram-overlaid-filter"

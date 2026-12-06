@@ -1,0 +1,61 @@
+# Stories of epic-prophet-synthesis, in build order. Migrated from v6 epics.md and sprint-status.yaml.
+
+[[entry]]
+id = 1
+type = "story"
+title = "Game-Theoretic Expected Value Model"
+description = "Game-Theoretic Expected Value Model."
+verify = "The system must calculate value scores for `even_odd_ratio`, `high_low_ratio`, and `sum_range`."
+covers = ["R1"]
+after = []
+hitl = false
+risk = "low"
+v6_key = "5-1-game-theoretic-expected-value-model"
+
+[[entry]]
+id = 2
+type = "story"
+title = "Sequence Logic Brain (LSTM-CRF)"
+description = "Sequence Logic Brain (LSTM-CRF)."
+verify = "It must utilize a Bi-LSTM layer followed by a Conditional Random Field (CRF)."
+covers = ["R2"]
+after = []
+hitl = false
+risk = "low"
+v6_key = "5-2-sequence-logic-brain-lstm-crf"
+
+[[entry]]
+id = 3
+type = "story"
+title = "Extended ML Hub (XGBoost/LightGBM/CatBoost)"
+description = "Extended ML Hub (XGBoost/LightGBM/CatBoost)."
+verify = "It must optimize parameters for XGBoost, LightGBM, and CatBoost."
+covers = ["R3", "R5"]
+after = []
+hitl = false
+risk = "low"
+v6_key = "5-3-extended-ml-hub-xgboost-lightgbm-catboost"
+
+[[entry]]
+id = 4
+type = "story"
+title = "Desktop Client Interface (PySide6)"
+description = "Desktop Client Interface (PySide6)."
+verify = "It must present a multi-tabbed dashboard (Predict | Expected Value | Analysis | Logs)."
+covers = ["R4"]
+after = []
+hitl = false
+risk = "low"
+v6_key = "5-4-desktop-client-interface-pyside6"
+
+[[entry]]
+id = 5
+type = "story"
+title = "Real-time Telemetry WebSocket"
+description = "Real-time Telemetry WebSocket."
+verify = "The Desktop Client must render a live-scrolling monospaced log stream."
+covers = []
+after = []
+hitl = false
+risk = "low"
+v6_key = "5-5-real-time-telemetry-websocket"
