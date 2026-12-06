@@ -10,6 +10,14 @@ Pre-public internal releases (`1.0.0` through `11.13.0`) live in [docs/CHANGELOG
 
 ## [Unreleased]
 
+### Changed
+
+- **One normalization path for `--locale` and `P4_LOCALE` (Story 10.5)**:
+  - `resolve_locale` now normalizes `P4_LOCALE` with `normalize_locale`. The duplicate prefix loop is gone. An unsupported `P4_LOCALE` tag, such as `ja`, is still skipped.
+  - Added the optional `default` parameter to `normalize_locale`. `default=None` returns `None` for an empty or unsupported tag. The default value stays `en`.
+  - Documented that Traditional Chinese tags (`zh-TW`, `zh-HK`, `zh_Hant`) use the Simplified Chinese catalog, and the order of precedence, in the new `docs/user_guides/i18n.md`.
+  - Reworded the `--locale` help text to state the order of precedence.
+
 ### Added
 
 - **Simplified Chinese README and language switcher (Story 10.4)**:

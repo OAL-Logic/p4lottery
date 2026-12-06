@@ -18,7 +18,7 @@
 | **7. System Architecture** | [**`docs/architecture/system-overview.md`**](./architecture/system-overview.md) | **7** | System overview, Python core engine, Go API gateway, Synapse app, TUI prototype, project overview, and technical spec. |
 | **8. Vectorized Filters Reference** | [**`docs/filters/LOTTERY_FILTERS_REFERENCE.md`**](./filters/LOTTERY_FILTERS_REFERENCE.md) | **2** | Canonical reference for all 121 vectorized filters across Tiers 1–5 and the Filter Discovery Guide. |
 | **9. Terminal Cockpit (TUI) Specs** | [**`docs/tui/SYSTEM_DESIGN.md`**](./tui/SYSTEM_DESIGN.md) | **2** | Terminal Cockpit system design and implementation specification. |
-| **10. User Guides** | [**`docs/user_guides/user-guide.md`**](./user_guides/user-guide.md) | **3** | Master user guide, Prophet Desktop Cockpit guide (`PROPHET_DESKTOP.md`), and TUI navigation guide (`TUI.md`). |
+| **10. User Guides** | [**`docs/user_guides/user-guide.md`**](./user_guides/user-guide.md) | **4** | Master user guide, Prophet Desktop Cockpit guide (`PROPHET_DESKTOP.md`), TUI navigation guide (`TUI.md`), and CLI language guide (`i18n.md`). |
 | **11. Wayfinder Decisions & Maps** | [**`docs/wayfinder/README.md`**](./wayfinder/README.md) | **31** | Working architecture maps, policy decisions, and exploration tickets. |
 
 ---
