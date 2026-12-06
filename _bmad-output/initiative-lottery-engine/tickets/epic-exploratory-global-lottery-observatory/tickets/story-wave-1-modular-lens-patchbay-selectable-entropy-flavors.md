@@ -40,7 +40,7 @@ As a player blending several analytical and random approaches, I want a game-agn
 ## Invariants & Boundaries
 
 - Binding invariants: none beyond the epic. ADR-0004 and ADR-0005 bind this story through the context list.
-- Must not change: the existing `--lenses` string format, such as `markov:50,weighted:30,random:20`.
+- Must not change: the existing `--lenses` string format, such as `markov:50,weighted:30,random:20`. The `--lenses` flag loses its `-l` short form to `--locale`.
 - Out of scope: Devil's Advocate falsification (story 14.8) and the Paper Card recipes (story 14.12).
 
 ## Verification
@@ -66,6 +66,6 @@ Verify: Run the patchbay on `br/mega-sena`, `br/lotofacil` and `us/powerball` wi
 
 ## Notes
 
-- Open question: The strategy registry tiers are `foundation`, `statistical`, `ml`, `deep` and `fun`. They do not match the 8 spec categories. Settle the mapping at pickup.
-- Open question: `observatory --lenses` uses `-l`, and story 10.2 gives the root command `-l` for `--locale`. Settle which keeps the short flag.
+- Decision: 2026-12-06 Registry tiers map to lens categories as follows. `statistical` to Statistical, `ml` and `deep` to Algorithmic, `foundation` to Analytical, `fun` to Esoteric, and the `weighted` strategy to Weighted. Heuristic gets the `pattern` strategy. Scientific-Paper lenses arrive in story 14.12. Chosen by the user's rule: use the most common convention.
+- Decision: 2026-12-06 `-l` means `--locale` on every command, as in the rest of the CLI. `observatory --lenses` keeps only its long flag. The existing `observatory` tests and help text change to match.
 - Assumption: Lorenz chaos, local quantum simulation and fractal noise can reuse the existing entropy and quantum modules. Check at pickup.
