@@ -46,3 +46,4 @@ Manage "Justified Numbers" backed by a deterministic, immutable audit trail and 
 ## Notes
 
 - Decision: Migrated from v6 `epics.md` Epic 4 on 2026-12-06.
+- Retrospective: epic-the-asset-class-factory-retrospective.md

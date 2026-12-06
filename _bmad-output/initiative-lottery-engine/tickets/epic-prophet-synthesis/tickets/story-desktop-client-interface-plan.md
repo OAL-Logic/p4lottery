@@ -1,6 +1,10 @@
-# Story 5.4: Desktop Client Interface (PySide6)
+---
+ticket: 4
+status: done
+type: feature
+---
 
-Status: done
+# Story 5.4: Desktop Client Interface (PySide6)
 
 ## Story
 
@@ -80,3 +84,21 @@ gemini-2.0-flash-exp
 - `pyproject.toml` (MODIFIED)
 - `tests/test_desktop_logic.py` (NEW)
 - `tests/test_desktop_gateway.py` (NEW)
+
+## Criteria from epics.md
+
+**Technical Grounding**: Ported from `lottery_predictor_app_new.py`.
+```python
+# LottoProphet Pattern: Multi-Tab Dashboard
+self.tab_widget = QTabWidget()
+self.tab_widget.addTab(self.main_tab, "predict")
+self.tab_widget.addTab(self.expectedvalue_tab, "Expected value model")
+self.tab_widget.addTab(self.analysis_tab, "data analysis")
+```
+**User Value**: A feature-rich desktop alternative for professional deep-dives.
+
+**Acceptance Criteria:**
+- **Given** a PySide6 environment
+- **When** the Desktop Client launches
+- **Then** it must present a multi-tabbed dashboard (Predict | Expected Value | Analysis | Logs)
+- **And** adhere to the "Forensic Neon" color palette.

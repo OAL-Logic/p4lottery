@@ -46,3 +46,4 @@ Prophet Synthesis (Interface & Intelligence)
 ## Notes
 
 - Decision: Migrated from v6 `epics.md` Epic 5 on 2026-12-06.
+- Retrospective: epic-prophet-synthesis-retrospective.md

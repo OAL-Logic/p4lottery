@@ -1,8 +1,9 @@
 ---
+ticket: 1
+status: done
 title: 'Story 7.1: Typed Worker RPC, resilient MainThreadChunkedExecutor fallback and universal bitmask engine'
 type: 'feature'
 created: '2026-12-05'
-status: 'done'
 baseline_revision: '8242b3dbe00de3e8a9b404b6098d555d0c67cacf'
 review_loop_iteration: 0
 followup_review_recommended: false
@@ -241,3 +242,16 @@ Status: done
 - Real browser `new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' })` execution and service-worker chunk loading are not exercised in Node Vitest (both Vite builds emit the worker and lazy executor chunks).
 - Replay assumes engine operations remain pure per `(draws, params)` with explicit seeds for stochastic pipelines.
 
+## Criteria from epics.md
+
+As an analytical player switching rapidly between world lotteries,
+I want all heavy computations to run off the UI thread with live progress, instant cancellation, revision fencing, and automatic fallback,
+So that the interface never freezes and stale results from a previous game or dataset revision never overwrite the active view.
+
+**Acceptance Criteria:**
+- **Given** a compute request dispatched from the UI via `web/src/worker/client.ts` (`AD-2`)
+- **When** the dedicated TypeScript Web Worker runs (`INIT`, `ANALYZE`, `GENERATE`, `RANK`, `EVER_WON`, `BACKTEST`, `MONTE_CARLO`, `WHEEL`, `CANCEL`)
+- **Then** it communicates via zero-dependency discriminated envelopes (`PROGRESS`, `RESULT`, `ERROR`, `CANCELLED`) carrying `(jobId, gameSlug, datasetRevision)` (`gameSlug` in canonical `<cc>/<game>` format), discarding any response whose `gameSlug` or `datasetRevision` mismatches the active dataset
+- **And** `web/src/storage/` acts as the sole draw loader, transferring draws to the Worker once per `(gameSlug, datasetRevision)` via `INIT` (compact typed arrays / Transferables) without re-sending them on subsequent compute messages
+- **And** long loops yield to the macrotask queue (`setTimeout(resolve, 0)` or `MessageChannel`) every `~40 ms` so `Esc` or the `Cancel` button on `{components.worker-progress-bar}` aborts cleanly; interactive requests (`RANK`, `GENERATE`) use latest-wins superseding per operation type while long jobs (`BACKTEST`, `MONTE_CARLO`, `WHEEL`) cancel by `jobId` or `gameSlug` change, and `trimAnalysis()` strips raw draw arrays before `postMessage` (`AD-2`, `AD-7`)
+- **And** when `Worker` construction fails, `MainThreadChunkedExecutor` loads `web/src/engine/` via lazy dynamic `import()` so heavy math never bloats the initial UI chunk (and UI components never import `web/src/engine/` directly); canonical contest records use single monotonic `contestId` with `draws: DrawOutcome[]`, ordered `pools: number[][]` + optional `attributes`, and hot-path `BigInt` / multi-word `Uint32Array` bitsets index by 0-based pool offset (`value - pool.minNumber`), passing unit tests for $N = 25, 60, 69, 80, 100$ (including zero-indexed `00–99` per `AD-3`).

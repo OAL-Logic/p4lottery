@@ -43,3 +43,4 @@ Visually explore the "Resonance Intersection" in a 3D high-dimensional manifold 
 ## Notes
 
 - Decision: Migrated from v6 `epics.md` Epic 2 on 2026-12-06.
+- Retrospective: epic-the-oracles-retina-retrospective.md

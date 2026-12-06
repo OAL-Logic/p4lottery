@@ -48,3 +48,4 @@ Synchronize the engine with physical planetary and quantum entropy sources via a
 ## Notes
 
 - Decision: Migrated from v6 `epics.md` Epic 1 on 2026-12-06.
+- Retrospective: epic-the-resonance-bridge-retrospective.md

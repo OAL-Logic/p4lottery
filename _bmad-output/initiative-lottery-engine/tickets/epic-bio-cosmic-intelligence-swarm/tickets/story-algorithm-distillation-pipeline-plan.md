@@ -1,8 +1,9 @@
 ---
+ticket: 5
+status: done
 title: 'Story 3.5: Algorithm Distillation Pipeline'
 type: 'feature'
 created: '2026-11-08'
-status: 'done'
 baseline_revision: '26c40aa5886fd1d2bf0d5a37c08dacf579e56b32'
 review_loop_iteration: 0
 followup_review_recommended: false
@@ -163,3 +164,16 @@ Status: done
 - **Follow-up review recommended:** false. This was a follow-up pass and it patched no high finding. Patched counts: high 0, medium 0, low 1.
 - **Verification:** `.venv/bin/python -m pytest tests/test_swarm_distillation.py tests/test_swarm_hibernation.py tests/test_swarm_cluster.py -q` gave 47 passed.
 - **Residual risks:** the default `QuantumSidecar` teacher and the real Braket path are never run in tests, and the cache carries no teacher provenance (both in `deferred`).
+
+## Criteria from epics.md
+
+As a **Mobile User**,
+I want "Quantum-grade intuition" at the edge without a constant QPU connection,
+So that I can generate high-fidelity tickets with sub-500ms latency on my device.
+
+**Acceptance Criteria:**
+
+**Given** a trained quantum model in the Amazon Braket cloud
+**When** the `DistillationWaterfall` completes the training-transfer loop
+**Then** the system must produce a classical-efficient LSTM policy
+**And** verify the distilled policy maintains ≥ 90% signal fidelity compared to the original QPU sampling.

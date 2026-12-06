@@ -1,8 +1,9 @@
 ---
+ticket: 2
+status: done
 title: 'Story 3.2: Collaborative Riemannian Evolution'
 type: 'feature'
 created: '2026-11-08'
-status: done
 baseline_revision: bb445c6d69920649ac9ab66588e1b36bbb27e07e
 review_loop_iteration: 0
 followup_review_recommended: false
@@ -120,3 +121,16 @@ Exp/log on S^3: `log_x(p) = θ/sin θ · (p − cos θ · x)`, `θ = arccos(x·p
 **Commands:**
 - `.venv/bin/python -m pytest tests/test_swarm_manifold.py tests/test_swarm_cluster.py -q` -- expected: all pass
 - `cd app && bun test utils/__tests__/manifold-telemetry.test.ts` -- expected: all pass
+
+## Criteria from epics.md
+
+As a **Data Alchemist**,
+I want agents to share intelligence to find the global "Geodesic Minimum" faster,
+So that the manifold curvature reflects the collective learning of the entire swarm.
+
+**Acceptance Criteria:**
+
+**Given** a distributed swarm in a learning session
+**When** agents receive reward signals from out-of-sample draws
+**Then** they must collaboratively update a shared Riemannian state-vector
+**And** this manifold evolution must be visible in real-time in the 3D Spatial Retina.

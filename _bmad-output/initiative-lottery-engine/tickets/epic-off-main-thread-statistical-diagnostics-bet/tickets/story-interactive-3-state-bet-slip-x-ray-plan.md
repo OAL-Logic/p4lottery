@@ -1,8 +1,9 @@
 ---
+ticket: 4
+status: done
 title: 'Story 7.4: Interactive 3-state bet-slip X-Ray, histogram-overlaid filter sliders and 4-pillar adherence scorer'
 type: 'feature'
 created: '2026-12-05'
-status: 'done'
 baseline_revision: 'e3c0fb5eb5618dfdaa34449c907bceafe8a945e5'
 review_loop_iteration: 0
 followup_review_recommended: false
@@ -233,3 +234,16 @@ Follow-up review pass on Story 7.4 (`diversifyRanked`, optional `diversity` on `
 ### Residual Risks
 - Light/Dark visual alignment of native range thumb centres against histogram bar centres and live mounted `window` `keydown` listener behavior remain unverified in a real browser (no browser or jsdom harness in this workspace; tracked in existing deferred entries).
 
+## Criteria from epics.md
+
+As a player shaping a ticket set transparently,
+I want a 3-state pick grid (`Variable / Fixed / Excluded`), empirical histogram filter sliders with a 1-click Recommended band, and a 4-pillar ticket X-Ray with inline equal-probability honesty,
+So that I can explore play styles and inspect per-ticket rationales without ever being misled about winning odds.
+
+**Acceptance Criteria:**
+- **Given** a user navigates to `/<locale>/<game>/?view=xray` (`AD-5`)
+- **When** they tap or press `Space`/`Enter` on balls in the roving-`tabindex` pick grid (with arrow-key navigation)
+- **Then** each ball cycles `{components.pick-cell-variable}` (`VAR`) → `{components.pick-cell-fixed}` (`FIX`) → `{components.pick-cell-excluded}` (`EXC`) across main and bonus pools (`{components.pick-cell-bonus}`), supporting `00–99` Lotomania (+ mirror-ticket hook) and Dia de Sorte categorical chips
+- **And** dual-thumb `{components.filter-histogram-slider}` controls overlay empirical `AD-11` SVG histograms (Sum, Odd/Even, AC Value, Consecutives, Prior-Draw Repeats) with a 1-click **`Recommended`** (`r` shortcut) button snapping to `{colors.chart-band-p10-p90}`
+- **And** generating/scoring (`GENERATE`/`RANK` with latest-wins superseding per `AD-2`) outputs `{components.ticket-xray-card}` with `{components.specimen-ball}` (`ODD`/`EVN`), 4-pillar adherence score (`cycle 30%`, `repetition 25%`, `delay 20%`, `structure 25%`), per-ticket `reasons[]`/`warnings[]`, a calm empty-state recovery action if strict filters prune all candidates, and a non-dismissible inline `{components.honesty-badge}` inside the interactive control surface stating that every combination has identical draw probability (`AD-8`)
+- **And** the `RANK` flow scores a candidate batch, deduplicates identical combinations, and applies Jaccard diversity / maximum-overlap pruning (aligned with `p4lottery`'s `same_number_reduction`) to return a diverse Top-N ticket set.

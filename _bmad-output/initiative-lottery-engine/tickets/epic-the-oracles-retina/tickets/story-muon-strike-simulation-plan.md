@@ -1,6 +1,10 @@
-# Story 2.4: Muon Strike Simulation (Cosmic Ray)
+---
+ticket: 4
+status: done
+type: feature
+---
 
-Status: done
+# Story 2.4: Muon Strike Simulation (Cosmic Ray)
 
 <!-- Note: Validation is optional. Run validate-create-story for quality check before dev-story. -->
 
@@ -142,3 +146,16 @@ gemini-2.5-pro
 - `app/utils/__tests__/muon-strike.test.ts`
 - `app/utils/__tests__/muon-strike-store.test.ts`
 - `.github/workflows/ci.yml`
+
+## Criteria from epics.md
+
+As a **Nerd Mode User**,
+I want quantum bit-flips injected into my ticket generation process,
+So that I can account for cosmic noise and prevent deterministic traps.
+
+**Acceptance Criteria:**
+
+**Given** a ticket generation sequence in Chaos Mode
+**When** a simulated muon strike occurs (~0.5% probability)
+**Then** a single number in the ticket must undergo a bit-flip mutation
+**And** the event must be logged with a "COSMIC_RAY_DETECTED" tag in the Evidence Panel.

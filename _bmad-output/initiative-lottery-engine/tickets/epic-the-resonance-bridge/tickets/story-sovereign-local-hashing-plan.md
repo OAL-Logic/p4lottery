@@ -1,6 +1,10 @@
-# Story 1.4: Sovereign Local Hashing
+---
+ticket: 4
+status: done
+type: feature
+---
 
-Status: done
+# Story 1.4: Sovereign Local Hashing
 
 ## Story
 
@@ -68,3 +72,16 @@ gemini-2.0-flash-exp
 - `app/package.json` (MODIFIED)
 - `app/utils/__tests__/sovereign-hash.test.ts` (NEW)
 - `app/jest.config.js` (NEW)
+
+## Criteria from epics.md
+
+As a **Sovereign User**,
+I want my intentional hashing data to be processed locally,
+So that my private vibrational inputs (Name/Birth Date) never leave my device.
+
+**Acceptance Criteria:**
+
+**Given** user input in the Expo App
+**When** the "Capture" button is triggered
+**Then** the BLAKE2b hash must be calculated on-device
+**And** only the resulting fingerprint is transmitted to the gateway.

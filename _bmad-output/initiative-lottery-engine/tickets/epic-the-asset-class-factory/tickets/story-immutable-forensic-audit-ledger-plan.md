@@ -1,8 +1,9 @@
 ---
+ticket: 1
+status: done
 title: 'Story 4.1: Immutable Forensic Audit Ledger'
 type: 'feature'
 created: '2026-11-09'
-status: 'done'
 baseline_revision: '7ecd52173e686fad0f0f75557f5b39bd2ec6d6da'
 review_loop_iteration: 0
 followup_review_recommended: false
@@ -114,3 +115,16 @@ Status: done
 **Verification:** `.venv/bin/python -m pytest tests/test_forensic_ledger.py -q` — 36 passed.
 
 **Residual risks:** immutability is tamper-evidence, not prevention; tail truncation needs an external anchor; nothing yet calls `capture()` from ticket generation.
+
+## Criteria from epics.md
+
+As a **Strategic Custodian**,
+I want guaranteed integrity and reproducibility of every "Justified Number,"
+So that I can mathematically defend my chosen assets.
+
+**Acceptance Criteria:**
+
+**Given** a generated ticket vector
+**When** the "Capture" event is logged in `engine/modules/ledger.py`
+**Then** the system must store the complete geodesic state-vector, agentic weights, and QPU fidelity scores
+**And** this entry must be mathematically immutable within the DuckDB ledger.

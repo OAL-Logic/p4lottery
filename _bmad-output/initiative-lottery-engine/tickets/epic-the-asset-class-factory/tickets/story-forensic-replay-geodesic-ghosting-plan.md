@@ -1,8 +1,9 @@
 ---
+ticket: 2
+status: done
 title: 'Story 4.2: Forensic Replay & Geodesic Ghosting'
 type: 'feature'
 created: '2026-11-09'
-status: 'done'
 baseline_revision: '3fa3d7382a5220ff859771cb007bea8659d3cfb6'
 review_loop_iteration: 0
 followup_review_recommended: false
@@ -141,3 +142,16 @@ Status: done
 **Verification:** `pytest tests/test_forensic_replay.py tests/test_forensic_ledger.py` passed (39). `bun test` on ghost, replay-store and equalizer tests passed (25).
 
 **Residual risks:** The button is disabled at runtime until something loads a payload (deferred); the visual fade was not checked in a live render.
+
+## Criteria from epics.md
+
+As a **Data Alchemist**,
+I want to visually verify the exact mathematical conditions of a past winning ticket,
+So that I can refine my swarm orchestration based on historical resonance.
+
+**Acceptance Criteria:**
+
+**Given** a ticket stored in the Sovereign Vault
+**When** the user triggers "Forensic Replay" in the 3D view
+**Then** the manifold must fade out the current state
+**And** fade in a transparent "ghost" wireframe of the original geodesic convergence point.

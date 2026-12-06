@@ -1,8 +1,9 @@
 ---
+ticket: 4
+status: done
 title: 'Story 4.4: Intelligence Narrative Obsidian Export'
 type: 'feature'
 created: '2026-11-12'
-status: 'done'
 baseline_revision: '71708e59853876ad833a632eb8241bb68f3c7d70'
 review_loop_iteration: 0
 followup_review_recommended: false
@@ -138,3 +139,16 @@ Status: done
 **Verification:** `pytest tests/test_obsidian_export.py` passed (7). `bun test utils/__tests__/evidence-link.test.ts` passed (16).
 
 **Residual risks:** The AC's "functional" deep-link and "user triggers" export are only partly met: the link is well-formed and parseable but nothing in the app opens it, and export is callable only as a function (see deferred). The test run deletes `data/.last_fetch_megasena`; it was restored and is not part of this change. No operator actions are owed.
+
+## Criteria from epics.md
+
+As a **Chaos Researcher**,
+I want to maintain a personal research journal of "justified" predictive assets,
+So that I can track long-term resonance trends in my Obsidian vault.
+
+**Acceptance Criteria:**
+
+**Given** a finalized v11.0 intelligence session
+**When** the user triggers "Export to Obsidian"
+**Then** the system must produce a formatted `.md` file containing the narrative
+**And** include functional deep-links to the specific Geodesic Evidence Panel coordinates.

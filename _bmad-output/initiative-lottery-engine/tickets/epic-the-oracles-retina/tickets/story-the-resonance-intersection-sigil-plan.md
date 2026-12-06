@@ -1,6 +1,10 @@
-# Story 2.2: The Resonance Intersection Sigil
+---
+ticket: 2
+status: done
+type: feature
+---
 
-Status: done
+# Story 2.2: The Resonance Intersection Sigil
 
 <!-- Note: Validation is optional. Run validate-create-story for quality check before dev-story. -->
 
@@ -96,3 +100,16 @@ gemini-2.5-pro
 ## Closure Note
 
 Closed 2026-12-05 without a formal code review. The story was implemented in the pre-loop manual BMAD flow (initial commit 590e349) and stayed in `review` status. All files in the File List exist and the code has survived later refactors. The bmad-loop orchestrator does not dispatch stories in `review` status.
+
+## Criteria from epics.md
+
+As a **Strategic Custodian**,
+I want clear visual feedback when a high-confidence vector is identified,
+So that I can confidently "capture" a justified ticket.
+
+**Acceptance Criteria:**
+
+**Given** an agentic swarm finding a geodesic minimum
+**When** the vector aligns with a planetary Great Circle intersection
+**Then** the `ResonanceSigil` component must transition to a high-luminescence Matrix Green glow
+**And** provide a "Geodesic Lock" haptic pulse on mobile devices.

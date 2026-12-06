@@ -1,6 +1,10 @@
-# Story 1.5: Zero-Downtime Crypto Rotation
+---
+ticket: 5
+status: done
+type: feature
+---
 
-Status: done
+# Story 1.5: Zero-Downtime Crypto Rotation
 
 ## Story
 
@@ -68,3 +72,16 @@ gemini-2.0-flash-exp
 - `gateway/main.go`
 - `gateway/pqc_test.go`
 - `gateway/telemetry_hub.go`
+
+## Criteria from epics.md
+
+As a **Swarm Architect**,
+I want to rotate cryptographic algorithms and keys without interrupting the live swarm,
+So that the platform remains secure from quantum threats without predictive downtime.
+
+**Acceptance Criteria:**
+
+**Given** the Go Gateway `PQCMiddleware` and `CryptoRegistry`
+**When** a key or algorithm rotation event is triggered during active sessions
+**Then** the gateway must support versioned overlapping validity for old and new hybrid key pairs (`X25519` / `ML-KEM-768` / `ML-DSA-44`) without dropping live trajectories (`FR18`)
+**And** broadcast a `ROTATION_EVENT` signal to the Telemetry Hub.

@@ -1,8 +1,9 @@
 ---
+ticket: 3
+status: done
 title: 'Story 7.3: Observatory Dashboard with zero-dependency inline SVG charts and accessible data tables'
 type: 'feature'
 created: '2026-12-05'
-status: 'done'
 baseline_revision: '44f828a0e76286eea81d85976c50f1fce8f60d9f'
 review_loop_iteration: 0
 followup_review_recommended: false
@@ -218,3 +219,14 @@ Packed index for `a < b` in a pool of `N`: `a*N - a*(a+1)/2 + (b-a-1)`. The matr
   - `python3 scripts/check_no_pii.py` — PASSED (no PII hits).
 - **Residual risks:** The two existing `deferred` items remain (real-browser Light/Dark visual contrast check for heatmap/matrix cells and interactive client-DOM click test for the Delay Z toggle).
 
+## Criteria from epics.md
+
+As a player exploring a lottery's historical behavior,
+I want crisp, theme-aware visual charts and a 2D spatial heatmap with keyboard-accessible data tables,
+So that I can inspect distributions at a glance on desktop or mobile without heavy charting bundles or accessibility barriers.
+
+**Acceptance Criteria:**
+- **Given** completed `ANALYZE` output on `/<locale>/<game>/` (default `?view=dashboard`)
+- **When** the Dashboard renders in Light or Dark mode (`AD-11`)
+- **Then** it displays zero-dependency inline `<svg>` charts styled exclusively with `DESIGN.md` CSS custom properties and `tabular-nums` for frequency, 2D spatial board heatmap (`heatmap-low/mid/high`), sum histogram, cycle-stage progress, and co-occurrence matrix, plus interactive controls for Matrix-Era date cutoff (`eraScope: 'active'` default), weekday split, and rolling window (`20/50/100/All`)
+- **And** chart primitives accept raw typed data series plus locale/unit metadata so `<svg>` ticks and the keyboard-accessible **`View Data Table`** toggle share a single `Intl` formatting path, with `role="img"`, `<title>`, `<desc>`, and colorblind-safe text/icon pairings.

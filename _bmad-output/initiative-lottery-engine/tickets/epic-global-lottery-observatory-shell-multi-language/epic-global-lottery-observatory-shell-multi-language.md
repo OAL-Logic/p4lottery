@@ -44,3 +44,4 @@ Global Lottery Observatory Shell, Multi-Language SSG & Resilient Draw Archive
 ## Notes
 
 - Decision: Migrated from v6 `epics.md` Epic 6 on 2026-12-06.
+- Retrospective: epic-global-lottery-observatory-shell-multi-language-retrospective.md

@@ -1,8 +1,9 @@
 ---
+ticket: 3
+status: done
 title: 'Story 6.3: Pre-lock live feed probe, monotonic draw archive and first-class CSV/JSON import'
 type: 'feature'
 created: '2026-12-04'
-status: done
 operator_actions:
   - "Push main to GitHub so the updated Web Edition - Data Sync workflow is on the default branch."
   - "Run the Web Edition - Data Sync workflow once from the Actions tab (workflow_dispatch) to execute the pre-lock probe on a GitHub-hosted runner."
@@ -297,3 +298,16 @@ Confirmed 2026-12-05: the external actions this story owed were carried out.
 - Confirm the run created the orphan data branch with one commit and that the chained Pages deploy finished.
 
 _Appended by the bmad-loop orchestrator (`bmad-loop confirm`, #335): a human confirmed these external actions out of band, and the story was advanced from `awaiting-operator` to `done`._
+
+## Criteria from epics.md
+
+As an analytical player relying on up-to-date draw histories,
+I want transparent draw freshness indicators and first-class manual CSV/JSON draw import backed by probe-verified feeds,
+So that upstream lottery WAF blocks, 60-day Actions cron-rot, or stale scrapers never prevent me from analyzing my games.
+
+**Acceptance Criteria:**
+- **Given** candidate official draw endpoints across the 10 launch adapters
+- **When** the pre-lock GitHub Actions probe script runs (`FeedProbeReportV1`, `AD-6`)
+- **Then** it records HTTP status, WAF/timeout failures, and freshness per jurisdiction so only non-WAF-blocked feeds are enabled for automated sync, and the sync workflow persists incremental snapshots exclusively to a **single-commit force-pushed orphan `data` branch** (ingested into `web/public/data/` at Pages build time, never browser-fetched directly from GitHub Releases) with a `workflow_dispatch` manual sync trigger countering GitHub's 60-day cron auto-disable
+- **And** `web/src/storage/` is the sole loader of draw snapshots and CSV/JSON overrides, encapsulating Dexie 4 (`games`, `cache`, `metadata` stores) with transparent in-memory `Map` fallback, `navigator.storage?.persist?.()` on initialization (`AD-7`), and a monotonic `contestId` guard that rejects stale regressions unless explicitly overridden by user CSV/JSON import
+- **And** every game header displays `Last Synced: Draw #N (YYYY-MM-DD)` in `{components.freshness-pill}`, surfaces `{components.status-banner-stale}` via cadence-derived stale-feed alerts, and lets the user import a schema- and size-validated custom CSV/JSON draw file in `/<locale>/<game>/?view=settings` with clear validation feedback.
