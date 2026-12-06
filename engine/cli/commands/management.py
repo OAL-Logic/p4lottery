@@ -20,6 +20,7 @@ from rich.table import Table
 from rich.progress import Progress, SpinnerColumn, TextColumn, BarColumn, MofNCompleteColumn
 
 from engine.cli.utils import get_adapter, print_command_summary
+from engine.i18n import t
 from engine.strategies import get_strategy, list_strategies
 
 console = Console()
@@ -34,11 +35,11 @@ def history(
     adapter = get_adapter(lottery)
     df = adapter.fetch().tail(limit)
     
-    table = Table(title=f"Draw History: {adapter.rules.name}", box=None)
-    table.add_column("Draw ID", justify="right", style="cyan")
-    table.add_column("Date", style="dim")
-    table.add_column("Winning Numbers", style="bold green")
-    table.add_column("Sum", justify="right")
+    table = Table(title=t("management.history_title", name=adapter.rules.name), box=None)
+    table.add_column(t("management.col_draw_id"), justify="right", style="cyan")
+    table.add_column(t("management.col_date"), style="dim")
+    table.add_column(t("management.col_winning_numbers"), style="bold green")
+    table.add_column(t("management.col_sum"), justify="right")
     
     for _, row in df.iterrows():
         table.add_row(
@@ -57,39 +58,40 @@ def audit_data(
     adapter = get_adapter(lottery)
     df = adapter.fetch()
     
-    console.rule(f"[bold cyan]Data Audit: {adapter.rules.name}[/bold cyan]")
+    console.rule(f"[bold cyan]{t('management.audit_rule', name=adapter.rules.name)}[/bold cyan]")
     
     # Continuity check
     ids = df["draw_id"].sort_values()
     diffs = ids.diff().dropna()
     gaps = diffs[diffs != 1]
     if gaps.empty:
-        console.print(f"  [green]✓[/green] Draw Continuity: {len(df)} sequential draws.")
+        console.print(f"  [green]✓[/green] {t('management.audit_continuity_ok', count=len(df))}")
     else:
-        console.print(f"  [red]✗[/red] Gaps detected in sequence: {len(gaps)} missing links.")
+        console.print(f"  [red]✗[/red] {t('management.audit_continuity_gaps', count=len(gaps))}")
         
     # Anomaly Dashboard
     from engine.modules import frequency
     f_res = frequency.analyze(df, adapter.rules)
-    console.print(f"\n  Statistical Anomaly Dashboard (Z-Scores):")
-    console.print(f"    - Global Freq:  Chi2: {f_res.chi2_statistic:.2f} (p={f_res.chi2_p_value:.4f})")
+    console.print(f"\n  {t('management.audit_anomaly_title')}")
+    console.print(f"    - {t('management.audit_global_freq', chi2=f_res.chi2_statistic, p=f_res.chi2_p_value)}")
     
     # Atmospheric Physics Layer
-    console.print("\n  [bold dim]Atmospheric Physics Layer:[/bold dim]")
+    console.print(f"\n  [bold dim]{t('management.audit_physics_title')}[/bold dim]")
     try:
         from engine.strategies.fun.weather import WeatherStrategy
         country = "br" if "br" in lottery else "us"
         w_strat = WeatherStrategy(country_hint=country)
         w_data = w_strat._fetch_upcoming_weather()
         p = w_data.get("surface_pressure_mean")
-        t = w_data.get("temperature_2m_mean")
-        if p and t is not None:
-            n_idx = 77.6 * (p / (t + 273.15))
-            console.print(f"    - Refractive Index (N): [green]{n_idx:.2f}[/green] [dim](Dielectric state: {'High' if n_idx > 300 else 'Low'} Charge Potential)[/dim]")
+        t_val = w_data.get("temperature_2m_mean")
+        if p and t_val is not None:
+            n_idx = 77.6 * (p / (t_val + 273.15))
+            state_lbl = t("management.audit_charge_high") if n_idx > 300 else t("management.audit_charge_low")
+            console.print(f"    - {t('management.audit_refractive_ok', n_idx=n_idx, state=state_lbl)}")
         else:
-            console.print("    - Refractive Index (N): [yellow]Weather data unavailable[/yellow]")
+            console.print(f"    - {t('management.audit_weather_unavail')}")
     except Exception as e:
-        console.print(f"    - Refractive Index (N): [red]Error calculating physics ({e})[/red]")
+        console.print(f"    - {t('management.audit_physics_err', error=e)}")
 
 
 def export(
@@ -115,7 +117,7 @@ def export(
     elif format == "csv":
         df.to_csv(filename, index=False)
         
-    console.print(f"[green]✓[/green] Exported {len(df)} draws to {filename}")
+    console.print(f"[green]✓[/green] {t('management.export_done', count=len(df), filename=filename)}")
 
 
 # ── Betting & Simulation ─────────────────────────────────────────────────────
@@ -130,10 +132,10 @@ def compare_bets(
     df = adapter.fetch().tail(limit)
     my_nums = set(int(n) for n in numbers.replace(",", " ").split())
     
-    table = Table(title=f"Performance Audit: {sorted(list(my_nums))}")
-    table.add_column("Draw ID", justify="right")
-    table.add_column("Date")
-    table.add_column("Matches", justify="center", style="bold yellow")
+    table = Table(title=t("management.compare_title", nums=sorted(list(my_nums))))
+    table.add_column(t("management.col_draw_id"), justify="right")
+    table.add_column(t("management.col_date"))
+    table.add_column(t("management.col_matches"), justify="center", style="bold yellow")
     
     hits = {i: 0 for i in range(len(my_nums) + 1)}
     
@@ -141,13 +143,13 @@ def compare_bets(
         matches = len(my_nums & set(row["numbers"]))
         hits[matches] += 1
         if matches >= 3:
-            table.add_row(str(row["draw_id"]), str(row["date"])[:10], f"{matches} hits")
+            table.add_row(str(row["draw_id"]), str(row["date"])[:10], t("management.hits_cell", matches=matches))
             
     console.print(table)
-    console.print("\n[bold]Summary Table:[/bold]")
+    console.print(f"\n[bold]{t('management.summary_title')}[/bold]")
     for m in sorted(hits.keys(), reverse=True):
         if hits[m] > 0 or m >= 3:
-            console.print(f"  {m}-match: {hits[m]} times")
+            console.print(f"  {t('management.match_row', m=m, count=hits[m])}")
 
 
 def simulate(
@@ -164,26 +166,26 @@ def simulate(
         start, end = map(int, range_str.split("-"))
         df = df[(df["draw_id"] >= start) & (df["draw_id"] <= end)]
         
-    console.rule(f"[bold cyan]Historical Simulation: {adapter.rules.name}[/bold cyan]")
-    console.print(f"  [dim]Numbers: {sorted(list(my_nums))}[/dim]")
-    console.print(f"  [dim]Window: {len(df)} draws[/dim]\n")
+    console.rule(f"[bold cyan]{t('management.sim_rule', name=adapter.rules.name)}[/bold cyan]")
+    console.print(f"  [dim]{t('management.sim_numbers', nums=sorted(list(my_nums)))}[/dim]")
+    console.print(f"  [dim]{t('management.sim_window', count=len(df))}[/dim]\n")
     
     hits = Counter()
     for _, row in df.iterrows():
         matches = len(my_nums & set(row["numbers"]))
         hits[matches] += 1
         
-    table = Table(title="Prize Distribution", box=None)
-    table.add_column("Tier", style="bold")
-    table.add_column("Frequency", justify="right")
-    table.add_column("Chart", width=40)
+    table = Table(title=t("management.sim_table_title"), box=None)
+    table.add_column(t("management.col_tier"), style="bold")
+    table.add_column(t("management.col_frequency"), justify="right")
+    table.add_column(t("management.col_chart"), width=40)
     
     max_h = max(hits.values()) if hits else 1
     for m in sorted(hits.keys(), reverse=True):
         if m < 2: continue
         bar = int((hits[m] / max_h) * 35)
         color = "green" if m >= adapter.rules.pick_count - 2 else "yellow"
-        table.add_row(f"{m}-match", str(hits[m]), f"[{color}]{'█' * bar}[/{color}]")
+        table.add_row(t("management.tier_match", m=m), str(hits[m]), f"[{color}]{'█' * bar}[/{color}]")
         
     console.print(table)
 
@@ -194,37 +196,42 @@ def _format_budget_wheel_output(result: Any, ctx: Any, rules: Any) -> None:
     from rich.panel import Panel
 
     astro = ctx.astronomy
-    phase_names = ["New Moon 🌑", "First Quarter 🌓", "Full Moon 🌕", "Last Quarter 🌗"]
+    phase_names = [
+        t("management.moon_new"),
+        t("management.moon_first_q"),
+        t("management.moon_full"),
+        t("management.moon_last_q"),
+    ]
     phase_idx = int((astro.lunar_phase + 0.125) % 1.0 / 0.25)
     phase_name = phase_names[phase_idx]
 
     info = (
-        f"[bold cyan]Target Date:[/bold cyan]            {astro.target_time.strftime('%Y-%m-%d %H:%M:%S %Z')}\n"
-        f"[bold cyan]Lunar Synodic Phase:[/bold cyan]    {astro.lunar_phase:.4f} ({phase_name}, Illumination: {astro.lunar_illumination * 100:.1f}%)\n"
-        f"[bold cyan]Solar Declination:[/bold cyan]      {astro.solar_declination_deg:+.2f}° (Day of Year: {astro.day_of_year}/365)\n"
-        f"[bold cyan]Seasonal Harmonics:[/bold cyan]     sin={astro.solar_harmonic_sin:+.4f}, cos={astro.solar_harmonic_cos:+.4f}\n"
-        f"[bold cyan]Deterministic Mapping:[/bold cyan]  SHA-256 Epoch Modulo (Zero PRNG Drift)"
+        f"[bold cyan]{t('management.ctx_target_date')}[/bold cyan]            {astro.target_time.strftime('%Y-%m-%d %H:%M:%S %Z')}\n"
+        f"[bold cyan]{t('management.ctx_lunar_phase')}[/bold cyan]    {astro.lunar_phase:.4f} ({phase_name}, {t('management.ctx_illumination')} {astro.lunar_illumination * 100:.1f}%)\n"
+        f"[bold cyan]{t('management.ctx_solar_decl')}[/bold cyan]      {astro.solar_declination_deg:+.2f}° ({t('management.ctx_day_of_year')} {astro.day_of_year}/365)\n"
+        f"[bold cyan]{t('management.ctx_seasonal_harmonics')}[/bold cyan]     sin={astro.solar_harmonic_sin:+.4f}, cos={astro.solar_harmonic_cos:+.4f}\n"
+        f"[bold cyan]{t('management.ctx_det_mapping')}[/bold cyan]  {t('management.ctx_det_mapping_val')}"
     )
-    console.print(Panel(info, title="🌌 Deterministic Environmental & Astronomical Context (20% Weight)", border_style="cyan"))
+    console.print(Panel(info, title=t("omni.context_title"), border_style="cyan"))
 
-    has_recurrence = any(t.recurrence_count is not None for t in result.tickets)
-    has_bonus = any(bool(t.bonus) for t in result.tickets)
+    has_recurrence = any(tkt.recurrence_count is not None for tkt in result.tickets)
+    has_bonus = any(bool(tkt.bonus) for tkt in result.tickets)
 
     tkt_table = Table(
-        title=f"🎲 Generated Combinations — {rules.name.upper()}",
+        title=t("omni.table_tickets_title", game=rules.name.upper()),
         box=ROUNDED,
         show_header=True,
         header_style="bold cyan",
     )
-    tkt_table.add_column("Tkt #", justify="center", style="bold yellow")
-    tkt_table.add_column("Numbers", justify="left", style="bold green")
+    tkt_table.add_column(t("management.col_tkt_num"), justify="center", style="bold yellow")
+    tkt_table.add_column(t("management.col_numbers"), justify="left", style="bold green")
     if has_bonus:
-        tkt_table.add_column("Bonus", justify="center", style="bold magenta")
-    tkt_table.add_column("Evens / Odds", justify="center")
-    tkt_table.add_column("Sum", justify="center")
-    tkt_table.add_column("Mean S(n)", justify="right", style="cyan")
+        tkt_table.add_column(t("common.bonus"), justify="center", style="bold magenta")
+    tkt_table.add_column(t("management.col_evens_odds"), justify="center")
+    tkt_table.add_column(t("management.col_sum"), justify="center")
+    tkt_table.add_column(t("management.col_mean_score"), justify="right", style="cyan")
     if has_recurrence:
-        tkt_table.add_column("Recurrence (D-1)", justify="center", style="magenta")
+        tkt_table.add_column(t("management.col_recurrence"), justify="center", style="magenta")
 
     for tkt in result.tickets:
         nums_str = " ".join(f"{n:02d}" for n in tkt.numbers)
@@ -243,30 +250,30 @@ def _format_budget_wheel_output(result: Any, ctx: Any, rules: Any) -> None:
     audit = result.audit
     cur = audit.currency
     audit_table = Table(
-        title="📊 Combinatorial Coverage & Financial Audit",
+        title=t("omni.audit_title"),
         box=ROUNDED,
         show_header=True,
         header_style="bold magenta",
     )
-    audit_table.add_column("Metric", style="bold white")
-    audit_table.add_column("Value", style="cyan")
+    audit_table.add_column(t("management.col_metric"), style="bold white")
+    audit_table.add_column(t("management.col_value"), style="cyan")
 
-    audit_table.add_row("Lottery Game", rules.name)
-    audit_table.add_row("Reduction Strategy", audit.reduction_strategy_used)
-    audit_table.add_row("Candidate Pool (v)", f"{audit.total_pool_v} numbers")
-    audit_table.add_row("Ticket Size (k)", f"{audit.ticket_size_k} numbers")
-    audit_table.add_row("Guarantee Condition (t)", f"Match {audit.guarantee_t} of {audit.drawn_m}")
-    audit_table.add_row("Total t-subsets in Pool", f"{audit.total_subsets_to_cover:,}")
-    audit_table.add_row("Subsets Covered within Budget", f"{audit.subsets_covered:,}")
+    audit_table.add_row(t("omni.metric_game"), rules.name)
+    audit_table.add_row(t("omni.metric_strategy"), audit.reduction_strategy_used)
+    audit_table.add_row(t("omni.metric_pool_v"), t("management.numbers_count", count=audit.total_pool_v))
+    audit_table.add_row(t("omni.metric_ticket_k"), t("management.numbers_count", count=audit.ticket_size_k))
+    audit_table.add_row(t("omni.metric_guarantee_t"), t("management.match_t_of_m", t=audit.guarantee_t, m=audit.drawn_m))
+    audit_table.add_row(t("omni.metric_subsets_total"), f"{audit.total_subsets_to_cover:,}")
+    audit_table.add_row(t("omni.metric_subsets_covered"), f"{audit.subsets_covered:,}")
     cov_style = "bold green" if audit.coverage_percentage >= 99.9 else "bold yellow"
-    audit_table.add_row("Coverage Percentage", f"[{cov_style}]{audit.coverage_percentage:.2f}%[/{cov_style}]")
-    audit_table.add_row("100% Mathematical Guarantee", "✅ YES" if audit.is_100_percent_guarantee else "❌ NO (Partial)")
-    audit_table.add_row("Tickets Generated", f"{audit.tickets_generated} tickets")
-    audit_table.add_row("Unit Ticket Cost", f"{cur} {audit.ticket_cost:.2f}")
-    audit_table.add_row("Total Financial Spend", f"{cur} {audit.total_cost:.2f}")
-    audit_table.add_row("Allocated Budget", f"{cur} {audit.total_budget:.2f}")
-    audit_table.add_row("Budget Headroom Remaining", f"{cur} {audit.total_budget - audit.total_cost:.2f}")
-    audit_table.add_row("Active Candidate Pool", " ".join(f"{n:02d}" for n in audit.pool_numbers))
+    audit_table.add_row(t("omni.metric_coverage_pct"), f"[{cov_style}]{audit.coverage_percentage:.2f}%[/{cov_style}]")
+    audit_table.add_row(t("omni.metric_guarantee_100"), t("management.yes") if audit.is_100_percent_guarantee else t("management.no_partial"))
+    audit_table.add_row(t("omni.metric_tickets_gen"), t("management.tickets_count", count=audit.tickets_generated))
+    audit_table.add_row(t("omni.metric_ticket_cost"), f"{cur} {audit.ticket_cost:.2f}")
+    audit_table.add_row(t("omni.metric_spend_total"), f"{cur} {audit.total_cost:.2f}")
+    audit_table.add_row(t("omni.metric_budget_allocated"), f"{cur} {audit.total_budget:.2f}")
+    audit_table.add_row(t("omni.metric_budget_headroom"), f"{cur} {audit.total_budget - audit.total_cost:.2f}")
+    audit_table.add_row(t("omni.metric_active_pool"), " ".join(f"{n:02d}" for n in audit.pool_numbers))
     console.print(audit_table)
 
 
@@ -391,20 +398,20 @@ def wheel(
         if export_json_path:
             out_path = Path(export_json_path)
             _export_budget_wheel_json(result, out_path, ctx_engine)
-            console.print(f"\n[bold green]✓ Combinations and audit exported to:[/bold green] {out_path}")
+            console.print(f"\n[bold green]✓[/bold green] {t('omni.export_success', path=out_path)}")
 
         if test:
             win_nums = set(int(n) for n in test.replace(",", " ").split())
-            raw_tickets = [t.numbers for t in result.tickets]
+            raw_tickets = [tkt.numbers for tkt in result.tickets]
             prizes = evaluate_prizes(raw_tickets, win_nums, rules)
-            console.print("\n[bold]Test Results:[/bold]")
+            console.print(f"\n[bold]{t('management.test_results')}[/bold]")
             for match, count in sorted(prizes.items(), reverse=True):
                 if count > 0:
-                    console.print(f"  {match}-match: {count} tickets")
+                    console.print(f"  {t('management.test_match_tickets', match=match, count=count)}")
         return
 
     if not pool and not preset:
-        console.print("[red]✗ Pool is required. Use --pool, --preset, or --budget.[/red]")
+        console.print(f"[red]{t('management.err_pool_required')}[/red]")
         raise typer.Exit(1)
 
     eff_guarantee = guarantee if guarantee is not None else 4
@@ -421,7 +428,7 @@ def wheel(
             t_res = tendency.analyze_numbers(df, list(range(rules.number_range[0], rules.number_range[1]+1)))
             nums = [s.number for s in sorted(t_res.stats, key=lambda x: x.delay, reverse=True)[:12]]
         else:
-            console.print(f"[red]Unknown preset: {preset}[/red]")
+            console.print(f"[red]{t('management.err_unknown_preset', preset=preset)}[/red]")
             raise typer.Exit(1)
     else:
         nums = sorted(int(n) for n in pool.replace(",", " ").split())
@@ -431,9 +438,9 @@ def wheel(
     if keys:
         key_nums = [int(n) for n in keys.replace(",", " ").split()]
 
-    console.rule(f"[bold cyan]Lottery Wheel: {rules.name}[/bold cyan]")
-    console.print(f"  [dim]Pool: {nums} ({len(nums)} numbers)[/dim]")
-    console.print(f"  [dim]Mode: {mode} (Guarantee: {eff_guarantee})[/dim]\n")
+    console.rule(f"[bold cyan]{t('management.wheel_rule', name=rules.name)}[/bold cyan]")
+    console.print(f"  [dim]{t('management.wheel_pool', nums=nums, count=len(nums))}[/dim]")
+    console.print(f"  [dim]{t('management.wheel_mode', mode=mode, guarantee=eff_guarantee)}[/dim]\n")
 
     tickets = []
     if mode == "full":
@@ -443,22 +450,22 @@ def wheel(
     elif mode == "abbreviated":
         tickets = generate_abbreviated_wheel(nums, rules.pick_count, eff_guarantee)
 
-    for i, t in enumerate(tickets[:20]):
-        console.print(f"  Ticket {i+1:2}: {sorted(t)}")
+    for i, tkt in enumerate(tickets[:20]):
+        console.print(f"  {t('common.ticket')} {i+1:2}: {sorted(tkt)}")
     
     if len(tickets) > 20:
-        console.print(f"  [dim]... and {len(tickets)-20} more tickets.[/dim]")
+        console.print(f"  [dim]{t('management.wheel_more_tickets', count=len(tickets)-20)}[/dim]")
 
-    console.print(f"\n  [bold green]Total tickets: {len(tickets)}[/bold green]")
-    console.print(f"  [dim]Estimated cost: {rules.currency} {len(tickets) * rules.ticket_price:.2f}[/dim]")
+    console.print(f"\n  [bold green]{t('management.wheel_total_tickets', count=len(tickets))}[/bold green]")
+    console.print(f"  [dim]{t('management.wheel_est_cost', currency=rules.currency, cost=len(tickets) * rules.ticket_price)}[/dim]")
 
     if test:
         win_nums = set(int(n) for n in test.replace(",", " ").split())
         prizes = evaluate_prizes(tickets, win_nums, rules)
-        console.print("\n[bold]Test Results:[/bold]")
+        console.print(f"\n[bold]{t('management.test_results')}[/bold]")
         for match, count in sorted(prizes.items(), reverse=True):
             if count > 0:
-                console.print(f"  {match}-match: {count} tickets")
+                console.print(f"  {t('management.test_match_tickets', match=match, count=count)}")
 
 
 def savings(
@@ -475,13 +482,13 @@ def savings(
     est_wheel_count = pool_size * 2
     est_wheel_cost = est_wheel_count * price
     
-    console.print(f"\n  [bold cyan]Savings Analysis: {rules.name}[/bold cyan]")
+    console.print(f"\n  [bold cyan]{t('management.savings_title', name=rules.name)}[/bold cyan]")
     table = Table(box=None)
-    table.add_column("Method")
-    table.add_column("Tickets", justify="right")
-    table.add_column("Total Cost", justify="right", style="bold green")
-    table.add_row("Single Giant Bet", f"{giant_count:,}", f"{giant_cost:,.2f} {rules.currency}")
-    table.add_row("Wheeled Coverage (est)", f"{est_wheel_count:,}", f"{est_wheel_cost:,.2f} {rules.currency}")
+    table.add_column(t("management.col_method"))
+    table.add_column(t("management.col_tickets"), justify="right")
+    table.add_column(t("management.col_total_cost"), justify="right", style="bold green")
+    table.add_row(t("management.savings_giant_bet"), f"{giant_count:,}", f"{giant_cost:,.2f} {rules.currency}")
+    table.add_row(t("management.savings_wheeled"), f"{est_wheel_count:,}", f"{est_wheel_cost:,.2f} {rules.currency}")
     console.print(table)
 
 
@@ -514,9 +521,9 @@ def optimize(
     results = []
 
     with Progress(SpinnerColumn(), TextColumn("[progress.description]{task.description}"), BarColumn(), MofNCompleteColumn(), transient=True) as progress:
-        task = progress.add_task("[cyan]Grid Searching...", total=len(grid))
+        task = progress.add_task(f"[cyan]{t('management.opt_searching')}", total=len(grid))
         for s_name, limit, temp in grid:
-            progress.update(task, description=f"[cyan]Testing {s_name} (L={limit}, T={temp})")
+            progress.update(task, description=f"[cyan]{t('management.opt_testing', strategy=s_name, limit=limit, temp=temp)}")
             total_winners, captured_winners, ranks = 0, 0, []
             for p_idx in validation_indices:
                 try:
@@ -554,13 +561,13 @@ def optimize(
 
     results.sort(key=lambda x: x["capture_rate"], reverse=True)
     
-    table = Table(title=f"Optimization Leaderboard: {adapter.rules.name} (Top-{target_top_n} Capture)", header_style="bold cyan")
-    table.add_column("Rank", justify="right", style="dim")
-    table.add_column("Strategy", style="bold yellow")
-    table.add_column("Limit", justify="right")
-    table.add_column("Temp", justify="right")
-    table.add_column("Capture Rate", justify="right", style="bold green")
-    table.add_column("Avg Rank", justify="right")
+    table = Table(title=t("management.opt_title", name=adapter.rules.name, top_n=target_top_n), header_style="bold cyan")
+    table.add_column(t("management.col_rank"), justify="right", style="dim")
+    table.add_column(t("management.col_strategy"), style="bold yellow")
+    table.add_column(t("management.col_limit"), justify="right")
+    table.add_column(t("management.col_temp"), justify="right")
+    table.add_column(t("management.col_capture_rate"), justify="right", style="bold green")
+    table.add_column(t("management.col_avg_rank"), justify="right")
 
     for i, res in enumerate(results[:20]):
         table.add_row(
@@ -573,4 +580,4 @@ def optimize(
         )
     
     console.print(table)
-    console.print(f"\n[dim]Grid search covered {len(grid)} combinations over {len(validation_indices)} draws.[/dim]")
+    console.print(f"\n[dim]{t('management.opt_summary', combos=len(grid), draws=len(validation_indices))}[/dim]")

@@ -68,11 +68,12 @@ def analyze(df: pd.DataFrame, rules: DrawRules) -> WeekdayResult:
 
 def print_report(res: WeekdayResult, top_n: int = 5) -> None:
     """Print a rich table showing top numbers per weekday."""
+    from engine.i18n import t
     console = Console()
-    table = Table(title=f"Day-of-Week Bias: {res.lottery_name}", box=None)
-    table.add_column("Weekday", style="bold cyan")
-    table.add_column("Draws", justify="right", style="dim")
-    table.add_column(f"Top {top_n} Hot Numbers", justify="left")
+    table = Table(title=t("analyze.weekday_title", name=res.lottery_name), box=None)
+    table.add_column(t("analyze.col_weekday"), style="bold cyan")
+    table.add_column(t("analyze.col_draws"), justify="right", style="dim")
+    table.add_column(t("analyze.col_top_hot", top_n=top_n), justify="left")
 
     for day in res.weekdays:
         counts = res.counts[day]
@@ -87,4 +88,4 @@ def print_report(res: WeekdayResult, top_n: int = 5) -> None:
         )
 
     console.print(table)
-    console.print("\n[dim]Note: Certain machines or ball sets may be scheduled for specific days.[/dim]")
+    console.print(f"\n[dim]{t('analyze.weekday_note')}[/dim]")

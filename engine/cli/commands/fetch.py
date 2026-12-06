@@ -12,6 +12,7 @@ import typer
 from rich.console import Console
 
 from engine.cli.utils import get_adapter
+from engine.i18n import t
 
 console = Console()
 
@@ -21,17 +22,17 @@ def fetch(
 ) -> None:
     """📡 Fetch and cache historical draw data for a lottery."""
 
-    with console.status(f"[bold green]Fetching {lottery} draws…"):
+    with console.status(f"[bold green]{t('fetch.fetching', lottery=lottery)}"):
         adapter = get_adapter(lottery)
         df = adapter.fetch(limit=limit)
 
     if df.empty:
-        console.print(f"[red]✗ 0 draws loaded for {adapter.rules.name}.[/red]")
-        console.print("  All sources failed or returned unparseable data.")
-        console.print("  Re-run with debug logging: PYTHONLOGGING=DEBUG lottery fetch …")
+        console.print(f"[red]{t('fetch.err_zero_draws', name=adapter.rules.name)}[/red]")
+        console.print(f"  {t('fetch.err_sources_failed')}")
+        console.print(f"  {t('fetch.err_debug_hint')}")
         raise typer.Exit(1)
 
-    console.print(f"[green]✓[/green] {len(df)} draws loaded for [bold]{adapter.rules.name}[/bold]")
-    console.print(f"  Date range: {df['date'].min().date()} → {df['date'].max().date()}")
-    console.print(f"  Storage:    data/lottery.db (analytical)")
-    console.print(f"  Inspection: data/inspections/{lottery.replace('/', '_')}/ (partitioned JSON)")
+    console.print(f"[green]✓[/green] {t('fetch.loaded_draws', count=len(df), name=adapter.rules.name)}")
+    console.print(f"  {t('fetch.date_range', start=df['date'].min().date(), end=df['date'].max().date())}")
+    console.print(f"  {t('fetch.storage_label')}")
+    console.print(f"  {t('fetch.inspection_label', slug=lottery.replace('/', '_'))}")

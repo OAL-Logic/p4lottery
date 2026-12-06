@@ -172,29 +172,30 @@ def print_report(res: CorrelationResult) -> None:
     from rich.table import Table
     from rich.columns import Columns
     from rich.panel import Panel
+    from engine.i18n import t
 
     console = Console()
     
     # 1. Top Pairs Table
-    pair_table = Table(title="Top Associated Pairs (High Lift)", box=None, padding=(0, 2))
-    pair_table.add_column("Pair", style="bold cyan")
-    pair_table.add_column("Lift", justify="right")
+    pair_table = Table(title=t("analyze.corr_pairs_title"), box=None, padding=(0, 2))
+    pair_table.add_column(t("analyze.col_pair"), style="bold cyan")
+    pair_table.add_column(t("analyze.col_lift"), justify="right")
     
     for n1, n2, lift in res.top_pairs[:10]:
         pair_table.add_row(f"{n1} & {n2}", f"{lift:.3f}")
 
     # 2. Avoided Pairs Table
-    avoid_table = Table(title="Top Avoided Pairs (Low Lift)", box=None, padding=(0, 2))
-    avoid_table.add_column("Pair", style="bold magenta")
-    avoid_table.add_column("Lift", justify="right")
+    avoid_table = Table(title=t("analyze.corr_avoid_title"), box=None, padding=(0, 2))
+    avoid_table.add_column(t("analyze.col_pair"), style="bold magenta")
+    avoid_table.add_column(t("analyze.col_lift"), justify="right")
     
     for n1, n2, lift in res.avoided_pairs[:10]:
         avoid_table.add_row(f"{n1} & {n2}", f"{lift:.3f}")
 
     # 3. Top Triplets Table
-    trip_table = Table(title="Top Triplets (Most Frequent)", box=None, padding=(0, 2))
-    trip_table.add_column("Triplet", style="bold yellow")
-    trip_table.add_column("Count", justify="right")
+    trip_table = Table(title=t("analyze.corr_triplets_title"), box=None, padding=(0, 2))
+    trip_table.add_column(t("analyze.col_triplet"), style="bold yellow")
+    trip_table.add_column(t("analyze.col_count"), justify="right")
     
     for n1, n2, n3, count in res.top_triplets[:10]:
         trip_table.add_row(f"{n1}, {n2}, {n3}", str(count))
@@ -203,4 +204,4 @@ def print_report(res: CorrelationResult) -> None:
     console.print()
     console.print(trip_table)
     
-    console.print("\n[dim]Note: Lift > 1.0 means numbers appear together more often than expected by chance.[/dim]")
+    console.print(f"\n[dim]{t('analyze.corr_note')}[/dim]")

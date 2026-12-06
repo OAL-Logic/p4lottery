@@ -25,6 +25,7 @@ if TYPE_CHECKING:
 
 from engine._paths import DATA_DIR
 from engine.adapters.registry import registry
+from engine.i18n import t
 
 _PERSONAL_CONFIG_KEYS = ("full_name", "birth_date")
 
@@ -134,15 +135,16 @@ async def get_cached_data_async(cache_name: str, fetch_func: Callable[[], Awaita
         logging.error(f"Async cache fetch failed for {cache_name}: {e}")
         return None
 
-def select_lottery_ui(console: Console, prompt: str = "Select a lottery") -> str:
+def select_lottery_ui(console: Console, prompt: Optional[str] = None) -> str:
     """Show a numbered list of available lotteries and return the selected ID."""
     games = registry.list_games()
+    prompt_text = prompt if prompt is not None else t("cli.select_lottery_prompt")
     
-    table = Table(title="Available Lotteries", box=None, padding=(0, 2))
-    table.add_column("Index", style="cyan", justify="right")
-    table.add_column("ID", style="dim")
-    table.add_column("Name", style="bold")
-    table.add_column("Format", style="green")
+    table = Table(title=t("cli.table_lotteries_title"), box=None, padding=(0, 2))
+    table.add_column(t("cli.col_index"), style="cyan", justify="right")
+    table.add_column(t("cli.col_id"), style="dim")
+    table.add_column(t("cli.col_name"), style="bold")
+    table.add_column(t("cli.col_format"), style="green")
     
     for i, g in enumerate(games):
         fmt = f"{g.pick_count}/{g.pool_size}"
@@ -152,7 +154,7 @@ def select_lottery_ui(console: Console, prompt: str = "Select a lottery") -> str
         
     console.print(table)
     
-    choice = IntPrompt.ask(f"\n{prompt} (1-{len(games)})", default=1)
+    choice = IntPrompt.ask("\n" + t("cli.prompt_choose", prompt=prompt_text, count=len(games)), default=1)
     if 1 <= choice <= len(games):
         return games[choice - 1].id
     return games[0].id
@@ -173,13 +175,13 @@ def append_analysis_index(export_path: str | Path, stamp: Any, game_name: str) -
         index_path.parent.mkdir(parents=True, exist_ok=True)
         if not index_path.exists():
             index_path.write_text(
-                "# Lottery Analysis Index\n\n| Date | Game | Analysis File |\n| :--- | :--- | :--- |\n",
+                f"{t('cli.index_title')}\n\n| {t('cli.index_col_date')} | {t('cli.index_col_game')} | {t('cli.index_col_file')} |\n| :--- | :--- | :--- |\n",
                 encoding="utf-8",
             )
         with open(index_path, "a", encoding="utf-8") as f:
             f.write(f"| {stamp} | {game_name} | [[{p.name}]] |\n")
     except OSError as exc:
-        Console(stderr=True).print(f"[yellow]⚠ Analysis index not updated ({index_path}): {exc.strerror or exc}[/yellow]")
+        Console(stderr=True).print(f"[yellow]{t('cli.index_warn_not_updated', path=index_path, error=exc.strerror or exc)}[/yellow]")
         return None
     return index_path
 
@@ -189,8 +191,8 @@ def print_command_summary(command: str, lottery: str, **params: Any) -> None:
     game = registry.get_game(lottery)
     game_name = game.name if game else lottery
     
-    summary = f"[bold cyan]Launching {command.upper()}[/bold cyan]\n"
-    summary += f"  [bold]Lottery:[/bold]  {game_name} ({lottery})\n"
+    summary = f"[bold cyan]{t('cli.launching', command=command.upper())}[/bold cyan]\n"
+    summary += f"  [bold]{t('cli.lottery_label')}[/bold]  {game_name} ({lottery})\n"
     
     for k, v in params.items():
         if v is None: continue
@@ -221,8 +223,8 @@ def get_adapter(lottery_id: str):  # type: ignore[return]
     if not game or not game.data_available:
         available = [g.id for g in registry.list_games(only_available=True)]
         rprint(
-            f"[red]Lottery '{lottery_id}' is not available in the registry.[/red]\n"
-            f"Available: {', '.join(available[:15])} ... (+{len(available) - 15} more)"
+            f"[red]{t('cli.err_not_available', lottery_id=lottery_id)}[/red]\n"
+            + t("cli.available_list", items=", ".join(available[:15]), more=len(available) - 15)
         )
         raise typer.Exit(1)
 
@@ -374,10 +376,10 @@ def ui_dummy_block(category: str, message: str) -> None:
         "tech": "magenta"
     }
     labels = {
-        "tip": "TIP",
-        "remember": "REMEMBER",
-        "warning": "WATCH OUT",
-        "tech": "TECH STUFF"
+        "tip": t("cli.dummy_tip"),
+        "remember": t("cli.dummy_remember"),
+        "warning": t("cli.dummy_warning"),
+        "tech": t("cli.dummy_tech"),
     }
 
     icon = icons.get(category.lower(), "•")

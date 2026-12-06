@@ -127,29 +127,30 @@ def analyze(df: pd.DataFrame, rules: DrawRules) -> RegimeResult:
 
 
 def print_report(res: RegimeResult) -> None:
+    from engine.i18n import t
     console = Console()
     
     # Dynamics Table
-    table = Table(title=f"Game Dynamics: {res.lottery_name}", box=None)
-    table.add_column("Metric", style="bold cyan")
-    table.add_column("Value", justify="right")
-    table.add_row("Avg Repeat Rate", f"{res.avg_repeat_rate:.2f} numbers")
-    table.add_row("Cycle Progress", f"{res.cycle_progress*100:.1f}%")
+    table = Table(title=t("analyze.regime_title", name=res.lottery_name), box=None)
+    table.add_column(t("analyze.col_metric"), style="bold cyan")
+    table.add_column(t("analyze.col_value"), justify="right")
+    table.add_row(t("analyze.avg_repeat_rate"), t("analyze.numbers_unit", val=res.avg_repeat_rate))
+    table.add_row(t("analyze.cycle_progress"), f"{res.cycle_progress*100:.1f}%")
     console.print(table)
 
     # v10.0 Stability Dashboard
     if res.regime_verdict != "UNKNOWN":
         console.print()
-        console.rule("[bold]High-Dimensional Stability Dashboard[/bold]")
+        console.rule(f"[bold]{t('analyze.stability_dashboard')}[/bold]")
         
         from engine.cli.utils import ui_sparkline
         
         v_color = "green" if res.regime_verdict == "STABLE" else "yellow" if res.regime_verdict == "DRIFTING" else "red"
-        console.print(f"  Regime Verdict : [bold {v_color}]{res.regime_verdict}[/]")
-        console.print(f"  JS Divergence  : [bold]{res.js_divergence:.5f}[/] (Drift score)")
-        console.print(f"  Shannon Entropy: [bold]{res.shannon_entropy:.4f}[/] (Signal noise)")
+        console.print(f"  {t('analyze.regime_verdict_label')} [bold {v_color}]{res.regime_verdict}[/]")
+        console.print(f"  {t('analyze.js_div_label')} [bold]{res.js_divergence:.5f}[/] {t('analyze.drift_score')}")
+        console.print(f"  {t('analyze.shannon_entropy_label')} [bold]{res.shannon_entropy:.4f}[/] {t('analyze.signal_noise')}")
         
         if res.js_trend:
-            console.print(f"  JS Trend       : {ui_sparkline(res.js_trend)}")
+            console.print(f"  {t('analyze.js_trend_label')} {ui_sparkline(res.js_trend)}")
         if res.entropy_trend:
-            console.print(f"  Entropy Trend  : {ui_sparkline(res.entropy_trend)}")
+            console.print(f"  {t('analyze.entropy_trend_label')} {ui_sparkline(res.entropy_trend)}")

@@ -153,19 +153,20 @@ def print_report(res: DeviationResult) -> None:
     """Print a rich-formatted table of the deviation (overdue) analysis."""
     from rich.console import Console
     from rich.table import Table
+    from engine.i18n import t
 
     console = Console()
     
     table = Table(
-        title=f"Deviation Analysis — Overdue & Gaps",
+        title=t("analyze.dev_title"),
         box=None,
         padding=(0, 2)
     )
-    table.add_column("Number", style="bold yellow")
-    table.add_column("Last Seen", justify="right", style="dim")
-    table.add_column("Since (d)", justify="right")
-    table.add_column("Exp. Gap", justify="right", style="dim")
-    table.add_column("Ratio", justify="right")
+    table.add_column(t("analyze.col_number"), style="bold yellow")
+    table.add_column(t("analyze.col_last_seen"), justify="right", style="dim")
+    table.add_column(t("analyze.col_since"), justify="right")
+    table.add_column(t("analyze.col_exp_gap"), justify="right", style="dim")
+    table.add_column(t("analyze.col_ratio"), justify="right")
 
     # Show top overdue numbers
     # We'll show the top_n from analyze (already sorted by draws_since_last)
@@ -187,5 +188,5 @@ def print_report(res: DeviationResult) -> None:
         )
 
     console.print(table)
-    console.print(f"\n⌛ [bold]Overdue (>1.0):[/bold]  {res.overdue}")
-    console.print(f"❄️ [bold]Longest Gaps:[/bold]    {res.streak_free}")
+    console.print(f"\n⌛ [bold]{t('analyze.overdue_gt1')}[/bold]  {res.overdue}")
+    console.print(f"❄️ [bold]{t('analyze.longest_gaps')}[/bold]    {res.streak_free}")

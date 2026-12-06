@@ -43,7 +43,8 @@ from rich.columns import Columns
 
 def _timeout_handler(signum, frame):
     """Global execution guard."""
-    Console().print("\n[bold red]☠️ EXECUTION TIMEOUT:[/bold red] Script terminated after 30 minutes of execution.")
+    from engine.i18n import t
+    Console().print(f"\n[bold red]{t('cli.timeout_title')}[/bold red] {t('cli.timeout_msg')}")
     sys.exit(1)
 
 if os.name != 'nt': # signal.alarm is not available on Windows
@@ -383,7 +384,8 @@ def cockpit(
     import_file: Annotated[Optional[Path], typer.Option("--import-file", "-i", help="Import .slk, .csv, or .txt ticket file")] = None,
 ):
     """🎛️ Launch the Next-Gen Operator Desktop Cockpit (PySide6 & OpenGL)."""
-    Console().print(f"[bold cyan]🚀 Initializing Lottery Engine Cockpit Suite V2 ({lottery} // {perspective})...[/bold cyan]")
+    from engine.i18n import t
+    Console().print(f"[bold cyan]{t('cli.cockpit_init', lottery=lottery, perspective=perspective)}[/bold cyan]")
     from cockpit.src.app import run_cockpit
     argv = ["--game", lottery, "--perspective", perspective, "--theme", theme]
     if import_file:
@@ -476,11 +478,12 @@ def docs(
 def strategies_cmd() -> None:
     """🧠 List all available prediction strategies."""
     from engine.strategies import list_strategies, bootstrap_registry
+    from engine.i18n import t
     bootstrap_registry()
-    table = Table(title="Available Strategies", box=None)
-    table.add_column("Name", style="bold cyan")
-    table.add_column("Tier")
-    table.add_column("Description")
+    table = Table(title=t("cli.strategies_title"), box=None)
+    table.add_column(t("cli.col_name"), style="bold cyan")
+    table.add_column(t("cli.col_tier"))
+    table.add_column(t("cli.col_description"))
     for s in list_strategies():
         table.add_row(s["name"], s["tier"], s["description"])
     Console().print(table)
@@ -1836,17 +1839,18 @@ def serve(host: str = "127.0.0.1", port: int = 8000, reload: bool = False):
 def games() -> None:
     """🎮 List all supported lotteries in the registry."""
     from engine.adapters.registry import registry
+    from engine.i18n import t
     games_list = registry.list_games()
-    table = Table(title="Global Lottery Registry", box=None, padding=(0, 2))
-    table.add_column("ID", style="cyan")
-    table.add_column("Name", style="bold")
-    table.add_column("Format", style="green")
-    table.add_column("Price", style="dim")
-    table.add_column("Status")
+    table = Table(title=t("cli.games_title"), box=None, padding=(0, 2))
+    table.add_column(t("cli.col_id"), style="cyan")
+    table.add_column(t("cli.col_name"), style="bold")
+    table.add_column(t("cli.col_format"), style="green")
+    table.add_column(t("cli.col_price"), style="dim")
+    table.add_column(t("cli.col_status"))
     for g in games_list:
         fmt = f"{g.pick_count}/{g.pool_size}"
         if g.bonus_count > 0: fmt += f" + {g.bonus_count}/{g.bonus_pool}"
-        status = "[green]● Available[/green]" if g.data_available else "[dim]○ Planned[/dim]"
+        status = f"[green]● {t('cli.status_available')}[/green]" if g.data_available else f"[dim]○ {t('cli.status_planned')}[/dim]"
         price = f"{g.ticket_price:.2f} {g.currency}"
         table.add_row(g.id, g.name, fmt, price, status)
     Console().print(table)

@@ -20,6 +20,7 @@ from rich.table import Table
 from rich.panel import Panel
 
 from engine.cli.utils import get_adapter, print_command_summary, geocode, load_local_config
+from engine.i18n import t
 # from engine.strategies import get_strategy, list_strategies as list_strats_func, STRATEGY_PRESETS # Moved inside
 
 console = Console()
@@ -683,10 +684,10 @@ def _write_md(path, lottery, game_name, timestamp, results, confidence, tickets,
 
     bonus_tickets = bonus_tickets or []
     lines = []
-    for i, t in enumerate(tickets):
-        t_text = f"- Ticket {i+1}: {', '.join(map(str, sorted(t)))}"
+    for i, tkt in enumerate(tickets):
+        t_text = f"- {t('common.ticket')} {i+1}: {', '.join(map(str, sorted(tkt)))}"
         if i < len(bonus_tickets) and bonus_tickets[i]:
-            t_text += f" + [Bonus: {', '.join(map(str, sorted(bonus_tickets[i])))}]"
+            t_text += f" + [{t('common.bonus')}: {', '.join(map(str, sorted(bonus_tickets[i])))}]"
         lines.append(t_text)
     ticket_lines = "\n".join(lines)
 
@@ -696,7 +697,7 @@ def _write_md(path, lottery, game_name, timestamp, results, confidence, tickets,
         entry = {
             "strategy": str(r.strategy_name),
             "confidence": float(r.confidence),
-            "tickets": [[int(n) for n in t] for t in r.tickets],
+            "tickets": [[int(n) for n in tkt] for tkt in r.tickets],
         }
         if getattr(r, "bonus_tickets", None):
             entry["bonus_tickets"] = [[int(n) for n in b] for b in r.bonus_tickets]
@@ -714,11 +715,11 @@ tags: [prediction-engine, suggestion, #lottery/analysis]
 data-payload: {json.dumps(serializable_results)}
 ---
 
-# Suggestion Report: {game_name} — {timestamp}
+{t("suggest_extra.md_report_title", game_name=game_name, timestamp=timestamp)}
 
-**Average Confidence:** {confidence:.2%}
+{t("suggest_extra.md_avg_confidence", conf=confidence)}
 
-## Generated Tickets
+{t("suggest_extra.md_generated_tickets")}
 {ticket_lines}
 
 ---
@@ -838,15 +839,15 @@ def _print_single_result(
         
         k_color = "green" if k_res.is_safe else "yellow"
         k_lines = [
-            f"Signal Confidence : [bold]{k_res.confidence:.2%}[/]",
-            f"Optimal Risk (f*) : [bold]{k_res.fraction:.2%}[/] of bankroll",
-            f"Recommended Bet   : [bold]{k_res.bet_amount:,.2f} {rules.currency}[/]",
-            f"Ticket Count      : [bold yellow]{k_res.tickets}[/] tickets",
+            t("suggest_extra.kelly_confidence", conf=k_res.confidence),
+            t("suggest_extra.kelly_risk", frac=k_res.fraction),
+            t("suggest_extra.kelly_bet", amount=k_res.bet_amount, currency=rules.currency),
+            t("suggest_extra.kelly_tickets", tickets=k_res.tickets),
         ]
         if not k_res.is_safe:
-            k_lines.append(f"\n[red]⚠ WARNING: Confidence below safety threshold (0.2).[/]")
+            k_lines.append(f"\n[red]{t('suggest_extra.kelly_warning')}[/]")
             
-        console.print(Panel("\n".join(k_lines), title="⚖️ Bankroll Optimization (Kelly)", border_style=k_color))
+        console.print(Panel("\n".join(k_lines), title=t("suggest_extra.kelly_title"), border_style=k_color))
 
     # Explain Panel: top contributing features
     if explain:
@@ -854,7 +855,7 @@ def _print_single_result(
         if "placidus_wheel" in result.metadata:
             console.print(Panel(
                 result.metadata["placidus_wheel"].strip("\n"),
-                title="🪐 Astrological House Wheel (Placidus)",
+                title=t("suggest_extra.placidus_title"),
                 border_style="magenta",
                 expand=False
             ))
@@ -866,28 +867,54 @@ def _print_evidence_panel(metadata: dict):
     evidence = []
     
     if "phase_name" in metadata:
-        evidence.append(f"🌕 Moon phase: {metadata['phase_name']} ({metadata['phase_ratio']*100:.1f}% through cycle) | Distance: {metadata['moon_distance']} | Tide: {metadata['tidal_intensity']}")
+        evidence.append(t(
+            "suggest.moon_evidence",
+            phase=metadata["phase_name"],
+            pct=metadata["phase_ratio"] * 100,
+            dist=metadata["moon_distance"],
+            tide=metadata["tidal_intensity"],
+        ))
         
     if "kp" in metadata:
-        evidence.append(f"☀️ Solar Weather: {metadata['intensity']} (Planetary K-index: {metadata['kp']})")
+        evidence.append(t(
+            "suggest.solar_evidence",
+            weather=metadata["intensity"],
+            kp=metadata["kp"],
+        ))
         
     if "jitter_score" in metadata:
-        evidence.append(f"🧠 Noosphere Jitter: {metadata['noosphere_intensity']} (Jitter Score: {metadata['jitter_score']}) | Regime: {metadata['regime']}")
+        evidence.append(t(
+            "suggest.noosphere_evidence",
+            intensity=metadata["noosphere_intensity"],
+            score=metadata["jitter_score"],
+            regime=metadata["regime"],
+        ))
         
     if "seismic_resonance" in metadata:
         s = metadata["seismic_resonance"]
-        evidence.append(f"🫨 Seismic Resonance: {'Active' if s['count'] > 0 else 'Stable'} ({s['count']} recent tremors, max mag: {s['max_mag']})")
+        s_status = t("suggest_extra.status_active") if s["count"] > 0 else t("suggest_extra.status_stable")
+        evidence.append(t(
+            "suggest.seismic_evidence",
+            status=s_status,
+            count=s["count"],
+            mag=s["max_mag"],
+        ))
 
     if "env_jitter" in metadata:
         ej = metadata["env_jitter"]
-        evidence.append(f"🌪️ Environmental Jitter: [bold yellow]+{ej['total_boost']}[/] (Solar: {ej['j_solar']}, Seismic: {ej['j_seismic']})")
-        evidence.append(f"   [dim]⌞ Solar Kp: {ej['kp']} | Max Mag: {ej['seismic_mag']}[/]")
+        evidence.append(t(
+            "suggest.env_jitter_evidence",
+            boost=f"[bold yellow]{ej['total_boost']}[/]",
+            j_solar=ej["j_solar"],
+            j_seismic=ej["j_seismic"],
+        ))
+        evidence.append(t("suggest_extra.env_jitter_sub", kp=ej["kp"], mag=ej["seismic_mag"]))
 
     if "chaos_boost" in metadata:
-        evidence.append(f"🌀 Chaos Entropy Boost: +{metadata['chaos_boost']} applied to sampling temperature")
+        evidence.append(t("suggest.chaos_evidence", boost=metadata["chaos_boost"]))
 
     if evidence:
-        console.print(Panel("\n".join(evidence), title="Correlation Evidence", border_style="dim"))
+        console.print(Panel("\n".join(evidence), title=t("suggest.correlation_title"), border_style="dim"))
 
 
 def _print_explain_panel(result, rules, df) -> None:
@@ -904,7 +931,7 @@ def _print_explain_panel(result, rules, df) -> None:
         top3 = sorted_scores[:3]
         for rank, (num, score) in enumerate(top3, 1):
             pct = score / (sorted_scores[0][1] or 1.0) * 100
-            lines.append(f"Feature {rank}: Number [bold]{num}[/bold]  score={score:.4f} ({pct:.0f}% of max)")
+            lines.append(t("suggest_extra.explain_feature_num", rank=rank, num=num, score=score, pct=pct))
 
     # Feature 4: Chi² regime over last 30 draws
     try:
@@ -916,8 +943,8 @@ def _print_explain_panel(result, rules, df) -> None:
         observed = np.array([counts.get(n, 0) for n in range(lo, hi + 1)], dtype=float)
         expected = np.full(pool_size, observed.sum() / pool_size)
         chi2, p_val = stats.chisquare(observed, expected)
-        regime = "non-uniform [red](possible structure)[/red]" if p_val < 0.05 else "uniform [green](fair / random)[/green]"
-        lines.append(f"Feature 4: 30-draw regime — χ²={chi2:.2f}  p={p_val:.4f}  → {regime}")
+        regime = t("suggest_extra.explain_regime_non_uniform") if p_val < 0.05 else t("suggest_extra.explain_regime_uniform")
+        lines.append(t("suggest_extra.explain_feature_regime", chi2=chi2, p=p_val, regime=regime))
     except Exception:
         pass
 
@@ -926,11 +953,11 @@ def _print_explain_panel(result, rules, df) -> None:
     ent = calculate_shannon_entropy(result.scores)
     max_ent = float(np.log(len(result.scores)) if result.scores else 1.0)
     concentration = 1.0 - ent / (max_ent or 1.0)
-    conc_label = "focused" if concentration > 0.3 else "diffuse"
-    lines.append(f"Feature 5: Score entropy={ent:.4f}  concentration={concentration:.2%} ({conc_label})")
+    conc_label = t("suggest_extra.explain_conc_focused") if concentration > 0.3 else t("suggest_extra.explain_conc_diffuse")
+    lines.append(t("suggest_extra.explain_feature_entropy", ent=ent, conc=concentration, label=conc_label))
 
     if lines:
-        console.print(Panel("\n".join(lines), title="🔍 Explain — Top Contributing Features", border_style="blue"))
+        console.print(Panel("\n".join(lines), title=t("suggest_extra.explain_title"), border_style="blue"))
 
 
 def _print_consensus(results: list[Any], locale: str | None = None) -> None:
@@ -1150,7 +1177,7 @@ def _print_teimosinha_summary(
 def _print_learn_section() -> None:
     """Prints educational take-away."""
     console.print()
-    console.rule("[bold magenta]LEARN — How to use these results[/bold magenta]")
-    console.print("  • Look for [bold yellow]Convergence[/bold yellow]: Numbers that multiple strategies agree on.")
-    console.print("  • Respect [bold green]Harmony[/bold green]: The engine auto-filters for sum-range and parity balance.")
-    console.print("  • Play [bold cyan]Diversified[/bold cyan]: Use different strategy tiers (Statistical, ML, Esoteric).")
+    console.rule(f"[bold magenta]{t('suggest_extra.learn_rule')}[/bold magenta]")
+    console.print(f"  {t('suggest_extra.learn_convergence')}")
+    console.print(f"  {t('suggest_extra.learn_harmony')}")
+    console.print(f"  {t('suggest_extra.learn_diversified')}")

@@ -12,6 +12,7 @@ import typer
 from rich.console import Console
 
 from engine.cli.utils import get_adapter, print_command_summary
+from engine.i18n import t
 from engine.modules import frequency, deviation, correlation, weekday, regime
 
 console = Console()
@@ -27,7 +28,7 @@ def analyze(
 
     print_command_summary("analyze", lottery, module=module, limit=limit, top=top)
 
-    with console.status(f"[bold green]Loading {lottery} data…"):
+    with console.status(f"[bold green]{t('analyze.loading', lottery=lottery)}"):
         adapter = get_adapter(lottery)
         df = adapter.fetch(limit=limit)
 
@@ -54,9 +55,9 @@ def analyze(
         # Minimalist summary for quick look
         f_res = frequency.analyze(df, adapter.rules, top_n=5)
         d_res = deviation.analyze(df, adapter.rules, top_n=5)
-        console.print(f"\n[bold]Hot Numbers:[/bold]  {f_res.hot}")
-        console.print(f"[bold]Cold Numbers:[/bold] {f_res.cold}")
-        console.print(f"[bold]Overdue:[/bold]      {d_res.overdue}")
+        console.print(f"\n[bold]{t('analyze.hot_numbers')}[/bold]  {f_res.hot}")
+        console.print(f"[bold]{t('analyze.cold_numbers')}[/bold] {f_res.cold}")
+        console.print(f"[bold]{t('analyze.overdue')}[/bold]      {d_res.overdue}")
     else:
-        typer.echo(f"Unknown module '{module}'. Choose: frequency, deviation, correlation, dashboard, summary")
+        typer.echo(t("analyze.unknown_module", module=module))
         raise typer.Exit(1)

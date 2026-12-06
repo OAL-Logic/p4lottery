@@ -14,6 +14,7 @@ from rich.console import Console
 from rich.table import Table
 
 from engine.cli.utils import get_adapter
+from engine.i18n import t
 
 console = Console()
 
@@ -32,56 +33,56 @@ def check(
     nums = sorted([int(n) for n in numbers.replace(",", " ").split()])
 
     if not adapter.validate(nums):
-        console.print(f"[red]✗ Invalid ticket format for {rules.name}.[/red]")
+        console.print(f"[red]{t('check.err_invalid_format', name=rules.name)}[/red]")
         return
 
-    console.rule(f"[bold cyan]Audit Report: {nums}[/bold cyan]")
+    console.rule(f"[bold cyan]{t('check.audit_rule', nums=nums)}[/bold cyan]")
     
     table = Table(box=None)
-    table.add_column("Metric", style="dim")
-    table.add_column("Value", style="bold")
-    table.add_column("Status")
+    table.add_column(t("check.col_metric"), style="dim")
+    table.add_column(t("check.col_value"), style="bold")
+    table.add_column(t("check.col_status"))
     
     # 1. Sum Range
     lo, hi, mean, sigma = most_probable_range(rules)
     s_val = sum(nums)
-    s_status = "[green]Pass[/green]" if lo <= s_val <= hi else "[red]Fail[/red]"
-    table.add_row("Sum", f"{s_val} (avg {mean:.1f})", s_status)
+    s_status = f"[green]{t('check.status_pass')}[/green]" if lo <= s_val <= hi else f"[red]{t('check.status_fail')}[/red]"
+    table.add_row(t("check.metric_sum"), t("check.sum_val", s_val=s_val, mean=mean), s_status)
     
     # 2. Odd/Even (Parity)
     odds = [n for n in nums if n % 2 != 0]
     evens = [n for n in nums if n % 2 == 0]
-    p_status = "[green]Balanced[/green]" if abs(len(odds) - len(evens)) <= 2 else "[yellow]Skewed[/yellow]"
-    table.add_row("Odd/Even", f"{len(odds)}/{len(evens)}", p_status)
+    p_status = f"[green]{t('check.status_balanced')}[/green]" if abs(len(odds) - len(evens)) <= 2 else f"[yellow]{t('check.status_skewed')}[/yellow]"
+    table.add_row(t("check.metric_odd_even"), f"{len(odds)}/{len(evens)}", p_status)
 
     # 3. High/Low
     mid = (rules.number_range[0] + rules.number_range[1]) / 2
     highs = [n for n in nums if n > mid]
     lows = [n for n in nums if n <= mid]
-    hl_status = "[green]Balanced[/green]" if abs(len(highs) - len(lows)) <= 2 else "[yellow]Skewed[/yellow]"
-    table.add_row("High/Low", f"{len(highs)}/{len(lows)}", hl_status)
+    hl_status = f"[green]{t('check.status_balanced')}[/green]" if abs(len(highs) - len(lows)) <= 2 else f"[yellow]{t('check.status_skewed')}[/yellow]"
+    table.add_row(t("check.metric_high_low"), f"{len(highs)}/{len(lows)}", hl_status)
 
     # 4. Decades (Decade Groups)
     decades = Counter(n // 10 for n in nums)
     d_count = len(decades)
-    d_status = "[green]Well Spread[/green]" if d_count >= (3 if rules.pick_count <= 6 else 4) else "[yellow]Clustered[/yellow]"
-    table.add_row("Decades", f"{d_count} groups", d_status)
+    d_status = f"[green]{t('check.status_well_spread')}[/green]" if d_count >= (3 if rules.pick_count <= 6 else 4) else f"[yellow]{t('check.status_clustered')}[/yellow]"
+    table.add_row(t("check.metric_decades"), t("check.decades_val", count=d_count), d_status)
 
     # 5. Last Digits (Unit Different)
     units = {n % 10 for n in nums}
-    u_status = "[green]Unique[/green]" if len(units) >= (rules.pick_count - 2) else "[yellow]Repeated[/yellow]"
-    table.add_row("Last Digits", f"{len(units)} distinct", u_status)
+    u_status = f"[green]{t('check.status_unique')}[/green]" if len(units) >= (rules.pick_count - 2) else f"[yellow]{t('check.status_repeated')}[/yellow]"
+    table.add_row(t("check.metric_last_digits"), t("check.digits_val", count=len(units)), u_status)
 
     # 6. Consecutive (Successive)
     succ = f_mod.get_successive_metrics(nums)
-    c_status = "[green]Normal[/green]" if succ["max_successive"] < 3 else "[red]Clustered[/red]"
-    table.add_row("Max Consec", f"{succ['max_successive']} run", c_status)
+    c_status = f"[green]{t('check.status_normal')}[/green]" if succ["max_successive"] < 3 else f"[red]{t('check.status_clustered')}[/red]"
+    table.add_row(t("check.metric_max_consec"), t("check.consec_val", count=succ['max_successive']), c_status)
 
     # 7. Advanced (AC, Root Sum)
     ac = f_mod.get_ac_value(nums)
     rs = f_mod.get_root_sum(nums)
-    table.add_row("AC Value", str(ac), "[green]Pass[/green]" if ac >= (rules.pick_count - 1) else "[red]Low[/red]")
-    table.add_row("Root Sum", str(rs), "")
+    table.add_row(t("check.metric_ac"), str(ac), f"[green]{t('check.status_pass')}[/green]" if ac >= (rules.pick_count - 1) else f"[red]{t('check.status_low')}[/red]")
+    table.add_row(t("check.metric_root_sum"), str(rs), "")
     
     console.print(table)
 
@@ -90,7 +91,7 @@ def check(
     score = int((passed / 6) * 100)
     
     color = "green" if score >= 80 else "yellow" if score >= 50 else "red"
-    console.print(f"\n[bold]Structural Score:[/bold] [{color}]{score}/100[/{color}]")
+    console.print(f"\n[bold]{t('check.structural_score')}[/bold] [{color}]{score}/100[/{color}]")
 
 
 def validate(
@@ -102,8 +103,8 @@ def validate(
     nums = [int(n) for n in numbers.replace(",", " ").split()]
     
     if adapter.validate(nums):
-        console.print(f"[green]✓ Valid ticket[/green] for {adapter.rules.name}: {nums}")
+        console.print(f"[green]{t('check.valid_ticket')}[/green] {t('check.for_game', name=adapter.rules.name, nums=nums)}")
     else:
-        console.print(f"[red]✗ Invalid ticket[/red] for {adapter.rules.name}")
+        console.print(f"[red]{t('check.invalid_ticket')}[/red] {t('check.invalid_for_game', name=adapter.rules.name)}")
         r = adapter.rules
-        console.print(f"  Rules: pick {r.pick_count} from {r.number_range[0]}–{r.number_range[1]}")
+        console.print(f"  {t('check.rules_hint', pick=r.pick_count, lo=r.number_range[0], hi=r.number_range[1])}")
