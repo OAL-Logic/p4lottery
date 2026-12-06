@@ -3,7 +3,7 @@ type: story
 title: "Interactive web views are tested in a simulated DOM"
 context: ["_bmad-output/initiative-lottery-engine/tickets/epic-verified-covering-wheel-lab-full-history/epic-verified-covering-wheel-lab-full-history-retrospective.md"]
 after: []
-refined: false
+refined: true
 hitl: false
 risk: low
 ---

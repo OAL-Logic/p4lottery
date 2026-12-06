@@ -3,7 +3,7 @@ type: story
 title: "ADR keeps Ever-Won archetype fixtures outside the parity manifest"
 context: ["_bmad-output/initiative-lottery-engine/tickets/epic-verified-covering-wheel-lab-full-history/epic-verified-covering-wheel-lab-full-history-retrospective.md", "docs/adr/INDEX.md"]
 after: []
-refined: false
+refined: true
 hitl: false
 risk: low
 ---
