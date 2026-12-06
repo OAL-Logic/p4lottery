@@ -3,7 +3,7 @@ tracker_id: ""
 type: epic
 title: "Shared-Core Remediation from the Epic 1 & Epic 2 Retrospectives"
 parent: initiative-lottery-engine
-covers: []
+covers: ["R2", "R4", "R5", "R16", "R17", "R18", "R19"]
 sources: []
 companions: []
 after: []
@@ -23,7 +23,13 @@ Close the live shared-core defects that the Epic 2 retrospective (`_bmad-output/
 
 ## Requirements
 
-- None: this epic has no PRD functional requirement. It comes from its Source below.
+- R1 (parent R2): The system shall ingest real-time hardware-distilled entropy from physical QPUs.
+- R2 (parent R4): The system shall adjust the sampling temperature automatically from real-time Solar (Kp-Index) and Seismic (USGS) jitter.
+- R3 (parent R5): The system shall simulate Muon Strikes (quantum bit-flips) during Riemannian projection.
+- R4 (parent R16): The gateway shall terminate PQC-level TLS (Kyber) to protect agent tunnels.
+- R5 (parent R17): The system shall process sensitive hashing data (Name, Birth Date) on the local device.
+- R6 (parent R18): The system shall rotate crypto-algorithms without interrupting the live predictive swarm.
+- R7 (parent R19): When latency or noise exceeds its threshold, the system shall switch between Cloud QPU and Local VAE simulators.
 
 ## Done when
 

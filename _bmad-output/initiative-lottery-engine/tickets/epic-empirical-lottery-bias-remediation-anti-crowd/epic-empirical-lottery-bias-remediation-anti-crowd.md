@@ -3,7 +3,7 @@ tracker_id: ""
 type: epic
 title: "Empirical Lottery Bias Remediation, Anti-Crowd Scorer & Validation Stack"
 parent: initiative-lottery-engine
-covers: []
+covers: ["R42", "R43", "R44", "R45"]
 sources:
   - _bmad-output/initiative-lottery-engine/tickets/epic-empirical-lottery-bias-remediation-anti-crowd/spec-empirical-bias-and-validation-upgrades/SPEC.md
 companions:
@@ -26,7 +26,10 @@ Repair finite-population uniformity math, crowd-avoidance / lag-1 behavioral inv
 
 ## Requirements
 
-- None: this epic has no PRD functional requirement. It comes from its Source below.
+- R1 (parent R42): When the user scores or filters a candidate ticket, the system shall penalize combination-level crowding patterns and shall scope every crowd-avoidance claim to pari-mutuel prize tiers.
+- R2 (parent R43): Where the user has not enabled regional priors, the system shall apply no unverified cultural number bias.
+- R3 (parent R44): The system shall test draw-archive uniformity and serial independence with finite-population statistics for any (N, k) game.
+- R4 (parent R45): When the user backtests more than one strategy, the system shall report each strategy's significance with a multiple-testing correction.
 
 ## Done when
 

@@ -3,7 +3,7 @@ tracker_id: ""
 type: epic
 title: "Epics 3–6 Retrospective Remediation"
 parent: initiative-lottery-engine
-covers: []
+covers: ["R6", "R10", "R12", "R15", "R20", "R22", "R23", "R24", "R26", "R38", "R39"]
 sources:
   - _bmad-output/initiative-lottery-engine/tickets/epic-epics-3-6-retrospective-remediation/spec-epic-5-remediation/SPEC.md
   - _bmad-output/initiative-lottery-engine/tickets/epic-epics-3-6-retrospective-remediation/spec-epic-6-remediation/SPEC.md
@@ -29,7 +29,17 @@ Close the remaining open defects, PII/architecture guardrails, CI coverage gaps,
 
 ## Requirements
 
-- None: this epic has no PRD functional requirement. It comes from its Source below.
+- R1 (parent R6): The system shall deploy a distributed swarm of MARL agents to model the lottery manifold.
+- R2 (parent R10): While an agent underperforms, the system shall hibernate it automatically using recursive alpha-pruning.
+- R3 (parent R12): The system shall maintain a persistent, append-only Forensic Audit Ledger of all calculations.
+- R4 (parent R15): The system shall export narratives to Obsidian with deep-links to the Geodesic Evidence Panel.
+- R5 (parent R20): The system shall score combinations with a game-theory based expected value model.
+- R6 (parent R22): The system shall integrate XGBoost, LightGBM and CatBoost into one unified regressor tier.
+- R7 (parent R23): The desktop client shall provide a multi-platform PySide6 interface with tabbed analysis.
+- R8 (parent R24): The system shall extract features from draw history with sliding-window time-series extraction.
+- R9 (parent R26): The web app shall load pre-synced static draw snapshots, show a freshness badge, and accept client-side CSV/JSON draw import.
+- R10 (parent R38): The web app shall serve 56 pre-rendered routes in 5 locales with `?view=` tool routing, `Intl` formatting and RTL layout support.
+- R11 (parent R39): The web app shall operate cached games and tools fully offline, with portable PII-free Vault backup export and import.
 
 ## Done when
 

@@ -22,6 +22,7 @@ companions:
   - _bmad-output/initiative-lottery-engine/web-pwa-contracts/web-pwa-contracts.md
   - _bmad-output/initiative-lottery-engine/ux-design-specification/ux-design-specification.md
   - _bmad-output/initiative-lottery-engine/requirements-detail.md
+  - _bmad-output/initiative-lottery-engine/requirements-detail-r40-r53.md
 after: []
 status: in-progress
 risk: medium
@@ -78,6 +79,20 @@ Analysts and players explore any supported lottery with honest, transparent, pri
 - R37 (FR37): The web app shall generate ink-efficient A4/Letter cut-out bet slips for print with exact grid marks and game metadata.
 - R38 (FR38): The web app shall serve 56 pre-rendered routes in 5 locales with `?view=` tool routing, `Intl` formatting and RTL layout support.
 - R39 (FR39): The web app shall operate cached games and tools fully offline, with portable PII-free Vault backup export and import.
+- R40 (FR40): The CLI shall render its output in English, Portuguese, Simplified Chinese, Spanish, French or German, selected by `--locale` or `P4_LOCALE`.
+- R41 (FR41): The repository shall provide a Simplified Chinese README with a language switcher.
+- R42 (FR42): When the user scores or filters a candidate ticket, the system shall penalize combination-level crowding patterns and shall scope every crowd-avoidance claim to pari-mutuel prize tiers.
+- R43 (FR43): Where the user has not enabled regional priors, the system shall apply no unverified cultural number bias.
+- R44 (FR44): The system shall test draw-archive uniformity and serial independence with finite-population statistics for any (N, k) game.
+- R45 (FR45): When the user backtests more than one strategy, the system shall report each strategy's significance with a multiple-testing correction.
+- R46 (FR46): The system shall let the user blend scoring lenses, compare them with Pure Random on the same draw, and apply one saved lens recipe to any supported game.
+- R47 (FR47): The system shall show a Ticket X-Ray on every generated ticket with its lens blend, hygiene status, crowding score and exact odds.
+- R48 (FR48): When the user asks, the system shall test a strategy against a Random Baseline and report the result against its null hypothesis, with no real-money wagering.
+- R49 (FR49): The system shall track a fun budget and show historical variance, and shall use no streak-chasing language and no win-percentage claim.
+- R50 (FR50): Where the user supplies a hypothesis plugin or a time-series file, the system shall test it against draw history and export a PII-free result card.
+- R51 (FR51): The web app shall show structural number-class slices and conditional pair probabilities with FDR-corrected q-values on the game dashboard.
+- R52 (FR52): The web app shall show a longitudinal cycle-and-flow view for each game, with a chat workbench for testing hypotheses.
+- R53 (FR53): Where an MCP client connects to `./p4lottery mcp`, the system shall expose the same flow tools and the same guardrails as the web app.
 
 ## Constraints
 
@@ -97,6 +112,9 @@ Analysts and players explore any supported lottery with honest, transparent, pri
 - NFR14: Both Light and Dark themes shall meet WCAG 2.2 AA, with keyboard-operable pick grids and reduced-motion support.
 - NFR15: The web app shall present a non-dismissible equal-probability notice, with zero ads, accounts, telemetry or odds-improvement claims.
 - NFR16: The web app shall reject PII fields in `VaultExportV1` and `UrlPackPayloadV1` through a strict schema allowlist.
+- NFR17: The system shall never claim a higher single-ticket win probability in web, chat, MCP or CLI output.
+- NFR18: The web app shall hold a user-supplied API key in session memory only.
+- NFR19: The system shall pass every new analytical feature on at least 3 game archetypes.
 
 ## Done when
 
@@ -133,7 +151,7 @@ Analysts and players explore any supported lottery with honest, transparent, pri
 - Decision: Epic 11 was pulled ahead of Epics 8-10 by the 2026-12-05 course correction (see sprint-change-proposal-2026-12-05).
 - Decision: 2026-12-05 `web-pwa-architecture.md` is a companion; `ARCHITECTURE-SPINE` and `web/src/contracts/index.ts` win on Epic 6+ paths, stores and routes until Story 12.6 reconciles it.
 - Decision: 2026-12-06 re-sliced stories 8.1-9.4: `covers` now cite epic-local ids (R1-R4); epics 8 and 9 requirement lines re-rendered from R31-R37 and R39. Proposed NFR owners (not traced; confirm each story's `verify` names its NFR when the story is refined): NFR8 and NFR13 by story 9.4, NFR9 by stories 8.3 and 8.4, NFR10 by stories 8.1-8.4 and 9.1, NFR11 by story 8.4, NFR12 by story 9.3, NFR14 and NFR15 by story 9.4, NFR16 by story 9.2. NFR1-NFR7 stay with epics 1-5 (done).
-- Open question: Epics 10-15 (CLI i18n, shared-core and retro remediation, anti-crowd bias, observatory, pattern-flow workbench) cover no R1-R39 line. Add requirement lines for them, or record them as outside this requirement set? Product call; John (PM) in a fresh chat if unsure.
+- Decision: 2026-12-06 John (PM) with the user: epics 11 and 12 are remediation and cover existing lines (R2-R6, R10, R12, R16-R20, R22-R24, R26, R38, R39 as proposed; confirm per story at refinement). Epics 10 and 13-15 add R40-R53 and NFR17-NFR19. Detail in `requirements-detail-r40-r53.md`. Story-level `covers` for epics 10 and 13-15 are still open and settle at refinement.
 - Parked: v6 `epic-0` (v10.0 pre-public baseline) is historical and not a ticket.
 - Action item: Exempt /telemetry and Upgrade: websocket from CacheMiddleware and middleware.Timeout(60s) in gateway/main.go, add sync.RWMutex on cache, and add a router-level go test -race WebSocket test in CI (owner Amelia, epic 2, v6 id `epic-2-retro-item-2-exempt-telemetry-and-upgrade-websocket-f`)
 - Action item: Redact PII parameters in BaseStrategy.suggest metadata.parameters, stop sending raw full_name/birth_date from app/App.tsx (wire intentional_hash), and replace Operator X fallback with GEMINI ENGINE (owner Amelia, epic 2, v6 id `epic-2-retro-item-3-redact-pii-parameters-in-basestrategy-su`)

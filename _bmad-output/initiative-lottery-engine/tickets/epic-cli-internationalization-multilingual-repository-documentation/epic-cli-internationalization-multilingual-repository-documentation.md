@@ -3,7 +3,7 @@ tracker_id: ""
 type: epic
 title: "CLI Internationalization & Multilingual Repository Documentation"
 parent: initiative-lottery-engine
-covers: []
+covers: ["R40", "R41"]
 sources: []
 companions: []
 after: []
@@ -23,7 +23,8 @@ Enable international users to operate the `./p4lottery` CLI in English, Portugue
 
 ## Requirements
 
-- None: this epic has no PRD functional requirement. It comes from its Source below.
+- R1 (parent R40): The CLI shall render its output in English, Portuguese, Simplified Chinese, Spanish, French or German, selected by `--locale` or `P4_LOCALE`.
+- R2 (parent R41): The repository shall provide a Simplified Chinese README with a language switcher.
 
 ## Done when
 

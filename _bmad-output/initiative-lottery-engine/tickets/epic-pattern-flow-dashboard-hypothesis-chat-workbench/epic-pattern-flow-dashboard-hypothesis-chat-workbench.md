@@ -3,7 +3,7 @@ tracker_id: ""
 type: epic
 title: "Pattern Flow Dashboard, Hypothesis Chat Workbench & Local MCP Server"
 parent: initiative-lottery-engine
-covers: []
+covers: ["R51", "R52", "R53"]
 sources:
   - _bmad-output/initiative-lottery-engine/tickets/epic-pattern-flow-dashboard-hypothesis-chat-workbench/spec-pattern-flow-dashboard-and-chat/SPEC.md
 companions:
@@ -26,7 +26,9 @@ Extend the existing Web PWA Dashboard with locked structural slices and FDR-corr
 
 ## Requirements
 
-- None: this epic has no PRD functional requirement. It comes from its Source below.
+- R1 (parent R51): The web app shall show structural number-class slices and conditional pair probabilities with FDR-corrected q-values on the game dashboard.
+- R2 (parent R52): The web app shall show a longitudinal cycle-and-flow view for each game, with a chat workbench for testing hypotheses.
+- R3 (parent R53): Where an MCP client connects to `./p4lottery mcp`, the system shall expose the same flow tools and the same guardrails as the web app.
 
 ## Done when
 
