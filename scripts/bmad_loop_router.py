@@ -437,28 +437,91 @@ def parse_window(text: str) -> float:
     return int(m.group(1)) * {"m": 60, "h": 3600, "d": 86400}[m.group(2)]
 
 
-def usage_events(since: float) -> list[tuple[float, str, str, float]]:
-    """(time, adapter, model, weighted tokens) for every finished session in the run journals.
+LEDGER = ROOT / ".bmad-loop" / "usage-ledger.local.jsonl"  # git-ignored, append only
+ARCHIVE_DIR = ROOT / ".bmad-loop" / "archive"
 
-    This reads all bmad-loop runs (any role, any launcher), not only router runs.
-    Only the weighted tokens that bmad-loop reports are known. Usage outside bmad-loop is invisible.
+
+def _session_entries(run_id: str, events: list[dict]) -> list[dict]:
+    """One ledger entry per finished session of a run journal."""
+    sessions: dict[str, tuple[str, str]] = {}
+    out = []
+    for e in events:
+        if e.get("kind") == "session-start":
+            sessions[e.get("task_id")] = (e.get("adapter") or "", e.get("model") or "")
+        elif e.get("kind") == "session-end" and e.get("task_id") in sessions:
+            adapter, model = sessions[e["task_id"]]
+            out.append({"k": f"{run_id}:{e['task_id']}", "ts": float(e.get("ts") or 0), "a": adapter, "m": model,
+                        "t": float(e.get("tokens_weighted") or 0)})
+    return out
+
+
+def _archive_journal(path: Path) -> tuple[str, list[dict]] | None:
+    """Read only the journal of an archived run (`bmad-loop archive`). The archive stays untouched."""
+    import tarfile
+    try:
+        with tarfile.open(path, "r:gz") as tf:
+            for member in tf:
+                if member.name.endswith("/journal.jsonl") and member.name.count("/") == 1:
+                    raw = tf.extractfile(member).read().decode("utf-8", "replace")
+                    events = []
+                    for line in raw.splitlines():
+                        try:
+                            events.append(json.loads(line))
+                        except ValueError:
+                            pass
+                    return member.name.split("/")[0], events
+    except (OSError, tarfile.TarError, EOFError):
+        pass
+    return None
+
+
+def usage_events(since: float) -> list[tuple[float, str, str, float]]:
+    """(time, adapter, model, weighted tokens) for every finished session of every bmad-loop run.
+
+    Sources: live run journals and archived runs. Each session is saved once in a local ledger,
+    so `bmad-loop archive` or `delete` of a run does not erase its usage from the limits.
+    This counts all roles and all launchers, not only router runs. Only the weighted tokens that
+    bmad-loop reports are known. Usage outside bmad-loop is invisible.
     """
-    events = []
-    for journal in RUNS_DIR.glob("*/journal.jsonl"):
-        try:
-            if journal.stat().st_mtime < since:
+    known: dict[str, dict] = {}
+    archives_seen: set[str] = set()
+    try:
+        for line in LEDGER.read_text(encoding="utf-8").splitlines():
+            try:
+                row = json.loads(line)
+            except ValueError:
                 continue
+            if "archive" in row:
+                archives_seen.add(row["archive"])
+            elif "k" in row:
+                known[row["k"]] = row
+    except OSError:
+        pass
+    fresh: list[dict] = []
+    for journal in RUNS_DIR.glob("*/journal.jsonl"):
+        for row in _session_entries(journal.parent.name, read_journal(journal.parent)):
+            if row["k"] not in known:
+                known[row["k"]] = row
+                fresh.append(row)
+    if ARCHIVE_DIR.exists():
+        for tar in sorted(ARCHIVE_DIR.glob("*.tar.gz")):
+            if tar.name in archives_seen:
+                continue
+            got = _archive_journal(tar)
+            fresh.append({"archive": tar.name})
+            if got:
+                for row in _session_entries(*got):
+                    if row["k"] not in known:
+                        known[row["k"]] = row
+                        fresh.append(row)
+    if fresh:
+        try:
+            with LEDGER.open("a", encoding="utf-8") as fh:
+                for row in fresh:
+                    fh.write(json.dumps(row) + "\n")
         except OSError:
-            continue
-        sessions: dict[str, tuple[str, str]] = {}
-        for e in read_journal(journal.parent):
-            if e.get("kind") == "session-start":
-                sessions[e.get("task_id")] = (e.get("adapter") or "", e.get("model") or "")
-            elif e.get("kind") == "session-end" and e.get("task_id") in sessions:
-                ts = float(e.get("ts") or 0)
-                if ts >= since:
-                    events.append((ts, *sessions[e["task_id"]], float(e.get("tokens_weighted") or 0)))
-    return events
+            pass
+    return [(r["ts"], r["a"], r["m"], r["t"]) for r in known.values() if r["ts"] >= since]
 
 
 def _to_epoch(value) -> float | None:
