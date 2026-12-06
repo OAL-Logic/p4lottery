@@ -102,6 +102,28 @@ The number of tiers must be the number of thresholds plus one. The router stops 
 3. Add one or more `[[tiers]]` that use the adapter.
 4. Run the router with `--dry-run`.
 
+### Self-evaluation
+
+The router records one line per ticket in `.bmad-loop/router-history.local.jsonl`. Git ignores this file. Each line holds the score, the tier, the outcome, retries, review cycles, failed verify commands, weighted tokens and seconds.
+
+```bash
+python3 scripts/bmad_loop_router.py --backfill   # import past runs (score and effort unknown)
+python3 scripts/bmad_loop_router.py --report     # outcome statistics per tier
+python3 scripts/bmad_loop_router.py --suggest    # hints for the thresholds
+python3 scripts/bmad_loop_router.py --adaptive --max 3
+```
+
+- `--adaptive` (or `[adaptive] enabled = true`) raises a ticket by one tier when the recent rework rate of its tier reaches `max_rework_rate`. It never lowers a tier.
+- `--suggest` only prints hints. It never edits the config.
+- A backfilled record matches a tier only when one tier uses that adapter and model. Effort is not in the journal.
+- Runs that are still active are not imported.
+
+Known limits of the signal:
+
+- Each tier gets different tickets, so tier rates are confounded by ticket difficulty.
+- Small samples give noisy rates. The router reports `n` and ignores tiers below `min_samples`.
+- In the current runs the separate review session is skipped (`review-skipped`, `review: quick`). Rework therefore reflects retries and failed verify commands, not review findings.
+
 ### Limits
 
 - The router changes only the dev stage. Review, triage and retro keep their own tables.

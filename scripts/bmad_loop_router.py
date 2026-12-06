@@ -162,29 +162,218 @@ def write_policy(original: str, cfg: dict, tier: dict) -> None:
     POLICY.write_text(pattern.sub(dev_block(cfg, tier) + "\n", original, count=1), encoding="utf-8")
 
 
+RUNS_DIR = ROOT / ".bmad-loop" / "runs"
+HISTORY = ROOT / ".bmad-loop" / "router-history.local.jsonl"
+
+
+def find_runs(started: float, ref: str) -> list[tuple[Path, dict]]:
+    """Run folders for ticket `ref` that started after `started`, with their state."""
+    begin = datetime.fromtimestamp(started - 5)
+    found = []
+    for state_file in RUNS_DIR.glob("*/state.json"):
+        try:
+            state = json.loads(state_file.read_text(encoding="utf-8"))
+            if str(state.get("story_filter")) == str(ref) and datetime.fromisoformat(state["started_at"]) >= begin:
+                found.append((state_file.parent, state))
+        except (OSError, ValueError, KeyError):
+            continue
+    return found
+
+
 def run_stop_reason(started: float, ref: str) -> str:
     """Return why a run of ticket `ref`, started after `started`, ended early. "" if it did not.
 
     The stop-request file is deleted when a stop completes, so read the run state instead:
     `stopped` is true after a hard or graceful stop, and `paused_reason` is set after a pause.
     """
-    begin = datetime.fromtimestamp(started - 5)
-    for state_file in (ROOT / ".bmad-loop" / "runs").glob("*/state.json"):
-        try:
-            state = json.loads(state_file.read_text(encoding="utf-8"))
-            if str(state.get("story_filter")) != str(ref):
-                continue
-            if datetime.fromisoformat(state["started_at"]) < begin:
-                continue
-        except (OSError, ValueError, KeyError):
-            continue
+    for _, state in find_runs(started, ref):
+        rid = state.get("run_id")
         if state.get("stopped"):
-            return f"run {state.get('run_id')} was stopped"
+            return f"run {rid} was stopped"
         if state.get("paused_reason"):
-            return f"run {state.get('run_id')} is paused: {state['paused_reason']}"
+            return f"run {rid} is paused: {state['paused_reason']}"
         if state.get("crashed"):
-            return f"run {state.get('run_id')} crashed"
+            return f"run {rid} crashed"
     return ""
+
+
+# --- Outcome history and self-evaluation -------------------------------------------------
+
+
+def read_journal(run_dir: Path) -> list[dict]:
+    events = []
+    try:
+        for line in (run_dir / "journal.jsonl").read_text(encoding="utf-8").splitlines():
+            try:
+                events.append(json.loads(line))
+            except ValueError:
+                continue
+    except OSError:
+        pass
+    return events
+
+
+def collect_outcome(run_dir: Path, ref: str) -> dict | None:
+    """Summarize how the dev work for ticket `ref` went in one run. None if it never started."""
+    events = [e for e in read_journal(run_dir) if e.get("story_key") == ref or str(e.get("task_id", "")).startswith(f"{ref}-")]
+    starts = [e for e in events if e.get("kind") == "session-start" and e.get("role") == "dev"]
+    if not starts:
+        return None
+    ends = [e for e in events if e.get("kind") == "session-end" and str(e.get("task_id", "")).startswith(f"{ref}-dev")]
+    done = any(e.get("kind") == "story-done" for e in events)
+    verify_fail = sum(1 for e in events if e.get("kind") == "verify-command-result" and e.get("returncode") not in (0, None))
+    try:
+        task = json.loads((run_dir / "state.json").read_text(encoding="utf-8")).get("tasks", {}).get(ref, {})
+    except (OSError, ValueError):
+        task = {}
+    attempts = max(len(starts), int(task.get("attempt") or 1))
+    review_cycles = int(task.get("review_cycle") or 0)
+    return {
+        "run_id": run_dir.name,
+        "adapter": starts[-1].get("adapter"),
+        "model": starts[-1].get("model"),
+        "outcome": "done" if done else str(task.get("phase") or "incomplete"),
+        "attempts": attempts,
+        "review_cycles": review_cycles,
+        "verify_failures": verify_fail,
+        "tokens_weighted": sum(float(e.get("tokens_weighted") or 0) for e in ends),
+        "worked_s": round(sum(float(e.get("worked_s") or 0) for e in ends), 1),
+        # Rework = any sign that the first dev pass was not enough.
+        "rework": (not done) or attempts > 1 or review_cycles > 0 or verify_fail > 0,
+    }
+
+
+def load_history() -> list[dict]:
+    if not HISTORY.exists():
+        return []
+    out = []
+    for line in HISTORY.read_text(encoding="utf-8").splitlines():
+        try:
+            out.append(json.loads(line))
+        except ValueError:
+            continue
+    return out
+
+
+def append_history(record: dict) -> None:
+    HISTORY.parent.mkdir(parents=True, exist_ok=True)
+    with HISTORY.open("a", encoding="utf-8") as fh:
+        fh.write(json.dumps(record, ensure_ascii=False) + "\n")
+
+
+def backfill(cfg: dict) -> int:
+    """Import past runs that the router did not record. Their score and effort are unknown."""
+    known = {(r.get("run_id"), r.get("ref")) for r in load_history()}
+    added = 0
+    for run_dir in sorted(RUNS_DIR.glob("*")):
+        try:
+            state = json.loads((run_dir / "state.json").read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            continue
+        if not (state.get("finished") or state.get("stopped") or state.get("crashed") or state.get("paused_reason")):
+            continue  # still running: its outcome is not known yet
+        refs = {e.get("story_key") for e in read_journal(run_dir) if e.get("kind") == "session-start" and e.get("role") == "dev"}
+        for ref in sorted(r for r in refs if r):
+            if (run_dir.name, ref) in known:
+                continue
+            out = collect_outcome(run_dir, ref)
+            if not out:
+                continue
+            # Match a tier only when adapter and model name exactly one tier. Effort is not in the journal.
+            matches = [t for t in cfg["tiers"] if t["adapter"] == out["adapter"] and t["model"] == out["model"]]
+            tier = matches[0] if len(matches) == 1 else None
+            append_history({"ref": ref, "score": None, "tier": tier["name"] if tier else None, "source": "backfill", **out})
+            added += 1
+    return added
+
+
+def tier_label(rec: dict) -> str:
+    return rec.get("tier") or f"unmatched:{rec.get('adapter')}/{rec.get('model')}"
+
+
+def tier_stats(records: list[dict]) -> dict[str, dict]:
+    groups: dict[str, list[dict]] = {}
+    for r in records:
+        groups.setdefault(tier_label(r), []).append(r)
+    stats = {}
+    for label, rs in groups.items():
+        n = len(rs)
+        stats[label] = {
+            "n": n,
+            "done": sum(r["outcome"] == "done" for r in rs) / n,
+            "rework": sum(bool(r["rework"]) for r in rs) / n,
+            "tokens": sum(r["tokens_weighted"] for r in rs) / n,
+            "worked_s": sum(r["worked_s"] for r in rs) / n,
+            "scores": [r["score"] for r in rs if r.get("score") is not None],
+            "rework_scores": [r["score"] for r in rs if r["rework"] and r.get("score") is not None],
+        }
+    return stats
+
+
+def print_report(cfg: dict, records: list[dict]) -> None:
+    adaptive = cfg.get("adaptive", {})
+    min_n = int(adaptive.get("min_samples", 5))
+    if not records:
+        print("No history yet. Run tickets through the router, or use --backfill.")
+        return
+    stats = tier_stats(records)
+    print(f"{len(records)} recorded tickets. Rework = not done, retry, review cycle or failed verify.")
+    print(f"{'tier':34} {'n':>3} {'done':>6} {'rework':>7} {'tokens':>9} {'sec':>6}")
+    for label, st in stats.items():
+        flag = "  (n too small)" if st["n"] < min_n else ""
+        print(f"{label:34} {st['n']:>3} {st['done']:>6.0%} {st['rework']:>7.0%} {st['tokens']:>9,.0f} {st['worked_s']:>6.0f}{flag}")
+    print("Rates from a small n are noise. Tickets in different tiers also differ in difficulty,")
+    print("so a rate is not a clean comparison between models.")
+
+
+def print_suggestions(cfg: dict, records: list[dict]) -> None:
+    adaptive = cfg.get("adaptive", {})
+    min_n = int(adaptive.get("min_samples", 5))
+    max_rate = float(adaptive.get("max_rework_rate", 0.4))
+    stats = tier_stats(records)
+    thresholds = cfg["settings"]["thresholds"]
+    shown = False
+    for i, tier in enumerate(cfg["tiers"]):
+        st = stats.get(tier["name"])
+        if not st or st["n"] < min_n:
+            continue
+        if st["rework"] >= max_rate:
+            shown = True
+            if i == len(cfg["tiers"]) - 1:
+                print(f"- Tier {i} '{tier['name']}': rework {st['rework']:.0%} over {st['n']} tickets. "
+                      "It is the last tier. Consider a stronger model or a better ticket plan.")
+            elif st["rework_scores"]:
+                new = min(thresholds[i], min(st["rework_scores"]) - 1)
+                print(f"- Tier {i} '{tier['name']}': rework {st['rework']:.0%} over {st['n']} tickets. "
+                      f"Lower settings.thresholds[{i}] from {thresholds[i]} to {new} to send harder tickets up.")
+            else:
+                print(f"- Tier {i} '{tier['name']}': rework {st['rework']:.0%} over {st['n']} tickets, "
+                      "but no scores are recorded (backfill). Re-run through the router to learn the score range.")
+        nxt = stats.get(cfg["tiers"][i + 1]["name"]) if i + 1 < len(cfg["tiers"]) else None
+        if nxt and nxt["n"] >= min_n and nxt["rework"] >= st["rework"] and nxt["tokens"] > st["tokens"]:
+            shown = True
+            print(f"- Tier {i + 1} '{cfg['tiers'][i + 1]['name']}' is not measurably cleaner than tier {i} "
+                  f"({nxt['rework']:.0%} vs {st['rework']:.0%} rework) and uses more tokens. It may not pay off at this n.")
+    if not shown:
+        print(f"No change suggested. Either every tier has fewer than {min_n} tickets or none passes the rework limit.")
+    print("These are hints from a small, confounded sample. Apply them by hand, then re-check later.")
+
+
+def adapt_tier(cfg: dict, records: list[dict], idx: int) -> tuple[int, str]:
+    """Raise the tier by one when recent tickets of that tier needed rework too often."""
+    adaptive = cfg.get("adaptive", {})
+    if idx >= len(cfg["tiers"]) - 1:
+        return idx, ""
+    window = int(adaptive.get("window", 10))
+    min_n = int(adaptive.get("min_samples", 5))
+    max_rate = float(adaptive.get("max_rework_rate", 0.4))
+    recent = [r for r in records if r.get("tier") == cfg["tiers"][idx]["name"]][-window:]
+    if len(recent) < min_n:
+        return idx, ""
+    rate = sum(bool(r["rework"]) for r in recent) / len(recent)
+    if rate >= max_rate:
+        return idx + 1, f"adaptive: tier {idx} had {rate:.0%} rework over its last {len(recent)} tickets"
+    return idx, ""
 
 
 def main() -> int:
@@ -193,11 +382,27 @@ def main() -> int:
     ap.add_argument("--max", type=int, default=1, help="tickets to run (default 1)")
     ap.add_argument("--dry-run", action="store_true", help="print the plan, change nothing")
     ap.add_argument("--config", type=Path, help="router TOML (default: .bmad-loop/router.local.toml, else the example)")
+    ap.add_argument("--adaptive", action="store_true", help="raise a tier when its recent rework rate is too high")
+    ap.add_argument("--report", action="store_true", help="print outcome statistics per tier, then exit")
+    ap.add_argument("--suggest", action="store_true", help="print config change hints from the history, then exit")
+    ap.add_argument("--backfill", action="store_true", help="import past bmad-loop runs into the history, then exit")
     ap.add_argument("--force", action="append", default=[], metavar="REF=TIER", help="fixed tier index")
     args = ap.parse_args()
     cfg = load_config(args.config)
     tiers = cfg["tiers"]
     print(f"Router config: {cfg['_path'].relative_to(ROOT) if cfg['_path'].is_relative_to(ROOT) else cfg['_path']}")
+    if args.backfill:
+        print(f"Imported {backfill(cfg)} past ticket runs into {HISTORY.relative_to(ROOT)}.")
+        return 0
+    if args.report or args.suggest:
+        records = load_history()
+        print_report(cfg, records)
+        if args.suggest:
+            print()
+            print_suggestions(cfg, records)
+        return 0
+    adaptive_on = args.adaptive or bool(cfg.get("adaptive", {}).get("enabled"))
+    history = load_history()
     forced = {k: int(v) for k, v in (f.split("=", 1) for f in args.force)}
 
     if not args.dry_run:
@@ -225,9 +430,14 @@ def main() -> int:
             entry = entries.get((row["epic"], int(row["id"]))) if row.get("id") is not None else None
             points, reasons = score(cfg, row, entry)
             idx = forced.get(row["ref"], tier_for(cfg, points))
+            note = ""
+            if adaptive_on and row["ref"] not in forced:
+                idx, note = adapt_tier(cfg, history, idx)
             tier = tiers[idx]
             print(f"\n[{row['ref']}] {row['title'][:80]}")
             print(f"  score={points} -> tier {idx} {tier['name']}  ({', '.join(reasons) or 'no signals'})")
+            if note:
+                print(f"  {note}")
             if args.dry_run:
                 done.append(row["ref"])
                 continue
@@ -237,6 +447,15 @@ def main() -> int:
                 ["bmad-loop", "run", "--story", str(row["ref"]), "--max-stories", "1"], cwd=ROOT
             ).returncode
             done.append(row["ref"])
+            for run_dir, _ in find_runs(started, str(row["ref"])):
+                out = collect_outcome(run_dir, str(row["ref"]))
+                if out:
+                    rec = {"ref": str(row["ref"]), "score": points, "tier": tier["name"], "tier_index": idx,
+                           "effort": tier.get("effort"), "source": "router", **out}
+                    append_history(rec)
+                    history.append(rec)
+                    verdict = "rework" if rec["rework"] else "clean"
+                    print(f"  outcome: {rec['outcome']}, {verdict}, {rec['tokens_weighted']:,.0f} weighted tokens, {rec['worked_s']:.0f}s")
             reason = run_stop_reason(started, str(row["ref"]))
             if reason:
                 print(f"{reason}. Stopping the router.")

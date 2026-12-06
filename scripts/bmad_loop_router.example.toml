@@ -29,6 +29,17 @@ size_breaks = [60, 120, 200]
 hard_cap = 6
 easy_cap = -3
 
+# Self-evaluation. The router records each ticket outcome in
+# `.bmad-loop/router-history.local.jsonl` (git-ignored). Read it with `--report` and `--suggest`.
+# `adaptive` raises a ticket by one tier when its chosen tier needed rework too often.
+# Rework = the ticket is not done, needed a retry or review cycle, or a verify command failed.
+# The rates come from small samples: keep min_samples high enough to avoid noise.
+[adaptive]
+enabled = false        # true = always adapt. The --adaptive flag turns it on for one run.
+window = 10            # use the last N records of the tier
+min_samples = 5        # do nothing until the tier has this many records
+max_rework_rate = 0.4  # raise the tier when the rework rate reaches this value
+
 # ---------------------------------------------------------------------------------------
 # ADAPTERS: how each harness receives flags. Used only when a tier names that adapter.
 #
