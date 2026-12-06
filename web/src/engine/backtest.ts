@@ -4,6 +4,9 @@ import { observations, outcomeValues, poolMaxAt, type Dataset, poolCapacity } fr
 
 export type BacktestStrategy = 'hot' | 'overdue';
 
+/** Cooperative yield interval in milliseconds. */
+const YIELD_MS = 40;
+
 export interface BacktestParams {
   strategy: BacktestStrategy;
   pickCount?: number;
@@ -31,7 +34,7 @@ export interface BacktestResult {
 export async function backtest(
   ds: Dataset,
   p: BacktestParams,
-  hooks: { shouldStop?: () => boolean; onYield?: (frac: number) => Promise<void> | void; slice?: () => boolean } = {},
+  hooks: { shouldStop?: () => boolean; onYield?: (frac: number, processed: number, total: number) => Promise<void> | void; slice?: () => boolean; now?: () => number } = {},
 ): Promise<BacktestResult> {
   const rules = ds.rules;
   const main = rules.mainPool;
@@ -61,6 +64,10 @@ export async function backtest(
   let expSum = 0;
   const series: { t: number; meanHits: number }[] = [];
   const stride = Math.max(1, Math.floor((n - W) / 200));
+  /** Tested-draw count: observations after the warm-up. */
+  const testedTotal = Math.max(0, n - W);
+  const now = hooks.now ?? (() => performance.now());
+  let lastYield = now();
   for (let idx = W; idx < n; idx++) {
     const ob = obs[idx]!;
     const e = ds.eraIdx[ob.i]!;
@@ -82,8 +89,9 @@ export async function backtest(
     varSum += mu * (1 - d / poolSize) * ((poolSize - pick) / Math.max(1, poolSize - 1));
     feed(idx);
     if ((tested - 1) % stride === 0) series.push({ t: tested, meanHits: total / tested });
-    if (tested % 200 === 0) {
-      await hooks.onYield?.((idx - W) / Math.max(1, n - W));
+    if (now() - lastYield >= YIELD_MS) {
+      await hooks.onYield?.(tested / testedTotal, tested, testedTotal);
+      lastYield = now();
       if (hooks.shouldStop?.()) break;
     }
   }

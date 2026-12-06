@@ -7,7 +7,7 @@
  * `(draws, params)` and `GENERATE`/`MONTE_CARLO` carry a `seed`, so a replay returns the same result.
  */
 import type { CompactDraws, CoveringDesignV1, DrawRulesV1, Fence, RpcError } from '../contracts';
-import type { ParamsMap, Request, ResponseOf, ResultMap, WorkerKind } from './protocol';
+import type { ParamsMap, ProgressInfo, Request, ResponseOf, ResultMap, WorkerKind } from './protocol';
 
 export class RpcClientError extends Error {
   constructor(
@@ -34,13 +34,16 @@ export interface RpcClientOptions {
   workerFactory?: () => WorkerLike;
 }
 
+/** `info` is `undefined` when the frame carries no `processed` / `total`; one-argument callers stay valid. */
+export type ProgressCallback = (fraction: number, info?: ProgressInfo) => void;
+
 interface Pending {
   fence: Fence;
   req: Request;
   transfer?: Transferable[];
   resolve: (v: unknown) => void;
   reject: (e: unknown) => void;
-  onProgress?: (f: number) => void;
+  onProgress?: ProgressCallback;
   /** Transport generation the request was last sent to; -1 while unsent. */
   sentGen: number;
   /** `cancel()` ran: never re-send this job after a crash. */
@@ -237,7 +240,9 @@ export class RpcClient {
     const p = this.pending.get(msg.fence.jobId);
     if (!p) return;
     if (msg.type === 'PROGRESS') {
-      p.onProgress?.(msg.fraction);
+      const { processed, total } = msg;
+      // a frame without both counters (an older host) reports the fraction only
+      p.onProgress?.(msg.fraction, Number.isInteger(processed) && Number.isInteger(total) ? { processed: processed!, total: total! } : undefined);
       return;
     }
     this.pending.delete(msg.fence.jobId);
@@ -287,14 +292,14 @@ export class RpcClient {
   call<K extends Exclude<WorkerKind, 'INIT'>>(
     type: K,
     params: ParamsMap[K],
-    opts: { onProgress?: (f: number) => void } = {},
+    opts: { onProgress?: ProgressCallback } = {},
   ): Job<ResultMap[K]> {
     if (!this.active) throw new RpcClientError('NOT_INITIALIZED', 'Call init() first');
     const fence: Fence = { jobId: this.nextId++, gameSlug: this.active.gameSlug, datasetRevision: this.active.datasetRevision };
     return this.enqueue({ type, fence, params } as Request, undefined, opts) as Job<ResultMap[K]>;
   }
 
-  private enqueue(req: Request, transfer: Transferable[] | undefined, opts: { onProgress?: (f: number) => void }): Job<unknown> {
+  private enqueue(req: Request, transfer: Transferable[] | undefined, opts: { onProgress?: ProgressCallback }): Job<unknown> {
     const fence = req.fence;
     const promise = new Promise<unknown>((resolve, reject) => {
       this.pending.set(fence.jobId, { fence, req, transfer, resolve, reject, onProgress: opts.onProgress, sentGen: -1, cancelRequested: false });

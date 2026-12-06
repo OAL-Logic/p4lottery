@@ -3,6 +3,9 @@ import { activePoolSize, type Dataset } from './dataset';
 import { SplitMix64 } from './rng';
 import { tierOdds } from './odds';
 
+/** Cooperative yield interval in milliseconds. */
+const YIELD_MS = 40;
+
 export interface MonteCarloParams {
   trials: number;
   seed: number;
@@ -46,7 +49,7 @@ function drawInto(rng: SplitMix64, buf: Int32Array, n: number, k: number, out: I
 export async function monteCarlo(
   ds: Dataset,
   p: MonteCarloParams,
-  hooks: { shouldStop?: () => boolean; onYield?: (frac: number) => Promise<void> | void; now?: () => number } = {},
+  hooks: { shouldStop?: () => boolean; onYield?: (frac: number, processed: number, total: number) => Promise<void> | void; now?: () => number } = {},
 ): Promise<MonteCarloResult> {
   const rules = ds.rules;
   const cap = p.maxTrials ?? Infinity;
@@ -111,8 +114,8 @@ export async function monteCarlo(
     meanNet += delta / n;
     m2 += delta * (net - meanNet);
     if (t % stride === 0) convergence.push({ trial: t, value: hasPrizes ? meanNet : totalHits / n });
-    if ((t & 1023) === 0 && now() - lastYield >= 40) {
-      await hooks.onYield?.(t / trials);
+    if ((t & 1023) === 0 && now() - lastYield >= YIELD_MS) {
+      await hooks.onYield?.(t / trials, t, trials);
       lastYield = now();
       if (hooks.shouldStop?.()) {
         return finish(false);

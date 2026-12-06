@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useGame } from '../GameContext';
 import { BarChart, BoardHeatmap, Card, HonestyNotice, LineChart, MatrixChart, Progress, formatUnit } from '../components';
@@ -6,6 +6,7 @@ import { useOdds } from './hooks';
 import { frequencySource, type WeekdaySel } from './dashboardData';
 import type { BacktestResult } from '../../engine/backtest';
 import type { MonteCarloResult } from '../../engine/montecarlo';
+import type { ProgressInfo } from '../../worker/protocol';
 import css from '../ui.module.css';
 
 export default function Dashboard({ initialWeekday = 'all' }: { initialWeekday?: WeekdaySel } = {}) {
@@ -305,16 +306,56 @@ function HeatCard({ freq, freqObs, weekday }: { freq: number[]; freqObs: number;
   );
 }
 
-function Simulations() {
+/** A bar's live state: the fraction plus the `processed` / `total` counters once the first frame carries them. */
+interface BarState {
+  fraction: number;
+  info?: ProgressInfo;
+}
+
+const isCancelled = (e: unknown) => (e as { code?: string } | null)?.code === 'CANCELLED';
+
+/** The `initial*` props seed the bars and notes for static rendering (tests), like `initialWeekday` on the dashboard. */
+export function Simulations({
+  initialMc = null,
+  initialBt = null,
+  initialMcCancelled = null,
+  initialBtCancelled = null,
+}: {
+  initialMc?: BarState | null;
+  initialBt?: BarState | null;
+  initialMcCancelled?: number | null;
+  initialBtCancelled?: { n: number; total: number } | null;
+} = {}) {
   const { t } = useTranslation();
   const g = useGame();
   const { rpc, fmt, rules, trialCap } = g;
   const [trials, setTrials] = useState(100000);
   const [mc, setMc] = useState<MonteCarloResult | null>(null);
-  const [mcProg, setMcProg] = useState<number | null>(null);
+  const [mcProg, setMcProg] = useState<BarState | null>(initialMc);
   const jobRef = useRef<{ cancel: () => void } | null>(null);
+  const btJobRef = useRef<{ cancel: () => void } | null>(null);
   const [bt, setBt] = useState<BacktestResult | null>(null);
-  const [btBusy, setBtBusy] = useState(false);
+  const [btProg, setBtProg] = useState<BarState | null>(initialBt);
+  /** Processed count of a cancelled run; the partial result is never shown as final. */
+  const [mcCancelled, setMcCancelled] = useState<number | null>(initialMcCancelled);
+  const [btCancelled, setBtCancelled] = useState<{ n: number; total: number } | null>(initialBtCancelled);
+  // a job must not outlive its game or its card: cancel on unmount and when the game changes
+  useEffect(
+    () => () => {
+      jobRef.current?.cancel();
+      btJobRef.current?.cancel();
+      // detach so the cancelled jobs' handlers leave the card alone, then clear the bars
+      jobRef.current = null;
+      btJobRef.current = null;
+      setMcProg(null);
+      setBtProg(null);
+      setMc(null);
+      setBt(null);
+      setMcCancelled(null);
+      setBtCancelled(null);
+    },
+    [rules.slug],
+  );
   const odds = useOdds();
   const [strategy, setStrategy] = useState<'hot' | 'overdue'>('hot');
   if (!rpc || g.status !== 'ready') return null;
@@ -325,26 +366,47 @@ function Simulations() {
 
   const runMc = async () => {
     setMc(null);
-    setMcProg(0);
+    setMcCancelled(null);
+    setMcProg({ fraction: 0, info: { processed: 0, total: effective } });
+    let last = 0;
     const ticket = g.tickets[0] ?? undefined;
-    const job = rpc.call('MONTE_CARLO', { trials: effective, seed: Date.now() % 2 ** 31, ticket, maxTrials: trialCap ?? undefined, prizes: Object.keys(g.prizes).length ? g.prizes : undefined }, { onProgress: setMcProg });
+    const job = rpc.call('MONTE_CARLO', { trials: effective, seed: Date.now() % 2 ** 31, ticket, maxTrials: trialCap ?? undefined, prizes: Object.keys(g.prizes).length ? g.prizes : undefined }, {
+      onProgress: (fraction, info) => {
+        last = info?.processed ?? last;
+        setMcProg({ fraction, info });
+      },
+    });
     jobRef.current = job;
     try {
-      setMc(await job.promise);
-    } catch {
-      /* cancelled or superseded */
+      const res = await job.promise;
+      if (jobRef.current === job) setMc(res);
+    } catch (e) {
+      if (isCancelled(e) && jobRef.current === job) setMcCancelled(last);
+      /* otherwise superseded by a dataset change */
     } finally {
-      setMcProg(null);
+      if (jobRef.current === job) setMcProg(null);
     }
   };
   const runBt = async () => {
-    setBtBusy(true);
+    setBt(null);
+    setBtCancelled(null);
+    setBtProg({ fraction: 0 });
+    let last: ProgressInfo = { processed: 0, total: 0 };
+    const job = rpc.call('BACKTEST', { strategy, eraScope: 'all' }, {
+      onProgress: (fraction, info) => {
+        if (info) last = info;
+        setBtProg({ fraction, info });
+      },
+    });
+    btJobRef.current = job;
     try {
-      setBt(await rpc.call('BACKTEST', { strategy, eraScope: 'all' }).promise);
-    } catch {
-      /* cancelled */
+      const res = await job.promise;
+      if (btJobRef.current === job) setBt(res);
+    } catch (e) {
+      if (isCancelled(e) && btJobRef.current === job) setBtCancelled({ n: last.processed, total: last.total });
+      /* otherwise superseded by a dataset change */
     } finally {
-      setBtBusy(false);
+      if (btJobRef.current === job) setBtProg(null);
     }
   };
   return (
@@ -369,7 +431,14 @@ function Simulations() {
             </button>
           </div>
           {trialCap && trials > trialCap ? <p className={`${css.small} ${css.muted}`}>{t('dash.mobileGuard', { cap: fmt.n(trialCap) })}</p> : null}
-          {mcProg !== null ? <Progress fraction={mcProg} onCancel={() => jobRef.current?.cancel()} label={t('dash.mcTitle')} /> : null}
+          {mcProg !== null ? (
+            <Progress fraction={mcProg.fraction} processed={mcProg.info?.processed} total={mcProg.info?.total} onCancel={() => jobRef.current?.cancel()} label={t('dash.mcTitle')} />
+          ) : null}
+          {mcCancelled !== null ? (
+            <p className={css.small} role="status" data-testid="mc-cancelled">
+              {t('dash.cancelled', { n: fmt.n(mcCancelled) })}
+            </p>
+          ) : null}
           {mc ? (
             <>
               <p className={css.num}>
@@ -394,10 +463,18 @@ function Simulations() {
                 <option value="overdue">{t('dash.overdue')}</option>
               </select>
             </label>
-            <button type="button" className={`${css.btn} ${css.btnPrimary}`} disabled={btBusy} onClick={runBt}>
+            <button type="button" className={`${css.btn} ${css.btnPrimary}`} disabled={btProg !== null} onClick={runBt}>
               {t('dash.run')}
             </button>
           </div>
+          {btProg !== null ? (
+            <Progress fraction={btProg.fraction} processed={btProg.info?.processed} total={btProg.info?.total} onCancel={() => btJobRef.current?.cancel()} label={t('dash.btTitle')} />
+          ) : null}
+          {btCancelled !== null ? (
+            <p className={css.small} role="status" data-testid="bt-cancelled">
+              {t('dash.btCancelled', { n: fmt.n(btCancelled.n), total: fmt.n(btCancelled.total) })}
+            </p>
+          ) : null}
           {bt ? (
             <p className={css.num}>
               {t('dash.btResult', {
