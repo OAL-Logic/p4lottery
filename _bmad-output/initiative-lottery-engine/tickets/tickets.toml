@@ -12,7 +12,7 @@ id = 2
 slug = "epic-the-oracles-retina"
 title = "The Oracle’s Retina (Spatial Visualization)"
 description = "Visually explore the \"Resonance Intersection\" in a 3D high-dimensional manifold across TUI and App."
-covers = ["R3", "R5"]
+covers = ["R3", "R5", "R8"]
 
 [[epic]]
 id = 3
