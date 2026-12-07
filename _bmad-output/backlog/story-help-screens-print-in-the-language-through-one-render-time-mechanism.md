@@ -98,6 +98,7 @@ Verify: `./p4lottery --locale zh_cn help` and `./p4lottery --locale zh_cn watchl
   - System (23, 70) and Betting (29, 129), the latter in two parts.
   - Analytics (60, 204), in three parts.
 - Pitfall: Rich wraps help text at the terminal width. Tests set `COLUMNS` wide enough, or they compare unwrapped text.
+- Pitfall: Rich reads `[word]` as a style tag when the word starts with a lowercase letter, and drops the text. A translation such as `[obligatorio]` vanishes from the screen. The new tests render each translation through Rich and check the brackets.
 - Pitfall: help text changes `--help` output for 169 commands. The covered list keeps the guard honest while the panel stories grow it.
 - Decision: 2026-12-07, user. The English decorators stay the source, and the catalogs carry the translations by key.
 - Decision: 2026-12-07, user. The guard fails only for covered commands. Uncovered commands fall back to English until their panel story lands.
