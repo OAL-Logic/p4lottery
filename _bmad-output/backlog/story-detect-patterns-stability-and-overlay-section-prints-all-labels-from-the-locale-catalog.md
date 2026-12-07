@@ -2,7 +2,7 @@
 type: story
 title: "Detect-patterns stability and overlay section prints all labels from the locale catalog"
 context: ["engine/cli/commands/detect_patterns.py", "engine/i18n/locales/en.yaml", "tests/test_i18n.py", "tests/test_cli_commands_smoke.py", "docs/user_guides/i18n.md"]
-after: ["story-detect-patterns-deep-views-print-all-labels-from-the-locale-catalog.md"]
+after: ["story-detect-patterns-deep-views-print-all-labels-from-the-locale-catalog.md", "story-detect-patterns-and-leaderboard-export-md-write-the-report-without-crashing.md"]
 refined: true
 hitl: false
 risk: low
@@ -79,6 +79,7 @@ Verify: `./p4lottery detect-patterns <game> --esoteric all --locale zh_cn` shows
   - Summary: rule `CONVERGENCE SUMMARY — High-Probability Nodes`; node line; advice paragraph `These windows show above-baseline predictive stability…`; empty text `No nodes found across all overlays…`.
   - Solar buckets: `quiet`, `unsettled`, `storm`.
 - Inventory notes, notation that stays: `n`, `χ²`, `p`, `Δ`, `Kp`, `Q1` to `Q5` with their percent ranges, option names and values (`--esoteric`, `--threshold`, `cyclical`, `lunar`, `solar`, `all`).
+- Finding: `detect-patterns --export-md` crashes today on an invalid f-string format spec, so REQ-21 cannot pass without the fix. The crash-fix story builds first, which is why `after` lists it.
 - Decision: 2026-12-07, user. Scope is the half of the command before the deep views. The pipeline labels, moon phase names, `print_command_summary` labels and `--export-md` text become later stories.
 - Decision: 2026-12-07, user. The notation in the inventory notes stays untranslated.
 - Decision: 2026-12-07, user. One story holds all 33 strings, because they share one file, one run and one test set.
