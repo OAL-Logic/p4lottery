@@ -188,7 +188,7 @@ class EngineBridge:
         last_n_draws: int = 30
     ) -> Dict[str, Tuple[float, float]]:
         """
-        Reverse-Engineered Lottery Studio 'Auto-Generate Default Condition':
+        Lottery Studio 'Auto-Generate Default Condition' (modelled behaviour):
         Calculates observed min and max for each filter across the last N historical draws.
         """
         df = self.get_draws(game_id, limit=last_n_draws)
@@ -267,12 +267,12 @@ class EngineBridge:
         return fitted_ranges
 
     # -------------------------------------------------------------------------
-    # 68-Filter Catalog (Complete Lottery Studio Reverse-Engineered Schema)
+    # 68-Filter Catalog (Complete Lottery Studio-Modelled Schema)
     # -------------------------------------------------------------------------
 
     def load_catalog_filters(self, game: Optional[GameSchema] = None) -> List[FilterNode]:
         """
-        Loads the exhaustive 68-filter catalog reverse-engineered from Lottery Studio:
+        Loads the exhaustive 68-filter catalog modelled on the Lottery Studio filters:
         - 50 Base Filters (Tags 1-21, 41-69)
         - 18/19 Advanced Filters (Tags 22-40)
         Scales default parameters dynamically to active game pick count and pool size.

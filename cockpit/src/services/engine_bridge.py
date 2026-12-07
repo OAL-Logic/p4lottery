@@ -269,7 +269,7 @@ class EngineBridge:
 
     def load_catalog_filters(self, game: Optional[GameSchema] = None) -> List[FilterNode]:
         """
-        Loads the exhaustive 105+ filter catalog reverse-engineered from Lottery Studio:
+        Loads the exhaustive 105+ filter catalog modelled on the Lottery Studio filters:
         1. Structural / Count (Tags 1-5, plus composite, square, fibonacci, ratios)
         2. Sums & Averages (Tags 6-11, 41, 68-69, digit sum, even/odd/prime sums, means)
         3. Positional & Distance (Tags 12-19, min/max, adjacent gaps, ball ranges, spread)

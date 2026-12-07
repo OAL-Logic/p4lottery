@@ -134,7 +134,7 @@ Lista completa de commits: `git log --oneline backup/from-pre-merge-2026-09-15..
 
 ## 8. Roadmap de paridade de features com o Lottery Studio
 
-Baseado em `detailed_features.md` (catálogo técnico do Lottery Studio reverse-engineered), **não** no dump de disassembly (`BinaryNinja_Lottery Studio_linear.txt`), conforme solicitado.
+Baseado em `detailed_features.md` (catálogo técnico das funções do Lottery Studio), **não** no dump de disassembly (`BinaryNinja_Lottery Studio_linear.txt`), conforme solicitado.
 
 | Seção do catálogo Lottery Studio | Status antes desta sessão | Status agora |
 |---|---|---|
