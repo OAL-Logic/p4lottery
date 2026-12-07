@@ -27,6 +27,7 @@ Read it before you change a BMAD file. Update it in the same commit when you add
 | Loop router example | `scripts/bmad_loop_router.example.toml` | yes | Template for the router config |
 | Loop router script | `scripts/bmad_loop_router.py` | yes | Chooses the dev model for each ticket, resumes runs after a usage limit, creates parallel lanes |
 | Ticket tree | `_bmad-output/initiative-lottery-engine/tickets/` | yes | Epics and stories that `bmad-loop` runs |
+| BMAD module versions | `skills-lock.json`, `.agents/skills/bmod-*/` | yes | Installed at 7.2.1 (`bmad-loop` 0.13.2) on 2026-12-07 with `npx skills update -p -y` |
 
 Use the `bmad-customize` skill to author the `_bmad/custom/` files. Use `bmad-toolsmith` to build a new skill.
 
@@ -36,7 +37,8 @@ A BMAD reinstall can revert a patch to an installed script. Record each patch he
 
 | Script | Patch | Check after reinstall |
 |---|---|---|
-| Sprint-planning and retrospective scripts under `_bmad/` | Write `last_updated` as an ISO UTC timestamp | Run the script and read the `last_updated` field |
+| Sprint-planning and retrospective scripts under `_bmad/` | Retired. The v7 migration removed both scripts (commit `34bada0`). No local patch remains. | None. v7 `tickets.py` has no `last_updated` field. |
+| `_bmad/method/scripts/tickets.py` | None. Stock 7.2.1 script. It writes `blocked_at` with the local date (`date.today()`), not UTC. | Compare `git diff` of the file after each update |
 
 ## bmad-loop dev-model router
 
