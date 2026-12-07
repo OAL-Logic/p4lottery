@@ -1,7 +1,7 @@
 ---
 type: story
 title: "Seed panels and the astronomical bulletin print ephemeris text in the language"
-context: ["engine/cli/commands/suggest.py", "engine/cli/commands/seed_audit.py", "engine/cli/commands/news.py", "engine/cli/commands/materialize.py", "engine/modules/esoteric_pipeline.py", "engine/i18n/locales/en.yaml", "tests/test_i18n.py", "docs/user_guides/i18n.md"]
+context: ["engine/cli/commands/suggest.py", "engine/cli/commands/seed_audit.py", "engine/cli/commands/news.py", "engine/cli/commands/materialize.py", "engine/modules/esoteric_pipeline.py", "engine/i18n/locales/en.yaml", "tests/test_cli_suggest_weather_seed.py", "tests/test_i18n.py", "docs/user_guides/i18n.md"]
 after: ["story-commands-print-the-moon-phase-name-in-the-locale.md"]
 refined: true
 hitl: false
@@ -38,6 +38,7 @@ The environmental seed panel of `suggest`, the ephemeris line of `seed-audit`, t
 - **REQ-18 — Catalog parity:** The six catalogs shall hold the same new keys with the same placeholders.
 - **REQ-19 — Cognates listed:** IF a translated string equals its English text, THEN the English-text allowlist shall list it with a reason.
 - **REQ-20 — Tests pass:** The parity, placeholder and English-text tests in `tests/test_i18n.py` shall pass.
+- **REQ-21 — Existing tests:** The tests in `tests/test_cli_suggest_weather_seed.py` shall pass with the language pinned to `en`.
 
 ## Invariants & Boundaries
 
@@ -67,6 +68,7 @@ The environmental seed panel of `suggest`, the ephemeris line of `seed-audit`, t
 | REQ-15 | Same runs in `en` | Text reads as today, except the three known changes | Automated test |
 | REQ-16, REQ-17 | `build_environmental_seed` and the panels in `en` and `pt_br` | Same data, seed, numbers, units and order | Automated test |
 | REQ-18 to REQ-20 | `pytest tests/test_i18n.py` | Parity, placeholder and English-text tests pass | Automated test |
+| REQ-21 | `pytest tests/test_cli_suggest_weather_seed.py` | Five tests pass | Automated test |
 
 Verify: `./p4lottery seed-audit <game> --time 20:00 --locale zh_cn` shows the period, season and regime in Chinese, and `pytest tests/test_i18n.py tests/test_cli_commands_smoke.py` passes.
 
@@ -90,6 +92,7 @@ Verify: `./p4lottery seed-audit <game> --time 20:00 --locale zh_cn` shows the pe
 - Finding: the `news` bulletin shows fixed demo values: the target `2026-10-29 20:30 BRT`, `Illumination: 84.3%` and `(Quiet / Low Jitter)`. The date is past. Translating the labels leaves this defect as it is. A separate story or fix handles it.
 - Finding: the dashboard builds its banner in a script from `EPH`, so it shows English names whatever the language. The story builds the banner text in Python from `materialize.banner` and keeps `EPH` as data. The `pt_br` banner text holds a fixed `BRT` label.
 - Finding: `seed-audit`, `suggest` and `news` take `--locale`. `materialize` resolves its language inside the HTML builder, with the `br/mega-sena` default, which gives `pt_br` unless a flag or `P4_LOCALE` says otherwise.
+- Finding: `tests/test_cli_suggest_weather_seed.py` asserts the panel text `Environmental Seed` and `Deterministic seed`. Its five tests pass today only because `suggest` prints the panel in English in every language, and a Brazilian game defaults to `pt_br`. Once the panel is translated, the tests fail unless they pass `--locale en` and match the catalog text `Deterministic Seed:`.
 - Pitfall: tests must stub the adapter and the environmental inputs. A real `seed-audit`, `suggest` or `news` run fetches draws and can write to the tracked files `data/lottery.db` and `data/inspections/br_lotofacil/2026.json`.
 - Decision: 2026-12-07, user. The story covers the ephemeris displays: values at three sites, the `suggest` seed panel, the `news` bulletin labels and the dashboard banner. The rest of `news` and `seed-audit` become later stories.
 - Decision: 2026-12-07, user. Values are looked up on the English string, as in the moon-name story. Data and seed stay English.
