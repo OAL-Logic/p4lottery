@@ -1,6 +1,6 @@
 ---
 type: story
-title: "Detect-patterns views 3 to 5 print their titles from the locale catalog"
+title: "Detect-patterns views 3 to 5 print their titles from the language catalog"
 context: ["engine/cli/commands/detect_patterns.py", "engine/i18n/locales/en.yaml", "tests/test_i18n.py", "tests/test_cli_commands_smoke.py"]
 after: []
 refined: true
@@ -10,19 +10,19 @@ risk: low
 
 <!-- Refined Story: standalone backlog story, so requirement IDs are local REQ-xx. Refinement stays open until the user approves Requirements and Verification. -->
 
-# Detect-patterns views 3 to 5 print their titles from the locale catalog
+# Detect-patterns views 3 to 5 print their titles from the language catalog
 
 ## Description
 
-`./p4lottery detect-patterns` prints the titles of views 3, 4 and 5 in the selected locale, as it already does for views 1, 2, 6 and 7. The six catalogs already hold the three titles; only the command ignores them.
+`./p4lottery detect-patterns` prints the titles of views 3, 4 and 5 in the selected language, as it already does for views 1, 2, 6 and 7. The six catalogs already hold the three titles; only the command ignores them.
 
 ## Requirements
 
-- **REQ-01 — View 3 title:** WHEN `detect-patterns` renders view 3, the command shall print the catalog text of `detect_patterns.view3_title` in the active locale.
+- **REQ-01 — View 3 title:** WHEN `detect-patterns` renders view 3, the command shall print the catalog text of `detect_patterns.view3_title` in the active language.
 - **REQ-02 — View 4 title:** WHEN `detect-patterns` renders the composite ranking panel, the command shall use the catalog text of `detect_patterns.view4_title` as the panel title.
 - **REQ-03 — View 5 title:** WHEN `detect-patterns` renders the twin-moments view, the command shall print `detect_patterns.view5_title` with `count` set to the twin-moment count.
 - **REQ-04 — No English literals:** The command shall not print the English strings `VIEW 3: TARGET-MOMENT`, `VIEW 4: TWIN ASTRONOMICAL` or `Multi-Correlation Convergence Ranking`.
-- **REQ-05 — Locale choice:** WHERE `--locale` or `P4_LOCALE` selects a locale, the three titles shall use that locale.
+- **REQ-05 — Language choice:** WHERE `--locale` or `P4_LOCALE` selects a language, the three titles shall use that language.
 - **REQ-06 — Key usage guard:** IF a key `detect_patterns.view<N>_title` has no `t()` call in `detect_patterns.py`, THEN the guard test shall fail and name the key.
 - **REQ-07 — Catalogs stay equal:** The change shall leave the six catalogs byte-identical.
 

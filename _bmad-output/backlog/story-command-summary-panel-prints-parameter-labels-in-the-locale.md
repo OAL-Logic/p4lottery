@@ -1,6 +1,6 @@
 ---
 type: story
-title: "Command summary panel prints parameter labels in the locale"
+title: "Command summary panel prints parameter labels in the language"
 context: ["engine/cli/utils.py", "engine/cli/commands/detect_patterns.py", "engine/i18n/locales/en.yaml", "tests/test_i18n.py", "docs/user_guides/i18n.md"]
 after: ["story-detect-patterns-stability-and-overlay-section-prints-all-labels-from-the-locale-catalog.md"]
 refined: true
@@ -10,26 +10,26 @@ risk: low
 
 <!-- Refined Story: standalone backlog story, so requirement IDs are local REQ-xx. Refinement stays open until the user approves Requirements and Verification. -->
 
-# Command summary panel prints parameter labels in the locale
+# Command summary panel prints parameter labels in the language
 
 ## Description
 
-The panel that 19 commands print at start shows its parameter labels in the selected locale. A `pt_br` run then reads `Estratégia:` instead of `Strategy:`, and `detect-patterns --locale` sets the whole panel.
+The panel that 19 commands print at start shows its parameter labels in the selected language. A `pt_br` run then reads `Estratégia:` instead of `Strategy:`, and `detect-patterns --locale` sets the whole panel.
 
 ## Requirements
 
 - **REQ-01 — Parameter labels:** WHEN the summary prints a parameter, the helper shall print the catalog label for that parameter name.
 - **REQ-02 — Colon in text:** Each catalog label shall hold the colon that its language uses, such as `：` in `zh_cn` and ` :` in `fr`.
 - **REQ-03 — Unknown name:** IF a parameter name has no catalog label, THEN the helper shall print the title-cased name as it does today.
-- **REQ-04 — Locale argument:** WHERE a caller passes a locale, the helper shall print every line of the panel in that locale.
-- **REQ-05 — Default locale:** WHEN a caller passes no locale, the helper shall use the active locale as it does today.
-- **REQ-06 — Detect-patterns flag:** WHERE `detect-patterns --locale` selects a locale, the summary panel shall use that locale.
-- **REQ-07 — No English labels:** WHERE the active locale is `pt_br` or `zh_cn`, the panel shall print none of the inventory labels in English.
-- **REQ-08 — English text kept:** WHERE the active locale is `en`, each label shall equal the text that the helper prints today.
+- **REQ-04 — Language argument:** WHERE a caller passes a language, the helper shall print every line of the panel in that language.
+- **REQ-05 — Default language:** WHEN a caller passes no language, the helper shall use the active language as it does today.
+- **REQ-06 — Detect-patterns flag:** WHERE `detect-patterns --locale` selects a language, the summary panel shall use that language.
+- **REQ-07 — No English labels:** WHERE the active language is `pt_br` or `zh_cn`, the panel shall print none of the inventory labels in English.
+- **REQ-08 — English text kept:** WHERE the active language is `en`, each label shall equal the text that the helper prints today.
 - **REQ-09 — Catalog parity:** The six catalogs shall hold the same new keys.
 - **REQ-10 — Notation listed:** IF a translated label equals its English text, THEN the English-text allowlist shall list it with a reason.
 - **REQ-11 — Tests pass:** The parity and English-text tests in `tests/test_i18n.py` shall pass.
-- **REQ-12 — Values kept:** The panel shall print the same values, line order, skipped empty values and upper-case command name in each locale.
+- **REQ-12 — Values kept:** The panel shall print the same values, line order, skipped empty values and upper-case command name in each language.
 - **REQ-13 — Call sites kept:** No call site except the `detect-patterns` one shall change its arguments.
 - **REQ-14 — Coverage guard:** IF a call site passes a parameter name with no catalog label, THEN the guard test shall fail and name both.
 
@@ -46,7 +46,7 @@ The panel that 19 commands print at start shows its parameter labels in the sele
 | --- | --- | --- | --- |
 | REQ-01, REQ-02, REQ-07 | Call the helper once per inventory name in `pt_br`, `zh_cn` and `fr` | Each line holds the catalog label with its colon | Automated unit test |
 | REQ-03 | Call the helper with `foo_bar=1` | The line reads `Foo Bar:` | Automated unit test |
-| REQ-04, REQ-05 | Call with and without a locale argument | The first uses the argument, the second uses the active locale | Automated unit test |
+| REQ-04, REQ-05 | Call with and without a language argument | The first uses the argument, the second uses the active language | Automated unit test |
 | REQ-06 | `detect-patterns <game> --locale pt_br`, with the adapter stubbed | The panel reads `Iniciando` and `Estratégia:` | Automated CliRunner test |
 | REQ-08 | Call the helper in `en` | Each line reads as today | Automated unit test |
 | REQ-09 to REQ-11 | `pytest tests/test_i18n.py` | Parity and English-text tests pass | Automated test |
@@ -57,7 +57,7 @@ Verify: `./p4lottery --locale zh_cn signal <game>` prints the summary panel with
 
 ## References
 
-- predecessor — _bmad-output/backlog/story-detect-patterns-stability-and-overlay-section-prints-all-labels-from-the-locale-catalog.md, REQ-01 (early locale)
+- predecessor — _bmad-output/backlog/story-detect-patterns-stability-and-overlay-section-prints-all-labels-from-the-locale-catalog.md, REQ-01 (early language)
 - guide — docs/user_guides/i18n.md
 
 ## Notes

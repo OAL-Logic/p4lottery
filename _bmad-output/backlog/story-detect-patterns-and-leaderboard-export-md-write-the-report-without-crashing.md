@@ -33,7 +33,7 @@ risk: low
 ## Invariants & Boundaries
 
 - Must not change: the console output, the analysis maths and the frontmatter keys of both reports. The Dataview example reads `type`, `date`, `game`, `strategy`, `esoteric`, `high_probability_nodes` and `baseline_stability`.
-- Must not change: the report text. The locale story for `detect-patterns --export-md` changes it later.
+- Must not change: the report text. The language story for `detect-patterns --export-md` changes it later.
 - Out of scope: the other `--export-md` writers. Search found only these two format-spec defects. `cluster`, `forecast`, `signal` and `stress-test` have no export test and need their own check.
 
 ## Verification

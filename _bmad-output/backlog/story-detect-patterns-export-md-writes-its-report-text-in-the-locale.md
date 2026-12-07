@@ -1,6 +1,6 @@
 ---
 type: story
-title: "Detect-patterns --export-md writes its report text in the locale"
+title: "Detect-patterns --export-md writes its report text in the language"
 context: ["engine/cli/commands/detect_patterns.py", "engine/i18n/locales/en.yaml", "tests/test_i18n.py", "tests/test_cli_commands_smoke.py", "examples/obsidian_dataviewjs.md", "docs/user_guides/i18n.md"]
 after: ["story-detect-patterns-prints-celestial-and-metric-names-in-the-locale.md", "story-detect-patterns-and-leaderboard-export-md-write-the-report-without-crashing.md"]
 refined: true
@@ -10,15 +10,15 @@ risk: low
 
 <!-- Refined Story: standalone backlog story, so requirement IDs are local REQ-xx. Refinement stays open until the user approves Requirements and Verification. -->
 
-# Detect-patterns --export-md writes its report text in the locale
+# Detect-patterns --export-md writes its report text in the language
 
 ## Description
 
-The Markdown report of `./p4lottery detect-patterns --export-md` has its title, labels, table headers, overlay and bucket names, methodology and note in the selected locale. The frontmatter stays the same, so Obsidian Dataview still reads the file.
+The Markdown report of `./p4lottery detect-patterns --export-md` has its title, labels, table headers, overlay and bucket names, methodology and note in the selected language. The frontmatter stays the same, so Obsidian Dataview still reads the file.
 
 ## Requirements
 
-- **REQ-01 — Report locale:** WHEN `--export-md` writes the report, the command shall write the report text in the active locale.
+- **REQ-01 — Report language:** WHEN `--export-md` writes the report, the command shall write the report text in the active language.
 - **REQ-02 — Title and headings:** WHEN the report renders, the command shall write the catalog text for its title and its two section headings.
 - **REQ-03 — Parameter lines:** WHEN the report renders, the command shall write the catalog text for its six parameter labels and the draws unit.
 - **REQ-04 — Table headers:** WHEN a table renders, the command shall write the catalog text for the `Overlay`, `Bucket`, `Stable%` and `Δ baseline` headers.
@@ -29,10 +29,10 @@ The Markdown report of `./p4lottery detect-patterns --export-md` has its title, 
 - **REQ-09 — Hypothesis note:** WHEN the report renders, the command shall write the catalog hypothesis note.
 - **REQ-10 — Display names:** WHEN the report names an overlay or a bucket, the command shall write the name that the console prints.
 - **REQ-11 — Written line:** WHEN the report is written, the command shall print the catalog text of the written-path line.
-- **REQ-12 — Frontmatter kept:** The frontmatter shall hold the same keys and values in every locale.
-- **REQ-13 — Data kept:** The report shall hold the same numbers, row order, node count and `★` markers in every locale.
-- **REQ-14 — No English literals:** WHERE the active locale is `pt_br` or `zh_cn`, the report body shall hold none of the inventory strings in English.
-- **REQ-15 — English text kept:** WHERE the active locale is `en`, each catalog text shall equal the text that the template writes today.
+- **REQ-12 — Frontmatter kept:** The frontmatter shall hold the same keys and values in every language.
+- **REQ-13 — Data kept:** The report shall hold the same numbers, row order, node count and `★` markers in every language.
+- **REQ-14 — No English literals:** WHERE the active language is `pt_br` or `zh_cn`, the report body shall hold none of the inventory strings in English.
+- **REQ-15 — English text kept:** WHERE the active language is `en`, each catalog text shall equal the text that the template writes today.
 - **REQ-16 — Catalog parity:** The six catalogs shall hold the same new keys with the same placeholders.
 - **REQ-17 — Cognates listed:** IF a translated string equals its English text, THEN the English-text allowlist shall list it with a reason.
 - **REQ-18 — Tests pass:** The parity, placeholder and English-text tests in `tests/test_i18n.py` shall pass.
@@ -41,7 +41,7 @@ The Markdown report of `./p4lottery detect-patterns --export-md` has its title, 
 ## Invariants & Boundaries
 
 - Must not change: the frontmatter keys and values, including `type`, `game`, `strategy`, `esoteric`, `baseline_stability` and `tags`. Dataview filters on `type` and on the file name.
-- Must not change: the number formats. A percent stays `50%`, a p-value stays `p=0.0400`, and no locale adds a decimal comma.
+- Must not change: the number formats. A percent stays `50%`, a p-value stays `p=0.0400`, and no language adds a decimal comma.
 - Must not change: the write mode and the file path. The command overwrites the file, so one run never mixes two languages.
 - Must not change: the `--export-md` file of any other command.
 - Known display change: Brazilian games default to `pt_br`. Their next report is Portuguese unless the run passes `--locale en`. Old English reports stay as written.
@@ -86,8 +86,8 @@ Verify: a stubbed `detect-patterns --locale zh_cn --export-md <file>` writes a r
 - Notation that stays: `χ²`, `p=`, `n`, `★`, `±`, `|Δ|`, `DataviewJS` and the frontmatter keys.
 - Finding: the Dataview example reads only frontmatter keys. The body is free to change, so the translation is safe for it.
 - Finding: three other writers already use catalog keys for report text: `backtest.md_*`, `scan.md_*` and `suggest_extra.md_*`. This story follows the `md_` key prefix.
-- Finding: about 47 command files append to the report file. A run in another locale then adds a section in a second language to the same file. This story avoids the case because `detect-patterns` overwrites. A later rule must decide it for the others.
-- Finding: the overlay story (REQ-21) and the celestial story (REQ-16) both require identical exports in every locale. REQ-19 replaces that check once the text follows the locale.
-- Decision: 2026-12-07, user. The report follows the active locale, as the console does, with no separate export-language flag.
+- Finding: about 47 command files append to the report file. A run in another language then adds a section in a second language to the same file. This story avoids the case because `detect-patterns` overwrites. A later rule must decide it for the others.
+- Finding: the overlay story (REQ-21) and the celestial story (REQ-16) both require identical exports in every language. REQ-19 replaces that check once the text follows the language.
+- Decision: 2026-12-07, user. The report follows the active language, as the console does, with no separate export-language flag.
 - Decision: 2026-12-07, user. The story keeps today's English text exactly. It needs one new `Δ baseline` key and does not reuse the console header.
 - Decision: 2026-12-07, user. Scope is `detect-patterns` only. This story is the pilot for the other writers, and a later rule covers the appending ones.

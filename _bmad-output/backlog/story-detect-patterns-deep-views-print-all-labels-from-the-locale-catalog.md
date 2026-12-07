@@ -1,6 +1,6 @@
 ---
 type: story
-title: "Detect-patterns deep views print all labels from the locale catalog"
+title: "Detect-patterns deep views print all labels from the language catalog"
 context: ["engine/cli/commands/detect_patterns.py", "engine/i18n/locales/en.yaml", "tests/test_i18n.py", "tests/test_cli_commands_smoke.py", "docs/user_guides/i18n.md"]
 after: ["story-detect-patterns-views-3-to-5-print-their-titles-from-the-locale-catalog.md"]
 refined: true
@@ -10,11 +10,11 @@ risk: low
 
 <!-- Refined Story: standalone backlog story, so requirement IDs are local REQ-xx. Refinement stays open until the user approves Requirements and Verification. -->
 
-# Detect-patterns deep views print all labels from the locale catalog
+# Detect-patterns deep views print all labels from the language catalog
 
 ## Description
 
-The deep correlation views of `./p4lottery detect-patterns` print their column headers, summary lines and skip warning in the selected locale. The six catalogs gain the missing keys, so a `pt_br` or `zh_cn` run shows no English labels in these views.
+The deep correlation views of `./p4lottery detect-patterns` print their column headers, summary lines and skip warning in the selected language. The six catalogs gain the missing keys, so a `pt_br` or `zh_cn` run shows no English labels in these views.
 
 ## Requirements
 
@@ -27,12 +27,12 @@ The deep correlation views of `./p4lottery detect-patterns` print their column h
 - **REQ-07 — Twin summary lines:** WHEN the twin-moments view renders, the command shall print catalog text for its frequent-numbers, co-occurring-pairs and structural-envelope lines.
 - **REQ-08 — Sum header:** WHEN the twin table or view 7 renders, the command shall print one shared catalog text for the `Sum` header.
 - **REQ-09 — Skip warning:** IF the deep views fail with an error, THEN the command shall print the catalog warning text with the error message.
-- **REQ-10 — No English literals:** WHERE the active locale is `pt_br` or `zh_cn`, the deep views shall print none of the inventory literals in English.
-- **REQ-11 — English text kept:** WHERE the active locale is `en`, each catalog text shall equal the literal that the command prints today.
+- **REQ-10 — No English literals:** WHERE the active language is `pt_br` or `zh_cn`, the deep views shall print none of the inventory literals in English.
+- **REQ-11 — English text kept:** WHERE the active language is `en`, each catalog text shall equal the literal that the command prints today.
 - **REQ-12 — Catalog parity:** The six catalogs shall hold the same new keys with the same placeholders.
 - **REQ-13 — Cognates listed:** IF a translated string equals its English text, THEN the English-text allowlist shall list it with a reason.
-- **REQ-14 — Notation kept:** The command shall keep the statistical symbols and abbreviations of the inventory notes unchanged in every locale.
-- **REQ-15 — Output data kept:** The command shall print the same numbers, rankings and `--export-md` content in every locale.
+- **REQ-14 — Notation kept:** The command shall keep the statistical symbols and abbreviations of the inventory notes unchanged in every language.
+- **REQ-15 — Output data kept:** The command shall print the same numbers, rankings and `--export-md` content in every language.
 - **REQ-16 — Tests pass:** The parity, placeholder and English-text tests in `tests/test_i18n.py` shall pass.
 
 ## Invariants & Boundaries

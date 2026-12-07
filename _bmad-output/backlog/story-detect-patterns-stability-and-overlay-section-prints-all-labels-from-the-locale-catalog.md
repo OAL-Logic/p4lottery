@@ -1,6 +1,6 @@
 ---
 type: story
-title: "Detect-patterns stability and overlay section prints all labels from the locale catalog"
+title: "Detect-patterns stability and overlay section prints all labels from the language catalog"
 context: ["engine/cli/commands/detect_patterns.py", "engine/i18n/locales/en.yaml", "tests/test_i18n.py", "tests/test_cli_commands_smoke.py", "docs/user_guides/i18n.md"]
 after: ["story-detect-patterns-deep-views-print-all-labels-from-the-locale-catalog.md", "story-detect-patterns-and-leaderboard-export-md-write-the-report-without-crashing.md"]
 refined: true
@@ -10,15 +10,15 @@ risk: low
 
 <!-- Refined Story: standalone backlog story, so requirement IDs are local REQ-xx. Refinement stays open until the user approves Requirements and Verification. -->
 
-# Detect-patterns stability and overlay section prints all labels from the locale catalog
+# Detect-patterns stability and overlay section prints all labels from the language catalog
 
 ## Description
 
-The first half of `./p4lottery detect-patterns` (header panel, status lines, input errors, overlay tables, node lines and convergence summary) prints in the selected locale. A `pt_br` or `zh_cn` run then shows no English prose before the deep views.
+The first half of `./p4lottery detect-patterns` (header panel, status lines, input errors, overlay tables, node lines and convergence summary) prints in the selected language. A `pt_br` or `zh_cn` run then shows no English prose before the deep views.
 
 ## Requirements
 
-- **REQ-01 — Early locale:** WHEN `detect-patterns` starts, the command shall resolve the active locale before it prints the header panel.
+- **REQ-01 — Early language:** WHEN `detect-patterns` starts, the command shall resolve the active language before it prints the header panel.
 - **REQ-02 — Header panel:** WHEN the header panel renders, the command shall print the catalog text for its title and its parameter labels, with the parameter values unchanged.
 - **REQ-03 — Status lines:** WHILE the command loads data or computes snapshots, the command shall print the catalog text of the status line with its game and snapshot count.
 - **REQ-04 — Input errors:** IF the data is too short, no snapshot results, or `--esoteric` is unknown, THEN the command shall print the catalog error.
@@ -33,13 +33,13 @@ The first half of `./p4lottery detect-patterns` (header panel, status lines, inp
 - **REQ-13 — Convergence summary:** WHEN any node exists, the command shall print the catalog summary rule, one catalog line for each node, and the catalog advice text.
 - **REQ-14 — Empty summary:** IF no overlay has a node, THEN the command shall print the catalog text for no nodes found.
 - **REQ-15 — Solar buckets:** WHEN the solar overlay renders a row, the command shall print the catalog words for quiet, unsettled and storm.
-- **REQ-16 — No English literals:** WHERE the active locale is `pt_br` or `zh_cn`, this section shall print none of the inventory literals in English.
-- **REQ-17 — English text kept:** WHERE the active locale is `en`, each catalog text shall equal the literal that the command prints today.
+- **REQ-16 — No English literals:** WHERE the active language is `pt_br` or `zh_cn`, this section shall print none of the inventory literals in English.
+- **REQ-17 — English text kept:** WHERE the active language is `en`, each catalog text shall equal the literal that the command prints today.
 - **REQ-18 — Catalog parity:** The six catalogs shall hold the same new keys with the same placeholders.
 - **REQ-19 — Cognates listed:** IF a translated string equals its English text, THEN the English-text allowlist shall list it with a reason.
 - **REQ-20 — Tests pass:** The parity, placeholder and English-text tests in `tests/test_i18n.py` shall pass.
-- **REQ-21 — Internal values kept:** The command shall keep the bucket order, the node data, the `--export-md` file and the input-error exit code 1 identical in every locale.
-- **REQ-22 — Notation kept:** The command shall keep the symbols and option values of the inventory notes unchanged in every locale.
+- **REQ-21 — Internal values kept:** The command shall keep the bucket order, the node data, the `--export-md` file and the input-error exit code 1 identical in every language.
+- **REQ-22 — Notation kept:** The command shall keep the symbols and option values of the inventory notes unchanged in every language.
 
 ## Invariants & Boundaries
 
