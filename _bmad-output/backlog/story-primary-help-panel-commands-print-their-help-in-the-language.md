@@ -67,7 +67,7 @@ The 19 commands of the `⭐ Primary Golden Path` panel print their description a
 | REQ-13 | Same runs in `pt_br` and `zh_cn` | No inventory string in English, except listed cognates | Automated test |
 | REQ-14 | Same runs in `en` | Text equals decorators and docstrings | Automated test |
 | REQ-15, REQ-16 | Guard test with one text removed from `es` | The test fails and names the command and option | Negative test |
-| REQ-17 | Run `backtest`, `fetch` and `strategies` in `en` and `pt_br` with the adapter stubbed | Options, defaults, exit codes and output match | Automated test |
+| REQ-17 | List name, flags, default and type of every option of the 19 commands from the click tree before and after the change; run `backtest`, `fetch` and `strategies` in `en` and `pt_br` with the adapter stubbed | The two lists are equal; options, defaults, exit codes and output match | Automated test |
 | REQ-18 to REQ-21 | `pytest tests/test_i18n.py tests/test_cli_menu_auto_hedge.py` | Parity, placeholder, English-text and help tests pass | Automated test |
 
 Verify: `./p4lottery --locale zh_cn suggest --help` and `./p4lottery --locale pt_br omni --help` print Chinese and Portuguese descriptions and option help, and `pytest tests/test_i18n.py tests/test_cli_menu_auto_hedge.py` passes.

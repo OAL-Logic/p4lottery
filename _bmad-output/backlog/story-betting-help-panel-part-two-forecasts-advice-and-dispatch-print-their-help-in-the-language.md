@@ -68,7 +68,7 @@ The last 14 commands of the `🎟️ Betting & Tactical Tools` panel print their
 | REQ-14 | Same runs in `pt_br` and `zh_cn` | No inventory string in English, except listed cognates | Automated test |
 | REQ-15 | Same runs in `en` | Text equals decorators and docstrings | Automated test |
 | REQ-16, REQ-17 | Guard test with one text removed from `de`; the covered list read as a whole | The test fails and names the command and option; the list holds 29 Betting commands | Negative test |
-| REQ-18 | Run `dispatch --list` in `en` and `pt_br` | Same output and exit code 0 | Automated test |
+| REQ-18 | List name, flags, default and type of every option of the 14 commands from the click tree before and after the change; run `dispatch --list` in `en` and `pt_br` | The two lists are equal; same output and exit code 0 | Automated test |
 | REQ-18 | Read the `dispatch` description in the five translations | Each says that the operator logs in and pays | Manual read |
 | REQ-19 to REQ-21 | `pytest tests/test_i18n.py` and the guard test | Parity, placeholder, English-text and guard tests pass | Automated test |
 

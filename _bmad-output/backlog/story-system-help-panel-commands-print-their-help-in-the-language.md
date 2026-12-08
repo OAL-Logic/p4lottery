@@ -64,7 +64,7 @@ The 23 commands of the `⚙️ System & Optimization` panel print their descript
 | REQ-12 | Same runs in `pt_br` and `zh_cn` | No inventory string in English, except listed cognates | Automated test |
 | REQ-13 | Same runs in `en` | Text equals decorators and docstrings | Automated test |
 | REQ-14, REQ-15 | Guard test with one text removed from `es` | The test fails and names the command and option | Negative test |
-| REQ-16 | Run `export <game> --format csv --console` with the adapter stubbed, and `daemon --interval abc`, in `en` and `pt_br` | Same CSV output and same exit codes | Automated test |
+| REQ-16 | List name, flags, default and type of every option of the 23 commands from the click tree before and after the change; run `export <game> --format csv --console` with the adapter stubbed, and `daemon --interval abc`, in `en` and `pt_br` | The two lists are equal; same CSV output and same exit codes | Automated test |
 | REQ-17 to REQ-19 | `pytest tests/test_i18n.py` and the guard test | Parity, placeholder, English-text and guard tests pass | Automated test |
 
 Verify: `./p4lottery --locale zh_cn optimize --help` and `./p4lottery --locale pt_br record --help` print Chinese and Portuguese descriptions and option help, and `pytest tests/test_i18n.py` passes.

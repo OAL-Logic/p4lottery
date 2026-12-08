@@ -66,7 +66,7 @@ Fifteen commands of the `🎟️ Betting & Tactical Tools` panel print their des
 | REQ-12 | Same runs in `pt_br` and `zh_cn` | No inventory string in English, except listed cognates | Automated test |
 | REQ-13 | Same runs in `en` | Text equals decorators and docstrings | Automated test |
 | REQ-14, REQ-15 | Guard test with one text removed from `fr` | The test fails and names the command and option | Negative test |
-| REQ-16 | Run `wheel <game> --pool "1 2 3 4 5 6 7" --mode full --export <file>` in `en` and `pt_br`, with the adapter stubbed | Same exported JSON except `generated_at`, and same exit code | Automated test |
+| REQ-16 | List name, flags, default and type of every option of the 15 commands from the click tree before and after the change; run `wheel <game> --pool "1 2 3 4 5 6 7" --mode full --export <file>` in `en` and `pt_br`, with the adapter stubbed | The two lists are equal; same exported JSON except `generated_at`, and same exit code | Automated test |
 | REQ-17 to REQ-19 | `pytest tests/test_i18n.py` and the guard test | Parity, placeholder, English-text and guard tests pass | Automated test |
 | REQ-20 | `pytest tests/test_cli_menu_auto_hedge.py` | The `auto-hedge --help` test passes | Automated test |
 

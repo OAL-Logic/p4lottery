@@ -63,7 +63,7 @@ The 12 commands of the `📓 Monitoring & Logs` panel print their description an
 | REQ-12 | Same runs in `pt_br` and `zh_cn` | No inventory string in English, except listed cognates | Automated test |
 | REQ-13 | Same runs in `en` | Text equals decorators and docstrings | Automated test |
 | REQ-14, REQ-15 | Guard test with one text removed from `de` | The test fails and names the command and option | Negative test |
-| REQ-16 | Run `log-view` on a fixture log and `calendar-export` with the adapter stubbed, in `en` and `pt_br` | Options, defaults, exit codes and output match | Automated test |
+| REQ-16 | List name, flags, default and type of every option of the 12 commands from the click tree before and after the change; run `log-view` on a fixture log and `calendar-export` with the adapter stubbed, in `en` and `pt_br` | The two lists are equal; options, defaults, exit codes and output match | Automated test |
 | REQ-17 to REQ-19 | `pytest tests/test_i18n.py` and the guard test | Parity, placeholder, English-text and guard tests pass | Automated test |
 
 Verify: `./p4lottery --locale zh_cn daily --help` and `./p4lottery --locale pt_br hitcheck --help` print Chinese and Portuguese descriptions and option help, and `pytest tests/test_i18n.py` passes.
