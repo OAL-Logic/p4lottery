@@ -16,7 +16,8 @@ from engine.api.models import (
 )
 from engine import __version__
 from engine.adapters.registry import registry as game_registry
-from engine.cli.utils import get_adapter
+from engine.services.calibration import CalibrationError, run_calibration
+from engine.services.games import UnknownGameError, get_game_adapter
 from engine.modules.frequency import analyze as analyze_frequency
 from engine.strategies import get_strategy, list_strategies
 import engine.strategies.statistical # Trigger registration
@@ -41,15 +42,11 @@ UNIFORMITY_ALPHA = 0.05
 
 
 def _adapter_or_404(name: str):
-    """Return the adapter for a game id. Map an unknown game to HTTP 404.
-
-    `get_adapter` is a CLI helper. For an unknown game it prints a message and
-    raises `typer.Exit`, which a handler does not catch, so the client got HTTP 500.
-    """
-    game = game_registry.get_game(name)
-    if not game or not game.data_available:
+    """Return the adapter for a game id. Map an unknown game to HTTP 404."""
+    try:
+        return get_game_adapter(name)
+    except UnknownGameError:
         raise HTTPException(status_code=404, detail=f"Unknown or unavailable game: {name}")
-    return get_adapter(name)
 
 @app.middleware("http")
 async def timeout_middleware(request: Request, call_next):
@@ -88,7 +85,7 @@ async def list_games(details: bool = False):
         summary = GameSummary(name=game.id, description=game.name)
         if details:
             try:
-                df = get_adapter(game.id).fetch()
+                df = get_game_adapter(game.id).fetch()
                 summary.total_draws = len(df)
                 if not df.empty:
                     last_draw = df.iloc[-1]
@@ -201,6 +198,8 @@ async def backtest_strategy(name: str, request: BacktestRequest):
         return BacktestResponse.model_validate(result)
     except UnknownStrategyError as e:
         raise HTTPException(status_code=400, detail=str(e))
+    except UnknownGameError:
+        raise HTTPException(status_code=404, detail=f"Unknown or unavailable game: {name}")
     except HTTPException:
         raise
     except ValueError as e:
@@ -291,23 +290,35 @@ async def prune_strategies(name: str, window: int = 30, threshold: float = 0.02)
     except ValueError as e:
         raise HTTPException(status_code=404, detail=str(e))
 
+def _run_calibration_job(name: str, request: CalibrateRequest) -> None:
+    """Run one calibration in a background task and log how it ended.
+
+    The result is not stored. The service writes nothing, and the CLI owns the cache write.
+    """
+    logger = logging.getLogger(__name__)
+    try:
+        result = run_calibration(
+            name,
+            draws=request.draws,
+            strategies=request.strategies,
+            window=request.limit,
+            min_training=request.min_training,
+        )
+    except (UnknownGameError, CalibrationError) as exc:
+        logger.warning("Calibration for %s failed: %s", name, exc)
+        return
+    best = result.rows[0]
+    logger.info(
+        "Calibration for %s finished: %d strategies over %d draws, best %s (lift %.3f)",
+        name, len(result.rows), result.n_targets, best.name, best.lift,
+    )
+
+
 @app.post("/games/{name:path}/calibrate")
 async def calibrate_game(name: str, request: CalibrateRequest, background_tasks: BackgroundTasks):
-    try:
-        from engine.cli.commands.calibrate import calibrate as calibrate_impl
-        # Run calibrate in background as it is slow
-        background_tasks.add_task(
-            calibrate_impl, 
-            name, 
-            request.draws, 
-            request.strategies, 
-            request.limit, 
-            None, # export_md
-            request.min_training
-        )
-        return {"message": f"Calibration started for {name}"}
-    except ValueError as e:
-        raise HTTPException(status_code=404, detail=str(e))
+    # Run calibrate in background as it is slow
+    background_tasks.add_task(_run_calibration_job, name, request)
+    return {"message": f"Calibration started for {name}"}
 
 @app.post("/games/{name:path}/tune")
 async def tune_game(name: str, request: TuneRequest, background_tasks: BackgroundTasks):

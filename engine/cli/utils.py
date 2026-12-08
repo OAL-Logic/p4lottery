@@ -6,12 +6,11 @@ Common helper functions for the Lottery Engine CLI.
 
 from __future__ import annotations
 
-import importlib
 import math
 import json
 import time
 from pathlib import Path
-from typing import Any, Optional, Callable, Awaitable, TYPE_CHECKING
+from typing import Any, Optional, Callable, Awaitable, NoReturn, TYPE_CHECKING
 
 import typer
 from rich import print as rprint
@@ -25,6 +24,7 @@ if TYPE_CHECKING:
 
 from engine._paths import DATA_DIR
 from engine.adapters.registry import registry
+from engine.services.games import ADAPTER_MAP, UnknownGameError, get_game_adapter  # noqa: F401  (ADAPTER_MAP is re-exported)
 from engine.i18n import t
 
 _PERSONAL_CONFIG_KEYS = ("full_name", "birth_date")
@@ -66,24 +66,6 @@ def load_local_config() -> dict[str, Any]:
     return config
 
 console = Console()
-
-# Adapter short-name (registry.yaml's `adapter:` field) -> fully-qualified class path.
-# Module-level (rather than local to get_adapter()) so it can be cross-checked against
-# data/registry.yaml directly — see tests/test_adapters_registry_consistency.py, added
-# after dupla_sena/dia_de_sorte/lotomania sat here fully wired but missing from the
-# registry, making them unreachable from the CLI despite being fully implemented.
-ADAPTER_MAP = {
-    "mega_sena": "engine.adapters.br.mega_sena.MegaSenaAdapter",
-    "lotofacil": "engine.adapters.br.lotofacil.LotofacilAdapter",
-    "quina": "engine.adapters.br.quina.QuinaAdapter",
-    "dupla_sena": "engine.adapters.br.dupla_sena.DuplaSenaAdapter",
-    "dia_de_sorte": "engine.adapters.br.dia_de_sorte.DiaDeSorteAdapter",
-    "mais_milionaria": "engine.adapters.br.mais_milionaria.MaisMilionariaAdapter",
-    "lotomania": "engine.adapters.br.lotomania.LotomaniaAdapter",
-    "powerball": "engine.adapters.us.powerball.PowerballAdapter",
-    "mega_millions": "engine.adapters.us.mega_millions.MegaMillionsAdapter",
-    "euro_millions": "engine.adapters.eu.euro_millions.EuroMillionsAdapter",
-}
 
 # --- Caching Primitives 🗄️ ---
 
@@ -214,32 +196,22 @@ def format_confidence(score: float) -> str:
     return f"[{color}]{score:.3f} ({pct:.1f}%)[/{color}]"
 
 
+def report_unknown_game(exc: UnknownGameError) -> NoReturn:
+    """Print the "not available" message for an unknown game and exit with code 1."""
+    available = exc.available
+    rprint(
+        f"[red]{t('cli.err_not_available', lottery_id=exc.game_id)}[/red]\n"
+        + t("cli.available_list", items=", ".join(available[:15]), more=len(available) - 15)
+    )
+    raise typer.Exit(1)
+
+
 def get_adapter(lottery_id: str):  # type: ignore[return]
-    """Dynamically load an adapter by name (canonical or alias)."""
-    # Ensure lottery_id is a string
-    lottery_id = str(lottery_id)
-    
-    game = registry.get_game(lottery_id)
-    if not game or not game.data_available:
-        available = [g.id for g in registry.list_games(only_available=True)]
-        rprint(
-            f"[red]{t('cli.err_not_available', lottery_id=lottery_id)}[/red]\n"
-            + t("cli.available_list", items=", ".join(available[:15]), more=len(available) - 15)
-        )
-        raise typer.Exit(1)
-
-    # Resolve adapter class path if explicit adapter specified
-    if game.adapter:
-        path = ADAPTER_MAP.get(game.adapter, game.adapter)
-        if path and "." in path:
-            module_path, class_name = path.rsplit(".", 1)
-            module = importlib.import_module(module_path)
-            cls = getattr(module, class_name)
-            return cls()
-
-    # Fallback to generic adapter using registry rules and draw_file/storage
-    from engine.adapters import GenericLotteryAdapter
-    return GenericLotteryAdapter(game)
+    """Load an adapter by name (canonical or alias). On an unknown game, print and exit 1."""
+    try:
+        return get_game_adapter(lottery_id)
+    except UnknownGameError as exc:
+        report_unknown_game(exc)
 
 
 def resolve_strategies(

@@ -12,6 +12,12 @@ Pre-public internal releases (`1.0.0` through `11.13.0`) live in [docs/CHANGELOG
 
 ### Changed
 
+- **Calibration and game lookup run from the services module (Story 16.1)**:
+  - Added `engine/services/games.py`. It holds the game lookup without Typer or Rich and the typed `UnknownGameError`. `engine.cli.utils.get_adapter` now wraps it and still prints the "not available" message and exits with code 1.
+  - Added `engine/services/calibration.py`. `run_calibration` returns a `CalibrationResult` and raises typed errors. The `calibrate` command renders that result. Its output is unchanged for the same arguments and history.
+  - `POST /games/{name}/calibrate` runs the service in a background task. The API no longer imports the game lookup or the `calibrate` command from the CLI. The `tune` and `expert-suggest` imports stay until stories 16.2 and 16.3.
+  - `POST /games/{name}/backtest` on an unknown game now answers HTTP 404 with the detail "Unknown or unavailable game: <id>". It answered HTTP 500 before.
+  - `engine.services.backtest` no longer imports the CLI.
 - **One normalization path for `--locale` and `P4_LOCALE` (Story 10.5)**:
   - `resolve_locale` now normalizes `P4_LOCALE` with `normalize_locale`. The duplicate prefix loop is gone. An unsupported `P4_LOCALE` tag, such as `ja`, is still skipped.
   - Added the optional `default` parameter to `normalize_locale`. `default=None` returns `None` for an empty or unsupported tag. The default value stays `en`.

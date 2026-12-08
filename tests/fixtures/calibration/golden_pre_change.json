@@ -1,0 +1,407 @@
+{
+ "recorded_from": "d55d5b4cb4d11baadceac4b60057e673c01ddb73",
+ "recorded_by": ".scratch/record_calibration.py on unchanged code (harness: tests/calibration_frozen.py)",
+ "history": "synthetic, 60 draws per game (fixtures/calibration/history_*.json)",
+ "exact_strategies": "weighted,markov,bayesian,spectral",
+ "cli_args": {
+  "w30": [
+   "--draws",
+   "5",
+   "--limit",
+   "30"
+  ],
+  "w50": [
+   "--draws",
+   "5",
+   "--limit",
+   "50"
+  ]
+ },
+ "rows": {
+  "w30": {
+   "br/mega-sena": [
+    {
+     "name": "weighted",
+     "mean_hits": 0.8,
+     "std": 0.7483314773547883,
+     "hit_rate": 0.13333333333333333,
+     "lift": 1.3333333333333335,
+     "lift_pct": 33.33333333333335,
+     "best": 2,
+     "profit": -30.0,
+     "roi": 0.0,
+     "precision": 0.0,
+     "n": 5
+    },
+    {
+     "name": "bayesian",
+     "mean_hits": 0.6,
+     "std": 0.7999999999999999,
+     "hit_rate": 0.09999999999999999,
+     "lift": 1.0,
+     "lift_pct": 0.0,
+     "best": 2,
+     "profit": -30.0,
+     "roi": 0.0,
+     "precision": 0.0,
+     "n": 5
+    }
+   ],
+   "br/lotofacil": [
+    {
+     "name": "weighted",
+     "mean_hits": 9.2,
+     "std": 0.39999999999999997,
+     "hit_rate": 0.6133333333333333,
+     "lift": 1.0222222222222221,
+     "lift_pct": 2.2222222222222143,
+     "best": 10,
+     "profit": -17.5,
+     "roi": 0.0,
+     "precision": 0.0,
+     "n": 5
+    },
+    {
+     "name": "bayesian",
+     "mean_hits": 9.0,
+     "std": 0.6324555320336759,
+     "hit_rate": 0.6,
+     "lift": 1.0,
+     "lift_pct": 0.0,
+     "best": 10,
+     "profit": -17.5,
+     "roi": 0.0,
+     "precision": 0.0,
+     "n": 5
+    }
+   ],
+   "us/powerball": [
+    {
+     "name": "bayesian",
+     "mean_hits": 1.0,
+     "std": 0.0,
+     "hit_rate": 0.2,
+     "lift": 2.7600000000000002,
+     "lift_pct": 176.00000000000003,
+     "best": 1,
+     "profit": -10.0,
+     "roi": 0.0,
+     "precision": 0.0,
+     "n": 5
+    },
+    {
+     "name": "weighted",
+     "mean_hits": 0.0,
+     "std": 0.0,
+     "hit_rate": 0.0,
+     "lift": 0.0,
+     "lift_pct": -100.0,
+     "best": 0,
+     "profit": -10.0,
+     "roi": 0.0,
+     "precision": 0.0,
+     "n": 5
+    }
+   ]
+  },
+  "w50": {
+   "br/mega-sena": [
+    {
+     "name": "weighted",
+     "mean_hits": 0.8,
+     "std": 0.4,
+     "hit_rate": 0.13333333333333333,
+     "lift": 1.3333333333333335,
+     "lift_pct": 33.33333333333335,
+     "best": 1,
+     "profit": -30.0,
+     "roi": 0.0,
+     "precision": 0.0,
+     "n": 5
+    },
+    {
+     "name": "spectral",
+     "mean_hits": 0.8,
+     "std": 1.1661903789690602,
+     "hit_rate": 0.13333333333333333,
+     "lift": 1.3333333333333335,
+     "lift_pct": 33.33333333333335,
+     "best": 3,
+     "profit": -30.0,
+     "roi": 0.0,
+     "precision": 0.0,
+     "n": 5
+    },
+    {
+     "name": "bayesian",
+     "mean_hits": 0.6,
+     "std": 0.48989794855663565,
+     "hit_rate": 0.09999999999999999,
+     "lift": 1.0,
+     "lift_pct": 0.0,
+     "best": 1,
+     "profit": -30.0,
+     "roi": 0.0,
+     "precision": 0.0,
+     "n": 5
+    },
+    {
+     "name": "markov",
+     "mean_hits": 0.2,
+     "std": 0.4000000000000001,
+     "hit_rate": 0.03333333333333333,
+     "lift": 0.33333333333333337,
+     "lift_pct": -66.66666666666666,
+     "best": 1,
+     "profit": -30.0,
+     "roi": 0.0,
+     "precision": 0.0,
+     "n": 5
+    }
+   ],
+   "br/lotofacil": [
+    {
+     "name": "spectral",
+     "mean_hits": 9.2,
+     "std": 1.32664991614216,
+     "hit_rate": 0.6133333333333333,
+     "lift": 1.0222222222222221,
+     "lift_pct": 2.2222222222222143,
+     "best": 11,
+     "profit": -11.5,
+     "roi": 34.285714285714285,
+     "precision": 0.4,
+     "n": 5
+    },
+    {
+     "name": "markov",
+     "mean_hits": 8.8,
+     "std": 0.7483314773547883,
+     "hit_rate": 0.5866666666666667,
+     "lift": 0.9777777777777779,
+     "lift_pct": -2.2222222222222143,
+     "best": 10,
+     "profit": -17.5,
+     "roi": 0.0,
+     "precision": 0.0,
+     "n": 5
+    },
+    {
+     "name": "weighted",
+     "mean_hits": 8.6,
+     "std": 1.0198039027185568,
+     "hit_rate": 0.5733333333333334,
+     "lift": 0.9555555555555556,
+     "lift_pct": -4.444444444444439,
+     "best": 10,
+     "profit": -17.5,
+     "roi": 0.0,
+     "precision": 0.0,
+     "n": 5
+    },
+    {
+     "name": "bayesian",
+     "mean_hits": 8.6,
+     "std": 1.0198039027185568,
+     "hit_rate": 0.5733333333333334,
+     "lift": 0.9555555555555556,
+     "lift_pct": -4.444444444444439,
+     "best": 10,
+     "profit": -17.5,
+     "roi": 0.0,
+     "precision": 0.0,
+     "n": 5
+    }
+   ],
+   "us/powerball": [
+    {
+     "name": "markov",
+     "mean_hits": 1.2,
+     "std": 0.7483314773547883,
+     "hit_rate": 0.24,
+     "lift": 3.312,
+     "lift_pct": 231.2,
+     "best": 2,
+     "profit": -10.0,
+     "roi": 0.0,
+     "precision": 0.0,
+     "n": 5
+    },
+    {
+     "name": "bayesian",
+     "mean_hits": 0.8,
+     "std": 0.7483314773547883,
+     "hit_rate": 0.16,
+     "lift": 2.208,
+     "lift_pct": 120.80000000000001,
+     "best": 2,
+     "profit": -10.0,
+     "roi": 0.0,
+     "precision": 0.0,
+     "n": 5
+    },
+    {
+     "name": "spectral",
+     "mean_hits": 0.8,
+     "std": 0.7483314773547883,
+     "hit_rate": 0.16,
+     "lift": 2.208,
+     "lift_pct": 120.80000000000001,
+     "best": 2,
+     "profit": -10.0,
+     "roi": 0.0,
+     "precision": 0.0,
+     "n": 5
+    },
+    {
+     "name": "weighted",
+     "mean_hits": 0.2,
+     "std": 0.4000000000000001,
+     "hit_rate": 0.04,
+     "lift": 0.552,
+     "lift_pct": -44.8,
+     "best": 1,
+     "profit": -10.0,
+     "roi": 0.0,
+     "precision": 0.0,
+     "n": 5
+    }
+   ]
+  }
+ },
+ "monte_carlo_w50": {
+  "br/mega-sena": [
+   {
+    "name": "monte_carlo",
+    "n": 5,
+    "best": 1
+   }
+  ],
+  "br/lotofacil": [
+   {
+    "name": "monte_carlo",
+    "n": 5,
+    "best": 11
+   }
+  ],
+  "us/powerball": [
+   {
+    "name": "monte_carlo",
+    "n": 5,
+    "best": 1
+   }
+  ]
+ },
+ "cli": {
+  "happy": {
+   "args": [
+    "--strategies",
+    "weighted,markov",
+    "--draws",
+    "5",
+    "--limit",
+    "30"
+   ],
+   "exit_code": 0,
+   "output": "╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮\n│ Launching CALIBRATE                                                                                                                                                                                  │\n│   Lottery:  Lotofácil (br/lotofacil)                                                                                                                                                                 │\n│   Strategies:  weighted,markov                                                                                                                                                                       │\n│   Draws:  5                                                                                                                                                                                          │\n│   Window:  30                                                                                                                                                                                        │\n╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯\n\nTesting 2 strategies over 5 target draws (training window ≤ 30 draws each)...\n\n\n                          Strategy Calibration — Lotofácil  (5 draws)                          \n #  Strategy  Mean hits      ±σ  Hit rate   Lift  Lift %  Net Profit  ROI%  Precision  Best  N \n 1  weighted      9.200  ±0.400    0.6133  1.022   +2.2%  BRL -17.50  0.0%       0.00    10  5 \n\nRandom baseline: 9.000 expected hits/draw  (pick 15 from 25)  |  Lift > 1.0 = above random\n\n╭─────────────────────────────────────────────────────────────────────────────────────── 🎯 Calibration Summary ───────────────────────────────────────────────────────────────────────────────────────╮\n│ Best: weighted  mean hits=9.200  lift=1.022  Net Profit=BRL -17.50 (ROI: 0.0%) · Precision=0.00                                                                                                      │\n│ Tested 5 draws  ·  training window ≤ 30                                                                                                                                                              │\n╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯\n✔ Calibration cached to calibration_cache.json\n",
+   "cached_rows": 1
+  },
+  "happy_w50": {
+   "args": [
+    "--strategies",
+    "weighted,markov",
+    "--draws",
+    "5",
+    "--limit",
+    "50"
+   ],
+   "exit_code": 0,
+   "output": "╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮\n│ Launching CALIBRATE                                                                                                                                                                                  │\n│   Lottery:  Lotofácil (br/lotofacil)                                                                                                                                                                 │\n│   Strategies:  weighted,markov                                                                                                                                                                       │\n│   Draws:  5                                                                                                                                                                                          │\n│   Window:  50                                                                                                                                                                                        │\n╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯\n\nTesting 2 strategies over 5 target draws (training window ≤ 50 draws each)...\n\n\n                          Strategy Calibration — Lotofácil  (5 draws)                          \n #  Strategy  Mean hits      ±σ  Hit rate   Lift  Lift %  Net Profit  ROI%  Precision  Best  N \n 1  markov        8.800  ±0.748    0.5867  0.978   -2.2%  BRL -17.50  0.0%       0.00    10  5 \n 2  weighted      8.600  ±1.020    0.5733  0.956   -4.4%  BRL -17.50  0.0%       0.00    10  5 \n\nRandom baseline: 9.000 expected hits/draw  (pick 15 from 25)  |  Lift > 1.0 = above random\n\n╭─────────────────────────────────────────────────────────────────────────────────────── 🎯 Calibration Summary ───────────────────────────────────────────────────────────────────────────────────────╮\n│ Best: markov  mean hits=8.800  lift=0.978  Net Profit=BRL -17.50 (ROI: 0.0%) · Precision=0.00                                                                                                        │\n│ Tested 5 draws  ·  training window ≤ 50                                                                                                                                                              │\n╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯\n✔ Calibration cached to calibration_cache.json\n",
+   "cached_rows": 1
+  },
+  "skipped_ok": {
+   "args": [
+    "--strategies",
+    "weighted,nonsense",
+    "--draws",
+    "5",
+    "--limit",
+    "30"
+   ],
+   "exit_code": 0,
+   "output": "╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮\n│ Launching CALIBRATE                                                                                                                                                                                  │\n│   Lottery:  Lotofácil (br/lotofacil)                                                                                                                                                                 │\n│   Strategies:  weighted,nonsense                                                                                                                                                                     │\n│   Draws:  5                                                                                                                                                                                          │\n│   Window:  30                                                                                                                                                                                        │\n╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯\n  skip nonsense (not available)\n\nTesting 1 strategies over 5 target draws (training window ≤ 30 draws each)...\n\n\n                          Strategy Calibration — Lotofácil  (5 draws)                          \n #  Strategy  Mean hits      ±σ  Hit rate   Lift  Lift %  Net Profit  ROI%  Precision  Best  N \n 1  weighted      9.200  ±0.400    0.6133  1.022   +2.2%  BRL -17.50  0.0%       0.00    10  5 \n\nRandom baseline: 9.000 expected hits/draw  (pick 15 from 25)  |  Lift > 1.0 = above random\n\n╭─────────────────────────────────────────────────────────────────────────────────────── 🎯 Calibration Summary ───────────────────────────────────────────────────────────────────────────────────────╮\n│ Best: weighted  mean hits=9.200  lift=1.022  Net Profit=BRL -17.50 (ROI: 0.0%) · Precision=0.00                                                                                                      │\n│ Tested 5 draws  ·  training window ≤ 30                                                                                                                                                              │\n╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯\n✔ Calibration cached to calibration_cache.json\n",
+   "cached_rows": 1
+  },
+  "no_valid": {
+   "args": [
+    "--strategies",
+    "nonsense",
+    "--draws",
+    "5",
+    "--limit",
+    "30"
+   ],
+   "exit_code": 1,
+   "output": "╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮\n│ Launching CALIBRATE                                                                                                                                                                                  │\n│   Lottery:  Lotofácil (br/lotofacil)                                                                                                                                                                 │\n│   Strategies:  nonsense                                                                                                                                                                              │\n│   Draws:  5                                                                                                                                                                                          │\n│   Window:  30                                                                                                                                                                                        │\n╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯\n  skip nonsense (not available)\nNo valid strategies.\n",
+   "cached_rows": 0
+  },
+  "too_few_draws": {
+   "args": [
+    "--strategies",
+    "weighted,nonsense",
+    "--draws",
+    "5",
+    "--limit",
+    "30",
+    "--min-training",
+    "100"
+   ],
+   "exit_code": 1,
+   "output": "╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮\n│ Launching CALIBRATE                                                                                                                                                                                  │\n│   Lottery:  Lotofácil (br/lotofacil)                                                                                                                                                                 │\n│   Strategies:  weighted,nonsense                                                                                                                                                                     │\n│   Draws:  5                                                                                                                                                                                          │\n│   Window:  30                                                                                                                                                                                        │\n╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯\n  skip nonsense (not available)\nNot enough draws. Need ≥105, have 60.\n",
+   "cached_rows": 0
+  },
+  "no_results": {
+   "args": [
+    "--strategies",
+    "weighted",
+    "--draws",
+    "5",
+    "--limit",
+    "20",
+    "--min-training",
+    "30"
+   ],
+   "exit_code": 1,
+   "output": "╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮\n│ Launching CALIBRATE                                                                                                                                                                                  │\n│   Lottery:  Lotofácil (br/lotofacil)                                                                                                                                                                 │\n│   Strategies:  weighted                                                                                                                                                                              │\n│   Draws:  5                                                                                                                                                                                          │\n│   Window:  20                                                                                                                                                                                        │\n╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯\n\nTesting 1 strategies over 5 target draws (training window ≤ 20 draws each)...\n\nNo results produced.\n",
+   "cached_rows": 0
+  },
+  "export": {
+   "args": [
+    "--strategies",
+    "weighted,markov",
+    "--draws",
+    "5",
+    "--limit",
+    "30",
+    "--export-md",
+    "<EXPORT_PATH>"
+   ],
+   "exit_code": 0,
+   "output": "╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮\n│ Launching CALIBRATE                                                                                                                                                                                  │\n│   Lottery:  Lotofácil (br/lotofacil)                                                                                                                                                                 │\n│   Strategies:  weighted,markov                                                                                                                                                                       │\n│   Draws:  5                                                                                                                                                                                          │\n│   Window:  30                                                                                                                                                                                        │\n╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯\n\nTesting 2 strategies over 5 target draws (training window ≤ 30 draws each)...\n\n\n                          Strategy Calibration — Lotofácil  (5 draws)                          \n #  Strategy  Mean hits      ±σ  Hit rate   Lift  Lift %  Net Profit  ROI%  Precision  Best  N \n 1  weighted      9.200  ±0.400    0.6133  1.022   +2.2%  BRL -17.50  0.0%       0.00    10  5 \n\nRandom baseline: 9.000 expected hits/draw  (pick 15 from 25)  |  Lift > 1.0 = above random\n\n╭─────────────────────────────────────────────────────────────────────────────────────── 🎯 Calibration Summary ───────────────────────────────────────────────────────────────────────────────────────╮\n│ Best: weighted  mean hits=9.200  lift=1.022  Net Profit=BRL -17.50 (ROI: 0.0%) · Precision=0.00                                                                                                      │\n│ Tested 5 draws  ·  training window ≤ 30                                                                                                                                                              │\n╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯\n✔ Calibration cached to calibration_cache.json\n✔ Calibration report appended to <EXPORT_PATH>\n",
+   "report": "\n---\ntype: diagnostic\nsubtype: calibration\ndate: <DATE>\ngame: br/lotofacil\ngame_name: Lotofácil\ndraws_tested: 5\ntraining_window: 30\nbaseline_hits: 9.000\ntop_strategy: weighted\ntop_lift: 1.022\ntop_profit: -17.50\ntop_roi: 0.0%\n---\n\n## Calibration: Lotofácil (<DATE>)\n\n| # | Strategy | Mean Hits | Hit Rate | Lift | Lift % | Net Profit | ROI % | Precision | Best | N |\n|---|----------|-----------|----------|------|--------|------------|-------|-----------|------|---|\n| 1 | weighted | 9.200 | 0.6133 | 1.022 | +2.2% | BRL -17.50 | 0.0% | 0.00 | 10 | 5 |\n\n*Random baseline: 9.000 hits/draw  ·  pick 15 from 25*\n"
+  },
+  "unknown_game": {
+   "args": [
+    "xx/nope",
+    "--strategies",
+    "weighted",
+    "--draws",
+    "5",
+    "--limit",
+    "30"
+   ],
+   "exit_code": 1,
+   "output": "╭──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮\n│ Launching CALIBRATE                                                                                                                                                                                  │\n│   Lottery:  xx/nope (xx/nope)                                                                                                                                                                        │\n│   Strategies:  weighted                                                                                                                                                                              │\n│   Draws:  5                                                                                                                                                                                          │\n│   Window:  30                                                                                                                                                                                        │\n╰──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯\nLottery 'xx/nope' is not available in the registry.\nAvailable: <LIST>\n"
+  }
+ }
+}

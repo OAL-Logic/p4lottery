@@ -16,7 +16,7 @@ from typing import Any, Callable
 
 import pandas as pd
 
-from engine.cli.utils import get_adapter
+from engine.services.games import get_game_adapter
 from engine.strategies import STRATEGY_PRESETS, get_strategy, list_strategies
 
 
@@ -216,7 +216,7 @@ def run_backtest(
         except KeyError as exc:
             raise UnknownStrategyError(f"Unknown strategy '{name}'.") from exc
 
-    adapter = get_adapter(lottery)
+    adapter = get_game_adapter(lottery)
     df = adapter.fetch()
 
     target_rows = _resolve_target_rows(df, draw_id, prev)
