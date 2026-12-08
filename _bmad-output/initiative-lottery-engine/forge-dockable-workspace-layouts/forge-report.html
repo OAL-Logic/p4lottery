@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Forge report: dockable workspace layouts</title>
+<style>
+  :root { --ink:#1e1726; --muted:#655972; --paper:#faf4ea; --card:#fffdf9; --rule:#e5d9c5; --seal:#9a1b1b; --accent:#3730a3; --warn:#8a5a00; --panel:#f3ead9; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--paper); color:var(--ink); font:16px/1.55 "Hanken Grotesk", system-ui, sans-serif; }
+  main { max-width: 860px; margin: 0 auto; padding: 48px 24px 72px; }
+  h1 { font-family: "Space Grotesk", system-ui, sans-serif; font-size: 2rem; margin: 0 0 4px; }
+  h2 { font-family: "Space Grotesk", system-ui, sans-serif; font-size: 1.15rem; text-transform: uppercase; letter-spacing: .08em; border-bottom: 1px solid var(--rule); padding-bottom: 6px; margin-top: 40px; }
+  .sub { color: var(--muted); font-size: .95rem; }
+  header { display:flex; gap: 24px; align-items:center; justify-content: space-between; flex-wrap: wrap; }
+  .seal { flex: 0 0 auto; }
+  ul { padding-left: 1.2rem; }
+  li { margin: 6px 0; }
+  .card { background: var(--card); border:1px solid var(--rule); border-radius: 8px; padding: 14px 18px; }
+  .cast { display:grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+  .cast .card b { display:block; }
+  .tag { font: 600 .7rem/1 "Space Grotesk", system-ui, sans-serif; text-transform: uppercase; letter-spacing: .08em; color: var(--accent); }
+  .warn li::marker { color: var(--warn); }
+  .rej li::marker { color: var(--seal); }
+  code { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: .88em; background: var(--panel); padding: 1px 5px; border-radius: 3px; }
+  footer { margin-top: 48px; font-size: .85rem; color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <div class="tag">Forge report · 2026-12-08</div>
+      <h1>Dockable workspace layouts</h1>
+      <p class="sub">Idea: movable, resizable, saveable panel layouts for the app. Goal: test the plan and make it better, then write the rebuild spec.</p>
+    </div>
+    <svg class="seal" width="150" height="150" viewBox="0 0 150 150" role="img" aria-label="Outcome stamp: HARDENED">
+      <defs>
+        <path id="arcTop" d="M 25 75 A 50 50 0 0 1 125 75" />
+        <path id="arcBot" d="M 22 80 A 53 53 0 0 0 128 80" />
+      </defs>
+      <circle cx="75" cy="75" r="68" fill="#9a1b1b" />
+      <circle cx="75" cy="75" r="62" fill="none" stroke="#f5d9d0" stroke-width="2" />
+      <circle cx="75" cy="75" r="42" fill="none" stroke="#f5d9d0" stroke-width="1.5" stroke-dasharray="3 3" />
+      <text font-family="Space Grotesk, system-ui, sans-serif" font-size="11" letter-spacing="3" fill="#f5d9d0"><textPath href="#arcTop" startOffset="50%" text-anchor="middle">FORGED · TESTED</textPath></text>
+      <text font-family="Space Grotesk, system-ui, sans-serif" font-size="11" letter-spacing="3" fill="#f5d9d0"><textPath href="#arcBot" startOffset="50%" text-anchor="middle" side="right">P4LOTTERY · 2026</textPath></text>
+      <text x="75" y="80" text-anchor="middle" font-family="Space Grotesk, system-ui, sans-serif" font-weight="700" font-size="17" letter-spacing="1" fill="#fff">HARDENED</text>
+    </svg>
+  </header>
+
+  <h2>Outcome</h2>
+  <p>The idea holds, in a smaller and different shape than the brief assumed. The repo already had Qt docking, but almost none of it was in use: only <code>telemetry</code> is a registered dock. The plan became one React UI for desktop and web, a single dockview-based layout engine, and automation that delivers declarative view specs to an inbox. The eight-section spec is in <code>spec-dockable-workspace-layouts.md</code>.</p>
+
+  <h2>Locked decisions</h2>
+  <ul>
+    <li><b>One UI codebase.</b> TypeScript/React (<code>web/</code>) serves desktop and web. The Python engine stays behind FastAPI. The Qt Cockpit is rebuilt in React, kept alive until parity, then retired.</li>
+    <li><b>PWA stays isolated.</b> It works with no backend. Python-engine features are on in the desktop bundle and opt-in in the PWA.</li>
+    <li><b>One layout engine.</b> Adopt dockview behind a Phase 0 spike. If the spike fails, use a minimal in-house split tree.</li>
+    <li><b>Two panel kinds.</b> <code>workspace</code> and <code>tool</code>. Docking is opt-in, at desktop widths only. The default layout matches today's one-view behaviour.</li>
+    <li><b>Placeholders, not removals.</b> A panel whose capability is missing stays in the layout as a placeholder tab.</li>
+    <li><b>Naming.</b> Express, Studio and Lab are "modes". "Perspective" means a user-saved layout.</li>
+    <li><b>Two personas.</b> Jimmy (visual, mobile) and Ky (CLI-first, automation-driven).</li>
+    <li><b>Automation by view spec.</b> Declarative only, no step commands in v1. A spec lands in an inbox and never alters the live layout. Auto-open is opt-in per source.</li>
+    <li><b>Hard lines.</b> Automation never places, pays or dispatches a bet.</li>
+  </ul>
+
+  <h2>Rejected, and why</h2>
+  <ul class="rej">
+    <li><b>QtAds, native <code>QDockWidget</code> fallback, two layout stores.</b> A single React UI needs one layout engine and one storage model.</li>
+    <li><b>Rust or Python UI rewrite.</b> No Rust in the repo, no dockview equivalent, and a Python UI cannot produce the offline static PWA.</li>
+    <li><b>Sub-view web panels and narrow-viewport docking.</b> Not in v1.</li>
+    <li><b>LLM step commands and "teach me" tours.</b> Parked. There is no use for them today, because the CLI works well. The same registry can carry them later.</li>
+    <li><b>Floating windows.</b> The schema reserves a slot. v1 does not build them.</li>
+  </ul>
+
+  <h2>Weak points that survived</h2>
+  <ul class="warn">
+    <li>No concrete workflow was named that needs two web views side by side. Demand rests on the Ky and Jimmy personas, not on evidence.</li>
+    <li>Cockpit parity in React is the dominant cost. Nine of ten named Cockpit dock IDs were never built.</li>
+    <li>Two live Qt trees (<code>cockpit/</code>, <code>desktop/</code>) with different launch paths. The baseline and the fate of Esoteric, Printer, the backtest dialog and OpenGL 3D are unanswered.</li>
+    <li>dockview feature coverage comes from public docs. The spike must verify hooks, React 19 and the Enterprise-tier boundary.</li>
+    <li>The PWA connecting to a local engine has unverified browser limits. It stays out of v1.</li>
+    <li>The desktop shell (PyInstaller plus pywebview) is a hypothesis. Ky is not yet in <code>EXPERIENCE.md</code>.</li>
+  </ul>
+
+  <h2>Who pressure-tested it</h2>
+  <div class="cast">
+    <div class="card"><span class="tag">📊 Installed persona</span><b>Mary, Business Analyst</b>Found that "panel", "tab group" and "perspective" named two different things, and that the parity list is the real scope.</div>
+    <div class="card"><span class="tag">🎨 Installed persona</span><b>Sally, UX Designer</b>Split pages from tool windows, which led to the two panel kinds. Pushed the inbox over a screen takeover.</div>
+    <div class="card"><span class="tag">🏗️ Installed persona</span><b>Winston, Architect</b>Argued for one layout schema, then for rules-only sharing. The one-UI decision later replaced both.</div>
+    <div class="card"><span class="tag">🔧 Generated voice</span><b>Dev Okafor, skeptical front-end lead</b>Called out fragile remote control, unreachable panels, fifty overnight specs, and the question of who the UI is for.</div>
+  </div>
+
+  <footer>Session record: <code>forge-dockable-workspace-layouts.md</code> · Spec: <code>spec-dockable-workspace-layouts.md</code>. Open questions for Phase 1 are listed at the end of the spec.</footer>
+</main>
+</body>
+</html>
