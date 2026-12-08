@@ -1,12 +1,20 @@
 # Epics of the lottery-engine initiative, in build order. Migrated from v6 epics.md.
-# Epics 16 and 17 sit first by decision (2026-12-08): table order is build order, `id` is permanent.
+# Epics 16, 18 and 17 sit first by decision (2026-12-08): table order is build order, `id` is permanent.
 
 [[epic]]
 id = 16
 slug = "epic-engine-services-interface"
 title = "Engine Services Interface: one framework-free module for the CLI, the API and later clients"
-description = "Nine engine functions (suggest, analyze, backtest, odds, wheel, prune, calibrate, tune, expert-suggest) live in one framework-free services module, and FastAPI stops importing from the CLI."
+description = "Game lookup, calibrate, tune and expert-suggest live in the framework-free services module, and FastAPI stops importing from the CLI."
 covers = ["R54"]
+
+[[epic]]
+id = 18
+slug = "epic-engine-services-single-implementation"
+title = "Engine Services Single Implementation: one copy of analyze, odds, prune, wheel and suggest"
+description = "Analyze, odds, prune, wheel and suggest each have one service that the CLI and the FastAPI app both call, instead of two copies."
+covers = ["R56"]
+after = [{ epic = 16, needs = "framework-free game lookup and typed errors (story 16.1)" }]
 
 [[epic]]
 id = 17

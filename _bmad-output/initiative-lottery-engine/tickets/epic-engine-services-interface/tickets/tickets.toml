@@ -1,0 +1,61 @@
+# Stories of epic-engine-services-interface, in build order. Approved 2026-12-08.
+# Story 1 builds the shared seam (framework-free game lookup, typed errors); stories 2 and 3 wait on it.
+# Stories 4-6 moved to epic-engine-services-single-implementation (epic 18); next_id keeps their ids unused.
+
+next_id = 7
+
+[[entry]]
+id = 1
+type = "story"
+title = "Calibration and game lookup run from the services module"
+description = "Game lookup becomes framework-free and raises a typed error, and the calibrate command and endpoint both call one calibration service. The backtest service stops importing the CLI."
+verify = "On Mega-Sena 6/60, Lotofácil 15/25 and Powerball 5/69+1/26 data, the calibration service returns the same figures as the recorded pre-change CLI run, no file under engine/services imports engine.cli, typer or rich, and an unknown game still prints the CLI message and exits 1."
+covers = ["R1", "R2", "R3", "R4", "R5", "R6", "R7", "R8", "R9", "R10", "R11"]
+invariants = ["INV-1", "INV-2", "INV-3"]
+context = [
+  "engine/api/main.py",
+  "engine/cli/utils.py",
+  "engine/cli/commands/calibrate.py",
+  "engine/services/backtest.py",
+  "docs/adr/0007-backtest-services-layer.md",
+]
+after = []
+hitl = false
+risk = "high"
+refine = true
+plan_checkpoint = true
+
+[[entry]]
+id = 2
+type = "story"
+title = "Tuning runs from the services module"
+description = "The tune command and endpoint both call one tuning service that returns a result object instead of printing. It uses the game lookup from story 1."
+verify = "On the three archetype fixtures the tuning service ranks parameters as the recorded pre-change CLI run does, and the endpoint still answers with its start message."
+covers = ["R1", "R2", "R3", "R4", "R5", "R6", "R7", "R10", "R11"]
+invariants = ["INV-1", "INV-2", "INV-3"]
+context = [
+  "engine/api/main.py",
+  "engine/cli/commands/tune.py",
+]
+after = [1]
+hitl = false
+risk = "medium"
+refine = true
+
+[[entry]]
+id = 3
+type = "story"
+title = "Expert suggestion runs from the services module"
+description = "The expert-suggest command and endpoint both call one service that returns the suggested portfolio and its simulation result. The service takes a seed so equal inputs give equal results, and it uses the game lookup from story 1."
+verify = "With a fixed seed on the three archetype fixtures the service returns the same portfolio and simulation as the recorded pre-change CLI run, and the endpoint still answers with its start message."
+covers = ["R1", "R2", "R3", "R4", "R5", "R6", "R7", "R10", "R11"]
+invariants = ["INV-1", "INV-2", "INV-3"]
+context = [
+  "engine/api/main.py",
+  "engine/cli/commands/expert_suggest.py",
+]
+after = [1]
+hitl = false
+risk = "high"
+refine = true
+

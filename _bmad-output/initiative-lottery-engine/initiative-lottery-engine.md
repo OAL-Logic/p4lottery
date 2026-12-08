@@ -95,8 +95,9 @@ Analysts and players explore any supported lottery with honest, transparent, pri
 - R51 (FR51): The web app shall show structural number-class slices and conditional pair probabilities with FDR-corrected q-values on the game dashboard.
 - R52 (FR52): The web app shall show a longitudinal cycle-and-flow view for each game, with a chat workbench for testing hypotheses.
 - R53 (FR53): Where an MCP client connects to `./p4lottery mcp`, the system shall expose the same flow tools and the same guardrails as the web app.
-- R54: The engine shall serve suggest, analyze, backtest, odds, wheel, prune, calibrate, tune and expert-suggest from one framework-free services module.
+- R54: The FastAPI app shall reach game lookup, calibrate, tune and expert-suggest only through the framework-free services module.
 - R55: The web app shall provide an Arena route with Blind Taste Test, league standings, falsifier and pattern hunt in four selectable display themes.
+- R56: The CLI and the FastAPI app shall serve analyze, odds, prune, wheel and suggest from the same framework-free services module.
 
 ## Constraints
 
@@ -156,6 +157,8 @@ Analysts and players explore any supported lottery with honest, transparent, pri
 - Decision: 2026-12-05 `web-pwa-architecture.md` is a companion; `ARCHITECTURE-SPINE` and `web/src/contracts/index.ts` win on Epic 6+ paths, stores and routes until Story 12.6 reconciles it.
 - Decision: 2026-12-06 re-sliced stories 8.1-9.4: `covers` now cite epic-local ids (R1-R4); epics 8 and 9 requirement lines re-rendered from R31-R37 and R39. Proposed NFR owners (not traced; confirm each story's `verify` names its NFR when the story is refined): NFR8 and NFR13 by story 9.4, NFR9 by stories 8.3 and 8.4, NFR10 by stories 8.1-8.4 and 9.1, NFR11 by story 8.4, NFR12 by story 9.3, NFR14 and NFR15 by story 9.4, NFR16 by story 9.2. NFR1-NFR7 stay with epics 1-5 (done).
 - Decision: 2026-12-06 John (PM) with the user: epics 11 and 12 are remediation and cover existing lines (R2-R6, R10, R12, R16-R20, R22-R24, R26, R38, R39 as proposed; confirm per story at refinement). Epics 10 and 13-15 add R40-R53 and NFR17-NFR19. Detail in `requirements-detail-r40-r53.md`. Story-level `covers` for epics 10 and 13-15 are still open and settle at refinement.
+- Decision: 2026-12-08 epics 16, 18 and 17 were added first in build order, in that order. Epic 16 (engine services seam) and epic 18 (one copy of five functions) came from architecture review candidate 1; epic 17 (Popperian Arena) came from the confirmed Arena brief.
+- Parked: 2026-12-08 `engine/modules/fringe_swarm.py`, `global_fringe_benchmark.py` and `dispatch/caixa.py` import `get_adapter` from the CLI, and `esoteric_pipeline.py` and `regime.py` import other CLI helpers; out of epics 16 and 18, repoint after epic 16 story 1.
 - Parked: v6 `epic-0` (v10.0 pre-public baseline) is historical and not a ticket.
 - Action item: Exempt /telemetry and Upgrade: websocket from CacheMiddleware and middleware.Timeout(60s) in gateway/main.go, add sync.RWMutex on cache, and add a router-level go test -race WebSocket test in CI (owner Amelia, epic 2, v6 id `epic-2-retro-item-2-exempt-telemetry-and-upgrade-websocket-f`)
 - Action item: Redact PII parameters in BaseStrategy.suggest metadata.parameters, stop sending raw full_name/birth_date from app/App.tsx (wire intentional_hash), and replace Operator X fallback with GEMINI ENGINE (owner Amelia, epic 2, v6 id `epic-2-retro-item-3-redact-pii-parameters-in-basestrategy-su`)

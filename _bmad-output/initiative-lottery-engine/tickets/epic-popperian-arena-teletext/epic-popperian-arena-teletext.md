@@ -61,5 +61,5 @@ A player finishes a round understanding that their lens did no better than chanc
 - Assumption: League state persists in IndexedDB on the web until spike CAP-6 picks an engine-side store.
 - Assumption: The pixel font licence is checked and added to `THIRD_PARTY_NOTICES.md` before it ships; `ui-monospace` is the fallback.
 - Assumption: Arena data comes from `web/src/engine/` (`montecarlo.ts`, `backtest.ts`, `generate.ts`, `rank.ts`); not verified for league scoring.
-- Decision: 2026-12-08 the user placed this epic second in build order, behind the engine services epic, and rated it risk high.
+- Decision: 2026-12-08 the user placed this epic behind the engine services epic (16) and its follow-on (18), and rated it risk high.
 - Decision: 2026-12-08 the brief was copied from `.scratch/arena-teletext/spec.md` (git-ignored) into this epic's folder so it can be cited.

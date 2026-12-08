@@ -1,0 +1,61 @@
+# Stories of epic-engine-services-single-implementation, in build order. Moved from epic 16 on 2026-12-08. Each story waits on 16.1 (game lookup and typed errors).
+
+[[entry]]
+id = 1
+type = "story"
+title = "Analysis, odds and pruning run from the services module"
+description = "The analyze, odds and prune commands and endpoints each call one service, so the CLI and the API show the same figures. They use the game lookup from story 16.1."
+verify = "On the three archetype fixtures the odds tiers, the frequency analysis and the prune audit match between the CLI and the endpoint and match the recorded pre-change results, and the existing analysis API test passes unchanged."
+covers = ["R1", "R2", "R3", "R4", "R5", "R6", "R7", "R8", "R9", "R10"]
+invariants = ["INV-1", "INV-2", "INV-3"]
+context = [
+  "engine/api/main.py",
+  "engine/cli/commands/analyze.py",
+  "engine/cli/commands/odds.py",
+  "engine/cli/commands/prune.py",
+  "engine/modules/pruning.py",
+  "tests/test_api_analysis.py",
+]
+after = ["16.1"]
+hitl = false
+risk = "low"
+refine = true
+
+[[entry]]
+id = 2
+type = "story"
+title = "Wheel generation runs from the services module"
+description = "The wheel command and endpoint both call one wheel service for full, key and abbreviated wheels. It uses the game lookup from story 16.1."
+verify = "For the same pool and wheel type on the three archetype fixtures, the CLI and the endpoint return the same tickets as the recorded pre-change run, and an unknown wheel type raises the typed error."
+covers = ["R1", "R2", "R3", "R4", "R5", "R6", "R7", "R8", "R9", "R10"]
+invariants = ["INV-1", "INV-2", "INV-3"]
+context = [
+  "engine/api/main.py",
+  "engine/cli/main.py",
+  "engine/wheels/__init__.py",
+  "tests/test_wheeling_performance.py",
+]
+after = ["16.1"]
+hitl = false
+risk = "medium"
+refine = true
+
+[[entry]]
+id = 3
+type = "story"
+title = "Suggestion runs from the services module"
+description = "The suggest command and endpoint both call one suggestion service, including ensembles and the strategy options both accept. A name or birth date passed in stays out of logs and exports. It uses the game lookup from story 16.1."
+verify = "With a fixed seed on the three archetype fixtures the CLI, the endpoint and the service return the same tickets as the recorded pre-change runs, the existing suggest tests pass unchanged, and python3 scripts/check_no_pii.py passes."
+covers = ["R1", "R2", "R3", "R4", "R5", "R6", "R7", "R8", "R9", "R10", "R11"]
+invariants = ["INV-1", "INV-2", "INV-3"]
+context = [
+  "engine/api/main.py",
+  "engine/cli/commands/suggest.py",
+  "tests/test_cli_suggest.py",
+  "tests/test_api_suggest_gap.py",
+]
+after = ["16.1"]
+hitl = false
+risk = "high"
+refine = true
+plan_checkpoint = true
