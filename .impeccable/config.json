@@ -12,6 +12,27 @@
         ],
         "createdAt": "2026-12-01T13:41:24.937Z",
         "reason": "design contract: DESIGN.md line 351 mandates a 4px accent left rail on the Ticket X-Ray card (.xray); agent triage, not user confirmed"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "grotesk",
+        "createdAt": "2026-12-08T04:27:09.979Z",
+        "reason": "Space Grotesk and Hanken Grotesk are declared in DESIGN.md typography (lines 65, 94); hook substring match. Assistant decision, evidence: DESIGN.md"
+      },
+      {
+        "rule": "overused-font",
+        "value": "space grotesk",
+        "createdAt": "2026-12-08T04:27:09.985Z",
+        "reason": "Documented headline face in DESIGN.md and web/src/styles/tokens.css; project identity, not a new choice. Assistant decision, evidence: DESIGN.md"
+      },
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "_bmad-output/initiative-lottery-engine/forge-dockable-workspace-layouts/forge-report.html"
+        ],
+        "createdAt": "2026-12-08T04:27:09.991Z",
+        "reason": "Page uses the project's own surface-base token (#faf4ea, Warm Observatory) from web/src/styles/tokens.css. Assistant decision, evidence: tokens.css"
       }
     ]
   }
