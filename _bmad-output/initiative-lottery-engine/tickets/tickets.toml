@@ -1,4 +1,19 @@
 # Epics of the lottery-engine initiative, in build order. Migrated from v6 epics.md.
+# Epics 16 and 17 sit first by decision (2026-12-08): table order is build order, `id` is permanent.
+
+[[epic]]
+id = 16
+slug = "epic-engine-services-interface"
+title = "Engine Services Interface: one framework-free module for the CLI, the API and later clients"
+description = "Nine engine functions (suggest, analyze, backtest, odds, wheel, prune, calibrate, tune, expert-suggest) live in one framework-free services module, and FastAPI stops importing from the CLI."
+covers = ["R54"]
+
+[[epic]]
+id = 17
+slug = "epic-popperian-arena-teletext"
+title = "Popperian Arena as a Teletext results service with selectable themes"
+description = "The zero-money Arena (Blind Taste Test, league, falsifier, pattern hunt) ships as a web route on a 40 x 24 page grid with four selectable colour themes."
+covers = ["R55"]
 
 [[epic]]
 id = 1

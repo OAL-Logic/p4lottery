@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Architecture review for lottery (p4lottery)</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script type="module">
+import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";
+mermaid.initialize({ startOnLoad: true, theme: "neutral", securityLevel: "loose" });
+</script>
+<style>
+.seam{border-top:2px dashed #64748b}
+.deep{background:linear-gradient(135deg,#0f172a,#1e293b);color:#fff}
+.mod{border:1.5px solid #334155;background:#fff}
+.leak{border-color:#dc2626;color:#dc2626}
+.lbl{font-size:.65rem;text-transform:uppercase;letter-spacing:.08em}
+</style>
+</head>
+<body class="bg-stone-50 text-slate-900 font-sans">
+<main class="max-w-5xl mx-auto px-6 py-12 space-y-12">
+
+<header>
+  <h1 class="font-serif text-3xl">Architecture review: lottery (p4lottery)</h1>
+  <p class="text-sm text-slate-500 mt-1">2026-12-07 · scope: desktop Cockpit, web PWA, CLI reuse for multiplatform</p>
+  <div class="flex flex-wrap gap-4 mt-4 text-xs text-slate-600">
+    <span class="flex items-center gap-2"><span class="inline-block w-5 h-4 mod"></span>module</span>
+    <span class="flex items-center gap-2"><span class="inline-block w-5 seam"></span>seam</span>
+    <span class="flex items-center gap-2"><span class="inline-block w-5 h-4 mod leak"></span>leakage</span>
+    <span class="flex items-center gap-2"><span class="inline-block w-5 h-4 deep"></span>deep module</span>
+  </div>
+</header>
+
+<section id="candidates" class="space-y-10">
+
+<!-- 1 -->
+<article id="c1" class="rounded-xl border border-slate-200 bg-white p-6 space-y-4">
+  <div class="flex flex-wrap items-center gap-2">
+    <h2 class="font-serif text-xl mr-2">1. Give the engine one interface; stop the CLI being the implementation</h2>
+    <span class="px-2 py-0.5 rounded text-xs bg-emerald-100 text-emerald-800">Strong</span>
+    <span class="px-2 py-0.5 rounded text-xs bg-slate-100 text-slate-700">in-process</span>
+  </div>
+  <p class="font-mono text-xs text-slate-600">engine/cli/commands/*.py (31.6k lines) · engine/api/main.py · engine/services/backtest.py · desktop/src/services/engine_bridge.py</p>
+  <div class="grid md:grid-cols-2 gap-4">
+    <div>
+      <div class="lbl text-slate-500 mb-1">Before</div>
+      <div class="rounded-lg border border-slate-200 p-3">
+      <pre class="mermaid">
+flowchart LR
+  CLI[cli/commands/suggest.py 1183]
+  CAL[cli/commands/calibrate.py]
+  TUNE[cli/commands/tune.py]
+  EXP[cli/commands/expert_suggest.py 1125]
+  API[api/main.py 22 routes]
+  BR[Qt EngineBridge x2]
+  SVC[services/backtest.py]
+  API --> CAL
+  API --> TUNE
+  API --> EXP
+  CLI --> SVC
+  API --> SVC
+  BR -.own copy of logic.-> ENG[(modules / strategies)]
+  CLI --> ENG
+  classDef leak stroke:#dc2626,stroke-width:2px;
+  class CAL,TUNE,EXP,BR leak
+      </pre></div>
+    </div>
+    <div>
+      <div class="lbl text-slate-500 mb-1">After</div>
+      <div class="rounded-lg border border-slate-200 p-3 space-y-2">
+        <div class="flex gap-2 text-center text-xs">
+          <div class="mod flex-1 p-2">CLI</div><div class="mod flex-1 p-2">FastAPI</div><div class="mod flex-1 p-2">Qt bridge (until retired)</div>
+        </div>
+        <div class="seam"></div>
+        <div class="deep rounded p-4 text-center">
+          <div class="lbl opacity-70">engine/services</div>
+          <div class="font-semibold">suggest · analyze · backtest · odds · wheel · prune · tune</div>
+          <div class="text-xs opacity-70 mt-1">framework-agnostic; returns dataclasses</div>
+        </div>
+        <div class="text-center text-xs text-slate-400">modules / strategies / adapters (internal)</div>
+      </div>
+    </div>
+  </div>
+  <p><b>Problem:</b> FastAPI imports the CLI command bodies (<code>calibrate</code>, <code>tune</code>, <code>expert_suggest</code>), so the CLI is the implementation and every other client reaches the engine through it or around it.</p>
+  <p><b>Solution:</b> continue ADR-0007: move command bodies into <code>engine/services/</code>; CLI, FastAPI and the bridge become adapters over one interface.</p>
+  <ul class="list-disc ml-6 text-sm"><li>Leverage: one interface, N clients</li><li>Locality: behavior fixed once</li><li>Tests cross the service interface, not Rich output</li><li>FastAPI stops importing from <code>cli</code></li></ul>
+</article>
+
+<!-- 2 -->
+<article id="c2" class="rounded-xl border border-slate-200 bg-white p-6 space-y-4">
+  <div class="flex flex-wrap items-center gap-2">
+    <h2 class="font-serif text-xl mr-2">2. Delete one Qt tree instead of merging two</h2>
+    <span class="px-2 py-0.5 rounded text-xs bg-emerald-100 text-emerald-800">Strong</span>
+    <span class="px-2 py-0.5 rounded text-xs bg-slate-100 text-slate-700">in-process</span>
+  </div>
+  <p class="font-mono text-xs text-slate-600">cockpit/src/ (8k lines) · desktop/src/ (16k lines) · engine/cli/main.py:380 (<code>cockpit</code>, <code>desktop</code>)</p>
+  <div class="grid md:grid-cols-2 gap-4">
+    <div>
+      <div class="lbl text-slate-500 mb-1">Before: copies, each launched by a different door</div>
+      <div class="space-y-1 text-xs">
+        <div class="flex gap-1"><div class="mod leak p-2 w-1/2">cockpit engine_bridge 1436</div><div class="mod leak p-2 w-5/12">desktop engine_bridge 910</div></div>
+        <div class="flex gap-1"><div class="mod leak p-2 w-1/2">cockpit models 265</div><div class="mod leak p-2 w-1/2">desktop models 257</div></div>
+        <div class="flex gap-1"><div class="mod leak p-2 w-1/2">cockpit theme 400 + tokens 153</div><div class="mod leak p-2 w-1/2">desktop theme 401 + 588</div></div>
+        <div class="flex gap-1"><div class="mod p-2 w-1/2">launched by <code>./p4lottery cockpit</code></div><div class="mod p-2 w-1/2">launched by <code>lottery-desktop</code> + PyInstaller</div></div>
+      </div>
+    </div>
+    <div>
+      <div class="lbl text-slate-500 mb-1">After</div>
+      <div class="space-y-2">
+        <div class="deep rounded p-4 text-center text-sm">one Qt tree (baseline) frozen, features ported once to the React UI</div>
+        <div class="mod p-2 text-xs text-center text-slate-500 line-through">other tree deleted; CLI command points at the survivor</div>
+      </div>
+    </div>
+  </div>
+  <p><b>Problem:</b> two diverged copies of the same modules (bridge, models, theme, shell), each with unique features (<code>esoteric</code>, <code>printer</code>, <code>lab</code>).</p>
+  <p><b>Solution:</b> deletion test: merging them concentrates nothing if both are retired. Pick the baseline, record keep/port/drop per unique feature, delete the other.</p>
+  <ul class="list-disc ml-6 text-sm"><li>Locality: one tree to freeze</li><li>~8k lines leave the search space</li><li>One launch path</li></ul>
+  <div class="rounded border border-amber-300 bg-amber-50 text-amber-900 text-sm p-2">Needs your answer first: which tree you use, and whether Esoteric/Printer modes matter.</div>
+</article>
+
+<!-- 3 -->
+<article id="c3" class="rounded-xl border border-slate-200 bg-white p-6 space-y-4">
+  <div class="flex flex-wrap items-center gap-2">
+    <h2 class="font-serif text-xl mr-2">3. One engine-client interface for the UI, two adapters</h2>
+    <span class="px-2 py-0.5 rounded text-xs bg-emerald-100 text-emerald-800">Strong</span>
+    <span class="px-2 py-0.5 rounded text-xs bg-slate-100 text-slate-700">ports &amp; adapters</span>
+  </div>
+  <p class="font-mono text-xs text-slate-600">web/src/engine/*.ts (2.0k lines) · web/src/worker/ · web/src/ui/views/* · engine/api/main.py</p>
+  <div class="grid md:grid-cols-2 gap-4">
+    <div>
+      <div class="lbl text-slate-500 mb-1">Before</div>
+      <div class="rounded-lg border border-slate-200 p-3">
+      <pre class="mermaid">
+flowchart LR
+  V[7 web views] --> W[Worker client]
+  W --> TS[TS engine: analyze, odds, wheels, generate]
+  Q[Qt tabs] --> BR[EngineBridge] --> PY[(Python engine)]
+  TS -. parity fixtures, 4 of 10 games .- PY
+  classDef leak stroke:#dc2626,stroke-width:2px;
+  class TS,BR leak
+      </pre></div>
+    </div>
+    <div>
+      <div class="lbl text-slate-500 mb-1">After</div>
+      <div class="rounded-lg border border-slate-200 p-3 space-y-2 text-xs text-center">
+        <div class="mod p-2">React views and panels</div>
+        <div class="seam"></div>
+        <div class="deep rounded p-3 text-sm">EngineClient interface</div>
+        <div class="flex gap-2"><div class="mod flex-1 p-2">Worker adapter (PWA, offline)</div><div class="mod flex-1 p-2">HTTP adapter (bundled or opt-in Python engine)</div></div>
+      </div>
+    </div>
+  </div>
+  <p><b>Problem:</b> views call the Worker directly, and Qt calls Python directly. No shared interface, so panels cannot be written once.</p>
+  <p><b>Solution:</b> two adapters (Worker, HTTP) make the seam real; views depend only on the interface; capability reporting lets unavailable panels become placeholders.</p>
+  <ul class="list-disc ml-6 text-sm"><li>Leverage: each view written once</li><li>Tests swap an in-memory adapter</li><li>Placeholder tabs fall out of capability reporting</li></ul>
+  <div class="rounded border border-amber-300 bg-amber-50 text-amber-900 text-sm p-2">Contradicts ADR-0002 (PySide6 as primary desktop platform, native bridge). Worth reopening: you decided on one React UI in this session.</div>
+</article>
+
+<!-- 4 -->
+<article id="c4" class="rounded-xl border border-slate-200 bg-white p-6 space-y-4">
+  <div class="flex flex-wrap items-center gap-2">
+    <h2 class="font-serif text-xl mr-2">4. One source for the DrawRules contract and its parity fixtures</h2>
+    <span class="px-2 py-0.5 rounded text-xs bg-amber-100 text-amber-800">Worth exploring</span>
+    <span class="px-2 py-0.5 rounded text-xs bg-slate-100 text-slate-700">local-substitutable</span>
+  </div>
+  <p class="font-mono text-xs text-slate-600">engine/adapters/registry.py · scripts/export_web_data.py · web/src/contracts/index.ts (459 lines) · web/tests/fixtures/</p>
+  <div class="grid md:grid-cols-2 gap-4">
+    <div>
+      <div class="lbl text-slate-500 mb-1">Before</div>
+      <div class="space-y-1 text-xs text-center">
+        <div class="mod p-2">Python adapters define rules</div>
+        <div class="mod p-2">export script rewrites to JSON</div>
+        <div class="mod leak p-2">TS types hand-written to match</div>
+        <div class="mod leak p-2">golden masters for 4 of 10 games</div>
+      </div>
+    </div>
+    <div>
+      <div class="lbl text-slate-500 mb-1">After</div>
+      <div class="space-y-1 text-xs text-center">
+        <div class="mod p-2">Python adapters define rules</div>
+        <div class="seam"></div>
+        <div class="deep rounded p-3">one schema → TS types + validators + fixtures for all games</div>
+      </div>
+    </div>
+  </div>
+  <p><b>Problem:</b> the contract is duplicated by hand, and parity evidence covers 4 of 10 games.</p>
+  <p><b>Solution:</b> generate the TS contract from the Python side; extend fixture export to every game archetype.</p>
+  <ul class="list-disc ml-6 text-sm"><li>Locality: rule changes in one place</li><li>Drift fails at build time</li></ul>
+</article>
+
+<!-- 5 -->
+<article id="c5" class="rounded-xl border border-slate-200 bg-white p-6 space-y-4">
+  <div class="flex flex-wrap items-center gap-2">
+    <h2 class="font-serif text-xl mr-2">5. Design tokens: one source, generated outputs</h2>
+    <span class="px-2 py-0.5 rounded text-xs bg-slate-200 text-slate-700">Speculative</span>
+    <span class="px-2 py-0.5 rounded text-xs bg-slate-100 text-slate-700">in-process</span>
+  </div>
+  <p class="font-mono text-xs text-slate-600">DESIGN.md (381 lines) · web/src/styles/tokens.css · cockpit/src/theme/tokens.py · desktop theme managers · tui/ · app/ (Expo)</p>
+  <div class="grid md:grid-cols-2 gap-4">
+    <div><div class="lbl text-slate-500 mb-1">Before</div>
+      <div class="text-xs space-y-1"><div class="mod p-2">DESIGN.md prose + token tables</div>
+      <div class="flex gap-1"><div class="mod leak p-2 flex-1">tokens.css</div><div class="mod leak p-2 flex-1">tokens.py</div><div class="mod leak p-2 flex-1">TUI</div><div class="mod leak p-2 flex-1">Expo</div></div></div></div>
+    <div><div class="lbl text-slate-500 mb-1">After</div>
+      <div class="text-xs space-y-1"><div class="deep rounded p-2 text-center">tokens file (machine-readable)</div><div class="seam"></div>
+      <div class="flex gap-1"><div class="mod p-2 flex-1">css</div><div class="mod p-2 flex-1">TUI</div><div class="mod p-2 flex-1">Expo</div></div></div></div>
+  </div>
+  <p><b>Problem:</b> palettes are copied per client. <b>Solution:</b> generate them. Qt copies disappear anyway if the Qt tree is deleted (candidate 2), so only css, TUI and Expo remain.</p>
+  <ul class="list-disc ml-6 text-sm"><li>Leverage: one edit, every client</li><li>Smaller after Qt retirement</li></ul>
+</article>
+
+<!-- 6 -->
+<article id="c6" class="rounded-xl border border-slate-200 bg-white p-6 space-y-4">
+  <div class="flex flex-wrap items-center gap-2">
+    <h2 class="font-serif text-xl mr-2">6. Mobile and TUI take different routes to the engine</h2>
+    <span class="px-2 py-0.5 rounded text-xs bg-slate-200 text-slate-700">Speculative</span>
+    <span class="px-2 py-0.5 rounded text-xs bg-slate-100 text-slate-700">ports &amp; adapters</span>
+  </div>
+  <p class="font-mono text-xs text-slate-600">app/App.tsx (calls Go gateway :8080) · gateway/ · tui/ (TypeScript, bun) · docs/adr/0008-tui-framework.md (Proposed, Textual)</p>
+  <div class="rounded-lg border border-slate-200 p-3">
+  <pre class="mermaid">
+flowchart LR
+  EXPO[Expo app] --> GW[Go gateway :8080] --> API[FastAPI]
+  WEB[Web PWA] --> WK[TS Worker engine]
+  QT[Qt Cockpit x2] --> BR[in-process bridge]
+  TUI[tui/ TypeScript] --> ?[route not verified]
+  classDef leak stroke:#dc2626,stroke-width:2px;
+  class GW,WK,BR leak
+  </pre></div>
+  <p><b>Problem:</b> each client reaches the engine its own way; ADR-0008 proposes Textual but <code>tui/</code> is TypeScript. <b>Solution:</b> fold Expo and TUI into the EngineClient interface of candidate 3 as HTTP adapter consumers.</p>
+  <ul class="list-disc ml-6 text-sm"><li>Leverage: one HTTP adapter, 3 clients</li><li>ADR-0008 status resolved</li></ul>
+  <div class="rounded border border-amber-300 bg-amber-50 text-amber-900 text-sm p-2">ADR-0008 is Proposed and diverges from the code; worth superseding. TUI route not verified.</div>
+</article>
+
+</section>
+
+<section id="top-recommendation">
+  <div class="rounded-xl border-2 border-emerald-600 bg-white p-6">
+    <div class="lbl text-emerald-700">Top recommendation</div>
+    <h2 class="font-serif text-2xl mt-1">Candidate 1, then 3</h2>
+    <p class="mt-2 text-sm">The engine services interface (1) is the prerequisite: the HTTP adapter in (3) is only as good as what sits behind it, and FastAPI cannot stay coupled to <code>engine/cli</code>. Candidate 2 is a decision, not a refactor, and should be answered in the forge session before any porting. Candidates 4 to 6 follow once 1 and 3 hold.</p>
+    <a href="#c1" class="text-emerald-700 text-sm underline">Go to candidate 1</a>
+  </div>
+</section>
+
+</main>
+</body>
+</html>

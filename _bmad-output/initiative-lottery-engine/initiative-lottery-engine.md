@@ -14,6 +14,8 @@ sources:
   - _bmad-output/initiative-lottery-engine/sprint-change-proposal-2026-12-05/sprint-change-proposal-2026-12-05.md
   - _bmad-output/initiative-lottery-engine/design-thinking-2026-11-26.md
   - _bmad-output/initiative-lottery-engine/forge-pattern-flow-dashboard-and-chat/forged-idea.md
+  - _bmad-output/initiative-lottery-engine/architecture-review-2026-12-07/architecture-review-2026-12-07.html
+  - _bmad-output/initiative-lottery-engine/tickets/epic-popperian-arena-teletext/spec-arena-teletext/SPEC.md
 companions:
   - _bmad-output/initiative-lottery-engine/architecture-lottery-engine-2026-11-27/architecture-lottery-engine-2026-11-27.md
   - _bmad-output/initiative-lottery-engine/ux-lottery-engine-2026-11-26/ux-lottery-engine-2026-11-26.md
@@ -93,6 +95,8 @@ Analysts and players explore any supported lottery with honest, transparent, pri
 - R51 (FR51): The web app shall show structural number-class slices and conditional pair probabilities with FDR-corrected q-values on the game dashboard.
 - R52 (FR52): The web app shall show a longitudinal cycle-and-flow view for each game, with a chat workbench for testing hypotheses.
 - R53 (FR53): Where an MCP client connects to `./p4lottery mcp`, the system shall expose the same flow tools and the same guardrails as the web app.
+- R54: The engine shall serve suggest, analyze, backtest, odds, wheel, prune, calibrate, tune and expert-suggest from one framework-free services module.
+- R55: The web app shall provide an Arena route with Blind Taste Test, league standings, falsifier and pattern hunt in four selectable display themes.
 
 ## Constraints
 
