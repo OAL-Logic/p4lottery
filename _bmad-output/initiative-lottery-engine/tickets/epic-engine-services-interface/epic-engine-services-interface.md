@@ -37,7 +37,7 @@ Clients reach game lookup, calibrate, tune and expert-suggest through the servic
 - **R5 (parent R54) — CLI thin:** The three commands shall hold no computation beyond argument parsing and rendering.
 - **R6 (parent R54) — Equivalence:** IF a service result differs from the recorded pre-change result for the same game, seed and inputs, THEN the equivalence test shall fail.
 - **R7 (parent R54) — Archetypes:** The equivalence tests shall run on Mega-Sena 6/60, Lotofácil 15/25 and Powerball 5/69+1/26 fixtures.
-- **R8 (parent R54) — Typed errors:** WHEN a service receives an unknown game or strategy, it shall raise a typed error.
+- **R8 (parent R54) — Typed errors:** WHEN a service receives an unknown game, or a strategy list with no available strategy, it shall raise a typed error.
 - **R9 (parent R54) — Error mapping:** The CLI and the API shall each map a typed service error to their own response.
 - **R10 (parent R54) — Dataclass results:** Each service shall return a dataclass result.
 - **R11 (parent R54) — Silent services:** Each service shall write nothing to the terminal.
@@ -71,6 +71,10 @@ Clients reach game lookup, calibrate, tune and expert-suggest through the servic
 - Decision: 2026-12-08 the user accepted a split. The stories for analyze, odds, prune, wheel and suggest moved to epic 18, which sits right after this epic. This epic closes on one check that the UI and automation epics wait on, and `suggest` (1,183 CLI lines) would have held it open.
 - Decision: 2026-12-08 stories 2 and 3 wait only on story 1, because calibrate, tune and expert-suggest share no code. Table order is the lane for edits to `engine/api/main.py`.
 - Decision: 2026-12-08 plan checkpoint on story 1, which sets the pattern for the rest.
+- Source conflict: 2026-12-08 R8 says WHEN a service receives an unknown game or strategy, it shall raise a typed error. The `calibrate` command skips an unavailable strategy with a notice and fails only when none is left. Options: (a) keep the skip, which keeps behavior under INV-3, and amend R8 to name an unknown game or no available strategy; (b) raise on any unknown strategy, which changes behavior. Settled by the first Decision below. The `tune` and `expert-suggest` commands are not checked yet.
+- Decision: 2026-12-08 the user chose option (a): the `calibrate` skip of an unavailable strategy stays, and R8 was amended to name an unknown game or a strategy list with no available strategy.
+- Decision: 2026-12-08 the missing `json` import in `calibrate.py` stays out of story 16.1. The bug ticket `bug-calibration-results-are-never-saved` owns it and waits on story 16.1.
+- Decision: 2026-12-08 the user confirmed that a backtest on an unknown game answers HTTP 404 instead of HTTP 500. This is a recorded behavior change under INV-3.
 - Parked: `engine/modules/fringe_swarm.py`, `global_fringe_benchmark.py` and `dispatch/caixa.py` import `get_adapter` from the CLI, and `esoteric_pipeline.py` and `regime.py` import other CLI helpers. Repoint them after story 1 in a later chore.
 - Assumption: Game lookup, calibrate, tune and expert-suggest are the full scope of this epic.
 - Assumption: The Qt `EngineBridge` stays unchanged until the Cockpit is retired (forge decision, 2026-12-08).
