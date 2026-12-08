@@ -25,7 +25,7 @@ The 19 commands of the `⭐ Primary Golden Path` panel print their description a
 - **REQ-05 — Strategy list:** WHEN `suggest --help` renders in any language, the strategy list shall keep its line breaks, column alignment and strategy names.
 - **REQ-06 — Singularity text:** WHEN `singularity --help` renders, the description shall keep its two paragraphs and the literal command `lottery daily --matrix --narrative`.
 - **REQ-07 — Notation kept:** Each translated text shall keep command names, option names, strategy names, choice values and formats such as `YYYY-MM-DD` and `HH:MM`.
-- **REQ-08 — Default values kept:** The `omni` help text shall show the values `50.00`, `80.00`, `2026-10-29` and `20:30` unchanged in every language.
+- **REQ-08 — Default values kept:** The `omni` help text shall show `50.00`, `80.00` and the date and time defaults, as the decorators state them, in every language.
 - **REQ-09 — Variation names kept:** The `--variations` help text shall list the five names `Celeste`, `Magnética`, `Quântica`, `Atrasão` and `Síntese` in every language.
 - **REQ-10 — Marker brackets:** IF a translated text holds bracketed words, THEN each bracket shall render on screen and not vanish as Rich markup.
 - **REQ-11 — Leading symbol:** WHERE a description starts with an emoji, each translation shall start with the same emoji.
@@ -46,7 +46,7 @@ The 19 commands of the `⭐ Primary Golden Path` panel print their description a
 - Must not change: the English decorator text and docstrings. They stay the source of the `en` screen and of the drift guard.
 - Must not change: the key scheme, the lookup and the guard of the mechanism story. This story only adds keys and covered commands.
 - Must not add: a new key for a string that the mechanism story already translates.
-- Must not change: the hard-coded values in the `omni` help text. Two of them are stale. See the Findings.
+- Must not change: the default values in the `omni` help text. The date and time defaults are stale today, and the omni and dispatch defaults story changes them. See the Findings.
 - Out of scope: the `--locale` help of `suggest`, `omni` and `news`. The mechanism story owns it.
 - Out of scope: the other five panels and the two nested groups. Later panel stories own them.
 - Out of scope: the prose that the commands print when they run. The earlier output stories own it.
@@ -88,7 +88,7 @@ Verify: `./p4lottery --locale zh_cn suggest --help` and `./p4lottery --locale pt
 - Notation that stays: command and option names, strategy names, choice values (`ritual | explorer | lab`, `express | studio | esoteric | printer`, `dark | light`, `frequency | deviation | …`), `YYYY-MM-DD`, `HH:MM`, `BRL`, `Kp`, `p4lottery cockpit`, `lottery strategies` and `lottery daily --matrix --narrative`.
 - Finding: Rich reads `[word]` as a style tag when the word starts with a lowercase letter, and drops the text. `Text.from_markup('Nombre [obligatorio]')` gives `Nombre `. A capital letter, a CJK character or an accented capital keeps the bracket. Today seven strings carry `[Required]`, which survives only because of the capital. A translation such as `[obligatorio]` would vanish.
 - Finding: the `[Required]` text repeats Typer's own `[required]` marker, so `fetch --help` shows `Lottery name [Required] [required]`. The story keeps the pair, because the English text stays as it is. A later cleanup can drop the literal.
-- Finding: `omni --target-date` shows `(default: 2026-10-29)` and `--time` shows `(default: 20:30)`. The first date is past. The same defect is in the `news` bulletin. Translating the help leaves the value as it is. A separate fix handles it.
+- Finding: `omni --target-date` shows `(default: 2026-10-29)` and `--time` shows `(default: 20:30)`. The first date is past. The same defect is in the `news` bulletin. The omni and dispatch defaults story replaces both defaults and their help text. This story translates whatever text the decorators hold when it is built.
 - Finding: the `--variations` help lists the Portuguese variation names. The `omni` output prints them in the active language, through the `variations` catalog, so English help and English output differ. REQ-09 keeps the names, and a later story can align them.
 - Finding: `test_cli_menu_help` asserts `Interactive CLI Command Center` in `menu --help`. It passes today only because the English text prints in every language. After the mechanism story it follows the language, so the test pins `--locale en`.
 - Finding: `p4lottery` imports `omni` and `news` as functions and shows the decorators in `main.py`. The decorators in `engine/cli/commands/omni.py` and `news.py` never reach a help screen.
