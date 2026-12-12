@@ -20,8 +20,10 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import subprocess
 import sys
+import unicodedata
 from datetime import date as _date, datetime
 from pathlib import Path
 from typing import Annotated, Any, Dict, List, Optional, Tuple
@@ -48,6 +50,27 @@ console = Console()
 
 CAIXA_DOWNLOAD_URL = "https://loterias.caixa.gov.br/Paginas/Download-Resultados.aspx"
 CAIXA_API_BASE = "https://servicebus2.caixa.gov.br/portaldeloterias/api/"
+
+
+def _sanitize_slug(raw: str) -> str:
+    ascii_text = unicodedata.normalize("NFKD", raw).encode("ascii", "ignore").decode("ascii")
+    return re.sub(r"[^a-z0-9_-]+", "-", ascii_text.lower()).strip("-") or "lottery"
+
+
+def _resolve_modalidade_slug(adapter: Any, lottery: str, rules: DrawRules) -> str:
+    slug = getattr(adapter, "community_slug", None)
+    if not slug:
+        from engine.adapters.registry import registry
+
+        game_def = registry.get_game(lottery)
+        if not game_def and "/" in lottery:
+            game_def = registry.get_game(lottery.split("/")[-1])
+        if game_def and game_def.id:
+            slug = game_def.id.split("/")[-1]
+    if not slug:
+        raw = lottery.split("/")[-1] if "/" in lottery else rules.name
+        slug = _sanitize_slug(raw)
+    return str(slug)
 
 
 def display_ingestion_guide(game_id: str, active_loc: str = "pt_br") -> None:
@@ -329,11 +352,14 @@ def omni(
     # 11. Playwright Betting Automation
     if playwright:
         console.print(f"\n[bold cyan]🚀 {t('omni.playwright_dispatched', locale=active_loc, count=len(result.tickets))}[/bold cyan]")
-        tmp_json = Path(".scratch") / f"omni_{rules.name.lower()}_{target_date}.json"
+        modalidade_slug = _resolve_modalidade_slug(adapter, lottery, rules)
+        safe_slug = _sanitize_slug(modalidade_slug)
+        safe_date = _sanitize_slug(target_date)
+        tmp_json = Path(".scratch") / f"omni_{safe_slug}_{safe_date}.json"
         tmp_json.parent.mkdir(parents=True, exist_ok=True)
         pacote = [
             {
-                "modalidade": "mega-sena" if "mega" in rules.name.lower() else "lotofacil",
+                "modalidade": modalidade_slug,
                 "descricao": f"Omni Generator ({audit.reduction_strategy_used} — Budget {audit.total_budget})",
                 "jogos": [tkt.numbers for tkt in result.tickets],
             }

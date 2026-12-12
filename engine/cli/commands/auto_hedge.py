@@ -52,8 +52,10 @@ def auto_hedge(
     window = df.tail(100)
     for row in window.itertuples():
         for n in row.numbers:
-            r = (n - 1) // width
-            c = (n - 1) % width
+            if not (lo <= n <= hi):
+                continue
+            r = (n - lo) // width
+            c = (n - lo) % width
             
             zx = min(int(c / sx), zones_x - 1)
             zy = min(int(r / sy), zones_y - 1)
@@ -63,8 +65,8 @@ def auto_hedge(
     num_to_sector = {}
     sector_to_nums = {}
     for n in range(lo, hi + 1):
-        r = (n - 1) // width
-        c = (n - 1) % width
+        r = (n - lo) // width
+        c = (n - lo) % width
         zx = min(int(c / sx), zones_x - 1)
         zy = min(int(r / sy), zones_y - 1)
         num_to_sector[n] = (zy, zx)

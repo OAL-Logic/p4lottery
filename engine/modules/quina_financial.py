@@ -28,7 +28,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from math import comb
-from typing import Dict, List
+from typing import Dict, List, Optional
 
 from engine.adapters import DrawRules
 
@@ -84,19 +84,29 @@ def payout_breakdown(n_numbers: int, hits: int) -> List[TierPayoutRow]:
     ]
 
 
-def multiplier_matrix(n_values: tuple[int, ...] = (5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15)) -> Dict[int, Dict]:
+def multiplier_matrix(
+    n_values: tuple[int, ...] = (5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15),
+    ticket_price: Optional[float] = None,
+) -> Dict[int, Dict]:
     """
     Full cost/multiplier + per-tier line-count matrix for the given N values,
     assuming the maximum possible `hits` for each tier (hits == 5, the ceiling
     every N-number ticket can ever realise). Used to compare ticket sizes.
     """
+    if ticket_price is None:
+        from engine.adapters.br.quina import QuinaAdapter
+
+        price = QuinaAdapter().rules.ticket_price
+    else:
+        price = float(ticket_price)
+
     out: Dict[int, Dict] = {}
     for n in n_values:
         combos = n_combinations(n)
         out[n] = {
             "combinations": combos,
             "cost_multiplier_vs_single": combos,  # C(N,5) base-bet equivalents
-            "cost_brl": combos * 2.5,
+            "cost_brl": combos * price,
             "max_lines_by_tier": {name: lines_at_tier(n, 5, req) for name, req in TIERS.items()},
         }
     return out

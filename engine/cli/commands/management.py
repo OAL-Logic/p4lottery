@@ -374,7 +374,7 @@ def wheel(
         s_stat = pipeline.compute_stat_scores()
         composite_scores = DualCoreScorer(stat_scores=s_stat, ctx_scores=s_ctx).compute_composite_scores()
 
-        explicit_pool = sorted(int(n) for n in pool.replace(",", " ").split()) if pool else None
+        explicit_pool = sorted(dict.fromkeys(int(n) for n in pool.replace(",", " ").split())) if pool else None
         effective_budget = budget if budget is not None else float(rules.ticket_price * 10)
 
         wheel_engine = WheelEngine(rules=rules, cache=storage)
@@ -414,7 +414,10 @@ def wheel(
         console.print(f"[red]{t('management.err_pool_required')}[/red]")
         raise typer.Exit(1)
 
-    eff_guarantee = guarantee if guarantee is not None else 4
+    if guarantee is None:
+        eff_guarantee = min(rules.pick_count, max(1, rules.pick_count - 2))
+    else:
+        eff_guarantee = min(rules.pick_count, max(1, guarantee))
 
     # Resolve numbers
     if preset:
@@ -431,12 +434,12 @@ def wheel(
             console.print(f"[red]{t('management.err_unknown_preset', preset=preset)}[/red]")
             raise typer.Exit(1)
     else:
-        nums = sorted(int(n) for n in pool.replace(",", " ").split())
+        nums = sorted(dict.fromkeys(int(n) for n in pool.replace(",", " ").split()))
 
     # Key numbers
     key_nums = []
     if keys:
-        key_nums = [int(n) for n in keys.replace(",", " ").split()]
+        key_nums = list(dict.fromkeys(int(n) for n in keys.replace(",", " ").split()))
 
     console.rule(f"[bold cyan]{t('management.wheel_rule', name=rules.name)}[/bold cyan]")
     console.print(f"  [dim]{t('management.wheel_pool', nums=nums, count=len(nums))}[/dim]")
@@ -446,7 +449,7 @@ def wheel(
     if mode == "full":
         tickets = generate_full_wheel(nums, rules.pick_count)
     elif mode == "key":
-        tickets = generate_key_wheel(nums, key_nums, rules.pick_count)
+        tickets = generate_key_wheel(nums, rules.pick_count, key_nums)
     elif mode == "abbreviated":
         tickets = generate_abbreviated_wheel(nums, rules.pick_count, eff_guarantee)
 

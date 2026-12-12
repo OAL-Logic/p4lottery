@@ -30,27 +30,25 @@ class WheelGenome:
         self.t = t # match target
         self.rng = rng or random  # module-level `random` if no seeded instance given (back-compat)
 
-    def calculate_fitness(self, trials: int = 200) -> float:
-        """Estimate coverage using Monte Carlo."""
+    def estimate_coverage(self, trials: int = 1000) -> float:
+        """Estimate pure [0.0, 1.0] coverage using Monte Carlo draws."""
+        if trials <= 0 or not self.tickets or self.v < self.k:
+            return 0.0
         hits = 0
         pool = list(range(1, self.v + 1))
 
         for _ in range(trials):
-            # Simulate a draw of 'k' numbers
             draw = set(self.rng.sample(pool, self.k))
-            
-            # Check if any ticket in wheel covers 't' numbers in this draw
-            covered = False
-            for t_set in self.tickets:
-                if len(t_set & draw) >= self.t:
-                    covered = True
-                    break
-            if covered:
+            if any(len(t_set & draw) >= self.t for t_set in self.tickets):
                 hits += 1
-                
-        coverage = hits / trials
-        # Fitness = coverage / (number of tickets)
-        # We want high coverage and LOW ticket count
+
+        return hits / trials
+
+    def calculate_fitness(self, trials: int = 200) -> float:
+        """Balance Monte Carlo coverage against ticket count."""
+        if not self.tickets:
+            return 0.0
+        coverage = self.estimate_coverage(trials=trials)
         return coverage / (len(self.tickets) ** 0.5)
 
 def genetic_wheel(
@@ -79,6 +77,25 @@ def genetic_wheel(
     adapter = get_adapter(lottery)
     rules = adapter.rules
     k = rules.pick_count
+    lo, hi = rules.number_range
+    max_pool = hi - lo + 1
+
+    if pool_size < k:
+        console.print(
+            f"[bold red]✗ --pool ({pool_size}) must be >= pick count ({k}) for {rules.name}.[/bold red]"
+        )
+        raise typer.Exit(1)
+    if pool_size > max_pool:
+        console.print(
+            f"[bold red]✗ --pool ({pool_size}) cannot exceed pool range ({max_pool}) for {rules.name}.[/bold red]"
+        )
+        raise typer.Exit(1)
+    if tickets < 1:
+        console.print("[bold red]✗ --tickets must be >= 1.[/bold red]")
+        raise typer.Exit(1)
+    if target < 1 or target > k:
+        console.print(f"[bold red]✗ --target ({target}) must be between 1 and {k}.[/bold red]")
+        raise typer.Exit(1)
 
     # ── Deterministic seeding (opt-in; preserves old unseeded behaviour) ───────
     active_seed = seed
@@ -148,7 +165,7 @@ def genetic_wheel(
 
     # 3. Results
     best = population[0]
-    coverage = best.calculate_fitness(trials=1000)
+    coverage = best.estimate_coverage(trials=1000)
 
     console.rule(f"[bold yellow]🎡 GENETIC WHEEL EVOLVED — {rules.name}[/bold yellow]")
 

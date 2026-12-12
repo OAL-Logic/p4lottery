@@ -35,10 +35,13 @@ URL_MODALIDADES = {
     "mega-sena-especial": "https://www.loteriasonline.caixa.gov.br/silce-web/#/mega-sena/especial",
     "lotofacil": "https://www.loteriasonline.caixa.gov.br/silce-web/#/lotofacil",
     "lotofacil-da-independencia": "https://www.loteriasonline.caixa.gov.br/silce-web/#/lotofacil/especial",
+    "lotofacil-especial": "https://www.loteriasonline.caixa.gov.br/silce-web/#/lotofacil/especial",
     "quina": "https://www.loteriasonline.caixa.gov.br/silce-web/#/quina",
     "quina-de-sao-joao": "https://www.loteriasonline.caixa.gov.br/silce-web/#/quina/especial",
+    "quina-especial": "https://www.loteriasonline.caixa.gov.br/silce-web/#/quina/especial",
     "dupla-sena": "https://www.loteriasonline.caixa.gov.br/silce-web/#/dupla-sena",
     "dupla-de-pascoa": "https://www.loteriasonline.caixa.gov.br/silce-web/#/dupla-sena/especial",
+    "dupla-sena-especial": "https://www.loteriasonline.caixa.gov.br/silce-web/#/dupla-sena/especial",
     "dia-de-sorte": "https://www.loteriasonline.caixa.gov.br/silce-web/#/dia-de-sorte",
     "lotomania": "https://www.loteriasonline.caixa.gov.br/silce-web/#/lotomania",
     "loteca": "https://www.loteriasonline.caixa.gov.br/silce-web/#/loteca",
@@ -832,9 +835,10 @@ def preencher_item(page, item: Dict[str, Any]) -> List[Any]:
 def preencher_modalidade(page, modalidade: str, jogos: List[List[int]], delay_click: float = 0.15, meses: Optional[Any] = None, especial: bool = False, teimosinha: Optional[int] = None, time_do_coracao: Optional[str] = None, trevos: Optional[Sequence[Any]] = None) -> List[Any]:
     mod_norm = modalidade.lower().replace("_", "-")
     if especial:
+        already_especial = mod_norm in URL_MODALIDADES and "/especial" in URL_MODALIDADES[mod_norm]
         if mod_norm == "mega-sena":
             mod_norm = "mega-da-virada"
-        elif not mod_norm.endswith("-especial") and not "virada" in mod_norm:
+        elif not already_especial and not mod_norm.endswith("-especial") and "virada" not in mod_norm:
             mod_norm = f"{mod_norm}-especial"
 
     url = URL_MODALIDADES.get(mod_norm)

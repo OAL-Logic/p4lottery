@@ -29,8 +29,22 @@ def test_ticket_cost_scales_by_combinations():
     from engine.adapters.br.quina import QuinaAdapter
 
     rules = QuinaAdapter().rules
-    assert qf.ticket_cost(10, rules) == pytest.approx(252 * 2.5)
-    assert qf.ticket_cost(15, rules) == pytest.approx(3003 * 2.5)
+    assert rules.ticket_price == pytest.approx(3.0)
+    assert qf.ticket_cost(10, rules) == pytest.approx(252 * rules.ticket_price)
+    assert qf.ticket_cost(15, rules) == pytest.approx(3003 * rules.ticket_price)
+
+
+def test_multiplier_matrix_uses_canonical_quina_ticket_price():
+    from engine.adapters.br.quina import QuinaAdapter
+
+    rules = QuinaAdapter().rules
+    matrix = qf.multiplier_matrix()
+    assert matrix[5]["cost_brl"] == pytest.approx(rules.ticket_price)
+    assert matrix[10]["cost_brl"] == pytest.approx(252 * rules.ticket_price)
+
+    custom = qf.multiplier_matrix(n_values=(5, 6), ticket_price=4.0)
+    assert custom[5]["cost_brl"] == pytest.approx(4.0)
+    assert custom[6]["cost_brl"] == pytest.approx(24.0)
 
 
 def test_lines_at_tier_is_exact_partition_of_all_combinations():

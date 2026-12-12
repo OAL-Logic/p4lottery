@@ -86,3 +86,23 @@ def test_custo_jogo_multiple_bets_combinatorial_pricing():
     capped = cd.aplicar_teto_orcamento(pacote, max_budget=200.0)
     assert len(capped) == 1
     assert len(capped[0]["jogos"]) == 1
+
+
+@pytest.mark.parametrize(
+    "modalidade,jogo,expected_url",
+    [
+        ("lotofacil", list(range(1, 16)), "https://www.loteriasonline.caixa.gov.br/silce-web/#/lotofacil/especial"),
+        ("quina", [1, 2, 3, 4, 5], "https://www.loteriasonline.caixa.gov.br/silce-web/#/quina/especial"),
+        ("dupla-sena", [1, 2, 3, 4, 5, 6], "https://www.loteriasonline.caixa.gov.br/silce-web/#/dupla-sena/especial"),
+        ("lotofacil-da-independencia", list(range(1, 16)), "https://www.loteriasonline.caixa.gov.br/silce-web/#/lotofacil/especial"),
+        ("quina-de-sao-joao", [1, 2, 3, 4, 5], "https://www.loteriasonline.caixa.gov.br/silce-web/#/quina/especial"),
+        ("dupla-de-pascoa", [1, 2, 3, 4, 5, 6], "https://www.loteriasonline.caixa.gov.br/silce-web/#/dupla-sena/especial"),
+    ],
+)
+def test_especial_modalidades_route_to_especial_urls(monkeypatch, modalidade, jogo, expected_url):
+    monkeypatch.setattr(cd.time, "sleep", lambda *_: None)
+    page, cart = _page()
+    pulados = cd.preencher_modalidade(page, modalidade, [jogo], especial=True)
+    assert pulados == []
+    assert len(cart) == 1
+    page.goto.assert_called_once_with(expected_url)
