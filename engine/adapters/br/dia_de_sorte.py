@@ -18,8 +18,9 @@ class DiaDeSorteAdapter(CaixaBaseAdapter):
         number_range=(1, 31),
         bonus_count=1,
         bonus_range=(1, 12),
+        bonus_required_for_jackpot=False,
         board_cols=7,
         ticket_price=2.5,
         currency="BRL",
-        odds={7: 31_554_900},  # C(31, 7) * 12 — jackpot tier only; see odds.py's _run_comparison()
+        odds={7: 2_629_575},  # C(31, 7) — jackpot tier only; Mês da Sorte is an independent prize tier
     )

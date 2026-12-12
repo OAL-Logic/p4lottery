@@ -17,6 +17,7 @@ class DuplaSenaAdapter(CaixaBaseAdapter):
         pick_count=6,
         number_range=(1, 50),
         draws_per_event=2,
+        draw_payout_weights=(1.0, 0.0),
         board_cols=10,
         ticket_price=3.0,
         currency="BRL",

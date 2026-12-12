@@ -36,6 +36,7 @@ class GameDefinition:
     board_cols: int = 10
     number_range_min: int = 1  # lowest drawable number; 0 for zero-indexed pools (e.g. Lotomania's 00-99)
     draw_file: Optional[str] = None
+    bonus_required_for_jackpot: bool = True
 
     def to_rules(self) -> DrawRules:
         return DrawRules(
@@ -47,7 +48,8 @@ class GameDefinition:
             ticket_price=self.ticket_price,
             currency=self.currency,
             max_picks=self.max_picks,
-            board_cols=self.board_cols
+            board_cols=self.board_cols,
+            bonus_required_for_jackpot=self.bonus_required_for_jackpot,
         )
 
 class LotteryRegistry:

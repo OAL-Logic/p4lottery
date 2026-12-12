@@ -151,6 +151,7 @@
   pool_size: 31
   bonus_count: 1
   bonus_pool: 12
+  bonus_required_for_jackpot: false
   ticket_price: 2.5
   currency: BRL
   draw_days:
@@ -245,6 +246,7 @@
   board_cols: 10
   bonus_count: 1
   bonus_pool: 45
+  bonus_required_for_jackpot: false
   draw_file: data/drawings/MondayWendnesdayLottoAUMW645.Txt
 - id: au/oz-lotto-tuesday
   name: Oz Lotto-Tuesday
@@ -259,6 +261,7 @@
   board_cols: 10
   bonus_count: 1
   bonus_pool: 45
+  bonus_required_for_jackpot: false
   draw_file: data/drawings/OzLottoAU745.Txt
 - id: au/powerball
   name: Powerball
@@ -287,6 +290,7 @@
   board_cols: 10
   bonus_count: 1
   bonus_pool: 45
+  bonus_required_for_jackpot: false
   draw_file: data/drawings/SALottoAUSA645.Txt
 - id: au/tattslotto
   name: Tattslotto
@@ -301,6 +305,7 @@
   board_cols: 10
   bonus_count: 1
   bonus_pool: 45
+  bonus_required_for_jackpot: false
   draw_file: data/drawings/TattslottoAU645.Txt
 - id: at/lotto
   name: Austria Lotto
@@ -341,6 +346,7 @@
   board_cols: 10
   bonus_count: 1
   bonus_pool: 42
+  bonus_required_for_jackpot: false
   draw_file: data/drawings/BelgiumLottoBE642.Txt
 - id: ca/49
   name: British Columbia 49
@@ -355,6 +361,7 @@
   board_cols: 10
   bonus_count: 1
   bonus_pool: 49
+  bonus_required_for_jackpot: false
   draw_file: data/drawings/BritishColumbia49.Txt
 - id: ca/atlantic-649
   name: Atlantic 649
@@ -369,6 +376,7 @@
   board_cols: 10
   bonus_count: 1
   bonus_pool: 49
+  bonus_required_for_jackpot: false
   draw_file: data/drawings/Atlantic649CNAT649.Txt
 - id: ca/atlantic-bucko
   name: Atlantic Bucko
@@ -395,6 +403,7 @@
   board_cols: 10
   bonus_count: 1
   bonus_pool: 49
+  bonus_required_for_jackpot: false
   draw_file: data/drawings/BC49CNBC49.Txt
 - id: ca/lotto-6-49
   name: Canada Lotto 6/49
@@ -409,6 +418,7 @@
   board_cols: 10
   bonus_count: 1
   bonus_pool: 49
+  bonus_required_for_jackpot: false
   draw_file: data/drawings/Canadian649CN649.Txt
 - id: ca/canadian-daily-grand
   name: Canadian Daily Grand
@@ -437,6 +447,7 @@
   board_cols: 10
   bonus_count: 1
   bonus_pool: 49
+  bonus_required_for_jackpot: false
   draw_file: data/drawings/CanadianLottoMaxCN749.Txt
 - id: ca/ontario-49
   name: Ontario 49
@@ -451,6 +462,7 @@
   board_cols: 10
   bonus_count: 1
   bonus_pool: 49
+  bonus_required_for_jackpot: false
   draw_file: data/drawings/Ontario49CNONT49.Txt
 - id: ca/ontario-lottario
   name: Ontario Lottario
@@ -465,6 +477,7 @@
   board_cols: 10
   bonus_count: 1
   bonus_pool: 49
+  bonus_required_for_jackpot: false
   draw_file: data/drawings/OntarioLottarioCNLOT.Txt
 - id: ca/quebec-49
   name: Quebec 49
@@ -479,6 +492,7 @@
   board_cols: 10
   bonus_count: 1
   bonus_pool: 49
+  bonus_required_for_jackpot: false
   draw_file: data/drawings/Quebec49CNQUE49.Txt
 - id: ca/quebec-max
   name: Quebec Max
@@ -493,6 +507,7 @@
   board_cols: 10
   bonus_count: 1
   bonus_pool: 49
+  bonus_required_for_jackpot: false
   draw_file: data/drawings/QuebecMaxCNQUMAX.Txt
 - id: ca/western-649
   name: Western 649
@@ -507,6 +522,7 @@
   board_cols: 10
   bonus_count: 1
   bonus_pool: 49
+  bonus_required_for_jackpot: false
   draw_file: data/drawings/Western649CNW649.Txt
 - id: ca/western-max
   name: Western Max
@@ -521,6 +537,7 @@
   board_cols: 10
   bonus_count: 1
   bonus_pool: 49
+  bonus_required_for_jackpot: false
   draw_file: data/drawings/WesternMaxCNW749.Txt
 - id: cl/loto
   name: Chile Loto
@@ -535,6 +552,7 @@
   board_cols: 10
   bonus_count: 1
   bonus_pool: 49
+  bonus_required_for_jackpot: false
   draw_file: data/drawings/ChileLoto.Txt
 - id: cl/polla-4
   name: Chile Polla 4
@@ -585,6 +603,7 @@
   board_cols: 10
   bonus_count: 1
   bonus_pool: 45
+  bonus_required_for_jackpot: false
   draw_file: data/drawings/CroatiaLotto645.Txt
 - id: hr/lotto-7-39
   name: Croatia Lotto 7-39
@@ -599,6 +618,7 @@
   board_cols: 10
   bonus_count: 1
   bonus_pool: 39
+  bonus_required_for_jackpot: false
   draw_file: data/drawings/CroatiaLotto739.Txt
 - id: cz/euromiliony
   name: Czech Republic Euromiliony
@@ -641,6 +661,7 @@
   board_cols: 10
   bonus_count: 1
   bonus_pool: 36
+  bonus_required_for_jackpot: false
   draw_file: data/drawings/DenmarkLotto.Txt
 - id: dk/viking-lotto
   name: Denmark Viking Lotto
@@ -655,6 +676,7 @@
   board_cols: 10
   bonus_count: 1
   bonus_pool: 48
+  bonus_required_for_jackpot: false
   draw_file: data/drawings/VikingLotto.Txt
 - id: do/caribbean-superlotto
   name: Dominican Republic Caribbean SuperLotto
@@ -697,6 +719,7 @@
   board_cols: 10
   bonus_count: 1
   bonus_pool: 48
+  bonus_required_for_jackpot: false
   draw_file: data/drawings/VikingLotto.Txt
 - id: fi/euro-jackpot
   name: Finland Euro Jackpot
@@ -725,6 +748,7 @@
   board_cols: 10
   bonus_count: 1
   bonus_pool: 48
+  bonus_required_for_jackpot: false
   draw_file: data/drawings/VikingLotto.Txt
 - id: fr/euro-millions
   name: Euro Millions
@@ -903,6 +927,7 @@
   board_cols: 10
   bonus_count: 1
   bonus_pool: 49
+  bonus_required_for_jackpot: false
   draw_file: data/drawings/HongKongMarkSixHK649.Txt
 - id: hu/hatoslotto
   name: Hungary Hatoslotto
@@ -941,6 +966,7 @@
   board_cols: 10
   bonus_count: 1
   bonus_pool: 48
+  bonus_required_for_jackpot: false
   draw_file: data/drawings/VikingLotto.Txt
 - id: in/jaldi-5-lotto
   name: India Jaldi 5 Lotto
@@ -1017,6 +1043,7 @@
   board_cols: 10
   bonus_count: 1
   bonus_pool: 39
+  bonus_required_for_jackpot: false
   draw_file: data/drawings/IrshMondayMillionIR639.Txt
 - id: ie/lotto
   name: Ireland Lotto
@@ -1031,6 +1058,7 @@
   board_cols: 10
   bonus_count: 1
   bonus_pool: 47
+  bonus_required_for_jackpot: false
   draw_file: data/drawings/IrshLottoIR642.Txt
 - id: ie/lotto-plus-1
   name: Ireland Lotto Plus 1
@@ -1045,6 +1073,7 @@
   board_cols: 10
   bonus_count: 1
   bonus_pool: 47
+  bonus_required_for_jackpot: false
   draw_file: data/drawings/IrshLottoPlus1IR642P.Txt
 - id: ie/lotto-plus-2
   name: Ireland Lotto Plus 2
@@ -1059,6 +1088,7 @@
   board_cols: 10
   bonus_count: 1
   bonus_pool: 47
+  bonus_required_for_jackpot: false
   draw_file: data/drawings/IrshLottoPlus2IR642P2.Txt
 - id: il/new-lotto
   name: Israel New Lotto
@@ -1115,6 +1145,7 @@
   board_cols: 10
   bonus_count: 1
   bonus_pool: 45
+  bonus_required_for_jackpot: false
   draw_file: data/drawings/JamaicaLotto637.Txt
 - id: jm/lucky-5
   name: Jamaica Lucky 5
@@ -1141,6 +1172,7 @@
   board_cols: 10
   bonus_count: 1
   bonus_pool: 43
+  bonus_required_for_jackpot: false
   draw_file: data/drawings/JapanLoto6.Txt
 - id: jp/loto-7
   name: Japan Loto 7
@@ -1155,6 +1187,7 @@
   board_cols: 10
   bonus_count: 1
   bonus_pool: 37
+  bonus_required_for_jackpot: false
   draw_file: data/drawings/JapanLoto7.Txt
 - id: jp/lotto-643
   name: Japan Lotto 643
@@ -1169,6 +1202,7 @@
   board_cols: 10
   bonus_count: 1
   bonus_pool: 43
+  bonus_required_for_jackpot: false
   draw_file: data/drawings/Japanlotto643.Txt
 - id: jp/mini-loto
   name: Japan Mini Loto
@@ -1183,6 +1217,7 @@
   board_cols: 5
   bonus_count: 1
   bonus_pool: 31
+  bonus_required_for_jackpot: false
   draw_file: data/drawings/JapanMiniLoto.Txt
 - id: kr/lotto-6-45
   name: Korea Lotto 6-45
@@ -1197,6 +1232,7 @@
   board_cols: 10
   bonus_count: 1
   bonus_pool: 45
+  bonus_required_for_jackpot: false
   draw_file: data/drawings/KoreaLotto645.Txt
 - id: lv/lotto-5-35
   name: Latvia Lotto 5-35
@@ -1211,6 +1247,7 @@
   board_cols: 5
   bonus_count: 1
   bonus_pool: 35
+  bonus_required_for_jackpot: false
   draw_file: data/drawings/LatviaLotto535.Txt
 - id: lv/viking-lotto
   name: Latvia Viking Lotto
@@ -1225,6 +1262,7 @@
   board_cols: 10
   bonus_count: 1
   bonus_pool: 48
+  bonus_required_for_jackpot: false
   draw_file: data/drawings/VikingLotto.Txt
 - id: lb/lotto
   name: Lebanon Lotto
@@ -1239,6 +1277,7 @@
   board_cols: 10
   bonus_count: 1
   bonus_pool: 42
+  bonus_required_for_jackpot: false
   draw_file: data/drawings/LebanonLotto.Txt
 - id: lu/euro-millions
   name: Luxembourg Euro Millions
@@ -1307,6 +1346,7 @@
   board_cols: 10
   bonus_count: 1
   bonus_pool: 50
+  bonus_required_for_jackpot: false
   draw_file: data/drawings/MalaysiaStartTotoTOTO650.Txt
 - id: my/supreme-toto
   name: Malaysia Supreme Toto
@@ -1357,6 +1397,7 @@
   board_cols: 10
   bonus_count: 1
   bonus_pool: 56
+  bonus_required_for_jackpot: false
   draw_file: data/drawings/MexicoMelateLottoMX647.Txt
 - id: mx/melate-retro
   name: Mexico Melate Retro
@@ -1371,6 +1412,7 @@
   board_cols: 10
   bonus_count: 1
   bonus_pool: 39
+  bonus_required_for_jackpot: false
   draw_file: data/drawings/MexicoMelateRetroMX639.Txt
 - id: mx/revancha-lotto
   name: Mexico Revancha Lotto
@@ -1435,6 +1477,7 @@
   board_cols: 10
   bonus_count: 1
   bonus_pool: 40
+  bonus_required_for_jackpot: false
   draw_file: data/drawings/NewZealandLottoNZ640.Txt
 - id: no/lotto
   name: Norway Lotto
@@ -1449,6 +1492,7 @@
   board_cols: 5
   bonus_count: 1
   bonus_pool: 34
+  bonus_required_for_jackpot: false
   draw_file: data/drawings/NorwayLotto.Txt
 - id: no/viking-lotto
   name: Norway Viking Lotto
@@ -1463,6 +1507,7 @@
   board_cols: 10
   bonus_count: 1
   bonus_pool: 48
+  bonus_required_for_jackpot: false
   draw_file: data/drawings/VikingLotto.Txt
 - id: pe/gana-diario
   name: Peru Gana Diario
@@ -1587,6 +1632,7 @@
   board_cols: 10
   bonus_count: 1
   bonus_pool: 40
+  bonus_required_for_jackpot: false
   draw_file: data/drawings/Romania-Superloto-5 din-401995_2009.Txt
 - id: ru/5-36-midday
   name: Russia 5 36-Midday
@@ -1649,6 +1695,7 @@
   board_cols: 10
   bonus_count: 1
   bonus_pool: 49
+  bonus_required_for_jackpot: false
   draw_file: data/drawings/SingaporeTotoSG645.Txt
 - id: si/euro-jackpot
   name: Slovenia Euro Jackpot
@@ -1689,6 +1736,7 @@
   board_cols: 10
   bonus_count: 1
   bonus_pool: 52
+  bonus_required_for_jackpot: false
   draw_file: data/drawings/SouthAfricaNationalLotterySA649.Txt
 - id: za/lotto-plus-1
   name: South Africa Lotto Plus 1
@@ -1703,6 +1751,7 @@
   board_cols: 10
   bonus_count: 1
   bonus_pool: 52
+  bonus_required_for_jackpot: false
   draw_file: data/drawings/SouthAfricaLottoPlusSA649P.Txt
 - id: za/lotto-plus-2
   name: South Africa Lotto Plus 2
@@ -1717,6 +1766,7 @@
   board_cols: 10
   bonus_count: 1
   bonus_pool: 52
+  bonus_required_for_jackpot: false
   draw_file: data/drawings/SouthAfricaLottoPlus2SA6522.Txt
 - id: za/powerball
   name: South Africa PowerBall
@@ -1759,6 +1809,7 @@
   board_cols: 10
   bonus_count: 1
   bonus_pool: 49
+  bonus_required_for_jackpot: false
   draw_file: data/drawings/Spain649SP649.Txt
 - id: se/lotto-1
   name: Sweden Lotto 1
@@ -1773,6 +1824,7 @@
   board_cols: 5
   bonus_count: 1
   bonus_pool: 35
+  bonus_required_for_jackpot: false
   draw_file: data/drawings/SwedenLotto1.Txt
 - id: se/lotto-2
   name: Sweden Lotto 2
@@ -1787,6 +1839,7 @@
   board_cols: 5
   bonus_count: 1
   bonus_pool: 35
+  bonus_required_for_jackpot: false
   draw_file: data/drawings/SwedenLotto2.Txt
 - id: se/viking-lotto
   name: Sweden Viking Lotto
@@ -1801,6 +1854,7 @@
   board_cols: 10
   bonus_count: 1
   bonus_pool: 48
+  bonus_required_for_jackpot: false
   draw_file: data/drawings/VikingLotto.Txt
 - id: ch/euro-millions
   name: Switzerland Euro Millions
@@ -1855,6 +1909,7 @@
   board_cols: 10
   bonus_count: 1
   bonus_pool: 49
+  bonus_required_for_jackpot: false
   draw_file: data/drawings/TaiwanBigLottoTW649.Txt
 - id: tw/lotto
   name: Taiwan Lotto
@@ -1911,6 +1966,7 @@
   board_cols: 10
   bonus_count: 1
   bonus_pool: 90
+  bonus_required_for_jackpot: false
   draw_file: data/drawings/TurkishSayisalLotoTR690.Txt
 - id: tr/turkish-super-lotto
   name: Turkish Super Lotto
@@ -1965,6 +2021,7 @@
   board_cols: 10
   bonus_count: 1
   bonus_pool: 59
+  bonus_required_for_jackpot: false
   draw_file: data/drawings/BritishNationalLotteryUK649.Txt
 - id: uy/kini
   name: Uruguay Kini
@@ -2345,6 +2402,7 @@
   board_cols: 10
   bonus_count: 1
   bonus_pool: 39
+  bonus_required_for_jackpot: false
   draw_file: data/drawings/MarylandBonusMatch5MD539.Txt
 - id: us/maryland-multi-match
   name: Maryland Multi-Match
@@ -2593,6 +2651,7 @@
   board_cols: 10
   bonus_count: 1
   bonus_pool: 59
+  bonus_required_for_jackpot: false
   draw_file: data/drawings/NewYorkLottoNY659.Txt
 - id: us/new-york-take-5
   name: New York Take 5
@@ -2741,6 +2800,7 @@
   board_cols: 5
   bonus_count: 1
   bonus_pool: 35
+  bonus_required_for_jackpot: false
   draw_file: data/drawings/RhodeIslandWildMoneyRI535.Txt
 - id: us/south-carolina-palmetto-cash-5
   name: South Carolina Palmetto Cash 5
@@ -2845,6 +2905,7 @@
   board_cols: 10
   bonus_count: 1
   bonus_pool: 40
+  bonus_required_for_jackpot: false
   draw_file: data/drawings/VirginiaBankaMillionVA640.Txt
 - id: us/virginia-cash-5
   name: Virginia Cash 5

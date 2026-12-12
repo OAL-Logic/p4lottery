@@ -30,6 +30,8 @@ def kelly_cmd(
     subspace: str = typer.Option("anti-popular", "--subspace", "-s", help="subspace type: 'anti-popular', 'uniform', 'popular'."),
     export_md: Optional[str] = typer.Option(None, "--export-md", help="Path to export markdown summary."),
     ticket_cost: Optional[float] = typer.Option(None, "--ticket-cost", "-c", help="Override single-ticket cost (defaults to official game price)."),
+    estimated_bets: float = typer.Option(30_000_000.0, "--estimated-bets", help="Estimated total bets in the draw for co-winner dilution (0 disables dilution)."),
+    secondary_jackpot: Optional[float] = typer.Option(None, "--secondary-jackpot", help="Estimated secondary-draw jackpot for multi-draw games (e.g. Dupla Sena Draw 2)."),
 ) -> None:
     """Calculate mathematically safe, ruin-free bet allocation using Fractional Kelly Criterion."""
     try:
@@ -40,15 +42,17 @@ def kelly_cmd(
             fraction=fraction,
             subspace=subspace,
             custom_ticket_cost=ticket_cost,
+            estimated_bets=estimated_bets,
+            secondary_jackpot=secondary_jackpot,
         )
     except UnknownGameError as exc:
         report_unknown_game(exc)
     except ValueError as exc:
-        console.print(f"[red]Invalid parameter: {exc}[/red]")
+        console.print(f"Invalid parameter: {exc}", style="red", markup=False)
         raise typer.Exit(2)
 
     report_str = format_kelly_report(res)
-    console.print(report_str)
+    console.print(report_str, soft_wrap=True)
 
     if export_md:
         from pathlib import Path

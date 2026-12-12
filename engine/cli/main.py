@@ -1310,10 +1310,22 @@ def kelly_cmd(
     subspace: Annotated[str, typer.Option("--subspace", "-s", help="Subspace type: anti-popular | uniform | popular")] = "anti-popular",
     export_md: Annotated[Optional[str], typer.Option("--export-md", help="Export markdown report path")] = None,
     ticket_cost: Annotated[Optional[float], typer.Option("--ticket-cost", "-c", help="Override single-ticket cost (defaults to official game price)")] = None,
+    estimated_bets: Annotated[float, typer.Option("--estimated-bets", help="Estimated total bets in the draw for co-winner dilution (0 disables dilution)")] = 30_000_000.0,
+    secondary_jackpot: Annotated[Optional[float], typer.Option("--secondary-jackpot", help="Estimated secondary-draw jackpot for multi-draw games (e.g. Dupla Sena Draw 2)")] = None,
 ) -> None:
     """🏛️ Calculate optimal, ruin-free bet allocation using Fractional Kelly Criterion (Track R)."""
     from engine.cli.commands.kelly import kelly_cmd as impl
-    return impl(lottery, jackpot, bankroll, fraction, subspace, export_md, ticket_cost)
+    return impl(
+        lottery,
+        jackpot,
+        bankroll,
+        fraction,
+        subspace,
+        export_md,
+        ticket_cost,
+        estimated_bets,
+        secondary_jackpot,
+    )
 
 @app.command(name="multi-ticket", rich_help_panel=PANEL_BETTING)
 def multi_ticket(
