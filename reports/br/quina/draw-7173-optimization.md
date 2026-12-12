@@ -42,12 +42,12 @@ Avaliamos as estratégias em modo de simulação cega (out-of-sample) para medir
 
 | Rank | Estratégia | Parâmetros | Filtros Ativos | Média Hits | Precisão Ponderada | Lucro Simulado | ROI % |
 |:---:|---|---|---|:---:|:---:|:---:|:---:|
-| 1 | **weighted** | `w_frequency=0.5, w_gap=1.0, w_position=0.5` | `Nenhum` | 0.425 | 0.100 | R$ -113.00 | 5.8% |
-| 2 | **weighted** | `w_frequency=0.5, w_gap=1.0, w_position=0.5` | `structural_odd_count` | 0.450 | 0.100 | R$ -113.00 | 5.8% |
-| 3 | **weighted** | `w_frequency=0.5, w_gap=1.0, w_position=0.5` | `structural_even_count` | 0.425 | 0.100 | R$ -113.00 | 5.8% |
-| 4 | **weighted** | `w_frequency=0.5, w_gap=1.0, w_position=0.5` | `structural_odd_count, structural_even_count` | 0.425 | 0.100 | R$ -113.00 | 5.8% |
-| 5 | **synapse** | `stat_weight=1.0, chaos_weight=0.5` | `Nenhum` | 0.375 | 0.100 | R$ -113.00 | 5.8% |
-| 6 | **synapse** | `stat_weight=1.0, chaos_weight=0.5` | `structural_even_count` | 0.375 | 0.100 | R$ -113.00 | 5.8% |
+| 1 | **weighted** | `w_frequency=1.0, w_gap=0.5, w_position=0.2` | `structural_odd_count, structural_even_count` | 0.400 | 0.100 | R$ -113.00 | 5.8% |
+| 2 | **weighted** | `w_frequency=0.5, w_gap=1.0, w_position=0.5` | `Nenhum` | 0.425 | 0.100 | R$ -113.00 | 5.8% |
+| 3 | **weighted** | `w_frequency=0.5, w_gap=1.0, w_position=0.5` | `structural_odd_count` | 0.425 | 0.100 | R$ -113.00 | 5.8% |
+| 4 | **weighted** | `w_frequency=0.5, w_gap=1.0, w_position=0.5` | `structural_even_count` | 0.425 | 0.100 | R$ -113.00 | 5.8% |
+| 5 | **weighted** | `w_frequency=0.5, w_gap=1.0, w_position=0.5` | `structural_odd_count, structural_even_count` | 0.425 | 0.100 | R$ -113.00 | 5.8% |
+| 6 | **weighted** | `w_frequency=1.0, w_gap=0.5, w_position=0.2` | `Nenhum` | 0.350 | 0.050 | R$ -116.50 | 2.9% |
 
 ---
 
@@ -55,29 +55,29 @@ Avaliamos as estratégias em modo de simulação cega (out-of-sample) para medir
 
 Geramos os bilhetes de maior afinidade matemática combinando as melhores configurações identificadas no leaderboard de backtest.
 
-### Bilhete 01 ➔ ` 02 04 05 79 80 `
+### Bilhete 01 ➔ ` 04 05 26 73 78 `
 - **Origem**: Configuração Rank #1 (weighted)
-- **Filtros Aplicados**: `[]`
+- **Filtros Aplicados**: `['structural_odd_count', 'structural_even_count']`
 
-### Bilhete 02 ➔ ` 01 04 05 78 80 `
+### Bilhete 02 ➔ ` 02 21 56 77 80 `
 - **Origem**: Configuração Rank #1 (weighted)
-- **Filtros Aplicados**: `[]`
+- **Filtros Aplicados**: `['structural_odd_count', 'structural_even_count']`
 
 ### Bilhete 03 ➔ ` 02 04 05 79 80 `
 - **Origem**: Configuração Rank #2 (weighted)
-- **Filtros Aplicados**: `['structural_odd_count']`
+- **Filtros Aplicados**: `[]`
 
-### Bilhete 04 ➔ ` 01 02 05 16 77 `
+### Bilhete 04 ➔ ` 02 04 05 78 80 `
 - **Origem**: Configuração Rank #2 (weighted)
-- **Filtros Aplicados**: `['structural_odd_count']`
+- **Filtros Aplicados**: `[]`
 
 ### Bilhete 05 ➔ ` 02 04 05 79 80 `
 - **Origem**: Configuração Rank #3 (weighted)
-- **Filtros Aplicados**: `['structural_even_count']`
+- **Filtros Aplicados**: `['structural_odd_count']`
 
-### Bilhete 06 ➔ ` 01 04 77 79 80 `
+### Bilhete 06 ➔ ` 01 02 08 77 79 `
 - **Origem**: Configuração Rank #3 (weighted)
-- **Filtros Aplicados**: `['structural_even_count']`
+- **Filtros Aplicados**: `['structural_odd_count']`
 
 
 ---
