@@ -108,6 +108,29 @@ KNOWN_MINIMAL_COVERS: Dict[Tuple[int, int, int], List[List[int]]] = {
         [1, 3, 4, 5, 6, 7],
         [2, 3, 4, 5, 6, 8],
     ],
+    (10, 6, 4): [
+        [0, 1, 2, 3, 4, 5],
+        [0, 1, 2, 3, 6, 7],
+        [0, 1, 2, 4, 7, 9],
+        [0, 1, 2, 5, 8, 9],
+        [0, 1, 3, 4, 6, 9],
+        [0, 1, 3, 4, 7, 8],
+        [0, 1, 5, 6, 7, 8],
+        [0, 2, 3, 5, 6, 8],
+        [0, 2, 3, 5, 7, 9],
+        [0, 2, 4, 5, 6, 9],
+        [0, 2, 4, 5, 7, 8],
+        [0, 3, 4, 5, 8, 9],
+        [0, 4, 6, 7, 8, 9],
+        [1, 2, 3, 4, 8, 9],
+        [1, 2, 3, 5, 6, 9],
+        [1, 2, 4, 5, 6, 7],
+        [1, 2, 6, 7, 8, 9],
+        [1, 3, 4, 5, 6, 8],
+        [1, 3, 4, 5, 7, 9],
+        [2, 3, 4, 6, 7, 8],
+        [3, 5, 6, 7, 8, 9],
+    ],
     (16, 15, 14): [
         [i for i in range(16) if i != drop] for drop in range(16)
     ],
@@ -217,18 +240,22 @@ class WheelEngine:
             c for c in candidate_combinations
             if self.filter_ticket_symmetry(c, last_draw=last_draw)
         ]
-        candidate_pool = filtered_candidates if filtered_candidates else candidate_combinations
 
-        candidate_t_sets: List[Tuple[List[int], Set[int], float]] = []
-        for cand in candidate_pool:
-            cand_list = sorted(list(cand))
-            t_subs = itertools.combinations(cand_list, t)
-            idx_set = {subset_to_idx[sub] for sub in t_subs if sub in subset_to_idx}
-            mean_score = sum(scores.get(num, 0.5) for num in cand_list) / max(1, len(cand_list))
-            candidate_t_sets.append((cand_list, idx_set, mean_score))
+        def _build_t_sets(cands: List[Tuple[int, ...]]) -> List[Tuple[List[int], Set[int], float]]:
+            built: List[Tuple[List[int], Set[int], float]] = []
+            for cand in cands:
+                cand_list = sorted(list(cand))
+                t_subs = itertools.combinations(cand_list, t)
+                idx_set = {subset_to_idx[sub] for sub in t_subs if sub in subset_to_idx}
+                mean_score = sum(scores.get(num, 0.5) for num in cand_list) / max(1, len(cand_list))
+                built.append((cand_list, idx_set, mean_score))
+            built.sort(key=lambda x: x[2], reverse=True)
+            return built
 
-        candidate_t_sets.sort(key=lambda x: x[2], reverse=True)
+        used_symmetry_filter = bool(filtered_candidates) and len(filtered_candidates) < len(candidate_combinations)
+        candidate_t_sets = _build_t_sets(filtered_candidates if filtered_candidates else candidate_combinations)
         selected_tickets: List[List[int]] = []
+        selected_set: Set[Tuple[int, ...]] = set()
 
         while len(selected_tickets) < max_tickets and uncovered:
             best_cand: Optional[List[int]] = None
@@ -237,6 +264,8 @@ class WheelEngine:
             best_covered_subsets: Set[int] = set()
 
             for cand_list, idx_set, mean_score in candidate_t_sets:
+                if tuple(cand_list) in selected_set:
+                    continue
                 overlap = idx_set.intersection(uncovered)
                 gain = len(overlap)
                 if gain > best_gain or (gain == best_gain and mean_score > best_score):
@@ -246,15 +275,24 @@ class WheelEngine:
                     best_covered_subsets = overlap
 
             if best_gain <= 0:
+                if used_symmetry_filter:
+                    # Symmetry bounds (computed over full game range) starved coverage on a
+                    # skewed/anti-popular sub-pool; relax to full candidate pool for remaining subsets.
+                    used_symmetry_filter = False
+                    candidate_t_sets = _build_t_sets(candidate_combinations)
+                    continue
                 for cand_list, _, _ in candidate_t_sets:
-                    if cand_list not in selected_tickets:
+                    key = tuple(cand_list)
+                    if key not in selected_set:
                         selected_tickets.append(cand_list)
+                        selected_set.add(key)
                         if len(selected_tickets) >= max_tickets:
                             break
                 break
 
             if best_cand is not None:
                 selected_tickets.append(best_cand)
+                selected_set.add(tuple(best_cand))
                 uncovered.difference_update(best_covered_subsets)
 
         covered_count = total_subsets - len(uncovered)

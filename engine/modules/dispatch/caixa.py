@@ -20,6 +20,7 @@ import sys
 import os
 import re
 import json
+import math
 import time
 import argparse
 import unicodedata
@@ -691,7 +692,14 @@ def selecionar_time_do_coracao(page, nome: Optional[str], delay_click: float = 0
         escudo.click(timeout=2000)
         time.sleep(delay_click)
     except Exception as e:
-        return f"clique no Time do Coração {texto} falhou: {e}"
+        # O carrossel horizontal da Timemania pode manter o <li> filtrado fora da viewport
+        # entre bilhetes sucessivos na mesma rota SPA; aciona o ng-click diretamente e ainda
+        # exige a classe `active` abaixo para confirmar a seleção.
+        try:
+            escudo.evaluate("el => el.click()")
+            time.sleep(delay_click)
+        except Exception:
+            return f"clique no Time do Coração {texto} falhou: {e}"
     for _ in range(5):
         if "active" in (escudo.get_attribute("class") or "").split():
             print(f"    ✓ Time do Coração '{texto}' selecionado.")
@@ -1100,12 +1108,35 @@ def executar_automacao(pacote_jogos: List[Dict[str, Any]], user_data_dir: str = 
         except Exception:
             pass
 
+# Mínimo de dezenas para modalidades com aposta múltipla combinatória C(n, k_min) × preço simples.
+DEZENAS_MINIMAS_MULTIPLA: Dict[str, int] = {
+    "mega-sena": 6,
+    "mega-da-virada": 6,
+    "mega-sena-especial": 6,
+    "lotofacil": 15,
+    "lotofacil-da-independencia": 15,
+    "lotofacil-especial": 15,
+    "quina": 5,
+    "quina-de-sao-joao": 5,
+    "quina-especial": 5,
+    "dupla-sena": 6,
+    "dupla-de-pascoa": 6,
+    "dupla-sena-especial": 6,
+    "dia-de-sorte": 7,
+    "mais-milionaria": 6,
+}
+
 def custo_jogo(modalidade: str, jogo: Sequence[Any], teimosinha: int = 1) -> float:
-    """Preço de um bilhete. Loteca: por combinações (levanta ValueError se o bilhete for inválido)."""
+    """Preço de um bilhete. Suporta apostas múltiplas C(n, k_min) e Loteca por combinações."""
     mod = modalidade.lower().replace("_", "-")
     if mod == "loteca":
         return custo_loteca(normalizar_palpites_loteca(jogo))
-    return CUSTOS_UNITARIOS.get(mod, 0.0) * teimosinha
+    unit = CUSTOS_UNITARIOS.get(mod, 0.0)
+    k_min = DEZENAS_MINIMAS_MULTIPLA.get(mod)
+    if k_min is not None and len(jogo) > k_min:
+        combos = math.comb(len(jogo), k_min)
+        return round(unit * combos * teimosinha, 2)
+    return round(unit * teimosinha, 2)
 
 
 def aplicar_teto_orcamento(pacote: List[Dict[str, Any]], max_budget: float) -> List[Dict[str, Any]]:

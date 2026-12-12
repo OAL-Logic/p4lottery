@@ -50,6 +50,8 @@ class _Loc:
     def click(self, **_):
         p = self.page
         if self.kind == "img":
+            if p.outside_viewport:
+                raise RuntimeError("element is outside of the viewport")
             if not p.dead_team_click:
                 p.team = self._club()
         elif self.kind == "number":
@@ -58,6 +60,11 @@ class _Loc:
             p.cart.append((sorted(p.numbers), p.team))
         elif self.kind == "limpar":
             p.numbers, p.team = [], None
+
+    def evaluate(self, _script, **_):
+        p = self.page
+        if self.kind == "img" and not p.dead_team_click:
+            p.team = self._club()
 
 
 class FakeTimemaniaPage:
@@ -69,6 +76,7 @@ class FakeTimemaniaPage:
         self.cart: list = []
         self.urls: list = []
         self.dead_team_click = False
+        self.outside_viewport = False
 
     def goto(self, url, **_):
         self.urls.append(url)
@@ -128,6 +136,13 @@ def test_team_click_not_registered_skips_ticket():
     pulados = cd.preencher_modalidade(page, "timemania", [TICKET], time_do_coracao="SAO PAULO/SP")
     assert page.cart == []
     assert len(pulados) == 1
+
+
+def test_team_click_outside_viewport_uses_js_fallback():
+    page = FakeTimemaniaPage()
+    page.outside_viewport = True
+    assert cd.preencher_modalidade(page, "timemania", [TICKET], time_do_coracao="VASCO DA GAMA/RJ") == []
+    assert page.cart == [(TICKET, "VASCO DA GAMA/RJ")]
 
 
 def test_price_and_router():

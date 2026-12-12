@@ -19,6 +19,7 @@ from engine.cli.main import app
 from engine.modules.kelly_bankroll import (
     KellyResult,
     _display_width,
+    compute_expected_prize_share,
     compute_fractional_kelly,
     compute_solo_equity_factor,
     format_kelly_report,
@@ -82,12 +83,14 @@ def test_positive_ev_kelly_allocation():
         assert res.currency == "BRL"
         assert res.draws_per_event == 1
         assert res.expected_value > 0
+        assert 0.0 < res.expected_prize_share <= 1.0
         assert "FAVORABLE" in res.verdict
-        assert res.recommended_tickets == 16     # floor(100 / 6.0)
-        assert res.recommended_capital == 96.0   # 16 * 6.0
+        assert res.recommended_tickets == 13     # floor(2000 * 0.05 * (ev/6) / 6)
+        assert res.recommended_capital == 78.0   # 13 * 6.0
         report = format_kelly_report(res)
         assert "1 in 50,063,860" in report
         assert "R$ 6.00" in report
+        assert "Fração Esperada Prêmio" in report
 
 
 def test_negative_ev_kelly_allocation():
@@ -154,7 +157,7 @@ def test_dupla_sena_weighted_multi_draw_default_and_secondary():
     )
 
     p_single = 1.0 / 15_890_700
-    solo_mult = compute_solo_equity_factor(subspace="anti-popular", p_win=p_single)
+    exp_share = compute_expected_prize_share(subspace="anti-popular", p_win=p_single)
 
     # Default: conservative Draw-1-only EV
     res = compute_fractional_kelly(
@@ -169,14 +172,14 @@ def test_dupla_sena_weighted_multi_draw_default_and_secondary():
     assert res.draws_per_event == 2
     assert res.weighted_multi_draw is True
     assert res.secondary_jackpot is None
-    assert res.expected_value == pytest.approx(p_single * solo_mult * 40_000_000.0 - 3.0, rel=1e-12)
+    assert res.expected_value == pytest.approx(p_single * exp_share * 40_000_000.0 - 3.0, rel=1e-12)
     report = format_kelly_report(res)
     _assert_aligned_box(report)
     assert "1 in 15,890,700 (1º sorteio)" in report
     assert "Prêmio 2º Sorteio" not in report
     assert "R$ 3.00" in report
 
-    # With explicit secondary_jackpot: adds exact linear EV p_single * solo_mult * J2
+    # With explicit secondary_jackpot: adds exact linear EV p_single * exp_share * J2
     res_sec = compute_fractional_kelly(
         lottery="br/dupla-sena",
         jackpot=40_000_000.0,
@@ -187,10 +190,10 @@ def test_dupla_sena_weighted_multi_draw_default_and_secondary():
     assert res_sec.secondary_jackpot == 3_000_000.0
     assert res_sec.weighted_multi_draw is True
     assert res_sec.expected_value == pytest.approx(
-        p_single * solo_mult * (40_000_000.0 + 3_000_000.0) - 3.0, rel=1e-12
+        p_single * exp_share * (40_000_000.0 + 3_000_000.0) - 3.0, rel=1e-12
     )
     assert res_sec.expected_value - res.expected_value == pytest.approx(
-        p_single * solo_mult * 3_000_000.0, rel=1e-12
+        p_single * exp_share * 3_000_000.0, rel=1e-12
     )
     report_sec = format_kelly_report(res_sec)
     _assert_aligned_box(report_sec)
@@ -543,7 +546,7 @@ def test_kelly_cli_command(tmp_path):
     assert "BR/MEGA-SENA" in result.output
     assert "R$ 6.00" in result.output
     assert "1 in 50,063,860" in result.output
-    assert "16 apostas" in result.output
+    assert "13 apostas" in result.output
     assert export_file.is_file()
     assert "FRACTIONAL KELLY" in export_file.read_text(encoding="utf-8")
 
@@ -675,6 +678,7 @@ def test_kelly_input_validation_and_estimated_bets():
         estimated_bets=0.0,
     )
     assert no_dilution.estimated_bets == 0.0
+    assert no_dilution.expected_prize_share == pytest.approx(1.0)
     assert no_dilution.solo_equity_multiplier == pytest.approx(1.0)
 
     zero_bankroll = compute_fractional_kelly(
@@ -762,6 +766,42 @@ def test_kelly_cli_validation_and_estimated_bets():
         res = runner.invoke(app, args)
         assert res.exit_code == 2, f"Expected exit 2 for {args}, got {res.exit_code}: {res.output}"
         assert "Invalid parameter" in res.output
+
+
+def test_expected_prize_share_dilution_never_exceeds_jackpot():
+    """Poisson co-winner share E[1/(1+K)] stays in (0, 1] and strictly decreases as volume grows."""
+    for slug, jackpot in (
+        ("br/mega-sena", 1_000_000_000.0),
+        ("br/lotofacil", 200_000_000.0),
+        ("us/powerball", 1_200_000_000.0),
+    ):
+        for subspace in ("anti-popular", "uniform", "popular"):
+            low = compute_fractional_kelly(
+                lottery=slug, jackpot=jackpot, bankroll=1000.0,
+                subspace=subspace, estimated_bets=1_000_000.0,
+            )
+            high = compute_fractional_kelly(
+                lottery=slug, jackpot=jackpot, bankroll=1000.0,
+                subspace=subspace, estimated_bets=500_000_000.0,
+            )
+            assert 0.0 < high.expected_prize_share < low.expected_prize_share <= 1.0
+            assert high.expected_value < low.expected_value
+            assert high.expected_value <= high.probability * jackpot - high.ticket_cost + 1e-9
+
+        anti = compute_fractional_kelly(
+            lottery=slug, jackpot=jackpot, bankroll=1000.0,
+            subspace="anti-popular", estimated_bets=500_000_000.0,
+        )
+        unif = compute_fractional_kelly(
+            lottery=slug, jackpot=jackpot, bankroll=1000.0,
+            subspace="uniform", estimated_bets=500_000_000.0,
+        )
+        pop = compute_fractional_kelly(
+            lottery=slug, jackpot=jackpot, bankroll=1000.0,
+            subspace="popular", estimated_bets=500_000_000.0,
+        )
+        assert anti.expected_prize_share > unif.expected_prize_share > pop.expected_prize_share
+        assert anti.expected_value > unif.expected_value > pop.expected_value
 
 
 def test_watch_cli_command_once():

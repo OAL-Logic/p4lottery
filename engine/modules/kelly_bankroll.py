@@ -87,6 +87,7 @@ class KellyResult:
     estimated_bets: float = 30_000_000.0
     secondary_jackpot: Optional[float] = None
     weighted_multi_draw: bool = False
+    expected_prize_share: float = 1.0
 
 
 def _resolve_ticket_cost(
@@ -114,15 +115,25 @@ def _resolve_ticket_cost(
     raise ValueError(f"Could not resolve a positive ticket cost for '{canonical_id}'.")
 
 
-def compute_solo_equity_factor(
+def _subspace_collision_scale(subspace_norm: str) -> float:
+    if subspace_norm == "anti-popular":
+        # Anti-popular tickets exhibit 60-80% lower collision rate
+        return 0.35
+    if subspace_norm == "popular":
+        # Birthday/arithmetic sequences exhibit heavy clustering
+        return 2.5
+    return 1.0
+
+
+def compute_expected_prize_share(
     subspace: str = "anti-popular",
     estimated_bets: float = 30_000_000.0,
     p_win: float = 1.0 / 50_063_860.0,
 ) -> float:
     """
-    Computes expected solo prize share factor based on Poisson co-winner modeling.
-    For anti-popular subspace, human calendar clustering is minimized,
-    yielding significantly higher solo equity than birthday-clustered tickets.
+    Computes exact expected jackpot fraction E[1 / (1 + K)] = (1 - e^-lambda_adj) / lambda_adj
+    where K ~ Poisson(lambda_adj) is the number of co-winners on the same ticket.
+    Always lies in (0, 1] and strictly decreases as estimated_bets increases.
     """
     subspace_norm = _validate_subspace(subspace)
     if not _is_real_number(estimated_bets) or estimated_bets < 0:
@@ -134,20 +145,32 @@ def compute_solo_equity_factor(
     if lam <= 0:
         return 1.0
 
-    if subspace_norm == "anti-popular":
-        # Anti-popular tickets exhibit 60-80% lower collision rate
-        adj_lam = lam * 0.35
-    elif subspace_norm == "popular":
-        # Birthday/arithmetic sequences exhibit heavy clustering
-        adj_lam = lam * 2.5
-    else:
-        adj_lam = lam
+    adj_lam = lam * _subspace_collision_scale(subspace_norm)
+    return min(1.0, -math.expm1(-adj_lam) / adj_lam)
 
-    # E[1 / (1 + K)] where K ~ Poisson(lambda) is (1 - e^-lambda) / lambda
-    # Prize multiplier relative to average co-winners
-    avg_share = -math.expm1(-adj_lam) / adj_lam
-    base_share = -math.expm1(-lam) / lam
-    return max(0.5, min(5.0, avg_share / max(1e-6, base_share)))
+
+def compute_solo_equity_factor(
+    subspace: str = "anti-popular",
+    estimated_bets: float = 30_000_000.0,
+    p_win: float = 1.0 / 50_063_860.0,
+) -> float:
+    """
+    Computes relative solo-equity advantage of a subspace vs. uniform selection:
+    E[share | subspace] / E[share | uniform].
+    Diagnostic multiplier (not applied directly to jackpot above 100%).
+    """
+    subspace_norm = _validate_subspace(subspace)
+    avg_share = compute_expected_prize_share(
+        subspace=subspace_norm,
+        estimated_bets=estimated_bets,
+        p_win=p_win,
+    )
+    base_share = compute_expected_prize_share(
+        subspace="uniform",
+        estimated_bets=estimated_bets,
+        p_win=p_win,
+    )
+    return max(0.5, min(5.0, avg_share / max(1e-12, base_share)))
 
 
 def compute_fractional_kelly(
@@ -228,7 +251,12 @@ def compute_fractional_kelly(
     else:
         p = rules.top_prize_probability()
 
-    # Solo equity adjustment
+    # Co-winner dilution: true expected jackpot fraction E[1/(1+K)] <= 1.0
+    expected_share = compute_expected_prize_share(
+        subspace=subspace_norm,
+        estimated_bets=float(estimated_bets),
+        p_win=p,
+    )
     solo_mult = compute_solo_equity_factor(
         subspace=subspace_norm,
         estimated_bets=float(estimated_bets),
@@ -246,9 +274,9 @@ def compute_fractional_kelly(
             if any(not _is_real_number(w) or w < 0 for w in rules_weights):
                 raise ValueError("draw_payout_weights must contain non-negative finite numbers.")
             draw_prizes = [float(jackpot) * float(w) for w in rules_weights]
-        combined_eff = sum(prize * solo_mult for prize in draw_prizes)
+        combined_eff = sum(prize * expected_share for prize in draw_prizes)
     else:
-        combined_eff = float(jackpot) * solo_mult
+        combined_eff = float(jackpot) * expected_share
 
     # Net odds b = (Effective Payout - Cost) / Cost
     b = max(0.0, (combined_eff - ticket_cost) / ticket_cost)
@@ -299,6 +327,7 @@ def compute_fractional_kelly(
         estimated_bets=float(estimated_bets),
         secondary_jackpot=float(secondary_jackpot) if secondary_jackpot is not None else None,
         weighted_multi_draw=weighted_multi_draw,
+        expected_prize_share=round(expected_share, 6),
     )
 
 
@@ -340,6 +369,7 @@ def format_kelly_report(res: KellyResult) -> str:
         ("Banca Total", f"{sym} {res.bankroll:,.2f}"),
         ("Custo do Bilhete", f"{sym} {res.ticket_cost:,.2f}"),
         ("Probabilidade Topo", p_str),
+        ("Fração Esperada Prêmio", f"{res.expected_prize_share * 100:.1f}% (rateio Poisson)"),
         ("Solo Equity Multiplier", f"{res.solo_equity_multiplier:.2f}x (Subespaço {subspace_label})"),
         ("Valor Esperado (EV)", f"{sym} {res.expected_value:+,.2f} por bilhete"),
     ])

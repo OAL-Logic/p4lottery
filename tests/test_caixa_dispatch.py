@@ -69,3 +69,20 @@ def test_registry_rejects_unknown_game():
 
     with pytest.raises(LookupError, match="us/powerball"):
         get_dispatcher("us/powerball")
+
+
+def test_custo_jogo_multiple_bets_combinatorial_pricing():
+    assert cd.custo_jogo("mega-da-virada", [34, 37, 39, 41, 43, 46]) == 6.0
+    assert cd.custo_jogo("mega-da-virada", [34, 37, 39, 41, 43, 46, 47]) == 42.0
+    assert cd.custo_jogo("mega-da-virada", [34, 37, 39, 41, 43, 46, 47, 48]) == 168.0
+    assert cd.custo_jogo("mega-da-virada", [34, 37, 39, 41, 43, 46, 47, 48, 49]) == 504.0
+    assert cd.custo_jogo("lotofacil", list(range(1, 17))) == 56.0
+    assert cd.custo_jogo("quina", [10, 20, 30, 40, 50, 60]) == 18.0
+    # Budget cap respects combinatorial multiple cost (drops 9-num R$ 504 bet under R$ 200 cap)
+    pacote = [{"modalidade": "mega-da-virada", "especial": True, "jogos": [
+        [34, 37, 39, 41, 43, 46, 47, 48],       # R$ 168
+        [34, 37, 39, 41, 43, 46, 47, 48, 49],   # R$ 504 -> exceeds R$ 200
+    ]}]
+    capped = cd.aplicar_teto_orcamento(pacote, max_budget=200.0)
+    assert len(capped) == 1
+    assert len(capped[0]["jogos"]) == 1
