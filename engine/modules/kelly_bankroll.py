@@ -10,30 +10,16 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass
-from typing import Dict, Any, Optional
+from typing import Any, Dict, Optional
 
+from engine.adapters.registry import registry
+from engine.modules.pricing import get_lottery_pricing
+from engine.services.games import UnknownGameError, get_game_adapter
 
-# Standard combinatorial probability of winning top prize (6/60, 15/25, 5/80, 5/69+1/26)
-DEFAULT_ODDS: Dict[str, float] = {
-    "br/mega-sena": 1.0 / 50063860.0,
-    "mega-sena": 1.0 / 50063860.0,
-    "br/lotofacil": 1.0 / 3268760.0,
-    "lotofacil": 1.0 / 3268760.0,
-    "br/quina": 1.0 / 24040016.0,
-    "quina": 1.0 / 24040016.0,
-    "us/powerball": 1.0 / 292201338.0,
-    "powerball": 1.0 / 292201338.0,
-}
-
-DEFAULT_TICKET_COSTS: Dict[str, float] = {
-    "br/mega-sena": 5.0,
-    "mega-sena": 5.0,
-    "br/lotofacil": 3.0,
-    "lotofacil": 3.0,
-    "br/quina": 2.5,
-    "quina": 2.5,
-    "us/powerball": 2.0,
-    "powerball": 2.0,
+CURRENCY_SYMBOLS: Dict[str, str] = {
+    "BRL": "R$",
+    "USD": "$",
+    "EUR": "€",
 }
 
 
@@ -53,6 +39,33 @@ class KellyResult:
     recommended_tickets: int
     solo_equity_multiplier: float
     verdict: str
+    currency: str = "BRL"
+    draws_per_event: int = 1
+
+
+def _resolve_ticket_cost(
+    canonical_id: str,
+    rules: Any,
+    custom_ticket_cost: Optional[float],
+) -> float:
+    """Resolve single-ticket cost: explicit override -> pricing YAML -> DrawRules.ticket_price."""
+    if custom_ticket_cost is not None:
+        return float(custom_ticket_cost)
+
+    pricing = get_lottery_pricing(canonical_id)
+    if isinstance(pricing, dict):
+        single_bet = pricing.get("single_bet")
+        if isinstance(single_bet, dict):
+            price = single_bet.get("price")
+            if isinstance(price, (int, float)) and math.isfinite(price) and price > 0:
+                return float(price)
+
+    if rules is not None:
+        rule_price = getattr(rules, "ticket_price", 0.0)
+        if isinstance(rule_price, (int, float)) and math.isfinite(rule_price) and rule_price > 0:
+            return float(rule_price)
+
+    raise ValueError(f"Could not resolve a positive ticket cost for '{canonical_id}'.")
 
 
 def compute_solo_equity_factor(subspace: str = "anti-popular", estimated_bets: float = 30000000.0, p_win: float = 1.0 / 50063860.0) -> float:
@@ -94,9 +107,35 @@ def compute_fractional_kelly(
     Calculates constrained fractional Kelly bankroll allocation.
     Enforces safety ceiling fraction <= 0.10 to eliminate ruin risk in lottery tail regimes.
     """
-    clean_lottery = lottery.lower().strip()
-    p = custom_p if custom_p is not None else DEFAULT_ODDS.get(clean_lottery, 1.0 / 50063860.0)
-    ticket_cost = custom_ticket_cost if custom_ticket_cost is not None else DEFAULT_TICKET_COSTS.get(clean_lottery, 5.0)
+    if custom_ticket_cost is not None:
+        if not math.isfinite(custom_ticket_cost) or custom_ticket_cost <= 0:
+            raise ValueError("custom_ticket_cost must be a positive finite number.")
+    if custom_p is not None:
+        if not math.isfinite(custom_p) or custom_p <= 0.0 or custom_p > 1.0:
+            raise ValueError("custom_p must be in the interval (0, 1].")
+
+    game = registry.get_game(lottery)
+    canonical_id = game.id if game is not None else lottery.lower().strip()
+    rules = None
+
+    if game is not None:
+        try:
+            adapter = get_game_adapter(game.id)
+            rules = adapter.rules
+        except UnknownGameError:
+            if custom_p is None or custom_ticket_cost is None:
+                raise
+    elif custom_p is None or custom_ticket_cost is None:
+        adapter = get_game_adapter(lottery)
+        rules = adapter.rules
+
+    if custom_p is None and rules is None:
+        raise UnknownGameError(lottery, [g.id for g in registry.list_games(only_available=True)])
+
+    p = float(custom_p) if custom_p is not None else rules.top_prize_probability()
+    ticket_cost = _resolve_ticket_cost(canonical_id, rules, custom_ticket_cost)
+    currency = rules.currency if rules is not None else "BRL"
+    draws_per_event = 1 if custom_p is not None else (rules.draws_per_event if rules is not None else 1)
 
     # Solo equity adjustment
     solo_mult = compute_solo_equity_factor(subspace=subspace, p_win=p)
@@ -132,7 +171,7 @@ def compute_fractional_kelly(
         actual_capital = 0.0
 
     return KellyResult(
-        lottery=clean_lottery,
+        lottery=canonical_id,
         jackpot=jackpot,
         bankroll=bankroll,
         ticket_cost=ticket_cost,
@@ -146,31 +185,39 @@ def compute_fractional_kelly(
         recommended_tickets=recommended_tickets,
         solo_equity_multiplier=round(solo_mult, 3),
         verdict=verdict,
+        currency=currency,
+        draws_per_event=draws_per_event,
     )
 
 
 def format_kelly_report(res: KellyResult) -> str:
     """Renders a readable terminal ASCII box with Kelly analysis."""
-    p_str = f"1 in {int(1.0 / res.probability):,}" if res.probability > 0 else "0"
+    sym = CURRENCY_SYMBOLS.get(res.currency, res.currency)
+    if res.probability > 0:
+        p_str = f"1 in {round(1.0 / res.probability):,}"
+        if res.draws_per_event > 1:
+            p_str = f"{p_str} ({res.draws_per_event}x)"
+    else:
+        p_str = "0"
     lines = [
         "┌────────────────────────────────────────────────────────┐",
         "│       🏛️  FRACTIONAL KELLY BANKROLL ALLOCATOR          │",
         "│       Track R · Scientific Decision Theory             │",
         "├────────────────────────────────────────────────────────┤",
         f"│ Jogo Analisado       : {res.lottery.upper():<32}│",
-        f"│ Prêmio Estimado      : R$ {res.jackpot:,.2f}".ljust(57) + "│",
-        f"│ Banca Total          : R$ {res.bankroll:,.2f}".ljust(57) + "│",
-        f"│ Custo do Bilhete     : R$ {res.ticket_cost:,.2f}".ljust(57) + "│",
+        f"│ Prêmio Estimado      : {sym} {res.jackpot:,.2f}".ljust(57) + "│",
+        f"│ Banca Total          : {sym} {res.bankroll:,.2f}".ljust(57) + "│",
+        f"│ Custo do Bilhete     : {sym} {res.ticket_cost:,.2f}".ljust(57) + "│",
         f"│ Probabilidade Topo   : {p_str:<32}│",
         f"│ Solo Equity Multipler: {res.solo_equity_multiplier:.2f}x (Subespaço Anti-Popular)   │",
-        f"│ Valor Esperado (EV)  : R$ {res.expected_value:+,.2f} por bilhete".ljust(57) + "│",
+        f"│ Valor Esperado (EV)  : {sym} {res.expected_value:+,.2f} por bilhete".ljust(57) + "│",
         "├────────────────────────────────────────────────────────┤",
         f"│ Veredito EV          : {res.verdict:<32}│",
         f"│ Kelly Pleno (f*)     : {res.full_kelly_f * 100:.4f}% da banca".ljust(57) + "│",
         f"│ Trava Fracionária    : {res.fractional_multiplier * 100:.1f}% do Kelly Pleno           │",
         f"│ Fração Segura (f_safe: {res.safe_fraction * 100:.5f}% da banca".ljust(57) + "│",
         "├────────────────────────────────────────────────────────┤",
-        f"│ APORTE RECOMENDADO   : R$ {res.recommended_capital:,.2f}".ljust(57) + "│",
+        f"│ APORTE RECOMENDADO   : {sym} {res.recommended_capital:,.2f}".ljust(57) + "│",
         f"│ QUANTIDADE BILHETES  : {res.recommended_tickets:,} apostas".ljust(57) + "│",
         "└────────────────────────────────────────────────────────┘",
     ]

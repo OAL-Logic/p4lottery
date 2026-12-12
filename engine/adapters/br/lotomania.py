@@ -15,8 +15,10 @@ class LotomaniaAdapter(CaixaBaseAdapter):
     rules = DrawRules(
         name="Lotomania",
         pick_count=50,
+        draw_count=20,
         number_range=(0, 99),
         board_cols=10,
         ticket_price=3.0,
-        currency="BRL"
+        currency="BRL",
+        odds={20: 11_372_635},
     )

@@ -42,6 +42,8 @@ class DrawRules:
     
     # Multiple Bet support
     max_picks: int | None = None  # max numbers allowed in a single ticket
+    draw_count: int | None = None  # winning numbers drawn when != pick_count (e.g. Lotomania: draw 20, pick 50)
+    draws_per_event: int = 1       # independent winning draws evaluated per ticket (e.g. Dupla Sena: 2)
 
     @property
     def allowed_picks(self) -> list[int]:
@@ -68,12 +70,59 @@ class DrawRules:
         lo, hi = self.number_range
         n = hi - lo + 1
         k = self.pick_count
-        base = comb(n, k) if n >= k else 1
+        m = self.draw_count if self.draw_count is not None else k
+        bonus_factor = 1
         if self.bonus_count > 0 and self.bonus_range:
             blo, bhi = self.bonus_range
             b_pool = bhi - blo + 1
-            base *= comb(b_pool, self.bonus_count) if b_pool >= self.bonus_count else 1
-        return base
+            if b_pool >= self.bonus_count:
+                bonus_factor = comb(b_pool, self.bonus_count)
+        if m != k and 0 < m <= k <= n:
+            return max(1, round((comb(n, m) * bonus_factor) / comb(k, m)))
+        if m != k and 0 < k < m <= n:
+            return max(1, round((comb(n, k) * bonus_factor) / comb(m, k)))
+        base = comb(n, k) if n >= k else 1
+        return base * bonus_factor
+
+    def top_prize_probability(self) -> float:
+        """Return exact top-prize probability per ticket across all draws in one event."""
+        from math import comb, expm1, log1p
+
+        lo, hi = self.number_range
+        n = hi - lo + 1
+        k = self.pick_count
+        m = self.draw_count if self.draw_count is not None else k
+
+        if m != k and 0 < m <= k <= n:
+            p_single = comb(k, m) / comb(n, m)
+            if self.bonus_count > 0 and self.bonus_range:
+                blo, bhi = self.bonus_range
+                b_pool = bhi - blo + 1
+                if b_pool >= self.bonus_count:
+                    p_single /= comb(b_pool, self.bonus_count)
+        elif m != k and 0 < k < m <= n:
+            p_single = comb(m, k) / comb(n, k)
+            if self.bonus_count > 0 and self.bonus_range:
+                blo, bhi = self.bonus_range
+                b_pool = bhi - blo + 1
+                if b_pool >= self.bonus_count:
+                    p_single /= comb(b_pool, self.bonus_count)
+        elif self.odds:
+            p_single = 1.0 / self.odds[max(self.odds)]
+        else:
+            denom = comb(n, k) if n >= k else 1
+            if self.bonus_count > 0 and self.bonus_range:
+                blo, bhi = self.bonus_range
+                b_pool = bhi - blo + 1
+                if b_pool >= self.bonus_count:
+                    denom *= comb(b_pool, self.bonus_count)
+            p_single = 1.0 / denom
+
+        if self.draws_per_event > 1:
+            if p_single >= 1.0:
+                return 1.0
+            return -expm1(self.draws_per_event * log1p(-p_single))
+        return p_single
 
     @staticmethod
     def calculate_combination_odds(n: int, k: int) -> int:

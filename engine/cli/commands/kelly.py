@@ -10,10 +10,12 @@ from typing import Optional
 import typer
 from rich.console import Console
 
+from engine.cli.utils import report_unknown_game
 from engine.modules.kelly_bankroll import (
     compute_fractional_kelly,
     format_kelly_report,
 )
+from engine.services.games import UnknownGameError
 
 app = typer.Typer(help="Calculate optimal fractional Kelly bankroll allocation.")
 console = Console()
@@ -27,15 +29,23 @@ def kelly_cmd(
     fraction: float = typer.Option(0.05, "--fraction", "-f", help="Safety fractional Kelly multiplier (0.01 to 0.10)."),
     subspace: str = typer.Option("anti-popular", "--subspace", "-s", help="subspace type: 'anti-popular', 'uniform', 'popular'."),
     export_md: Optional[str] = typer.Option(None, "--export-md", help="Path to export markdown summary."),
+    ticket_cost: Optional[float] = typer.Option(None, "--ticket-cost", "-c", help="Override single-ticket cost (defaults to official game price)."),
 ) -> None:
     """Calculate mathematically safe, ruin-free bet allocation using Fractional Kelly Criterion."""
-    res = compute_fractional_kelly(
-        lottery=lottery,
-        jackpot=jackpot,
-        bankroll=bankroll,
-        fraction=fraction,
-        subspace=subspace,
-    )
+    try:
+        res = compute_fractional_kelly(
+            lottery=lottery,
+            jackpot=jackpot,
+            bankroll=bankroll,
+            fraction=fraction,
+            subspace=subspace,
+            custom_ticket_cost=ticket_cost,
+        )
+    except UnknownGameError as exc:
+        report_unknown_game(exc)
+    except ValueError as exc:
+        console.print(f"[red]Invalid parameter: {exc}[/red]")
+        raise typer.Exit(2)
 
     report_str = format_kelly_report(res)
     console.print(report_str)

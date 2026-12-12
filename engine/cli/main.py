@@ -1309,10 +1309,11 @@ def kelly_cmd(
     fraction: Annotated[float, typer.Option("--fraction", "-f", help="Safety fractional Kelly multiplier (0.01 to 0.10)")] = 0.05,
     subspace: Annotated[str, typer.Option("--subspace", "-s", help="Subspace type: anti-popular | uniform | popular")] = "anti-popular",
     export_md: Annotated[Optional[str], typer.Option("--export-md", help="Export markdown report path")] = None,
+    ticket_cost: Annotated[Optional[float], typer.Option("--ticket-cost", "-c", help="Override single-ticket cost (defaults to official game price)")] = None,
 ) -> None:
     """🏛️ Calculate optimal, ruin-free bet allocation using Fractional Kelly Criterion (Track R)."""
     from engine.cli.commands.kelly import kelly_cmd as impl
-    return impl(lottery, jackpot, bankroll, fraction, subspace, export_md)
+    return impl(lottery, jackpot, bankroll, fraction, subspace, export_md, ticket_cost)
 
 @app.command(name="multi-ticket", rich_help_panel=PANEL_BETTING)
 def multi_ticket(
