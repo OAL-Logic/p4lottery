@@ -17,6 +17,8 @@ class LotomaniaAdapter(CaixaBaseAdapter):
         pick_count=50,
         draw_count=20,
         number_range=(0, 99),
+        prize_tiers=[15, 16, 17, 18, 19, 20],
+        exact_zero_tier=True,
         board_cols=10,
         ticket_price=3.0,
         currency="BRL",

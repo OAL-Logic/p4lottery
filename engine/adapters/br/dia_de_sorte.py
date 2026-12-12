@@ -19,6 +19,7 @@ class DiaDeSorteAdapter(CaixaBaseAdapter):
         bonus_count=1,
         bonus_range=(1, 12),
         bonus_required_for_jackpot=False,
+        prize_tiers=[4, 5, 6, 7],
         board_cols=7,
         ticket_price=2.5,
         currency="BRL",

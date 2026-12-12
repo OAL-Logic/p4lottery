@@ -16,6 +16,7 @@ class DuplaSenaAdapter(CaixaBaseAdapter):
         name="Dupla Sena",
         pick_count=6,
         number_range=(1, 50),
+        prize_tiers=[3, 4, 5, 6],
         draws_per_event=2,
         draw_payout_weights=(1.0, 0.0),
         board_cols=10,

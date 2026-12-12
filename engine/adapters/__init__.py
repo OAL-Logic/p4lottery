@@ -46,6 +46,7 @@ class DrawRules:
     draws_per_event: int = 1       # independent winning draws evaluated per ticket (e.g. Dupla Sena: 2)
     bonus_required_for_jackpot: bool = True
     draw_payout_weights: tuple[float, ...] | None = None
+    exact_zero_tier: bool = False  # True when 0-hit exact match is an official prize tier (e.g. Lotomania)
 
     @property
     def allowed_picks(self) -> list[int]:
@@ -121,6 +122,55 @@ class DrawRules:
                 return 1.0
             return -expm1(self.draws_per_event * log1p(-p_single))
         return p_single
+
+    def tier_probability(self, hits: int, is_top_tier: bool | None = None) -> float:
+        """Return exact single-draw hypergeometric probability for `hits` main matches.
+
+        Applies the bonus-ball multiplier on the top tier only when
+        `bonus_required_for_jackpot` is True and a valid bonus pool exists.
+        """
+        from math import comb
+
+        lo, hi = self.number_range
+        pool_size = hi - lo + 1
+        pick = self.pick_count
+        drawn = self.draw_count if self.draw_count is not None else pick
+
+        if (
+            pool_size <= 0
+            or pick <= 0
+            or drawn <= 0
+            or pick > pool_size
+            or drawn > pool_size
+            or hits < 0
+            or hits > drawn
+            or hits > pick
+            or (pick - hits) > (pool_size - drawn)
+        ):
+            return 0.0
+
+        denom = comb(pool_size, pick)
+        if denom == 0:
+            return 0.0
+
+        prob = (comb(drawn, hits) * comb(pool_size - drawn, pick - hits)) / denom
+
+        if is_top_tier is None:
+            top_tier = max(self.prize_tiers) if self.prize_tiers else min(drawn, pick)
+            is_top_tier = hits == top_tier
+
+        if (
+            is_top_tier
+            and self.bonus_required_for_jackpot
+            and self.bonus_count > 0
+            and self.bonus_range
+        ):
+            blo, bhi = self.bonus_range
+            b_size = bhi - blo + 1
+            if b_size >= self.bonus_count:
+                prob /= comb(b_size, self.bonus_count)
+
+        return prob
 
     @staticmethod
     def calculate_combination_odds(n: int, k: int) -> int:

@@ -43,17 +43,15 @@ def odds(
     table.add_column(t("odds.col_exact_prob"), justify="right")
     table.add_column(t("odds.col_one_in_x"), justify="right", style="bold green")
     
-    from math import comb
-    def _hyp_prob(pool, pick, match):
-        denom = comb(pool, pick)
-        if denom == 0: return 0.0
-        return (comb(pick, match) * comb(pool - pick, pick - match)) / denom
+    display_tiers = sorted(rules.prize_tiers, reverse=True) if rules.prize_tiers else [
+        min(rules.draw_count if rules.draw_count is not None else rules.pick_count, rules.pick_count)
+    ]
+    top_tier = max(display_tiers)
+    if getattr(rules, "exact_zero_tier", False) and 0 not in display_tiers:
+        display_tiers.append(0)
 
-    lo, hi = rules.number_range
-    pool_size = hi - lo + 1
-    
-    for tier_val in sorted(rules.prize_tiers, reverse=True):
-        p = _hyp_prob(pool_size, rules.pick_count, tier_val)
+    for tier_val in display_tiers:
+        p = rules.tier_probability(tier_val, is_top_tier=(tier_val == top_tier))
         odds_val = 1.0 / p if p > 0 else 0
         table.add_row(
             str(tier_val),

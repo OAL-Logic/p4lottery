@@ -55,12 +55,25 @@ _TYPICAL_LOWER: dict[str, dict[int, float]] = {
 }
 
 
-def _hyp_prob(pool: int, pick: int, match: int) -> float:
+def _hyp_prob(pool: int, pick: int, match: int, drawn: Optional[int] = None) -> float:
     """P(exactly `match` hits) using the hypergeometric distribution."""
+    d = pick if drawn is None else drawn
+    if (
+        pool <= 0
+        or pick <= 0
+        or d <= 0
+        or pick > pool
+        or d > pool
+        or match < 0
+        or match > d
+        or match > pick
+        or (pick - match) > (pool - d)
+    ):
+        return 0.0
     denom = comb(pool, pick)
     if denom == 0:
         return 0.0
-    numer = comb(pick, match) * comb(pool - pick, pick - match)
+    numer = comb(d, match) * comb(pool - d, pick - match)
     return numer / denom
 
 
@@ -94,19 +107,26 @@ def prize_ev(
         console.print("[red]Ticket cost is 0 — pass --cost <price>.[/red]")
         raise typer.Exit(2)
 
-    # Build prize map: tier → prize amount (None = unknown)
-    prizes: dict[int, Optional[float]] = {t: None for t in rules.prize_tiers}
+    drawn   = rules.draw_count if getattr(rules, "draw_count", None) is not None else pick
+
+    # Build prize map: positive prize_tiers + optional exact-zero tier
+    prize_tiers_list = list(rules.prize_tiers) if rules.prize_tiers else [min(drawn, pick)]
+    jackpot_tier = max(prize_tiers_list)
+    display_tiers = sorted(prize_tiers_list)
+    if getattr(rules, "exact_zero_tier", False) and 0 not in display_tiers:
+        display_tiers = [0] + display_tiers
+
+    prizes: dict[int, Optional[float]] = {t: None for t in display_tiers}
     known_lower = _TYPICAL_LOWER.get(lottery) or _TYPICAL_LOWER.get(lottery.split("/")[-1], {})
     for t, v in known_lower.items():
         if t in prizes:
             prizes[t] = v
 
-    # Analytical fallback for world games without explicit tables
-    prize_tiers_list = rules.prize_tiers or [rules.pick_count]
-    jackpot_tier = max(prize_tiers_list)
-    for t in prizes:
-        if prizes[t] is None and t != jackpot_tier:
-            p = _hyp_prob(pool, pick, t)
+    # Analytical fallback for world games without explicit tables (positive tiers only;
+    # never fabricate a phantom R$ 10M lower-tier prize for exact-zero matches).
+    for t in prize_tiers_list:
+        if prizes.get(t) is None and t != jackpot_tier:
+            p = rules.tier_probability(t, is_top_tier=False)
             if p > 0 and cost > 0:
                 prizes[t] = round(min(10_000_000.0, (cost * 0.45) / p), 2)
 
@@ -120,7 +140,6 @@ def prize_ev(
                 console.print(f"[red]Bad --tier '{raw}' — use match:amount (e.g. --tier 14:1200)[/red]")
                 raise typer.Exit(2)
 
-    jackpot_tier = max(prize_tiers_list)
     if jackpot is not None:
         prizes[jackpot_tier] = jackpot
 
@@ -128,17 +147,18 @@ def prize_ev(
     tier_rows: list[tuple] = []
     lower_ev  = 0.0
 
-    p_bonus_jackpot = 1.0
-    if getattr(rules, "bonus_count", 0) > 0 and getattr(rules, "bonus_range", None):
-        blo, bhi = rules.bonus_range
-        b_size = max(1, bhi - blo + 1)
-        p_bonus_jackpot = 1.0 / math.comb(b_size, rules.bonus_count) if b_size >= rules.bonus_count else 1.0
+    draws_per_event = getattr(rules, "draws_per_event", 1) or 1
+    draw_payout_weights = getattr(rules, "draw_payout_weights", None)
+    if draws_per_event > 1 and draw_payout_weights is not None:
+        jackpot_p = rules.single_draw_top_prize_probability() * sum(draw_payout_weights)
+    elif draws_per_event > 1:
+        jackpot_p = rules.top_prize_probability()
+    else:
+        jackpot_p = rules.tier_probability(jackpot_tier, is_top_tier=True)
 
-    jackpot_p = _hyp_prob(pool, pick, jackpot_tier) * p_bonus_jackpot
-
-    for t in sorted(prize_tiers_list):
+    for t in display_tiers:
         is_jack = (t == jackpot_tier)
-        p = _hyp_prob(pool, pick, t) * (p_bonus_jackpot if is_jack else 1.0)
+        p = jackpot_p if is_jack else rules.tier_probability(t, is_top_tier=False)
         odds_str = f"1 in {round(1.0 / p):,}" if p > 0 else "—"
         prize_v  = prizes.get(t)
         ev_v     = p * prize_v if prize_v is not None else None
@@ -205,7 +225,7 @@ def prize_ev(
 
     lines.append(
         f"[dim]Lower-tier EV: {currency} {lower_ev:,.4f}  "
-        f"({len(rules.prize_tiers) - 1} tiers below jackpot)[/dim]"
+        f"({len(display_tiers) - 1} tiers below jackpot)[/dim]"
     )
 
     if breakeven_j is not None:
@@ -213,10 +233,11 @@ def prize_ev(
             f"Breakeven jackpot: [bold]{currency} {breakeven_j:,.0f}[/bold]"
             f"  ← minimum jackpot for this ticket to be +EV"
         )
+    draw_note = f"  draw {drawn}" if drawn != pick else ""
     lines.append(
-        f"[dim]Pool {pool}  pick {pick}  "
+        f"[dim]Pool {pool}  pick {pick}{draw_note}  "
         f"jackpot P = 1 in {round(1.0 / jackpot_p):,}[/dim]"
-        if jackpot_p > 0 else "[dim]Pool {pool}  pick {pick}[/dim]"
+        if jackpot_p > 0 else f"[dim]Pool {pool}  pick {pick}{draw_note}[/dim]"
     )
 
     console.print()

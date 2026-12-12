@@ -229,21 +229,19 @@ async def check_ticket(name: str, request: CheckRequest):
 @app.get("/games/{name:path}/odds", response_model=OddsResponse)
 async def get_odds(name: str):
     try:
-        from math import comb
         adapter = _adapter_or_404(name)
         rules = adapter.rules
-        
-        def _hyp_prob(pool, pick, match):
-            denom = comb(pool, pick)
-            if denom == 0: return 0.0
-            return (comb(pick, match) * comb(pool - pick, pick - match)) / denom
 
-        lo, hi = rules.number_range
-        pool_size = hi - lo + 1
+        display_tiers = sorted(rules.prize_tiers, reverse=True) if rules.prize_tiers else [
+            min(rules.draw_count if rules.draw_count is not None else rules.pick_count, rules.pick_count)
+        ]
+        top_tier = max(display_tiers)
+        if getattr(rules, "exact_zero_tier", False) and 0 not in display_tiers:
+            display_tiers.append(0)
+
         tiers = []
-        
-        for t in sorted(rules.prize_tiers, reverse=True):
-            p = _hyp_prob(pool_size, rules.pick_count, t)
+        for t in display_tiers:
+            p = rules.tier_probability(t, is_top_tier=(t == top_tier))
             tiers.append(OddsTier(
                 tier=t,
                 probability=p,
