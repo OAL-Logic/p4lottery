@@ -154,7 +154,7 @@ def _get_help_panel() -> Panel:
             "fringe-inspect", "synthetic-bench", "popper-check", "entropy-bench", "global-fringe-bench", "lab", "fringe-swarm"
             ]),
         make_cat_section(PANEL_BETTING, [
-            "wheel", "genetic-wheel", "dispatch", "portfolio", "global-portfolio", "hedge", "auto-hedge", "kelly", "multi-ticket", "prize-ev", "quick", "next", "forecast", "picks", 
+            "wheel", "genetic-wheel", "dispatch", "bolao", "portfolio", "global-portfolio", "hedge", "auto-hedge", "kelly", "multi-ticket", "prize-ev", "quick", "next", "forecast", "picks", 
             "suggest-swaps", "party", "oracle", "deliberate", "bio", "resonance", "swarm", "risk", "savings", "simulate"
         ]),
         make_cat_section(PANEL_MONITOR, [
@@ -2323,6 +2323,10 @@ def dispatch(
         ),
         list_only=list_only,
     )
+
+from engine.cli.commands.bolao import bolao_app as _bolao_app
+
+app.add_typer(_bolao_app, name="bolao", rich_help_panel=PANEL_BETTING)
 
 @app.command(name="omni", rich_help_panel=PANEL_PRIMARY)
 def omni(
