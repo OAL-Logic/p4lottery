@@ -106,3 +106,31 @@ def test_especial_modalidades_route_to_especial_urls(monkeypatch, modalidade, jo
     assert pulados == []
     assert len(cart) == 1
     page.goto.assert_called_once_with(expected_url)
+
+
+def test_regular_mega_sena_falls_back_to_virada_when_grid_missing(monkeypatch):
+    monkeypatch.setattr(cd.time, "sleep", lambda *_: None)
+    page, cart = _page()
+    visits = []
+
+    def goto(url):
+        visits.append(url)
+
+    page.goto.side_effect = goto
+    orig_locator = page.locator.side_effect
+
+    def locator(sel):
+        loc = orig_locator(sel)
+        if "#n60" in sel:
+            # First visit (#/mega-sena) lacks #n60 (stale Lotofacil grid); fallback (#/mega-sena/especial) has it
+            loc.count.return_value = 0 if len(visits) == 1 else 1
+        return loc
+
+    page.locator.side_effect = locator
+    pulados = cd.preencher_modalidade(page, "mega-sena", [[4, 14, 23, 40, 43, 44]])
+    assert pulados == []
+    assert len(cart) == 1
+    assert visits == [
+        cd.URL_MODALIDADES["mega-sena"],
+        cd.URL_MODALIDADES["mega-da-virada"],
+    ]

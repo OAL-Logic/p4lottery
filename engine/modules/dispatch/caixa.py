@@ -50,6 +50,33 @@ URL_MODALIDADES = {
     "super-sete": "https://www.loteriasonline.caixa.gov.br/silce-web/#/super-sete",
 }
 
+# Maior dezena esperada no volante SPA para detectar concurso especial/redirecionamento.
+MAX_DEZENA_VOLANTE: Dict[str, int] = {
+    "mega-sena": 60,
+    "mega-da-virada": 60,
+    "mega-sena-especial": 60,
+    "lotofacil": 25,
+    "lotofacil-da-independencia": 25,
+    "lotofacil-especial": 25,
+    "quina": 80,
+    "quina-de-sao-joao": 80,
+    "quina-especial": 80,
+    "dupla-sena": 50,
+    "dupla-de-pascoa": 50,
+    "dupla-sena-especial": 50,
+    "dia-de-sorte": 31,
+    "lotomania": 99,
+    "timemania": 80,
+    "mais-milionaria": 50,
+}
+
+FALLBACK_ESPECIAL: Dict[str, str] = {
+    "mega-sena": "mega-da-virada",
+    "lotofacil": "lotofacil-da-independencia",
+    "quina": "quina-de-sao-joao",
+    "dupla-sena": "dupla-de-pascoa",
+}
+
 # Preço unitário por bilhete simples (Loteca é calculada por combinações em `custo_loteca`).
 CUSTOS_UNITARIOS: Dict[str, float] = {
     "mega-sena": 6.00,
@@ -832,6 +859,20 @@ def preencher_item(page, item: Dict[str, Any]) -> List[Any]:
                                 time_do_coracao=item.get("time_do_coracao"), trevos=item.get("trevos"))
 
 
+def _volante_carregado(page, mod_norm: str) -> bool:
+    """Confirma se a maior dezena da modalidade existe no DOM atual (detecta SPA parado em outra grade)."""
+    max_num = MAX_DEZENA_VOLANTE.get(mod_norm)
+    if max_num is None:
+        return True
+    s2 = f"{max_num:02d}"
+    selector = f"#n{s2}, #n{max_num}, [data-numero='{s2}'], [data-numero='{max_num}']"
+    try:
+        cnt = page.locator(selector).count()
+        return not (isinstance(cnt, int) and cnt == 0)
+    except Exception:
+        return True
+
+
 def preencher_modalidade(page, modalidade: str, jogos: List[List[int]], delay_click: float = 0.15, meses: Optional[Any] = None, especial: bool = False, teimosinha: Optional[int] = None, time_do_coracao: Optional[str] = None, trevos: Optional[Sequence[Any]] = None) -> List[Any]:
     mod_norm = modalidade.lower().replace("_", "-")
     if especial:
@@ -850,6 +891,17 @@ def preencher_modalidade(page, modalidade: str, jogos: List[List[int]], delay_cl
     page.goto(url)
     page.wait_for_load_state("networkidle")
     time.sleep(1.2)
+
+    # Em períodos de concurso especial (ex.: Mega da Virada), a rota regular fica fechada
+    # e o SPA pode manter a grade anterior; tenta automaticamente a rota especial equivalente.
+    if not _volante_carregado(page, mod_norm) and mod_norm in FALLBACK_ESPECIAL:
+        mod_esp = FALLBACK_ESPECIAL[mod_norm]
+        url = URL_MODALIDADES[mod_esp]
+        print(f"  ⚠️ Volante regular de {mod_norm} indisponível (possível concurso especial). Alternando para {mod_esp.upper()}: {url}")
+        mod_norm = mod_esp
+        page.goto(url)
+        page.wait_for_load_state("networkidle")
+        time.sleep(1.2)
 
     # Se for modalidade especial (ex: Mega da Virada), assegura que a aba 'Especial' está ativa
     if "especial" in url or "virada" in mod_norm:
