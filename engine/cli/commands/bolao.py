@@ -67,6 +67,8 @@ def _resolve_capture_game_slug(game: str, special: bool) -> str:
     g = (game or "all").strip().lower()
     if g in ("all", "todos"):
         return "all"
+    if "virada" in g:
+        return "mega-da-virada"
     canonical = normalize_game_id(g) or g
     if special and canonical in ("br/mega-sena", "mega-sena"):
         return "mega-da-virada"
@@ -116,6 +118,9 @@ def bolao_capture(
     profile_dir: Annotated[str, typer.Option("--profile-dir", help="Persistent Playwright profile directory.")] = ".scratch/browser_session",
     out: Annotated[str, typer.Option("--out", "--output-dir", help="Output directory (or .json file path) for redacted captures.")] = ".scratch/bolao_captures",
     max_minutes: Annotated[float, typer.Option("--max-minutes", help="Maximum capture session duration in minutes.")] = 30.0,
+    auto_crawl: Annotated[bool, typer.Option("--auto-crawl", help="Automatically paginate Bolão listings and open read-only details after manual login.")] = False,
+    max_pages: Annotated[int, typer.Option("--max-pages", help="Maximum Bolão listing pages to crawl when --auto-crawl is enabled.")] = 10,
+    auto_rank: Annotated[bool, typer.Option("--auto-rank", help="Immediately rank captured bolões after capture ends.")] = False,
 ) -> None:
     """🕵️ Passively capture Caixa Bolão listings & viewed details (assisted: visible browser, manual login)."""
     if hasattr(signal, "SIGALRM"):
@@ -130,9 +135,10 @@ def bolao_capture(
         capture_dir = out_path
 
     game_slug = _resolve_capture_game_slug(game, special)
+    mode_label = f"assisted auto-crawl (max {max_pages} pages, read-only)" if auto_crawl else "passive capture"
     console.print(
         Panel.fit(
-            f"[bold cyan]Assisted Passive Bolão Capture[/bold cyan]\n"
+            f"[bold cyan]Assisted Bolão Capture ({mode_label})[/bold cyan]\n"
             f"Game target: [bold]{game_slug}[/bold]\n"
             f"Profile:     {Path(profile_dir).resolve()}\n"
             f"Output dir:  {capture_dir.resolve()}\n"
@@ -141,12 +147,16 @@ def bolao_capture(
         )
     )
 
-    summary = run_assisted_capture(
-        output_dir=capture_dir,
-        profile_dir=profile_dir,
-        game=game_slug,
-        max_minutes=max_minutes,
-    )
+    cap_kwargs: dict[str, Any] = {
+        "output_dir": capture_dir,
+        "profile_dir": profile_dir,
+        "game": game_slug,
+        "max_minutes": max_minutes,
+    }
+    if auto_crawl:
+        cap_kwargs["auto_crawl"] = True
+        cap_kwargs["max_pages"] = max_pages
+    summary = run_assisted_capture(**cap_kwargs)
 
     if export_json_file is not None:
         normalized = load_captured_boloes([capture_dir])
@@ -157,10 +167,21 @@ def bolao_capture(
         )
         console.print(f"[green]✓ Combined normalized capture written to {export_json_file} ({len(normalized)} bolões).[/green]")
 
+    crawl_stats = summary.get("crawl_stats")
+    crawl_note = ""
+    if isinstance(crawl_stats, dict):
+        crawl_note = (
+            f", {crawl_stats.get('pages_crawled', 0)} pages crawled, "
+            f"{crawl_stats.get('details_opened', 0)} detail modals opened"
+        )
     console.print(
         f"[bold green]Capture finished[/bold green] ({summary.get('stop_reason', 'done')}): "
-        f"{len(summary.get('saved_files', []))} API files, {summary.get('dom_snapshots_count', 0)} DOM detail snapshots."
+        f"{len(summary.get('saved_files', []))} API files, {summary.get('dom_snapshots_count', 0)} DOM detail snapshots{crawl_note}."
     )
+
+    if auto_rank:
+        rank_target = str(export_json_file if export_json_file is not None else capture_dir)
+        bolao_rank(paths=[rank_target], game=game)
 
 
 @bolao_app.command("rank")

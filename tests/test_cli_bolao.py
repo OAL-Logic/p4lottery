@@ -329,3 +329,42 @@ def test_regression_benchmark_overrides_apply_to_non_mega_games(tmp_path: Path):
     assert payload["profile"]["jackpot_pool_estimate"] == 200_000_000.0
     assert payload["profile"]["estimated_total_bets"] == 100_000_000.0
 
+
+def test_cli_bolao_capture_passes_auto_crawl_and_auto_rank(monkeypatch, tmp_path: Path):
+    import engine.cli.commands.bolao as bolao_cli
+
+    captured_kwargs = {}
+    ranked_calls = []
+
+    def fake_capture(**kwargs):
+        captured_kwargs.update(kwargs)
+        return {
+            "output_dir": str(kwargs["output_dir"]),
+            "saved_files": [],
+            "dom_snapshots_count": 2,
+            "stop_reason": "auto_crawl_complete",
+            "crawl_stats": {"pages_crawled": 2, "details_opened": 3, "unsafe_skipped": 0},
+        }
+
+    monkeypatch.setattr(bolao_cli, "run_assisted_capture", fake_capture)
+    monkeypatch.setattr(bolao_cli, "bolao_rank", lambda **kw: ranked_calls.append(kw))
+
+    out_file = tmp_path / "auto.json"
+    res = runner.invoke(
+        app,
+        [
+            "bolao", "capture",
+            "--game", "mega-da-virada",
+            "--out", str(out_file),
+            "--auto-crawl",
+            "--max-pages", "4",
+            "--auto-rank",
+        ],
+    )
+    assert res.exit_code == 0, res.stdout
+    assert captured_kwargs["game"] == "mega-da-virada"
+    assert captured_kwargs["auto_crawl"] is True
+    assert captured_kwargs["max_pages"] == 4
+    assert len(ranked_calls) == 1
+    assert ranked_calls[0]["paths"] == [str(out_file)]
+

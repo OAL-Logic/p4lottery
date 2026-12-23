@@ -846,3 +846,129 @@ def test_run_assisted_capture_enforces_safeguards_with_mock_playwright(
     assert len(loaded) == 1
     assert loaded[0]["bolao_id"] == "B-3100"
     assert loaded[0]["bets"] == [[5, 10, 23, 34, 41, 58, 60]]
+
+
+def test_is_safe_readonly_button_blocks_buy_cart_and_login():
+    assert cb._is_safe_readonly_button("Ver dezenas", "detalharBolao(item)") is True
+    assert cb._is_safe_readonly_button("Próxima", "proximaPagina()") is True
+    assert cb._is_safe_readonly_button("Comprar cota", "adicionarCarrinho()") is False
+    assert cb._is_safe_readonly_button("Detalhes", "finalizarCompra()") is False
+    assert cb._is_safe_readonly_button("Entrar", "login()") is False
+    assert cb._is_safe_readonly_button("", "") is False
+
+
+def test_auto_crawl_bolao_pages_paginates_and_skips_unsafe_buttons(tmp_path: Path):
+    import time as _time
+    from unittest.mock import MagicMock
+
+    page_state = {"num": 1}
+    clicks: list[str] = []
+    polls: list[int] = []
+
+    def _make_btn(text: str, attrs: dict[str, str]):
+        b = MagicMock()
+        b.is_visible.return_value = True
+        b.inner_text.return_value = text
+        b.get_attribute.side_effect = lambda k: attrs.get(k, "")
+        b.click.side_effect = lambda **_: clicks.append(text)
+        b.count.return_value = 1
+        return b
+
+    safe_detail = _make_btn("Ver dezenas", {"ng-click": "detalharBolao(1)"})
+    unsafe_buy = _make_btn("Comprar", {"ng-click": "adicionarCarrinho(1)"})
+    close_btn = _make_btn("Fechar", {})
+
+    def _next_btn():
+        b = MagicMock()
+        b.count.return_value = 1 if page_state["num"] < 2 else 0
+        b.is_visible.return_value = page_state["num"] < 2
+        b.inner_text.return_value = "Próxima"
+        b.get_attribute.side_effect = lambda k: "next" if k == "class" else "proxima()"
+        b.click.side_effect = lambda **_: page_state.__setitem__("num", page_state["num"] + 1)
+        return b
+
+    def locator(sel: str):
+        loc = MagicMock()
+        if "card-bolao" in sel:
+            loc.count.return_value = 1
+        elif "Ver dezenas" in sel:
+            btns = [safe_detail, unsafe_buy] if page_state["num"] == 1 else [safe_detail]
+            loc.count.return_value = len(btns)
+            loc.nth.side_effect = lambda i: btns[i]
+        elif "Fechar" in sel:
+            loc.first = close_btn
+        elif "Próxima" in sel:
+            loc.first = _next_btn()
+        else:
+            loc.count.return_value = 0
+        return loc
+
+    page = MagicMock()
+    page.is_closed.return_value = False
+    page.locator.side_effect = locator
+
+    stats = cb._auto_crawl_bolao_pages(
+        page,
+        poll_dom_fn=lambda pages: polls.append(len(pages)),
+        stop_file=tmp_path / "STOP",
+        deadline=_time.time() + 10.0,
+        max_pages=5,
+        click_delay_ms=1,
+    )
+
+    assert stats["pages_crawled"] == 2
+    assert stats["details_opened"] == 2
+    assert stats["unsafe_skipped"] == 1
+    assert "Comprar" not in clicks
+    assert len(polls) == 2
+
+
+def test_matches_retailer_ignores_leading_zeros_on_numeric_code():
+    quota = {"retailer_code": "12345", "retailer_name": "Loterica Exemplo"}
+    assert cb._matches_retailer(quota, ["012345"]) is True
+    assert cb._matches_retailer(quota, ["12345"]) is True
+    assert cb._matches_retailer(quota, ["99999"]) is False
+
+
+def test_auto_crawl_bolao_pages_uses_seguinte_primary_pagination(tmp_path: Path):
+    import time as _time
+    from unittest.mock import MagicMock
+
+    page_state = {"num": 1}
+
+    def _seguinte_btn():
+        b = MagicMock()
+        b.is_visible.return_value = page_state["num"] < 2
+        b.is_disabled.return_value = page_state["num"] >= 2
+        b.inner_text.return_value = "Seguinte"
+        b.get_attribute.side_effect = lambda k: "funcaoProxima()" if k == "ng-click" else ""
+        b.click.side_effect = lambda **_: page_state.__setitem__("num", page_state["num"] + 1)
+        return b
+
+    def locator(sel: str):
+        loc = MagicMock()
+        if "card-bolao" in sel:
+            loc.count.return_value = 1
+        elif "funcaoProxima" in sel and "Seguinte" in sel and "Próxima" not in sel:
+            loc.count.return_value = 1 if page_state["num"] < 2 else 0
+            loc.first = _seguinte_btn()
+        else:
+            loc.count.return_value = 0
+        return loc
+
+    page = MagicMock()
+    page.is_closed.return_value = False
+    page.locator.side_effect = locator
+
+    stats = cb._auto_crawl_bolao_pages(
+        page,
+        poll_dom_fn=lambda pages: None,
+        stop_file=tmp_path / "STOP",
+        deadline=_time.time() + 10.0,
+        max_pages=5,
+        click_delay_ms=1,
+        open_details=False,
+    )
+
+    assert stats["pages_crawled"] == 2
+    assert stats["details_opened"] == 0

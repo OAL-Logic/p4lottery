@@ -679,6 +679,265 @@ def parse_dom_detail_text(
     return bets
 
 
+_UNSAFE_CLICK_RE = re.compile(
+    r"(comprar|compra|carrinho|apostar|pagar|pagamento|finalizar|confirmar|checkout|entrar|login|senha|pix|cart[aã]o)",
+    re.IGNORECASE,
+)
+
+
+def _is_safe_readonly_button(text: str, attrs: str = "") -> bool:
+    """Return True only when a UI control's label and attributes carry zero buy/cart/login actions."""
+    combined = f"{text or ''} {attrs or ''}".strip()
+    if not combined:
+        return False
+    return _UNSAFE_CLICK_RE.search(combined) is None
+
+
+def _auto_crawl_bolao_pages(
+    page: Any,
+    poll_dom_fn: Any,
+    stop_file: Path,
+    deadline: float,
+    max_pages: int = 10,
+    click_delay_ms: int = 700,
+    target_game: str = "mega-da-virada",
+    on_listing_count_fn: Optional[Any] = None,
+    open_details: bool = True,
+) -> dict[str, int]:
+    """Read-only automated pagination & detail inspection AFTER manual login.
+
+    Never bypasses authentication/CAPTCHA and never clicks buy, cart, or checkout controls.
+    """
+    stats = {"pages_crawled": 0, "details_opened": 0, "unsafe_skipped": 0}
+    bolao_tab_sel = "a:has-text('Bolão'), button:has-text('Bolão'), [href*='bolao']"
+    card_sel = ".card-bolao, .item-bolao, [ng-repeat*='bolao'], .bolao-item, .box-bolao"
+    detail_sel = (
+        "button:has-text('Ver dezenas'), button:has-text('Ver jogos'), "
+        "button:has-text('Detalhes'), button:has-text('Visualizar'), "
+        "a:has-text('Ver dezenas'), a:has-text('Ver jogos'), "
+        "a:has-text('Detalhes'), [ng-click*='detalh']"
+    )
+    close_sel = "button:has-text('Fechar'), button.close, .modal button[aria-label='Close'], .btn-fechar"
+    next_arrow_sel = (
+        "button[ng-click*='funcaoProxima'], button:has-text('Seguinte'), a:has-text('Seguinte'), "
+        "button:has-text('Carregar mais'), a:has-text('Carregar mais'), "
+        "button:has-text('Ver mais'), a:has-text('Ver mais'), "
+        "button:has-text('Mostrar mais'), a:has-text('Mostrar mais'), "
+        "[ng-click*='carregarMais'], [ng-click*='verMais'], [ng-click*='Proxima'], [ng-click*='proxima'], [ng-click*='avancar'], "
+        "li.next:not(.disabled) a, li.next:not(.disabled) button, "
+        "a:has-text('Próxima'), button:has-text('Próxima'), "
+        "a:has-text('Próximo'), button:has-text('Próximo'), "
+        "a[aria-label*='Próxim'], button[aria-label*='Próxim'], "
+        "a[title*='Próxim'], button[title*='Próxim'], "
+        "[class*='pagin'] a:has-text('›'), [class*='pagin'] button:has-text('›'), "
+        "[class*='pagin'] a:has-text('>'), [class*='pagin'] button:has-text('>'), "
+        "[class*='pagin'] button:has(.fa-angle-right, .fa-chevron-right), "
+        "[class*='pagin'] a:has(.fa-angle-right, .fa-chevron-right)"
+    )
+
+    game_labels_map = {
+        "mega-da-virada": ["Mega da Virada", "Mega-Sena"],
+        "mega-sena": ["Mega da Virada", "Mega-Sena"],
+        "lotofacil": ["Lotofácil"],
+        "quina": ["Quina"],
+        "dupla-sena": ["Dupla Sena"],
+        "mais-milionaria": ["+Milionária"],
+    }
+    game_labels = game_labels_map.get((target_game or "").lower(), [])
+
+    def _try_select_game_on_hub() -> bool:
+        for lbl in game_labels:
+            sel = (
+                f"div[ng-click*='redirecionaBolao']:has-text('{lbl}'), "
+                f"a:has-text('{lbl}'), button:has-text('{lbl}'), [ng-click]:has-text('{lbl}')"
+            )
+            try:
+                loc = page.locator(sel)
+                for i in range(min(loc.count(), 5)):
+                    el = loc.nth(i)
+                    if not el.is_visible():
+                        continue
+                    txt = el.inner_text(timeout=800) or ""
+                    attrs = f"{el.get_attribute('href') or ''} {el.get_attribute('ng-click') or ''}"
+                    if _is_safe_readonly_button(txt, attrs):
+                        el.click(timeout=1500)
+                        page.wait_for_timeout(1500)
+                        return True
+            except Exception:
+                continue
+        # Fallback: direct Bolão CAIXA nav link when hub cards don't match by label.
+        try:
+            nav_link = page.locator("#bolao-caixa, a[ng-click*='paginaBolao']").first
+            if nav_link.count() > 0 and nav_link.is_visible():
+                nav_link.click(timeout=1500)
+                page.wait_for_timeout(1500)
+                return True
+        except Exception:
+            pass
+        return False
+
+    def _advance_to_page(next_page_num: int) -> bool:
+        before_count = on_listing_count_fn() if on_listing_count_fn else None
+        # Scroll to bottom first (reveals lazy pagination or triggers infinite scroll).
+        try:
+            page.evaluate("() => window.scrollTo(0, document.body.scrollHeight)")
+            page.wait_for_timeout(600)
+        except Exception:
+            pass
+        if before_count is not None and on_listing_count_fn is not None and on_listing_count_fn() > before_count:
+            return True
+
+        candidates = [
+            "button[ng-click*='funcaoProxima'], button:has-text('Seguinte')",
+            f"[class*='pagin'] a:text-is('{next_page_num}'), [class*='pagin'] button:text-is('{next_page_num}'), "
+            f"ul.pagination a:text-is('{next_page_num}'), nav a:text-is('{next_page_num}'), "
+            f"nav button:text-is('{next_page_num}'), li a:text-is('{next_page_num}')",
+            next_arrow_sel,
+        ]
+        for sel in candidates:
+            try:
+                loc = page.locator(sel)
+                if loc.count() == 0:
+                    continue
+                nxt = loc.first
+                if nxt.count() == 0 or not nxt.is_visible():
+                    continue
+                txt = nxt.inner_text(timeout=800) or ""
+                attrs = f"{nxt.get_attribute('class') or ''} {nxt.get_attribute('ng-click') or ''} {nxt.get_attribute('aria-disabled') or ''}"
+                is_dis = False
+                try:
+                    is_dis = nxt.is_disabled() is True
+                except Exception:
+                    pass
+                if (
+                    is_dis
+                    or "disabled" in attrs.lower()
+                    or "true" == (nxt.get_attribute("aria-disabled") or "").lower()
+                ):
+                    continue
+                if not _is_safe_readonly_button(txt or f"page-{next_page_num}", attrs):
+                    continue
+                try:
+                    nxt.scroll_into_view_if_needed(timeout=1000)
+                except Exception:
+                    pass
+                nxt.click(timeout=2000)
+                page.wait_for_timeout(1500)
+                if before_count is not None and on_listing_count_fn is not None:
+                    # Wait briefly for recuperar-boloes-disponiveis of the next page to arrive
+                    for _ in range(4):
+                        if on_listing_count_fn() > before_count:
+                            return True
+                        page.wait_for_timeout(500)
+                return True
+            except Exception:
+                continue
+        return False
+
+    # Wait politely for the user to finish any manual login/CAPTCHA until Bolão listing is visible.
+    ready = False
+    while time.time() < deadline and not stop_file.exists():
+        if page.is_closed():
+            return stats
+        try:
+            cur_url = str(getattr(page, "url", "") or "").lower()
+            if "login.caixa" in cur_url or "authenticate" in cur_url:
+                page.wait_for_timeout(1000)
+                continue
+            if page.locator(detail_sel).count() > 0 or (
+                "bolao-caixa" in cur_url and page.locator(card_sel).count() > 0
+            ):
+                ready = True
+                break
+            if "inicio-bolao" in cur_url:
+                if _try_select_game_on_hub():
+                    if page.locator(card_sel).count() > 0 or page.locator(detail_sel).count() > 0:
+                        ready = True
+                        break
+            elif page.locator(card_sel).count() > 0:
+                ready = True
+                break
+            else:
+                tab = page.locator(bolao_tab_sel).first
+                if tab.count() > 0 and tab.is_visible():
+                    t_txt = tab.inner_text(timeout=800) or ""
+                    t_attr = f"{tab.get_attribute('href') or ''} {tab.get_attribute('ng-click') or ''}"
+                    if _is_safe_readonly_button(t_txt, t_attr):
+                        tab.click(timeout=1500)
+                        page.wait_for_timeout(1500)
+        except Exception:
+            pass
+        try:
+            page.wait_for_timeout(1000)
+        except Exception:
+            return stats
+
+    if not ready:
+        return stats
+
+    prev_detail_count = 0
+    for page_num in range(1, max(1, int(max_pages)) + 1):
+        if time.time() >= deadline or stop_file.exists() or page.is_closed():
+            break
+        stats["pages_crawled"] += 1
+        try:
+            page.wait_for_timeout(1000)
+        except Exception:
+            break
+
+        if open_details:
+            # Open each read-only detail button on the current page to capture bets/dezenas.
+            # If the portal appends cards ("Carregar mais"), start from prev_detail_count to avoid re-opening page 1.
+            try:
+                btns = page.locator(detail_sel)
+                count = btns.count()
+            except Exception:
+                count = 0
+            start_idx = prev_detail_count if (page_num > 1 and count > prev_detail_count) else 0
+            prev_detail_count = count
+
+            for idx in range(start_idx, count):
+                if time.time() >= deadline or stop_file.exists() or page.is_closed():
+                    break
+                try:
+                    btn = btns.nth(idx)
+                    if not btn.is_visible():
+                        continue
+                    txt = btn.inner_text(timeout=800) or ""
+                    attrs = f"{btn.get_attribute('ng-click') or ''} {btn.get_attribute('href') or ''}"
+                    if not _is_safe_readonly_button(txt, attrs):
+                        stats["unsafe_skipped"] += 1
+                        continue
+                    btn.click(timeout=1500)
+                    page.wait_for_timeout(click_delay_ms)
+                    poll_dom_fn([page])
+                    stats["details_opened"] += 1
+                    # Close modal cleanly before moving to the next card.
+                    closed = False
+                    try:
+                        cbtn = page.locator(close_sel).first
+                        if cbtn.count() > 0 and cbtn.is_visible():
+                            cbtn.click(timeout=1000)
+                            closed = True
+                    except Exception:
+                        pass
+                    if not closed:
+                        try:
+                            page.keyboard.press("Escape")
+                        except Exception:
+                            pass
+                    page.wait_for_timeout(300)
+                except Exception:
+                    continue
+
+        if page_num >= max(1, int(max_pages)):
+            break
+        if not _advance_to_page(page_num + 1):
+            break
+
+    return stats
+
+
 # ---------------------------------------------------------------------------
 # Assisted Passive Playwright Capture Loop
 # ---------------------------------------------------------------------------
@@ -689,6 +948,9 @@ def run_assisted_capture(
     game: str = "all",
     max_minutes: float = 30.0,
     dom_poll_interval: float = 2.0,
+    auto_crawl: bool = False,
+    max_pages: int = 10,
+    open_details: bool = True,
 ) -> dict[str, Any]:
     """Run an assisted, passive, visible-browser capture session on Bolão CAIXA.
 
@@ -712,7 +974,7 @@ def run_assisted_capture(
     stop_file.unlink(missing_ok=True)
 
     game_key = (game or "all").strip().lower().removeprefix("br/")
-    start_url = BOLAO_GAME_URLS.get(game_key, BOLAO_BASE_URL)
+    start_url = BOLAO_BASE_URL if auto_crawl else BOLAO_GAME_URLS.get(game_key, BOLAO_BASE_URL)
     game_spec = _resolve_game_spec(game_key if game_key != "all" else "mega-sena")
 
     stamp = time.strftime("%Y%m%d_%H%M%S")
@@ -892,25 +1154,41 @@ def run_assisted_capture(
             deadline = time.time() + max(0.1, float(max_minutes)) * 60.0
             last_dom_poll = 0.0
             stop_reason = "max_minutes"
+            crawl_stats: Optional[dict[str, int]] = None
 
             try:
-                while time.time() < deadline:
-                    if stop_file.exists():
-                        stop_reason = "stop_file"
-                        break
-                    open_pages = [pg for pg in ctx.pages if not pg.is_closed()]
-                    if not open_pages:
-                        stop_reason = "window_closed"
-                        break
-                    now = time.time()
-                    if dom_poll_interval > 0 and (now - last_dom_poll) >= dom_poll_interval:
-                        _poll_dom_details(open_pages)
-                        last_dom_poll = now
-                    try:
-                        open_pages[0].wait_for_timeout(1000)
-                    except Exception:
-                        stop_reason = "window_closed"
-                        break
+                if auto_crawl:
+                    print("Auto-crawl enabled: waiting for Bolão listing after manual login (read-only; zero cart/buy clicks)...", flush=True)
+                    crawl_stats = _auto_crawl_bolao_pages(
+                        page,
+                        poll_dom_fn=_poll_dom_details,
+                        stop_file=stop_file,
+                        deadline=deadline,
+                        max_pages=max_pages,
+                        target_game=game_key,
+                        on_listing_count_fn=lambda: sum(1 for p in saved_files if "recuperar-boloes" in p),
+                        open_details=open_details,
+                    )
+                    _poll_dom_details([pg for pg in ctx.pages if not pg.is_closed()])
+                    stop_reason = "stop_file" if stop_file.exists() else "auto_crawl_complete"
+                else:
+                    while time.time() < deadline:
+                        if stop_file.exists():
+                            stop_reason = "stop_file"
+                            break
+                        open_pages = [pg for pg in ctx.pages if not pg.is_closed()]
+                        if not open_pages:
+                            stop_reason = "window_closed"
+                            break
+                        now = time.time()
+                        if dom_poll_interval > 0 and (now - last_dom_poll) >= dom_poll_interval:
+                            _poll_dom_details(open_pages)
+                            last_dom_poll = now
+                        try:
+                            open_pages[0].wait_for_timeout(1000)
+                        except Exception:
+                            stop_reason = "window_closed"
+                            break
             except KeyboardInterrupt:
                 stop_reason = "keyboard_interrupt"
             finally:
@@ -920,7 +1198,7 @@ def run_assisted_capture(
                     pass
 
     stop_file.unlink(missing_ok=True)
-    return {
+    summary: dict[str, Any] = {
         "output_dir": str(out_path),
         "endpoints_log": str(endpoints_log_path),
         "saved_files": saved_files,
@@ -929,6 +1207,9 @@ def run_assisted_capture(
         "candidate_routes": candidate_routes,
         "stop_reason": stop_reason,
     }
+    if crawl_stats is not None:
+        summary["crawl_stats"] = crawl_stats
+    return summary
 
 
 # ---------------------------------------------------------------------------
@@ -1425,7 +1706,7 @@ def _matches_retailer(
     code = str(quota.get("retailer_code") or "").strip()
     for term in cleaned:
         if term.isdigit():
-            if code == term:
+            if code == term or (code.isdigit() and code.lstrip("0") == term.lstrip("0")):
                 return True
         else:
             if _strip_accents_upper(term) in names:
