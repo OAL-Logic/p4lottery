@@ -29,24 +29,34 @@ def fetch_space_weather() -> dict:
     results = {}
     
     with httpx.Client(timeout=10.0) as client:
-        # 1. K-Index
+        # 1. K-Index (supports both NOAA dict rows and legacy list-of-lists)
         try:
             resp = client.get(KP_URL)
+            resp.raise_for_status()
             data = resp.json()
-            # data[0] is header: ["time_tag", "kp", "a_index", "station_count"]
-            # Get the latest row
             latest = data[-1]
-            results["kp"] = float(latest[1])
-            results["kp_time"] = latest[0]
+            if isinstance(latest, dict):
+                kp_raw = latest.get("Kp", latest.get("kp"))
+                results["kp"] = float(kp_raw)
+                results["kp_time"] = latest.get("time_tag")
+            else:
+                results["kp"] = float(latest[1])
+                results["kp_time"] = latest[0]
         except Exception as e:
             results["kp_error"] = str(e)
-            
-        # 2. Solar Wind
+
+        # 2. Solar Wind (supports both list[{"proton_speed": ...}] and legacy {"WindSpeed": ...})
         try:
             resp = client.get(SOLAR_WIND_URL)
+            resp.raise_for_status()
             data = resp.json()
-            # {"WindSpeed": 450.5}
-            results["solar_wind"] = data.get("WindSpeed", 0.0)
+            if isinstance(data, list) and data and isinstance(data[-1], dict):
+                wind_raw = data[-1].get("proton_speed", data[-1].get("WindSpeed", 0.0))
+            elif isinstance(data, dict):
+                wind_raw = data.get("WindSpeed", data.get("proton_speed", 0.0))
+            else:
+                raise ValueError(f"Unexpected solar wind payload: {type(data).__name__}")
+            results["solar_wind"] = float(wind_raw)
         except Exception as e:
             results["solar_wind_error"] = str(e)
             
@@ -94,7 +104,12 @@ def space_weather(
     
     console.print(table)
     
-    if update_cache:
+    if "kp_error" in data:
+        console.print(f"[yellow]⚠️ NOAA K-index unavailable: {data['kp_error']}[/yellow]")
+    if "solar_wind_error" in data:
+        console.print(f"[yellow]⚠️ NOAA Solar Wind unavailable: {data['solar_wind_error']}[/yellow]")
+
+    if update_cache and "kp" in data:
         cache_path = "data/solar_k_index.json"
         try:
             current_date = datetime.now().strftime("%Y-%m-%d")
@@ -105,7 +120,7 @@ def space_weather(
             else:
                 cache_data = {}
             
-            # Update today's entry
+            # Update today's entry only with a verified live Kp reading
             cache_data[current_date] = kp
             
             with open(cache_path, "w") as f:
@@ -113,6 +128,8 @@ def space_weather(
             console.print(f"\n[bold green]✓[/][dim] Cache updated: {cache_path}[/dim]")
         except Exception as e:
             console.print(f"\n[red]Failed to update cache: {e}[/red]")
+    elif update_cache:
+        console.print("\n[yellow]⚠️ Cache preserved (live NOAA Kp unavailable).[/yellow]")
 
     summary = (
         f"Current Solar Jitter: [bold cyan]+{jitter_boost:.2f}[/bold cyan]\n\n"
